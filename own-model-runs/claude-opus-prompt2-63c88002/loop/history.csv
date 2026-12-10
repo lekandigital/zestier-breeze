@@ -1,0 +1,3 @@
+time,out,weighted,pill,gear,flare,frame-header,sidebar-top,sidebar-mid,sidebar-bot,account,composer,feed-row1,feed-mid,feed-bottom,right-top,right-list,right-bottom,right-edge,left-edge,note
+22:19:40,iter-00,19.135,17.74,26.78,26.37,20.3,,,,,,,,,,,,,,first pill render
+22:25:38,iter-01,14.078,12.66,25.72,21.21,10.33,,,,,,,,,,,,,,frame+flare fit applied

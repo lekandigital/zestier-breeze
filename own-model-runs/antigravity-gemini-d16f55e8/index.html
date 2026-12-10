@@ -1,0 +1,235 @@
+<!doctype html>
+<html lang="en" data-renderer="webgl" data-background="wallpaper">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Aero Glass Demo</title>
+  <link rel="icon" href="data:," />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <div class="aero-preload" aria-hidden="true">
+    <img id="aero-tex-wallpaper" src="./assets/aero-bg.png" alt="" decoding="sync" />
+    <img id="aero-tex-checkerboard" src="./assets/checkerboard.png" alt="" decoding="sync" />
+  </div>
+  <div class="aero-backdrop" aria-hidden="true"></div>
+  <canvas id="aero-glass-canvas" aria-hidden="true"></canvas>
+
+  <div class="aero-shell">
+    <!-- Left Column: Navigation Rail + Profile Card -->
+    <div class="aero-left-col">
+      <nav class="aero-nav-rail" data-glass-panel="nav-rail" data-glass-order="2" aria-label="Primary navigation">
+        <div class="aero-bird-mark" data-icon="bird" aria-hidden="true"></div>
+
+        <div class="aero-nav-list">
+          <button type="button" class="aero-nav-item is-active" data-nav-label="Home" data-glass-panel="nav-active" data-glass-order="10" aria-current="page">
+            <span class="aero-nav-icon" data-icon="home"></span>
+            <span class="sr-only">Home</span>
+          </button>
+          <button type="button" class="aero-nav-item" data-nav-label="Explore Search">
+            <span class="aero-nav-icon" data-icon="search"></span>
+            <span class="sr-only">Explore</span>
+          </button>
+          <button type="button" class="aero-nav-item" data-nav-label="Notifications">
+            <span class="aero-nav-icon" data-icon="notifications"></span>
+            <span class="sr-only">Notifications</span>
+          </button>
+          <button type="button" class="aero-nav-item" data-nav-label="Messages">
+            <span class="aero-nav-icon" data-icon="messages"></span>
+            <span class="sr-only">Messages</span>
+          </button>
+          <button type="button" class="aero-nav-item" data-nav-label="Grok">
+            <span class="aero-nav-icon" data-icon="grok"></span>
+            <span class="sr-only">Grok</span>
+          </button>
+          <button type="button" class="aero-nav-item" data-nav-label="Bookmarks">
+            <span class="aero-nav-icon" data-icon="bookmarks"></span>
+            <span class="sr-only">Bookmarks</span>
+          </button>
+          <button type="button" class="aero-nav-item" data-nav-label="Lists">
+            <span class="aero-nav-icon" data-icon="lists"></span>
+            <span class="sr-only">Lists</span>
+          </button>
+          <button type="button" class="aero-nav-item" data-nav-label="Communities">
+            <span class="aero-nav-icon" data-icon="communities"></span>
+            <span class="sr-only">Communities</span>
+          </button>
+          <button type="button" class="aero-nav-item" data-nav-label="Premium">
+            <span class="aero-nav-icon" data-icon="premium"></span>
+            <span class="sr-only">Premium</span>
+          </button>
+          <button type="button" class="aero-nav-item" data-nav-label="Profile">
+            <span class="aero-nav-icon" data-icon="profile"></span>
+            <span class="sr-only">Profile</span>
+          </button>
+          <button type="button" class="aero-nav-item" data-nav-label="More">
+            <span class="aero-nav-icon" data-icon="more"></span>
+            <span class="sr-only">More</span>
+          </button>
+        </div>
+
+        <button type="button" class="aero-nav-post" data-glass-panel="nav-post" data-glass-order="11" aria-label="Compose post">
+          <span class="aero-post-icon" data-icon="feather"></span>
+        </button>
+      </nav>
+
+      <section class="aero-profile-card" data-glass-panel="profile-card" data-glass-order="3" aria-label="Account summary">
+        <div class="aero-avatar aero-avatar-profile" data-glass-panel="avatar-profile" data-glass-order="12" aria-hidden="true"></div>
+        <button type="button" class="aero-dots-btn aero-dots-light" data-icon="dots" aria-label="Account options"></button>
+      </section>
+    </div>
+
+    <!-- Main Container -->
+    <main class="aero-main-frame" data-glass-panel="main-frame" data-glass-order="1">
+      <header class="aero-topbar">
+        <div class="aero-search-wrap">
+          <form role="search" class="aero-search-pill" data-glass-panel="search-pill" data-glass-order="13">
+            <span class="aero-search-icon" data-icon="search"></span>
+            <label for="aero-search-input" class="sr-only">Search navigation and demo items</label>
+            <input
+              id="aero-search-input"
+              class="aero-search-input"
+              type="search"
+              name="q"
+              autocomplete="off"
+              spellcheck="false"
+              aria-label="Search navigation and demo items"
+            />
+          </form>
+          <div id="aero-search-results" class="aero-popover aero-search-results" role="region" aria-live="polite" hidden></div>
+        </div>
+
+        <div class="aero-settings-wrap">
+          <button
+            type="button"
+            id="aero-settings-btn"
+            class="aero-settings-btn"
+            data-glass-panel="gear-btn"
+            data-glass-order="14"
+            aria-label="Display and renderer settings"
+            aria-expanded="false"
+            aria-controls="aero-settings-menu"
+          >
+            <span class="aero-gear-icon" data-icon="settings"></span>
+          </button>
+
+          <div id="aero-settings-menu" class="aero-popover aero-settings-menu" role="dialog" aria-label="Demo settings" hidden>
+            <div class="aero-menu-group">
+              <div class="aero-menu-title">Background</div>
+              <div class="aero-menu-row">
+                <button type="button" class="aero-chip" data-set-bg="wallpaper">Wallpaper</button>
+                <button type="button" class="aero-chip" data-set-bg="checkerboard">Checkerboard</button>
+              </div>
+            </div>
+            <div class="aero-menu-group">
+              <div class="aero-menu-title">Renderer</div>
+              <div class="aero-menu-row">
+                <button type="button" class="aero-chip" data-set-renderer="webgl">WebGL (Three.js)</button>
+                <button type="button" class="aero-chip" data-set-renderer="css">CSS Fallback</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <div class="aero-main-columns">
+        <div class="aero-center-col">
+          <!-- Composer Card -->
+          <section class="aero-composer" data-glass-panel="composer" data-glass-order="5" aria-label="Composer">
+            <textarea
+              id="aero-composer-input"
+              class="aero-composer-input"
+              rows="3"
+              aria-label="Draft a post"
+            ></textarea>
+            <div class="aero-composer-bar">
+              <div class="aero-composer-tools">
+                <button type="button" class="aero-tool-btn" data-icon="media" aria-label="Add media"></button>
+                <button type="button" class="aero-tool-btn" data-icon="gif" aria-label="Add GIF"></button>
+                <button type="button" class="aero-tool-btn" data-icon="poll" aria-label="Create poll"></button>
+                <button type="button" class="aero-tool-btn" data-icon="emoji" aria-label="Add emoji"></button>
+                <button type="button" class="aero-tool-btn" data-icon="schedule" aria-label="Schedule post"></button>
+                <button type="button" class="aero-tool-btn" data-icon="location" aria-label="Add location"></button>
+              </div>
+              <div class="aero-composer-actions">
+                <button type="button" class="aero-audience-pill" data-glass-panel="audience-pill" data-glass-order="15" aria-label="Reply audience">
+                  <span class="aero-audience-globe" data-icon="globe"></span>
+                  <span class="aero-audience-chevron" data-icon="chevronDown"></span>
+                </button>
+                <button type="button" class="aero-compose-submit" data-glass-panel="compose-submit" data-glass-order="16" aria-label="Submit post"></button>
+              </div>
+            </div>
+          </section>
+
+          <!-- Feed Container -->
+          <section class="aero-feed" data-glass-panel="feed" data-glass-order="6" aria-label="Timeline">
+            <article class="aero-post aero-post-1">
+              <div class="aero-avatar aero-avatar-feed" data-glass-panel="avatar-glass" data-glass-order="17" aria-hidden="true"></div>
+              <button type="button" class="aero-dots-btn aero-dots-dark" data-icon="dots" aria-label="Post options"></button>
+              <div class="aero-post-actions">
+                <button type="button" class="aero-action-btn" data-icon="reply" aria-label="Reply"></button>
+                <button type="button" class="aero-action-btn" data-icon="repost" aria-label="Repost"></button>
+                <button type="button" class="aero-action-btn" data-icon="heart" aria-label="Like"></button>
+                <button type="button" class="aero-action-btn" data-icon="stats" aria-label="Views"></button>
+                <button type="button" class="aero-action-btn" data-icon="share" aria-label="Share"></button>
+              </div>
+            </article>
+
+            <article class="aero-post aero-post-2">
+              <div class="aero-avatar aero-avatar-feed" data-glass-panel="avatar-glass" data-glass-order="18" aria-hidden="true"></div>
+              <button type="button" class="aero-dots-btn aero-dots-dark" data-icon="dots" aria-label="Post options"></button>
+              <div class="aero-post-actions">
+                <button type="button" class="aero-action-btn" data-icon="reply" aria-label="Reply"></button>
+                <button type="button" class="aero-action-btn" data-icon="repost" aria-label="Repost"></button>
+                <button type="button" class="aero-action-btn" data-icon="heart" aria-label="Like"></button>
+                <button type="button" class="aero-action-btn" data-icon="stats" aria-label="Views"></button>
+                <button type="button" class="aero-action-btn" data-icon="share" aria-label="Share"></button>
+              </div>
+            </article>
+
+            <article class="aero-post aero-post-3">
+              <div class="aero-avatar aero-avatar-feed" data-glass-panel="avatar-glass" data-glass-order="19" aria-hidden="true"></div>
+              <button type="button" class="aero-dots-btn aero-dots-dark" data-icon="dots" aria-label="Post options"></button>
+              <div class="aero-post-actions">
+                <button type="button" class="aero-action-btn" data-icon="reply" aria-label="Reply"></button>
+                <button type="button" class="aero-action-btn" data-icon="repost" aria-label="Repost"></button>
+                <button type="button" class="aero-action-btn" data-icon="heart" aria-label="Like"></button>
+                <button type="button" class="aero-action-btn" data-icon="stats" aria-label="Views"></button>
+                <button type="button" class="aero-action-btn" data-icon="share" aria-label="Share"></button>
+              </div>
+            </article>
+
+            <article class="aero-post aero-post-4">
+              <button type="button" class="aero-dots-btn aero-dots-dark" data-icon="dots" aria-label="Post options"></button>
+            </article>
+          </section>
+        </div>
+
+        <aside class="aero-right-col" aria-label="Highlights">
+          <section class="aero-right-panel" data-glass-panel="right-panel" data-glass-order="7">
+            <div class="aero-right-nested" data-glass-panel="right-nested" data-glass-order="8">
+              <div class="aero-right-nested-thumb" data-glass-panel="right-nested-thumb" data-glass-order="9"></div>
+            </div>
+
+            <div class="aero-right-rows">
+              <div class="aero-right-row"><button type="button" class="aero-dots-btn aero-dots-dark" data-icon="dots" aria-label="Topic options"></button></div>
+              <div class="aero-right-row"><button type="button" class="aero-dots-btn aero-dots-dark" data-icon="dots" aria-label="Topic options"></button></div>
+              <div class="aero-right-row"><button type="button" class="aero-dots-btn aero-dots-dark" data-icon="dots" aria-label="Topic options"></button></div>
+              <div class="aero-right-row aero-right-row-last">
+                <button type="button" class="aero-dots-btn aero-dots-dark" data-icon="dots" aria-label="Topic options"></button>
+                <button type="button" class="aero-right-more" data-glass-panel="right-more" data-glass-order="20" aria-label="Show more">
+                  <span class="aero-right-chevron" data-icon="chevronDown"></span>
+                </button>
+              </div>
+            </div>
+          </section>
+
+          <footer class="aero-right-footer" data-glass-panel="right-footer" data-glass-order="4" aria-label="Footer panel"></footer>
+        </aside>
+      </div>
+    </main>
+  </div>
+
+  <script type="module" src="./src/main.js"></script>
+</body>
+</html>

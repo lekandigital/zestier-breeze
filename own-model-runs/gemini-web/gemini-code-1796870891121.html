@@ -1,0 +1,3134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Frutiger Aero Glass Demo — Live Three.js 0.180.0 Refraction</title>
+<style>
+  :root {
+    --stage-w: 1535px;
+    --stage-h: 1024px;
+    --stage-scale: 1;
+    --bg-url: none;
+    --bg-pos-y: 50%;
+    --hud-z: 200;
+    --font-ui: "Segoe UI", -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+
+  html, body {
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    background: #0257be;
+    font-family: var(--font-ui);
+    color: #ffffff;
+    user-select: none;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* =========================================================================
+     SHARED BACKGROUND LAYER (Used directly in CSS Fallback; mirrors WebGL UVs)
+     ========================================================================= */
+  #bg-layer {
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    background-image: var(--bg-url);
+    background-size: cover;
+    background-position: 50% var(--bg-pos-y);
+    background-repeat: no-repeat;
+    pointer-events: none;
+  }
+
+  /* WebGL shared refraction canvas sits directly above #bg-layer */
+  #gl-canvas {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 1;
+    display: block;
+    pointer-events: none;
+  }
+
+  body.css-fallback #gl-canvas {
+    display: none;
+  }
+
+  /* =========================================================================
+     INTERACTIVE HTML LAYER ABOVE GLASS CANVAS
+     ========================================================================= */
+  #viewport {
+    position: fixed;
+    inset: 0;
+    z-index: 10;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+  }
+
+  /* Mode visibility */
+  body.mode-mockup #isolated-pill-view { display: none; }
+  body.mode-pill #mockup-wrapper { display: none; }
+
+  /* =========================================================================
+     BASE GLASS ELEMENT STYLING
+     In WebGL mode, refraction, blur, double rims, and highlights are drawn by
+     the shared Three.js shader aligned pixel-for-pixel to each [data-glass]
+     DOM rect. In CSS fallback mode (body.css-fallback), layered backdrop-filter
+     and inset specular rims take over cleanly.
+     ========================================================================= */
+  [data-glass] {
+    position: relative;
+    background: transparent;
+    border: none;
+    isolation: isolate;
+  }
+
+  /* ---------- CSS FALLBACK MODE STYLES ---------- */
+  body.css-fallback [data-glass="pill-hero"],
+  body.css-fallback [data-glass="pill-compact"] {
+    background:
+      linear-gradient(180deg,
+        rgba(225, 245, 255, 0.22) 0%,
+        rgba(70, 155, 240, 0.14) 24%,
+        rgba(40, 130, 225, 0.10) 64%,
+        rgba(185, 232, 255, 0.34) 100%);
+    backdrop-filter: blur(2.5px) saturate(1.22) brightness(1.06);
+    -webkit-backdrop-filter: blur(2.5px) saturate(1.22) brightness(1.06);
+    box-shadow:
+      0 0 0 1.4px rgba(235, 248, 255, 0.88),
+      0 4px 12px rgba(0, 42, 112, 0.26),
+      inset 0 2px 2px rgba(255, 255, 255, 0.85),
+      inset 0 -2px 3px rgba(235, 248, 255, 0.88),
+      inset 0 0 0 4.5px rgba(10, 95, 195, 0.18),
+      inset 0 0 0 6px rgba(210, 242, 255, 0.52),
+      inset 0 -14px 18px -8px rgba(190, 236, 255, 0.56);
+  }
+
+  body.css-fallback [data-glass="pill-hero"]::before,
+  body.css-fallback [data-glass="pill-compact"]::before {
+    content: "";
+    position: absolute;
+    inset: 2px;
+    border-radius: inherit;
+    pointer-events: none;
+    background:
+      radial-gradient(ellipse 32% 72% at 6% 18%, rgba(255, 255, 255, 0.58) 0%, rgba(255, 255, 255, 0) 70%),
+      radial-gradient(ellipse 24% 62% at 94% 20%, rgba(255, 255, 255, 0.44) 0%, rgba(255, 255, 255, 0) 70%),
+      radial-gradient(ellipse 46% 42% at 72% 94%, rgba(215, 244, 255, 0.48) 0%, rgba(215, 244, 255, 0) 75%);
+  }
+
+  body.css-fallback [data-glass="pill-compact"] {
+    box-shadow:
+      0 0 0 1.2px rgba(235, 248, 255, 0.86),
+      0 3px 8px rgba(0, 40, 108, 0.24),
+      inset 0 1.5px 1.5px rgba(255, 255, 255, 0.86),
+      inset 0 -1.5px 2px rgba(235, 248, 255, 0.84),
+      inset 0 0 0 3px rgba(10, 95, 195, 0.18),
+      inset 0 0 0 4.2px rgba(210, 242, 255, 0.48),
+      inset 0 -8px 10px -4px rgba(195, 238, 255, 0.46);
+  }
+
+  body.css-fallback [data-glass="nav-clear"],
+  body.css-fallback [data-glass="window-clear"] {
+    background:
+      linear-gradient(155deg,
+        rgba(235, 248, 255, 0.30) 0%,
+        rgba(175, 224, 255, 0.12) 22%,
+        rgba(130, 200, 255, 0.05) 58%,
+        rgba(205, 240, 255, 0.14) 100%);
+    backdrop-filter: blur(4px) saturate(1.16) brightness(1.04);
+    -webkit-backdrop-filter: blur(4px) saturate(1.16) brightness(1.04);
+    box-shadow:
+      0 0 0 1.5px rgba(242, 250, 255, 0.86),
+      0 8px 26px rgba(0, 40, 105, 0.22),
+      inset 0 2px 3px rgba(255, 255, 255, 0.88),
+      inset 0 -2px 3px rgba(225, 245, 255, 0.65),
+      inset 0 0 0 5px rgba(25, 110, 200, 0.10),
+      inset 0 0 0 7px rgba(235, 248, 255, 0.44);
+  }
+
+  body.css-fallback [data-glass="grass-clear"] {
+    background:
+      linear-gradient(180deg,
+        rgba(230, 248, 255, 0.28) 0%,
+        rgba(205, 242, 225, 0.15) 45%,
+        rgba(220, 248, 232, 0.24) 100%);
+    backdrop-filter: blur(5px) saturate(1.14) brightness(1.06);
+    -webkit-backdrop-filter: blur(5px) saturate(1.14) brightness(1.06);
+    box-shadow:
+      0 0 0 1.5px rgba(242, 252, 255, 0.85),
+      0 8px 20px rgba(8, 52, 16, 0.26),
+      inset 0 2px 3px rgba(255, 255, 255, 0.84),
+      inset 0 -2px 3px rgba(225, 252, 235, 0.65),
+      inset 0 0 0 4.5px rgba(25, 95, 45, 0.10),
+      inset 0 0 0 6.5px rgba(240, 252, 248, 0.42);
+  }
+
+  body.css-fallback [data-glass="content-milky"] {
+    background:
+      linear-gradient(180deg,
+        rgba(234, 243, 253, 0.86) 0%,
+        rgba(228, 241, 252, 0.80) 72%,
+        rgba(222, 239, 248, 0.72) 100%);
+    backdrop-filter: blur(18px) saturate(1.12) brightness(1.04);
+    -webkit-backdrop-filter: blur(18px) saturate(1.12) brightness(1.04);
+    box-shadow:
+      0 0 0 1.4px rgba(255, 255, 255, 0.92),
+      0 6px 18px rgba(15, 72, 140, 0.14),
+      inset 0 2px 3px rgba(255, 255, 255, 0.96),
+      inset 0 -2px 4px rgba(255, 255, 255, 0.72),
+      inset 0 0 0 5px rgba(170, 212, 248, 0.22),
+      inset 0 0 0 6.5px rgba(255, 255, 255, 0.66);
+  }
+
+  body.css-fallback [data-glass="feed-milky"] {
+    background:
+      linear-gradient(180deg,
+        rgba(232, 242, 253, 0.84) 0%,
+        rgba(228, 240, 252, 0.78) 58%,
+        rgba(222, 239, 248, 0.66) 82%,
+        rgba(218, 239, 232, 0.56) 100%);
+    backdrop-filter: blur(18px) saturate(1.12) brightness(1.04);
+    -webkit-backdrop-filter: blur(18px) saturate(1.12) brightness(1.04);
+    box-shadow:
+      0 0 0 1.4px rgba(255, 255, 255, 0.92),
+      0 6px 18px rgba(15, 72, 140, 0.14),
+      inset 0 2px 3px rgba(255, 255, 255, 0.96),
+      inset 0 -2px 4px rgba(255, 255, 255, 0.72),
+      inset 0 0 0 5px rgba(170, 212, 248, 0.22),
+      inset 0 0 0 6.5px rgba(255, 255, 255, 0.64);
+  }
+
+  body.css-fallback [data-glass="sidebar-milky"] {
+    background:
+      linear-gradient(180deg,
+        rgba(212, 234, 252, 0.68) 0%,
+        rgba(210, 234, 252, 0.60) 68%,
+        rgba(220, 240, 250, 0.56) 100%);
+    backdrop-filter: blur(14px) saturate(1.16) brightness(1.04);
+    -webkit-backdrop-filter: blur(14px) saturate(1.16) brightness(1.04);
+    box-shadow:
+      0 0 0 1.4px rgba(248, 253, 255, 0.90),
+      0 6px 18px rgba(10, 66, 138, 0.16),
+      inset 0 2px 3px rgba(255, 255, 255, 0.94),
+      inset 0 -2px 4px rgba(235, 248, 255, 0.74),
+      inset 0 0 0 5px rgba(130, 195, 245, 0.20),
+      inset 0 0 0 6.5px rgba(250, 254, 255, 0.60);
+  }
+
+  body.css-fallback [data-glass="feature-card"] {
+    background:
+      linear-gradient(218deg,
+        rgba(255, 255, 255, 0.66) 0%,
+        rgba(195, 232, 255, 0.42) 32%,
+        rgba(142, 206, 252, 0.34) 68%,
+        rgba(182, 226, 255, 0.46) 100%);
+    backdrop-filter: blur(8px) saturate(1.20);
+    -webkit-backdrop-filter: blur(8px) saturate(1.20);
+    box-shadow:
+      0 0 0 1.2px rgba(255, 255, 255, 0.88),
+      0 4px 14px rgba(32, 108, 186, 0.18),
+      inset 0 1.5px 2px rgba(255, 255, 255, 0.92),
+      inset 0 -2px 6px rgba(150, 212, 255, 0.55);
+  }
+
+  /* =========================================================================
+     ISOLATED SEARCH PILL VIEW (Exact proportions of e7-glass-pill-search-bar.png)
+     ========================================================================= */
+  #isolated-pill-view {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+  }
+
+  .hero-pill-shell {
+    width: min(958px, 91vw);
+    aspect-ratio: 958 / 115;
+    border-radius: 9999px;
+    display: flex;
+    align-items: center;
+    padding: 0 4.5% 0 6.8%;
+    gap: 2.6%;
+    cursor: text;
+    transition: box-shadow 0.18s ease, filter 0.18s ease;
+  }
+
+  .hero-pill-shell:focus-within {
+    filter: brightness(1.045);
+    box-shadow: 0 0 0 2px rgba(235, 248, 255, 0.45);
+  }
+
+  .hero-pill-shell .pill-mag {
+    flex: 0 0 auto;
+    width: clamp(24px, 5.1%, 52px);
+    height: clamp(24px, 44%, 52px);
+    color: #ffffff;
+    filter: drop-shadow(0 1px 2.5px rgba(0, 56, 130, 0.38));
+    pointer-events: none;
+  }
+
+  .hero-pill-shell .pill-input {
+    flex: 1 1 auto;
+    min-width: 0;
+    height: 76%;
+    background: transparent;
+    border: none;
+    outline: none;
+    color: #ffffff;
+    font-family: var(--font-ui);
+    font-size: clamp(18px, 2.9vw, 32px);
+    font-weight: 400;
+    letter-spacing: 0.01em;
+    text-shadow: 0 1px 3px rgba(0, 48, 120, 0.42);
+    caret-color: #ffffff;
+    user-select: text;
+  }
+
+  .hero-pill-shell .pill-input::placeholder {
+    color: rgba(235, 248, 255, 0);
+    transition: color 0.18s ease;
+  }
+
+  .hero-pill-shell .pill-input:focus::placeholder {
+    color: rgba(235, 248, 255, 0.62);
+  }
+
+  /* Hide native WebKit search cancel icon so our custom button controls it cleanly */
+  .pill-input::-webkit-search-cancel-button {
+    -webkit-appearance: none;
+    appearance: none;
+  }
+
+  .pill-clear-btn {
+    flex: 0 0 auto;
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    border: 1px solid rgba(255, 255, 255, 0.48);
+    background: rgba(255, 255, 255, 0.16);
+    color: #ffffff;
+    font-size: 16px;
+    line-height: 1;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+  }
+
+  .pill-clear-btn.visible {
+    display: inline-flex;
+  }
+
+  .pill-clear-btn:hover {
+    background: rgba(255, 255, 255, 0.28);
+  }
+
+  /* =========================================================================
+     FULL MOCKUP STAGE (Exact 1535 x 1024 geometry matching reference.png)
+     ========================================================================= */
+  #mockup-wrapper {
+    position: relative;
+    width: 1535px;
+    height: 1024px;
+    transform-origin: center center;
+    transform: scale(var(--stage-scale));
+    flex-shrink: 0;
+  }
+
+  /* Atmospheric light arcs & starburst flares over the 1535x1024 mockup */
+  .aero-atmosphere {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    z-index: 40;
+    overflow: hidden;
+  }
+
+  .macro-arc-left {
+    position: absolute;
+    left: -135px;
+    top: 235px;
+    width: 192px;
+    height: 550px;
+    border-radius: 50%;
+    border: 1.5px solid rgba(255, 255, 255, 0.36);
+    background: radial-gradient(circle at 80% 50%, rgba(255, 255, 255, 0.12) 0%, rgba(255, 255, 255, 0) 64%);
+    filter: blur(0.4px);
+  }
+
+  .macro-arc-topright {
+    position: absolute;
+    right: -85px;
+    top: -120px;
+    width: 310px;
+    height: 310px;
+    border-radius: 50%;
+    border: 1.5px solid rgba(230, 246, 255, 0.32);
+    background: radial-gradient(circle at 38% 62%, rgba(160, 220, 255, 0.18) 0%, rgba(160, 220, 255, 0) 70%);
+  }
+
+  .flare {
+    position: absolute;
+    pointer-events: none;
+    transform: translate(-50%, -50%);
+  }
+
+  /* Hero top-edge sunburst flare at exact (931, 25) */
+  .flare-hero {
+    left: 931px;
+    top: 25px;
+    width: 420px;
+    height: 320px;
+    background:
+      radial-gradient(circle at 50% 50%,
+        rgba(255, 255, 255, 0.98) 0%,
+        rgba(240, 250, 255, 0.72) 5%,
+        rgba(195, 232, 255, 0.28) 17%,
+        rgba(170, 220, 255, 0.0) 52%);
+  }
+
+  .flare-hero::before,
+  .flare-hero::after {
+    content: "";
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%, -50%);
+    pointer-events: none;
+  }
+
+  .flare-hero::before {
+    width: 360px;
+    height: 5px;
+    background: linear-gradient(90deg,
+      rgba(255,255,255,0) 0%,
+      rgba(220,242,255,0.45) 30%,
+      rgba(255,255,255,0.96) 50%,
+      rgba(220,242,255,0.45) 70%,
+      rgba(255,255,255,0) 100%);
+    filter: blur(0.6px);
+  }
+
+  .flare-hero::after {
+    width: 24px;
+    height: 360px;
+    transform: translate(-55%, -10%) rotate(18deg);
+    background: linear-gradient(180deg,
+      rgba(255,255,255,0.58) 0%,
+      rgba(235,248,255,0.20) 45%,
+      rgba(255,255,255,0) 100%);
+    filter: blur(8px);
+  }
+
+  /* Top-right corner flare at exact (1467, 27) */
+  .flare-topright {
+    left: 1467px;
+    top: 27px;
+    width: 145px;
+    height: 145px;
+    background:
+      radial-gradient(circle at 50% 50%,
+        rgba(255, 255, 255, 0.96) 0%,
+        rgba(230, 245, 255, 0.56) 11%,
+        rgba(180, 225, 255, 0.16) 28%,
+        rgba(180, 225, 255, 0) 60%);
+  }
+
+  .flare-topright::before,
+  .flare-topright::after {
+    content: "";
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%, -50%);
+    background: linear-gradient(90deg, transparent, rgba(255,255,255,0.92), transparent);
+  }
+
+  .flare-topright::before { width: 108px; height: 2.2px; }
+  .flare-topright::after { width: 72px; height: 2px; transform: translate(-50%, -50%) rotate(90deg); }
+
+  .flare-glint {
+    width: 58px;
+    height: 58px;
+    background: radial-gradient(circle, rgba(255,255,255,0.88) 0%, rgba(220,244,255,0.28) 22%, transparent 60%);
+  }
+
+  .flare-glint::before,
+  .flare-glint::after {
+    content: "";
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%, -50%);
+    background: linear-gradient(90deg, transparent, rgba(255,255,255,0.86), transparent);
+  }
+  .flare-glint::before { width: 46px; height: 1.5px; }
+  .flare-glint::after { width: 32px; height: 1.5px; transform: translate(-50%, -50%) rotate(90deg); }
+
+  .sparkle-dot {
+    position: absolute;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(255,255,255,0.95) 0%, rgba(230,252,240,0.45) 45%, transparent 75%);
+    pointer-events: none;
+  }
+
+  /* CSS fallback water droplets (hidden in WebGL mode where live refracting spheres render) */
+  .css-bubbles-layer {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    z-index: 38;
+    display: none;
+  }
+
+  body.css-fallback .css-bubbles-layer {
+    display: block;
+  }
+
+  .css-bubble {
+    position: absolute;
+    border-radius: 50%;
+    transform: translate(-50%, -50%);
+    background:
+      radial-gradient(circle at 30% 26%, rgba(255, 255, 255, 0.94) 0%, rgba(255, 255, 255, 0.35) 18%, transparent 36%),
+      radial-gradient(circle at 68% 76%, rgba(190, 240, 255, 0.55) 0%, rgba(120, 210, 255, 0.14) 38%, transparent 62%),
+      radial-gradient(circle at 50% 50%, rgba(120, 200, 255, 0.08) 40%, rgba(18, 86, 175, 0.34) 88%, rgba(240, 252, 255, 0.85) 100%);
+    box-shadow:
+      0 2px 6px rgba(0, 38, 95, 0.25),
+      inset 0 1.5px 2px rgba(255, 255, 255, 0.85),
+      inset 0 -2px 4px rgba(165, 232, 255, 0.65);
+    backdrop-filter: blur(1px) brightness(1.08);
+    -webkit-backdrop-filter: blur(1px) brightness(1.08);
+  }
+
+  /* =========================================================================
+     LEFT NAVIGATION PANEL (x=27, y=27, w=334, h=805, r=28)
+     ========================================================================= */
+  .left-nav-panel {
+    position: absolute;
+    left: 27px;
+    top: 27px;
+    width: 334px;
+    height: 805px;
+    border-radius: 28px;
+    z-index: 12;
+  }
+
+  .brand-bird {
+    position: absolute;
+    left: 41px;
+    top: 33px;
+    width: 40px;
+    height: 33px;
+    color: #ffffff;
+    filter: drop-shadow(0 2px 5px rgba(0, 56, 136, 0.32));
+    cursor: pointer;
+    transition: transform 0.15s ease;
+  }
+  .brand-bird:hover { transform: scale(1.06); }
+
+  /* Glossy Frutiger Aero cobalt-blue active pill */
+  .nav-active-pill {
+    position: absolute;
+    left: 27px;
+    top: 95px;
+    width: 283px;
+    height: 48px;
+    border-radius: 24px;
+    pointer-events: none;
+    z-index: 1;
+    transition: top 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+    background: linear-gradient(180deg,
+      rgba(96, 180, 255, 0.92) 0%,
+      rgba(16, 114, 246, 0.90) 46%,
+      rgba(4, 84, 218, 0.94) 52%,
+      rgba(22, 132, 255, 0.92) 100%);
+    box-shadow:
+      0 0 0 1.4px rgba(212, 240, 255, 0.84),
+      0 4px 12px rgba(0, 44, 130, 0.34),
+      inset 0 2px 2px rgba(255, 255, 255, 0.84),
+      inset 0 -3px 6px rgba(96, 206, 255, 0.65);
+    overflow: hidden;
+  }
+
+  .nav-active-pill::before {
+    content: "";
+    position: absolute;
+    left: 8px;
+    right: 8px;
+    top: 2px;
+    height: 21px;
+    border-radius: 18px 18px 14px 14px;
+    background: linear-gradient(180deg,
+      rgba(255, 255, 255, 0.78) 0%,
+      rgba(235, 248, 255, 0.30) 65%,
+      rgba(255, 255, 255, 0.06) 100%);
+  }
+
+  .nav-list {
+    position: absolute;
+    left: 27px;
+    top: 95px;
+    width: 283px;
+    z-index: 2;
+    list-style: none;
+  }
+
+  .nav-item {
+    position: absolute;
+    left: 0;
+    width: 283px;
+    height: 48px;
+    border-radius: 24px;
+    border: none;
+    background: transparent;
+    display: flex;
+    align-items: center;
+    padding-left: 21px;
+    cursor: pointer;
+    color: #ffffff;
+    outline: none;
+    transition: background 0.14s ease;
+  }
+
+  .nav-item:hover:not(.active) {
+    background: rgba(255, 255, 255, 0.11);
+  }
+
+  .nav-item:focus-visible {
+    box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.9);
+  }
+
+  .nav-item svg {
+    width: 25px;
+    height: 25px;
+    flex-shrink: 0;
+    filter: drop-shadow(0 1.5px 3px rgba(0, 48, 122, 0.36));
+  }
+
+  /* Glossy 3D blue notification gel orb (page cx=309, cy=257 -> left=268, top=216) */
+  .notif-orb {
+    position: absolute;
+    left: 268px;
+    top: 216px;
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    z-index: 3;
+    pointer-events: none;
+    background:
+      radial-gradient(circle at 36% 28%, rgba(168, 224, 255, 0.92) 0%, rgba(58, 152, 255, 0.86) 36%, rgba(8, 92, 218, 0.92) 76%, rgba(4, 58, 168, 0.96) 100%);
+    box-shadow:
+      0 0 0 1.2px rgba(170, 225, 255, 0.78),
+      0 3px 7px rgba(0, 42, 118, 0.34),
+      inset 0 2px 3px rgba(255, 255, 255, 0.72),
+      inset 0 -3px 5px rgba(84, 198, 255, 0.56);
+  }
+
+  /* Glossy Aqua/Blue Feather Compose Button (page x=54, y=741, w=276, h=57) */
+  .feather-btn {
+    position: absolute;
+    left: 27px;
+    top: 714px;
+    width: 276px;
+    height: 57px;
+    border-radius: 28.5px;
+    border: none;
+    cursor: pointer;
+    z-index: 3;
+    display: flex;
+    align-items: center;
+    padding-left: 84px;
+    background: linear-gradient(180deg,
+      rgba(120, 216, 255, 0.95) 0%,
+      rgba(22, 152, 252, 0.95) 36%,
+      rgba(0, 110, 228, 0.96) 58%,
+      rgba(8, 156, 245, 0.96) 86%,
+      rgba(74, 224, 255, 0.96) 100%);
+    box-shadow:
+      0 0 0 1.5px rgba(220, 246, 255, 0.86),
+      0 6px 16px rgba(0, 56, 128, 0.36),
+      inset 0 2px 3px rgba(255, 255, 255, 0.88),
+      inset 0 -4px 7px rgba(112, 236, 255, 0.74);
+    overflow: hidden;
+    transition: transform 0.14s ease, filter 0.14s ease;
+  }
+
+  .feather-btn::before {
+    content: "";
+    position: absolute;
+    left: 10px;
+    right: 10px;
+    top: 2px;
+    height: 24px;
+    border-radius: 22px 22px 14px 14px;
+    background: linear-gradient(180deg,
+      rgba(255, 255, 255, 0.78) 0%,
+      rgba(220, 246, 255, 0.24) 68%,
+      rgba(255, 255, 255, 0.0) 100%);
+    pointer-events: none;
+  }
+
+  .feather-btn:hover { filter: brightness(1.06); }
+  .feather-btn:active { transform: scale(0.985); }
+
+  .feather-btn svg {
+    width: 30px;
+    height: 30px;
+    color: #ffffff;
+    filter: drop-shadow(0 1.5px 3px rgba(0, 56, 130, 0.42));
+    position: relative;
+    z-index: 1;
+  }
+
+  /* =========================================================================
+     BOTTOM-LEFT PROFILE PILL (x=31, y=886, w=330, h=102, r=28)
+     ========================================================================= */
+  .bottom-profile-pill {
+    position: absolute;
+    left: 31px;
+    top: 886px;
+    width: 330px;
+    height: 102px;
+    border-radius: 28px;
+    z-index: 12;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 32px 0 25px;
+    cursor: pointer;
+  }
+
+  .profile-avatar-glass {
+    width: 62px;
+    height: 62px;
+    border-radius: 50%;
+    background: linear-gradient(180deg, rgba(220, 245, 232, 0.28) 0%, rgba(130, 198, 152, 0.22) 100%);
+    box-shadow:
+      0 0 0 1.3px rgba(236, 252, 244, 0.78),
+      inset 0 1.5px 3px rgba(255, 255, 255, 0.74),
+      inset 0 -2px 4px rgba(32, 96, 46, 0.16);
+  }
+
+  .white-dots {
+    display: flex;
+    gap: 5px;
+    align-items: center;
+  }
+
+  .white-dots span {
+    width: 5.5px;
+    height: 5.5px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.92);
+    box-shadow: 0 1px 3px rgba(0, 42, 18, 0.35);
+  }
+
+  /* =========================================================================
+     MAIN RIGHT WINDOW SHELL (x=383, y=25, w=1101, h=976, r=30)
+     ========================================================================= */
+  .main-window-shell {
+    position: absolute;
+    left: 383px;
+    top: 25px;
+    width: 1101px;
+    height: 976px;
+    border-radius: 30px;
+    z-index: 11;
+  }
+
+  /* Top Search Pill inside Main Window (page x=1046, y=42, w=349, h=41) */
+  .top-search-pill {
+    position: absolute;
+    left: 663px;
+    top: 17px;
+    width: 349px;
+    height: 41px;
+    border-radius: 20.5px;
+    z-index: 16;
+    display: flex;
+    align-items: center;
+    padding: 0 14px 0 24px;
+    gap: 10px;
+    cursor: text;
+    transition: box-shadow 0.16s ease, filter 0.16s ease;
+  }
+
+  .top-search-pill:focus-within {
+    filter: brightness(1.05);
+    box-shadow: 0 0 0 1.5px rgba(235, 248, 255, 0.52);
+  }
+
+  .top-search-pill .pill-mag {
+    width: 18px;
+    height: 18px;
+    flex-shrink: 0;
+    color: #ffffff;
+    filter: drop-shadow(0 1px 2px rgba(0, 46, 118, 0.42));
+    pointer-events: none;
+  }
+
+  .top-search-pill .pill-input {
+    flex: 1 1 auto;
+    min-width: 0;
+    height: 30px;
+    background: transparent;
+    border: none;
+    outline: none;
+    color: #ffffff;
+    font-family: var(--font-ui);
+    font-size: 15px;
+    text-shadow: 0 1px 2px rgba(0, 42, 112, 0.42);
+    caret-color: #ffffff;
+    user-select: text;
+  }
+
+  .top-search-pill .pill-input::placeholder {
+    color: rgba(235, 248, 255, 0);
+    transition: color 0.16s ease;
+  }
+
+  .top-search-pill .pill-input:focus::placeholder {
+    color: rgba(235, 248, 255, 0.65);
+  }
+
+  /* Settings Gear Circle Button (page x=1412, y=40, w=47, h=45) */
+  .gear-circle-btn {
+    position: absolute;
+    left: 1029px;
+    top: 15px;
+    width: 47px;
+    height: 45px;
+    border-radius: 50%;
+    z-index: 16;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    color: #ffffff;
+    outline: none;
+    transition: transform 0.18s ease, filter 0.15s ease;
+  }
+
+  .gear-circle-btn:hover { filter: brightness(1.1); }
+  .gear-circle-btn:hover svg { transform: rotate(28deg); }
+  .gear-circle-btn svg {
+    width: 21px;
+    height: 21px;
+    filter: drop-shadow(0 1px 2px rgba(0, 44, 114, 0.36));
+    transition: transform 0.25s ease;
+  }
+
+  /* =========================================================================
+     COMPOSER PANEL (page x=398, y=99, w=695, h=158 -> left=15, top=74)
+     ========================================================================= */
+  .composer-panel {
+    position: absolute;
+    left: 15px;
+    top: 74px;
+    width: 695px;
+    height: 158px;
+    border-radius: 22px;
+    z-index: 15;
+  }
+
+  .composer-textarea {
+    position: absolute;
+    left: 26px;
+    top: 16px;
+    width: 643px;
+    height: 70px;
+    background: transparent;
+    border: none;
+    outline: none;
+    resize: none;
+    color: #19447a;
+    font-family: var(--font-ui);
+    font-size: 18px;
+    line-height: 1.4;
+    caret-color: #1a68dc;
+    user-select: text;
+  }
+
+  .composer-textarea::placeholder {
+    color: rgba(45, 102, 175, 0);
+    transition: color 0.18s ease;
+  }
+
+  .composer-textarea:focus::placeholder {
+    color: rgba(45, 102, 175, 0.45);
+  }
+
+  .composer-tool-btn {
+    position: absolute;
+    top: 100px;
+    width: 34px;
+    height: 34px;
+    transform: translateX(-50%);
+    border-radius: 50%;
+    border: none;
+    background: transparent;
+    color: #1c66d8;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: background 0.14s ease, transform 0.12s ease;
+  }
+
+  .composer-tool-btn:hover {
+    background: rgba(28, 102, 216, 0.11);
+    transform: translateX(-50%) scale(1.06);
+  }
+
+  .composer-tool-btn svg {
+    width: 22px;
+    height: 22px;
+  }
+
+  .audience-pill {
+    position: absolute;
+    left: 437px;
+    top: 95px;
+    width: 135px;
+    height: 41px;
+    border-radius: 20.5px;
+    border: 1.2px solid rgba(255, 255, 255, 0.94);
+    background: linear-gradient(180deg,
+      rgba(255, 255, 255, 0.88) 0%,
+      rgba(232, 243, 254, 0.78) 54%,
+      rgba(218, 236, 252, 0.84) 100%);
+    box-shadow:
+      0 3px 10px rgba(68, 126, 198, 0.20),
+      inset 0 1.5px 2px rgba(255, 255, 255, 0.96),
+      inset 0 -2px 4px rgba(170, 210, 248, 0.36);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 14px 0 16px;
+    color: #1f6ae0;
+    cursor: pointer;
+    transition: filter 0.14s ease;
+  }
+
+  .audience-pill:hover { filter: brightness(1.03); }
+
+  .composer-post-pill {
+    position: absolute;
+    left: 586px;
+    top: 95px;
+    width: 88px;
+    height: 41px;
+    border-radius: 20.5px;
+    border: 1.2px solid rgba(228, 243, 255, 0.92);
+    background: linear-gradient(180deg,
+      rgba(176, 212, 255, 0.92) 0%,
+      rgba(136, 184, 252, 0.92) 48%,
+      rgba(122, 174, 252, 0.95) 54%,
+      rgba(154, 198, 255, 0.94) 100%);
+    box-shadow:
+      0 3px 10px rgba(72, 134, 224, 0.26),
+      inset 0 2px 3px rgba(255, 255, 255, 0.82),
+      inset 0 -2px 4px rgba(102, 160, 248, 0.45);
+    cursor: pointer;
+    overflow: hidden;
+    transition: transform 0.12s ease, filter 0.14s ease;
+  }
+
+  .composer-post-pill::before {
+    content: "";
+    position: absolute;
+    left: 6px;
+    right: 6px;
+    top: 2px;
+    height: 17px;
+    border-radius: 14px;
+    background: linear-gradient(180deg, rgba(255,255,255,0.68), rgba(255,255,255,0.06));
+    pointer-events: none;
+  }
+
+  .composer-post-pill:hover { filter: brightness(1.05); }
+  .composer-post-pill:active { transform: scale(0.97); }
+
+  /* =========================================================================
+     FEED PANEL (page x=398, y=271, w=695, h=725 -> left=15, top=246)
+     ========================================================================= */
+  .feed-panel {
+    position: absolute;
+    left: 15px;
+    top: 246px;
+    width: 695px;
+    height: 725px;
+    border-radius: 22px;
+    z-index: 15;
+    overflow: hidden;
+  }
+
+  .feed-post {
+    position: absolute;
+    left: 0;
+    width: 695px;
+  }
+
+  .feed-divider {
+    position: absolute;
+    left: 1px;
+    right: 1px;
+    height: 1px;
+    background: linear-gradient(90deg,
+      rgba(170, 205, 236, 0.18) 0%,
+      rgba(158, 194, 228, 0.56) 8%,
+      rgba(158, 194, 228, 0.56) 92%,
+      rgba(170, 205, 236, 0.18) 100%);
+  }
+
+  .feed-avatar {
+    position: absolute;
+    left: 22px;
+    width: 62px;
+    height: 62px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 30%,
+      rgba(222, 240, 255, 0.88) 0%,
+      rgba(198, 226, 250, 0.72) 70%,
+      rgba(182, 216, 246, 0.65) 100%);
+    box-shadow:
+      0 0 0 1.2px rgba(140, 184, 224, 0.62),
+      inset 0 2px 3px rgba(255, 255, 255, 0.85);
+  }
+
+  .post-text-live {
+    position: absolute;
+    left: 100px;
+    top: 24px;
+    width: 520px;
+    color: #1c4a80;
+    font-size: 16px;
+    line-height: 1.45;
+    pointer-events: none;
+  }
+
+  .slate-dots-btn {
+    position: absolute;
+    right: 26px;
+    width: 30px;
+    height: 22px;
+    border: none;
+    background: transparent;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 3.5px;
+    cursor: pointer;
+    border-radius: 11px;
+  }
+
+  .slate-dots-btn:hover { background: rgba(78, 118, 168, 0.10); }
+
+  .slate-dots-btn span {
+    width: 4px;
+    height: 4px;
+    border-radius: 50%;
+    background: #5579a6;
+  }
+
+  .feed-action-btn {
+    position: absolute;
+    width: 32px;
+    height: 32px;
+    transform: translate(-50%, -50%);
+    border-radius: 50%;
+    border: none;
+    background: transparent;
+    color: #5376a3;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: color 0.14s ease, background 0.14s ease, transform 0.12s ease;
+  }
+
+  .feed-action-btn:hover {
+    background: rgba(72, 128, 200, 0.12);
+    color: #1b68dc;
+  }
+
+  .feed-action-btn.liked { color: #e03c75; }
+  .feed-action-btn.liked svg { fill: rgba(224, 60, 117, 0.24); }
+  .feed-action-btn.reposted { color: #169c5b; }
+  .feed-action-btn svg { width: 19px; height: 19px; }
+
+  /* =========================================================================
+     RIGHT SIDEBAR UPPER PANEL (page x=1109, y=102, w=356, h=730 -> left=726, top=77)
+     ========================================================================= */
+  .right-sidebar-panel {
+    position: absolute;
+    left: 726px;
+    top: 77px;
+    width: 356px;
+    height: 730px;
+    border-radius: 24px;
+    z-index: 15;
+  }
+
+  .right-feature-card {
+    position: absolute;
+    left: 22px;
+    top: 76px;
+    width: 312px;
+    height: 130px;
+    border-radius: 22px;
+    z-index: 16;
+  }
+
+  .feature-thumb-box {
+    position: absolute;
+    left: 11px;
+    top: 12px;
+    width: 104px;
+    height: 106px;
+    border-radius: 16px;
+    background: linear-gradient(150deg,
+      rgba(222, 240, 255, 0.62) 0%,
+      rgba(174, 214, 248, 0.44) 100%);
+    box-shadow:
+      0 0 0 1.2px rgba(255, 255, 255, 0.78),
+      inset 0 1.5px 3px rgba(255, 255, 255, 0.74),
+      inset 0 -2px 4px rgba(108, 168, 224, 0.22);
+  }
+
+  .right-divider {
+    position: absolute;
+    left: 24px;
+    right: 24px;
+    height: 1px;
+    background: linear-gradient(90deg,
+      rgba(165, 204, 238, 0.14) 0%,
+      rgba(155, 196, 232, 0.50) 15%,
+      rgba(155, 196, 232, 0.50) 85%,
+      rgba(165, 204, 238, 0.14) 100%);
+  }
+
+  .chevron-circle-btn {
+    position: absolute;
+    left: 292px;
+    top: 671px;
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    border: 1.2px solid rgba(255, 255, 255, 0.90);
+    background: linear-gradient(180deg,
+      rgba(244, 250, 255, 0.86) 0%,
+      rgba(206, 230, 250, 0.76) 100%);
+    box-shadow:
+      0 3px 10px rgba(45, 102, 162, 0.22),
+      inset 0 1.5px 2px rgba(255, 255, 255, 0.95),
+      inset 0 -2px 4px rgba(145, 192, 235, 0.42);
+    color: #4f739e;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: transform 0.15s ease, filter 0.15s ease;
+  }
+
+  .chevron-circle-btn:hover { filter: brightness(1.06); transform: translateY(1px); }
+
+  /* =========================================================================
+     RIGHT SIDEBAR BOTTOM CARD (page x=1109, y=847, w=356, h=130 -> left=726, top=822)
+     ========================================================================= */
+  .right-bottom-card {
+    position: absolute;
+    left: 726px;
+    top: 822px;
+    width: 356px;
+    height: 130px;
+    border-radius: 24px;
+    z-index: 15;
+  }
+
+  /* =========================================================================
+     COMPACT FLOATING DEMO CONTROLS HUD (Collapsible for 1:1 inspection)
+     ========================================================================= */
+  #demo-hud {
+    position: fixed;
+    left: 50%;
+    bottom: 14px;
+    transform: translateX(-50%);
+    z-index: var(--hud-z);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 7px 11px;
+    border-radius: 999px;
+    background: rgba(8, 28, 62, 0.72);
+    border: 1px solid rgba(210, 238, 255, 0.38);
+    box-shadow:
+      0 8px 28px rgba(0, 16, 48, 0.42),
+      inset 0 1px 0 rgba(255, 255, 255, 0.34);
+    backdrop-filter: blur(14px) saturate(1.3);
+    -webkit-backdrop-filter: blur(14px) saturate(1.3);
+    font-size: 12.5px;
+    color: #eef7ff;
+    white-space: nowrap;
+    max-width: 96vw;
+    overflow-x: auto;
+    transition: opacity 0.2s ease, transform 0.2s ease;
+  }
+
+  #demo-hud.collapsed {
+    opacity: 0;
+    pointer-events: none;
+    transform: translateX(-50%) translateY(18px);
+  }
+
+  #hud-reopen-btn {
+    position: fixed;
+    right: 14px;
+    bottom: 14px;
+    z-index: var(--hud-z);
+    padding: 6px 12px;
+    border-radius: 999px;
+    border: 1px solid rgba(210, 238, 255, 0.44);
+    background: rgba(8, 28, 62, 0.68);
+    color: #eef7ff;
+    font-family: var(--font-ui);
+    font-size: 12px;
+    cursor: pointer;
+    backdrop-filter: blur(10px);
+    display: none;
+  }
+
+  #hud-reopen-btn.visible {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .hud-group {
+    display: inline-flex;
+    align-items: center;
+    background: rgba(255, 255, 255, 0.08);
+    border-radius: 999px;
+    padding: 2px;
+    gap: 2px;
+  }
+
+  .hud-btn {
+    appearance: none;
+    border: none;
+    background: transparent;
+    color: rgba(232, 245, 255, 0.86);
+    font-family: var(--font-ui);
+    font-size: 12px;
+    font-weight: 500;
+    padding: 5px 11px;
+    border-radius: 999px;
+    cursor: pointer;
+    transition: background 0.14s ease, color 0.14s ease;
+  }
+
+  .hud-btn:hover {
+    background: rgba(255, 255, 255, 0.14);
+    color: #ffffff;
+  }
+
+  .hud-btn.active {
+    background: linear-gradient(180deg, #5cb8ff 0%, #1678f0 100%);
+    color: #ffffff;
+    box-shadow: 0 1px 5px rgba(0, 48, 128, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.55);
+  }
+
+  .hud-btn.warn-active {
+    background: linear-gradient(180deg, #f3a94c 0%, #d47a18 100%);
+    color: #ffffff;
+    box-shadow: 0 1px 5px rgba(96, 48, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.5);
+  }
+
+  .hud-sep {
+    width: 1px;
+    height: 18px;
+    background: rgba(215, 240, 255, 0.24);
+    flex-shrink: 0;
+  }
+
+  .hud-status {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 11.5px;
+    color: rgba(218, 240, 255, 0.9);
+    padding: 0 4px;
+  }
+
+  .hud-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: #3be898;
+    box-shadow: 0 0 8px rgba(59, 232, 152, 0.85);
+  }
+
+  .hud-dot.fallback {
+    background: #ffb347;
+    box-shadow: 0 0 8px rgba(255, 179, 71, 0.85);
+  }
+
+  #toast {
+    position: fixed;
+    top: 18px;
+    left: 50%;
+    transform: translateX(-50%) translateY(-16px);
+    z-index: 250;
+    padding: 8px 18px;
+    border-radius: 999px;
+    background: rgba(10, 38, 84, 0.78);
+    border: 1px solid rgba(215, 242, 255, 0.52);
+    color: #ffffff;
+    font-size: 13px;
+    box-shadow: 0 8px 24px rgba(0, 28, 78, 0.36);
+    backdrop-filter: blur(12px);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s ease, transform 0.2s ease;
+  }
+
+  #toast.show {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+  }
+
+  #drop-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 300;
+    background: rgba(4, 52, 128, 0.58);
+    backdrop-filter: blur(8px);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    pointer-events: none;
+  }
+
+  #drop-overlay.visible { display: flex; }
+
+  .drop-card {
+    padding: 26px 40px;
+    border-radius: 26px;
+    border: 2px dashed rgba(235, 248, 255, 0.85);
+    background: rgba(16, 76, 168, 0.55);
+    font-size: 18px;
+    font-weight: 500;
+    box-shadow: 0 16px 42px rgba(0, 20, 62, 0.45);
+  }
+</style>
+</head>
+<body class="mode-mockup">
+
+  <!-- Shared background for CSS Fallback (same exact image/checkerboard as WebGL) -->
+  <div id="bg-layer" aria-hidden="true"></div>
+
+  <!-- Shared Three.js 0.180.0 WebGL live refraction canvas -->
+  <canvas id="gl-canvas" aria-hidden="true"></canvas>
+
+  <!-- Interactive HTML controls positioned directly above the glass canvas -->
+  <main id="viewport">
+
+    <!-- ===================================================================
+         VIEW 1: ISOLATED SEARCH PILL (e7-glass-pill-search-bar.png target)
+         =================================================================== -->
+    <section id="isolated-pill-view" aria-label="Isolated Aero Glass Search Pill">
+      <form class="hero-pill-shell" id="hero-search-form" data-glass="pill-hero" data-radius="9999" role="search">
+        <svg class="pill-mag" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="21" cy="21" r="13.5" />
+          <line x1="31" y1="31" x2="41.5" y2="41.5" />
+        </svg>
+        <input
+          type="search"
+          id="hero-search-input"
+          class="pill-input"
+          aria-label="Search"
+          placeholder="Search Aero..."
+          autocomplete="off"
+          spellcheck="false"
+        />
+        <button type="button" class="pill-clear-btn" id="hero-clear-btn" aria-label="Clear search">&times;</button>
+      </form>
+    </section>
+
+    <!-- ===================================================================
+         VIEW 2: FULL 1535 x 1024 MOCKUP (reference.png target)
+         =================================================================== -->
+    <section id="mockup-wrapper" aria-label="Aero Glass Full Mockup">
+
+      <!-- Left Navigation Sidebar (Clear Aero Glass) -->
+      <nav class="left-nav-panel" data-glass="nav-clear" data-radius="28" aria-label="Primary Navigation">
+        <!-- Twitter Bird Logo -->
+        <svg class="brand-bird" id="brand-bird" viewBox="0 0 40 34" fill="currentColor" aria-label="Home">
+          <path d="M39.2 4.1c-1.45.65-3.01 1.08-4.64 1.28 1.67-1 2.95-2.59 3.56-4.48-1.56.93-3.29 1.6-5.14 1.96C31.5 1.29 29.4.3 27.07.3c-4.46 0-8.08 3.62-8.08 8.08 0 .63.07 1.25.21 1.84C12.48 9.88 6.53 6.67 2.55 1.78c-.7 1.2-1.1 2.59-1.1 4.07 0 2.8 1.43 5.28 3.6 6.73-1.33-.04-2.57-.41-3.66-1.01v.1c0 3.92 2.79 7.18 6.48 7.93-.68.18-1.39.28-2.13.28-.52 0-1.03-.05-1.52-.14 1.03 3.21 4.01 5.55 7.55 5.61-2.77 2.17-6.25 3.46-10.04 3.46-.65 0-1.3-.04-1.93-.11 3.58 2.29 7.83 3.63 12.39 3.63 14.87 0 23-12.32 23-23 0-.35-.01-.7-.02-1.05 1.58-1.14 2.95-2.56 4.03-4.18z"/>
+        </svg>
+
+        <!-- Glossy Blue Active Pill Indicator -->
+        <div class="nav-active-pill" id="nav-active-pill" aria-hidden="true"></div>
+
+        <!-- 11 Navigation Icons (exact measured vertical centers) -->
+        <div class="nav-list" role="tablist">
+          <button class="nav-item active" data-nav="Home" style="top: 0px;" aria-label="Home">
+            <svg viewBox="0 0 24 24" fill="currentColor">
+              <path d="M12 2.9L2.6 10.6c-.45.37-.2 1.1.39 1.1H5.5v8.2c0 .66.54 1.2 1.2 1.2h3.6v-5.7c0-.44.36-.8.8-.8h1.8c.44 0 .8.36.8.8v5.7h3.6c.66 0 1.2-.54 1.2-1.2v-8.2h2.51c.59 0 .84-.73.39-1.1L12 2.9z"/>
+            </svg>
+          </button>
+          <button class="nav-item" data-nav="Explore" style="top: 56px;" aria-label="Explore">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round">
+              <circle cx="10.5" cy="10.5" r="6.8"/>
+              <line x1="15.6" y1="15.6" x2="21" y2="21"/>
+            </svg>
+          </button>
+          <button class="nav-item" data-nav="Notifications" style="top: 110px;" aria-label="Notifications">
+            <svg viewBox="0 0 24 24" fill="currentColor">
+              <path d="M12 2.5c-3.8 0-6.8 3.05-6.8 6.85v4.3L3.4 16.2c-.35.5-.01 1.2.6 1.2h16c.61 0 .95-.7.6-1.2l-1.8-2.55v-4.3c0-3.8-3-6.85-6.8-6.85zm-2.5 16.6a2.6 2.6 0 0 0 5 0h-5z"/>
+            </svg>
+          </button>
+          <button class="nav-item" data-nav="Messages" style="top: 167px;" aria-label="Messages">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linejoin="round">
+              <rect x="2.8" y="4.8" width="18.4" height="14.4" rx="2.6"/>
+              <path d="M3.5 6.4L12 12.6l8.5-6.2" stroke-linecap="round"/>
+            </svg>
+          </button>
+          <button class="nav-item" data-nav="Grok" style="top: 224px;" aria-label="Grok">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.15" stroke-linecap="round">
+              <circle cx="12" cy="12" r="8.6"/>
+              <path d="M6.4 17.8L17.8 6.2"/>
+              <path d="M9.6 14.2c-.4-2.1 1.1-4.3 3.4-4.7 1.2-.2 2.3.1 3.1.8"/>
+            </svg>
+          </button>
+          <button class="nav-item" data-nav="Bookmarks" style="top: 281px;" aria-label="Bookmarks">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.15" stroke-linejoin="round">
+              <path d="M5.5 3.6h13a1.2 1.2 0 0 1 1.2 1.2v16.1l-7.7-4.5-7.7 4.5V4.8a1.2 1.2 0 0 1 1.2-1.2z"/>
+            </svg>
+          </button>
+          <button class="nav-item" data-nav="Lists" style="top: 336px;" aria-label="Lists">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.0" stroke-linecap="round">
+              <rect x="3.8" y="3.5" width="16.4" height="17" rx="2.6"/>
+              <line x1="7.8" y1="8.6" x2="16.2" y2="8.6"/>
+              <line x1="7.8" y1="12.2" x2="16.2" y2="12.2"/>
+              <line x1="7.8" y1="15.8" x2="13.2" y2="15.8"/>
+            </svg>
+          </button>
+          <button class="nav-item" data-nav="Communities" style="top: 392px;" aria-label="Communities">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="9" cy="8.5" r="3.1"/>
+              <path d="M3.2 19.2c.4-3.3 2.8-5.2 5.8-5.2s5.4 1.9 5.8 5.2"/>
+              <circle cx="16.5" cy="9.4" r="2.5"/>
+              <path d="M16.5 14.3c2.4 0 4.3 1.6 4.6 4.5"/>
+            </svg>
+          </button>
+          <button class="nav-item" data-nav="Premium" style="top: 447px;" aria-label="Premium">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linejoin="round">
+              <path d="M4.2 3.8h4.2l11.4 16.4h-4.2L4.2 3.8z"/>
+              <path d="M19.3 3.8l-6.4 7.4M10.9 13.4l-6.6 6.8" stroke-linecap="round"/>
+            </svg>
+          </button>
+          <button class="nav-item" data-nav="Profile" style="top: 501px;" aria-label="Profile">
+            <svg viewBox="0 0 24 24" fill="currentColor">
+              <circle cx="12" cy="7.8" r="4.1"/>
+              <path d="M4.5 20.2c.4-4.1 3.5-6.6 7.5-6.6s7.1 2.5 7.5 6.6c.05.55-.38 1-.93 1H5.43c-.55 0-.98-.45-.93-1z"/>
+            </svg>
+          </button>
+          <button class="nav-item" data-nav="More" style="top: 556px;" aria-label="More">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.0">
+              <circle cx="12" cy="12" r="9"/>
+              <circle cx="8.2" cy="12" r="1.2" fill="currentColor" stroke="none"/>
+              <circle cx="12" cy="12" r="1.2" fill="currentColor" stroke="none"/>
+              <circle cx="15.8" cy="12" r="1.2" fill="currentColor" stroke="none"/>
+            </svg>
+          </button>
+        </div>
+
+        <!-- Glossy Blue Notification Orb -->
+        <div class="notif-orb" aria-hidden="true"></div>
+
+        <!-- Glossy Aqua Feather Compose Button -->
+        <button class="feather-btn" id="feather-compose-btn" aria-label="Compose Post">
+          <svg viewBox="0 0 32 32" fill="currentColor">
+            <path d="M27.6 4.4c-4.7.2-10.3 2.7-14.6 7.1-2.5 2.5-4.3 5.5-5.3 8.4l-2.9 6.6c-.28.64.26 1.28.92 1.06l1.7-.6c.25-.09.45-.28.56-.52l2.0-4.4c2.6-.3 5.4-1.3 7.9-3.1l-3.4-.5 4.8-1.4c2.2-1.8 4.1-3.9 5.5-6.3l-2.6-.4 3.5-1.5c1.1-1.9 1.7-3.4 1.9-4.5z"/>
+          </svg>
+        </button>
+      </nav>
+
+      <!-- Bottom-Left Clear Glass Profile Pill -->
+      <div class="bottom-profile-pill" data-glass="grass-clear" data-radius="28" role="button" tabindex="0" aria-label="Account Switcher">
+        <div class="profile-avatar-glass" aria-hidden="true"></div>
+        <div class="white-dots" aria-hidden="true"><span></span><span></span><span></span></div>
+      </div>
+
+      <!-- Main Right Clear Outer Aero Window Shell -->
+      <div class="main-window-shell" data-glass="window-clear" data-radius="30">
+
+        <!-- Top-Right Glass Search Pill (exact same glass system as Isolated Pill) -->
+        <form class="top-search-pill" id="mockup-search-form" data-glass="pill-compact" data-radius="20.5" role="search">
+          <svg class="pill-mag" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round">
+            <circle cx="10.5" cy="10.5" r="6.8"/>
+            <line x1="15.5" y1="15.5" x2="20.5" y2="20.5"/>
+          </svg>
+          <input
+            type="search"
+            id="mockup-search-input"
+            class="pill-input"
+            aria-label="Search"
+            placeholder="Search..."
+            autocomplete="off"
+            spellcheck="false"
+          />
+        </form>
+
+        <!-- Top-Right Settings Gear Circle -->
+        <button class="gear-circle-btn" id="gear-btn" data-glass="pill-compact" data-radius="23" aria-label="Settings">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.95" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="3.4"/>
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+          </svg>
+        </button>
+
+        <!-- Composer Milky Frosted Glass Panel -->
+        <div class="composer-panel" data-glass="content-milky" data-radius="22">
+          <textarea class="composer-textarea" id="composer-input" aria-label="Compose a post" placeholder="What's happening?"></textarea>
+
+          <!-- 6 Blue Composer Icons at exact measured x centers -->
+          <button class="composer-tool-btn" style="left: 121px;" aria-label="Add image">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="3" y="3.5" width="18" height="17" rx="3"/>
+              <circle cx="8.5" cy="9" r="1.6" fill="currentColor" stroke="none"/>
+              <path d="M3.5 16.5l4.6-4.5 3.6 3.5 3-2.8 5.8 5.3"/>
+            </svg>
+          </button>
+          <button class="composer-tool-btn" style="left: 172px;" aria-label="Add GIF">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <rect x="3" y="3.5" width="18" height="17" rx="3.2"/>
+            </svg>
+          </button>
+          <button class="composer-tool-btn" style="left: 222px;" aria-label="Add poll">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+              <circle cx="5.2" cy="6.4" r="2.1"/>
+              <line x1="10.2" y1="6.4" x2="20.5" y2="6.4"/>
+              <circle cx="5.2" cy="12" r="2.2" fill="currentColor" stroke="none"/>
+              <line x1="10.2" y1="12" x2="20.5" y2="12"/>
+              <circle cx="5.2" cy="17.6" r="2.1"/>
+              <line x1="10.2" y1="17.6" x2="20.5" y2="17.6"/>
+            </svg>
+          </button>
+          <button class="composer-tool-btn" style="left: 272px;" aria-label="Add emoji">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+              <circle cx="12" cy="12" r="9"/>
+              <circle cx="9" cy="10" r="1.2" fill="currentColor" stroke="none"/>
+              <circle cx="15" cy="10" r="1.2" fill="currentColor" stroke="none"/>
+              <path d="M8.5 14.6c1 1.7 2.2 2.4 3.5 2.4s2.5-.7 3.5-2.4"/>
+            </svg>
+          </button>
+          <button class="composer-tool-btn" style="left: 321px;" aria-label="Schedule post">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.95" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M11 20H5.5A2.5 2.5 0 0 1 3 17.5V7A2.5 2.5 0 0 1 5.5 4.5h12A2.5 2.5 0 0 1 20 7v3.5"/>
+              <line x1="7.5" y1="2.5" x2="7.5" y2="6"/>
+              <line x1="15.5" y1="2.5" x2="15.5" y2="6"/>
+              <line x1="3" y1="9" x2="19.5" y2="9"/>
+              <circle cx="16.8" cy="16.8" r="4.6"/>
+              <path d="M16.8 14.5v2.4l1.6 1.1"/>
+            </svg>
+          </button>
+          <button class="composer-tool-btn" style="left: 370px;" aria-label="Add location">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 21s-6.8-5.7-6.8-11.2a6.8 6.8 0 1 1 13.6 0C18.8 15.3 12 21 12 21z"/>
+              <circle cx="12" cy="9.8" r="2.3"/>
+            </svg>
+          </button>
+
+          <button class="audience-pill" id="audience-btn" type="button" aria-label="Reply audience">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9">
+              <circle cx="12" cy="12" r="9"/>
+              <ellipse cx="12" cy="12" rx="4.2" ry="9"/>
+              <line x1="3.4" y1="9" x2="20.6" y2="9"/>
+              <line x1="3.4" y1="15" x2="20.6" y2="15"/>
+            </svg>
+            <svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M4 6l4 4 4-4"/>
+            </svg>
+          </button>
+
+          <button class="composer-post-pill" id="composer-post-btn" type="button" aria-label="Post"></button>
+        </div>
+
+        <!-- Feed Milky Frosted Glass Panel -->
+        <div class="feed-panel" data-glass="feed-milky" data-radius="22">
+          <!-- Post 1 -->
+          <article class="feed-post" style="top: 0px; height: 137px;">
+            <div class="feed-avatar" style="top: 21px;"></div>
+            <div class="post-text-live" id="post-slot-0"></div>
+            <button class="slate-dots-btn" style="top: 24px;" aria-label="More options"><span></span><span></span><span></span></button>
+            <button class="feed-action-btn" data-action="reply" style="left: 108px; top: 109px;" aria-label="Reply"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg></button>
+            <button class="feed-action-btn" data-action="repost" style="left: 238px; top: 109px;" aria-label="Repost"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M17 2l4 4-4 4"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><path d="M7 22l-4-4 4-4"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg></button>
+            <button class="feed-action-btn" data-action="like" style="left: 367px; top: 109px;" aria-label="Like"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg></button>
+            <button class="feed-action-btn" data-action="stats" style="left: 500px; top: 109px;" aria-label="Analytics"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><line x1="6" y1="20" x2="6" y2="12"/><line x1="11" y1="20" x2="11" y2="5"/><line x1="16" y1="20" x2="16" y2="10"/><line x1="20" y1="20" x2="20" y2="14"/></svg></button>
+            <button class="feed-action-btn" data-action="share" style="left: 644px; top: 109px;" aria-label="Share"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12v7a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7"/><polyline points="16 6 12 2 8 6"/><line x1="12" y1="2" x2="12" y2="15"/></svg></button>
+          </article>
+
+          <div class="feed-divider" style="top: 137px;"></div>
+
+          <!-- Post 2 -->
+          <article class="feed-post" style="top: 137px; height: 169px;">
+            <div class="feed-avatar" style="top: 17px;"></div>
+            <button class="slate-dots-btn" style="top: 19px;" aria-label="More options"><span></span><span></span><span></span></button>
+            <button class="feed-action-btn" data-action="reply" style="left: 108px; top: 140px;" aria-label="Reply"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg></button>
+            <button class="feed-action-btn" data-action="repost" style="left: 238px; top: 140px;" aria-label="Repost"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M17 2l4 4-4 4"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><path d="M7 22l-4-4 4-4"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg></button>
+            <button class="feed-action-btn" data-action="like" style="left: 367px; top: 140px;" aria-label="Like"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg></button>
+            <button class="feed-action-btn" data-action="stats" style="left: 500px; top: 140px;" aria-label="Analytics"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><line x1="6" y1="20" x2="6" y2="12"/><line x1="11" y1="20" x2="11" y2="5"/><line x1="16" y1="20" x2="16" y2="10"/><line x1="20" y1="20" x2="20" y2="14"/></svg></button>
+            <button class="feed-action-btn" data-action="share" style="left: 644px; top: 140px;" aria-label="Share"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12v7a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7"/><polyline points="16 6 12 2 8 6"/><line x1="12" y1="2" x2="12" y2="15"/></svg></button>
+          </article>
+
+          <div class="feed-divider" style="top: 306px;"></div>
+
+          <!-- Post 3 -->
+          <article class="feed-post" style="top: 306px; height: 213px;">
+            <div class="feed-avatar" style="top: 18px;"></div>
+            <button class="slate-dots-btn" style="top: 20px;" aria-label="More options"><span></span><span></span><span></span></button>
+            <button class="feed-action-btn" data-action="reply" style="left: 108px; top: 185px;" aria-label="Reply"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg></button>
+            <button class="feed-action-btn" data-action="repost" style="left: 238px; top: 185px;" aria-label="Repost"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M17 2l4 4-4 4"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><path d="M7 22l-4-4 4-4"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg></button>
+            <button class="feed-action-btn" data-action="like" style="left: 367px; top: 185px;" aria-label="Like"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg></button>
+            <button class="feed-action-btn" data-action="stats" style="left: 500px; top: 185px;" aria-label="Analytics"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><line x1="6" y1="20" x2="6" y2="12"/><line x1="11" y1="20" x2="11" y2="5"/><line x1="16" y1="20" x2="16" y2="10"/><line x1="20" y1="20" x2="20" y2="14"/></svg></button>
+            <button class="feed-action-btn" data-action="share" style="left: 644px; top: 185px;" aria-label="Share"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12v7a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7"/><polyline points="16 6 12 2 8 6"/><line x1="12" y1="2" x2="12" y2="15"/></svg></button>
+          </article>
+
+          <div class="feed-divider" style="top: 519px;"></div>
+
+          <!-- Post 4 (lower meadow glow) -->
+          <article class="feed-post" style="top: 519px; height: 206px;">
+            <button class="slate-dots-btn" style="top: 19px;" aria-label="More options"><span></span><span></span><span></span></button>
+          </article>
+        </div>
+
+        <!-- Right Sidebar Semi-Milky Panel -->
+        <aside class="right-sidebar-panel" data-glass="sidebar-milky" data-radius="24" aria-label="Trends and Highlights">
+          <!-- Nested Raised Glossy Glass Feature Card -->
+          <div class="right-feature-card" data-glass="feature-card" data-radius="22">
+            <div class="feature-thumb-box" aria-hidden="true"></div>
+          </div>
+
+          <div class="right-divider" style="top: 221px;"></div>
+          <button class="slate-dots-btn" style="top: 236px; right: 27px;" aria-label="Trend options"><span></span><span></span><span></span></button>
+
+          <div class="right-divider" style="top: 321px;"></div>
+          <button class="slate-dots-btn" style="top: 338px; right: 27px;" aria-label="Trend options"><span></span><span></span><span></span></button>
+
+          <div class="right-divider" style="top: 429px;"></div>
+          <button class="slate-dots-btn" style="top: 445px; right: 27px;" aria-label="Trend options"><span></span><span></span><span></span></button>
+
+          <div class="right-divider" style="top: 534px;"></div>
+          <button class="slate-dots-btn" style="top: 549px; right: 27px;" aria-label="Trend options"><span></span><span></span><span></span></button>
+
+          <div class="right-divider" style="top: 663px;"></div>
+
+          <button class="chevron-circle-btn" aria-label="Show more">
+            <svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M4 6l4 4 4-4"/>
+            </svg>
+          </button>
+        </aside>
+
+        <!-- Right Sidebar Bottom Clear Glass Card (over green grass) -->
+        <div class="right-bottom-card" data-glass="grass-clear" data-radius="24"></div>
+
+      </div><!-- /.main-window-shell -->
+
+      <!-- CSS Fallback Droplets Layer (visible only in CSS fallback mode) -->
+      <div class="css-bubbles-layer" aria-hidden="true">
+        <div class="css-bubble" style="left: 279px; top: 649px; width: 32px; height: 32px;"></div>
+        <div class="css-bubble" style="left: 322px; top: 603px; width: 13px; height: 13px;"></div>
+        <div class="css-bubble" style="left: 140px; top: 850px; width: 26px; height: 26px;"></div>
+        <div class="css-bubble" style="left: 237px; top: 867px; width: 23px; height: 23px;"></div>
+        <div class="css-bubble" style="left: 1511px; top: 217px; width: 16px; height: 16px;"></div>
+        <div class="css-bubble" style="left: 1509px; top: 372px; width: 34px; height: 34px;"></div>
+        <div class="css-bubble" style="left: 1512px; top: 869px; width: 31px; height: 31px;"></div>
+        <div class="css-bubble" style="left: 1435px; top: 141px; width: 11px; height: 11px; opacity: 0.55;"></div>
+        <div class="css-bubble" style="left: 1449px; top: 168px; width: 14px; height: 14px; opacity: 0.45;"></div>
+      </div>
+
+      <!-- Atmospheric Specular Starbursts, Macro Light Arcs & Grass Sparkles -->
+      <div class="aero-atmosphere" aria-hidden="true">
+        <div class="macro-arc-left"></div>
+        <div class="macro-arc-topright"></div>
+
+        <div class="flare flare-hero"></div>
+        <div class="flare flare-topright"></div>
+        <div class="flare flare-glint" style="left: 448px; top: 25px; opacity: 0.72;"></div>
+        <div class="flare flare-glint" style="left: 865px; top: 271px; opacity: 0.78;"></div>
+        <div class="flare flare-glint" style="left: 1406px; top: 194px; width: 88px; height: 88px; opacity: 0.72;"></div>
+        <div class="flare flare-glint" style="left: 355px; top: 893px; width: 46px; height: 46px; opacity: 0.65;"></div>
+        <div class="flare flare-glint" style="left: 840px; top: 985px; width: 52px; height: 52px; opacity: 0.74;"></div>
+
+        <div class="sparkle-dot" style="left: 325px; top: 488px; width: 7px; height: 7px;"></div>
+        <div class="sparkle-dot" style="left: 120px; top: 760px; width: 5px; height: 5px;"></div>
+        <div class="sparkle-dot" style="left: 482px; top: 928px; width: 8px; height: 8px; opacity: 0.75;"></div>
+        <div class="sparkle-dot" style="left: 598px; top: 960px; width: 10px; height: 10px; opacity: 0.65;"></div>
+        <div class="sparkle-dot" style="left: 706px; top: 944px; width: 6px; height: 6px; opacity: 0.80;"></div>
+        <div class="sparkle-dot" style="left: 956px; top: 896px; width: 9px; height: 9px; opacity: 0.72;"></div>
+        <div class="sparkle-dot" style="left: 1020px; top: 952px; width: 7px; height: 7px; opacity: 0.78;"></div>
+        <div class="sparkle-dot" style="left: 1495px; top: 280px; width: 6px; height: 6px; opacity: 0.85;"></div>
+      </div>
+
+    </section><!-- /#mockup-wrapper -->
+
+  </main><!-- /#viewport -->
+
+  <div id="toast" role="status" aria-live="polite"></div>
+
+  <div id="drop-overlay" aria-hidden="true">
+    <div class="drop-card">Drop aero-bg.png (or any image) to load wallpaper</div>
+  </div>
+
+  <input type="file" id="bg-file-input" accept="image/*" hidden />
+
+  <!-- Floating Demo Controls Dock -->
+  <div id="demo-hud" role="toolbar" aria-label="Aero Glass Demo Controls">
+    <div class="hud-group" role="group" aria-label="View mode">
+      <button type="button" class="hud-btn" id="btn-mode-pill" title="Isolated Search Pill (Key: 1)">Isolated Pill</button>
+      <button type="button" class="hud-btn active" id="btn-mode-mockup" title="Full 1535x1024 Mockup (Key: 2)">Full Mockup</button>
+    </div>
+
+    <div class="hud-sep"></div>
+
+    <div class="hud-group" role="group" aria-label="Background source">
+      <button type="button" class="hud-btn active" id="btn-bg-wallpaper" title="Aero Wallpaper">Wallpaper</button>
+      <button type="button" class="hud-btn" id="btn-bg-checker" title="Generated Checkerboard (Key: C)">Checkerboard</button>
+    </div>
+
+    <button type="button" class="hud-btn" id="btn-load-bg" title="Load aero-bg.png from disk">Load aero-bg.png</button>
+
+    <div class="hud-sep"></div>
+
+    <button type="button" class="hud-btn" id="btn-css-fallback" title="Toggle CSS Fallback (Key: F)">Force CSS Fallback</button>
+
+    <div class="hud-sep"></div>
+
+    <div class="hud-status" id="hud-status">
+      <span class="hud-dot" id="hud-dot"></span>
+      <span id="hud-status-text">Initializing Three.js 0.180.0...</span>
+    </div>
+
+    <button type="button" class="hud-btn" id="btn-hide-hud" title="Hide toolbar (Key: H)">Hide</button>
+  </div>
+
+  <button type="button" id="hud-reopen-btn" title="Show toolbar (Key: H)">Controls</button>
+
+<script type="module">
+/* ============================================================================
+   FRUTIGER AERO GLASS DEMO
+   Shared Three.js 0.180.0 Live Refraction System + Automatic CSS Fallback
+   ============================================================================ */
+
+const state = {
+  viewMode: 'mockup',       // 'pill' | 'mockup'
+  bgSource: 'wallpaper',    // 'wallpaper' | 'checker'
+  forceCssFallback: false,
+  webglAvailable: false,
+  webglReason: '',
+  three: null,
+  wallpaperLabel: 'Procedural Aero Sky',
+  customWallpaperImg: null,
+  stageScale: 1,
+};
+
+const body = document.body;
+const glCanvas = document.getElementById('gl-canvas');
+const mockupWrapper = document.getElementById('mockup-wrapper');
+const hud = document.getElementById('demo-hud');
+const hudReopenBtn = document.getElementById('hud-reopen-btn');
+const hudDot = document.getElementById('hud-dot');
+const hudStatusText = document.getElementById('hud-status-text');
+const btnModePill = document.getElementById('btn-mode-pill');
+const btnModeMockup = document.getElementById('btn-mode-mockup');
+const btnBgWallpaper = document.getElementById('btn-bg-wallpaper');
+const btnBgChecker = document.getElementById('btn-bg-checker');
+const btnLoadBg = document.getElementById('btn-load-bg');
+const btnCssFallback = document.getElementById('btn-css-fallback');
+const btnHideHud = document.getElementById('btn-hide-hud');
+const bgFileInput = document.getElementById('bg-file-input');
+const toastEl = document.getElementById('toast');
+const dropOverlay = document.getElementById('drop-overlay');
+
+let toastTimer = null;
+function showToast(msg) {
+  toastEl.textContent = msg;
+  toastEl.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => toastEl.classList.remove('show'), 2600);
+}
+
+/* ============================================================================
+   1. SHARED PROCEDURAL BACKGROUNDS (Identical in WebGL AND CSS Fallback)
+   ============================================================================ */
+
+function createCheckerboardCanvas(w = 1535, h = 1024, cell = 44) {
+  const c = document.createElement('canvas');
+  c.width = w;
+  c.height = h;
+  const ctx = c.getContext('2d');
+
+  for (let y = 0; y < h; y += cell) {
+    for (let x = 0; x < w; x += cell) {
+      const ix = Math.floor(x / cell);
+      const iy = Math.floor(y / cell);
+      ctx.fillStyle = ((ix + iy) % 2 === 0) ? '#0e69cc' : '#edf6ff';
+      ctx.fillRect(x, y, cell, cell);
+    }
+  }
+
+  ctx.lineWidth = 1;
+  for (let x = 0; x <= w; x += cell) {
+    const bold = Math.round(x / cell) % 4 === 0;
+    ctx.strokeStyle = bold ? 'rgba(0, 42, 112, 0.34)' : 'rgba(0, 56, 138, 0.14)';
+    ctx.beginPath();
+    ctx.moveTo(x + 0.5, 0);
+    ctx.lineTo(x + 0.5, h);
+    ctx.stroke();
+  }
+  for (let y = 0; y <= h; y += cell) {
+    const bold = Math.round(y / cell) % 4 === 0;
+    ctx.strokeStyle = bold ? 'rgba(0, 42, 112, 0.34)' : 'rgba(0, 56, 138, 0.14)';
+    ctx.beginPath();
+    ctx.moveTo(0, y + 0.5);
+    ctx.lineTo(w, y + 0.5);
+    ctx.stroke();
+  }
+
+  return c;
+}
+
+function createProceduralAeroCanvas(w = 1535, h = 1024) {
+  const c = document.createElement('canvas');
+  c.width = w;
+  c.height = h;
+  const ctx = c.getContext('2d');
+
+  const sky = ctx.createLinearGradient(0, 0, 0, h * 0.86);
+  sky.addColorStop(0.00, '#0146ad');
+  sky.addColorStop(0.12, '#015fc7');
+  sky.addColorStop(0.24, '#057bd9');
+  sky.addColorStop(0.41, '#28a1e9');
+  sky.addColorStop(0.59, '#7bccf6');
+  sky.addColorStop(0.76, '#c9e9fc');
+  sky.addColorStop(0.92, '#e8f7fe');
+  sky.addColorStop(1.00, '#f4fbff');
+  ctx.fillStyle = sky;
+  ctx.fillRect(0, 0, w, h);
+
+  const sunGlow = ctx.createRadialGradient(w * 0.52, h * 0.80, 10, w * 0.52, h * 0.80, w * 0.56);
+  sunGlow.addColorStop(0, 'rgba(255, 255, 255, 0.72)');
+  sunGlow.addColorStop(0.45, 'rgba(215, 244, 255, 0.25)');
+  sunGlow.addColorStop(1, 'rgba(215, 244, 255, 0)');
+  ctx.fillStyle = sunGlow;
+  ctx.fillRect(0, 0, w, h);
+
+  function paintWisp(cx, cy, rx, ry, angle, alpha) {
+    ctx.save();
+    ctx.translate(cx, cy);
+    ctx.rotate(angle);
+    const g = ctx.createRadialGradient(0, 0, rx * 0.05, 0, 0, rx);
+    g.addColorStop(0, `rgba(255, 255, 255, ${alpha})`);
+    g.addColorStop(0.42, `rgba(235, 248, 255, ${alpha * 0.55})`);
+    g.addColorStop(1, 'rgba(235, 248, 255, 0)');
+    ctx.scale(1, ry / rx);
+    ctx.fillStyle = g;
+    ctx.beginPath();
+    ctx.arc(0, 0, rx, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+  }
+
+  paintWisp(w * 0.10, h * 0.39, 320, 72, 0.62, 0.34);
+  paintWisp(w * 0.36, h * 0.52, 340, 80, 0.42, 0.38);
+  paintWisp(w * 0.56, h * 0.44, 300, 95, -0.58, 0.34);
+  paintWisp(w * 0.88, h * 0.24, 310, 74, -0.68, 0.32);
+  paintWisp(w * 0.86, h * 0.44, 280, 62, -0.55, 0.28);
+
+  const puffs = [
+    [0.16, 0.50, 56, 0.72], [0.22, 0.56, 72, 0.78], [0.27, 0.61, 60, 0.70],
+    [0.76, 0.52, 64, 0.78], [0.85, 0.62, 74, 0.82], [0.93, 0.54, 68, 0.76],
+    [0.42, 0.58, 92, 0.48], [0.64, 0.64, 72, 0.44],
+  ];
+  for (const [px, py, rad, a] of puffs) {
+    paintWisp(w * px, h * py, rad * 1.45, rad * 0.95, 0, a);
+    paintWisp(w * px - rad * 0.35, h * py + rad * 0.12, rad, rad * 0.75, 0, a * 0.8);
+    paintWisp(w * px + rad * 0.38, h * py + rad * 0.14, rad * 0.9, rad * 0.7, 0, a * 0.75);
+  }
+
+  ctx.save();
+  ctx.beginPath();
+  ctx.moveTo(0, h * 0.645);
+  ctx.quadraticCurveTo(w * 0.53, h * 0.985, w, h * 0.672);
+  ctx.lineTo(w, h);
+  ctx.lineTo(0, h);
+  ctx.closePath();
+
+  const meadow = ctx.createLinearGradient(0, h * 0.64, 0, h);
+  meadow.addColorStop(0.00, '#c8e45d');
+  meadow.addColorStop(0.24, '#88cb26');
+  meadow.addColorStop(0.55, '#4ea90d');
+  meadow.addColorStop(0.84, '#2d8505');
+  meadow.addColorStop(1.00, '#1c6302');
+  ctx.fillStyle = meadow;
+  ctx.fill();
+
+  ctx.clip();
+  const ridge = ctx.createRadialGradient(w * 0.53, h * 0.81, 10, w * 0.53, h * 0.81, w * 0.46);
+  ridge.addColorStop(0, 'rgba(246, 255, 198, 0.86)');
+  ridge.addColorStop(0.42, 'rgba(198, 238, 95, 0.35)');
+  ridge.addColorStop(1, 'rgba(198, 238, 95, 0)');
+  ctx.fillStyle = ridge;
+  ctx.fillRect(0, h * 0.62, w, h * 0.38);
+
+  let seed = 4219;
+  const rand = () => { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; };
+  for (let i = 0; i < 650; i++) {
+    const gx = rand() * w;
+    const t = gx / w;
+    const horizonY = h * (0.645 * (1 - t) * (1 - t) + 0.985 * 2 * t * (1 - t) + 0.672 * t * t);
+    const depth = rand();
+    const baseY = horizonY + 18 + depth * (h - horizonY + 12);
+    const bladeH = (16 + depth * 92) * (0.7 + rand() * 0.6);
+    const lean = (rand() - 0.5) * 32 * (0.5 + depth);
+    const hue = 84 + rand() * 26;
+    const lum = 22 + (1 - depth) * 26 + rand() * 14;
+    ctx.strokeStyle = `hsla(${hue}, 82%, ${lum}%, ${0.42 + depth * 0.45})`;
+    ctx.lineWidth = 1.2 + depth * 3.4;
+    ctx.beginPath();
+    ctx.moveTo(gx, baseY);
+    ctx.quadraticCurveTo(gx + lean * 0.4, baseY - bladeH * 0.6, gx + lean, baseY - bladeH);
+    ctx.stroke();
+  }
+  ctx.restore();
+
+  return c;
+}
+
+const checkerCanvas = createCheckerboardCanvas(1535, 1024, 44);
+const checkerDataUrl = checkerCanvas.toDataURL('image/png');
+const proceduralAeroCanvas = createProceduralAeroCanvas(1535, 1024);
+const proceduralAeroDataUrl = proceduralAeroCanvas.toDataURL('image/jpeg', 0.92);
+
+let activeBgCanvasOrImg = proceduralAeroCanvas;
+let activeBgCssUrl = proceduralAeroDataUrl;
+
+function applyBackgroundToCss() {
+  const posY = (state.viewMode === 'pill' && state.bgSource === 'wallpaper') ? '14%' : '50%';
+  document.documentElement.style.setProperty('--bg-pos-y', posY);
+  document.documentElement.style.setProperty('--bg-url', `url("${activeBgCssUrl}")`);
+}
+
+function getBgPanY() {
+  return (state.viewMode === 'pill' && state.bgSource === 'wallpaper') ? 0.14 : 0.50;
+}
+
+/* ============================================================================
+   2. SHARED THREE.JS 0.180.0 LIVE REFRACTION ENGINE
+   ============================================================================ */
+
+const GLASS_PRESETS = {
+  'pill-hero': {
+    milk: 0.035,
+    milkColor: [0.88, 0.95, 1.0],
+    tintColor: [0.36, 0.74, 1.0],
+    tintAlpha: 0.13,
+    blur: 0.04,
+    refractPx: 27.0,
+    bevelW: 23.0,
+    rimScale: 1.0,
+    chromatic: 0.14,
+    doubleRim: 1.05,
+    asymHighlight: 1.05,
+    topGloss: 0.14,
+    cornerSheen: 0.0,
+    bottomMilkFade: 0.0,
+    shadowAlpha: 0.24,
+  },
+  'pill-compact': {
+    milk: 0.045,
+    milkColor: [0.88, 0.95, 1.0],
+    tintColor: [0.34, 0.72, 1.0],
+    tintAlpha: 0.15,
+    blur: 0.05,
+    refractPx: 14.5,
+    bevelW: 11.5,
+    rimScale: 0.56,
+    chromatic: 0.12,
+    doubleRim: 1.02,
+    asymHighlight: 1.0,
+    topGloss: 0.15,
+    cornerSheen: 0.0,
+    bottomMilkFade: 0.0,
+    shadowAlpha: 0.22,
+  },
+  'nav-clear': {
+    milk: 0.055,
+    milkColor: [0.90, 0.96, 1.0],
+    tintColor: [0.56, 0.84, 1.0],
+    tintAlpha: 0.09,
+    blur: 0.07,
+    refractPx: 24.0,
+    bevelW: 22.0,
+    rimScale: 0.95,
+    chromatic: 0.10,
+    doubleRim: 0.98,
+    asymHighlight: 0.85,
+    topGloss: 0.44,
+    cornerSheen: 0.0,
+    bottomMilkFade: 0.0,
+    shadowAlpha: 0.22,
+  },
+  'window-clear': {
+    milk: 0.085,
+    milkColor: [0.86, 0.94, 1.0],
+    tintColor: [0.42, 0.78, 1.0],
+    tintAlpha: 0.12,
+    blur: 0.09,
+    refractPx: 23.0,
+    bevelW: 22.0,
+    rimScale: 0.95,
+    chromatic: 0.09,
+    doubleRim: 0.96,
+    asymHighlight: 0.80,
+    topGloss: 0.34,
+    cornerSheen: 0.0,
+    bottomMilkFade: 0.0,
+    shadowAlpha: 0.24,
+  },
+  'grass-clear': {
+    milk: 0.16,
+    milkColor: [0.90, 0.98, 0.94],
+    tintColor: [0.78, 0.96, 0.88],
+    tintAlpha: 0.12,
+    blur: 0.14,
+    refractPx: 21.0,
+    bevelW: 19.0,
+    rimScale: 0.90,
+    chromatic: 0.10,
+    doubleRim: 0.96,
+    asymHighlight: 0.88,
+    topGloss: 0.30,
+    cornerSheen: 0.0,
+    bottomMilkFade: 0.0,
+    shadowAlpha: 0.26,
+  },
+  'content-milky': {
+    milk: 0.80,
+    milkColor: [0.915, 0.958, 0.996],
+    tintColor: [0.84, 0.93, 1.0],
+    tintAlpha: 0.08,
+    blur: 0.88,
+    refractPx: 19.0,
+    bevelW: 18.0,
+    rimScale: 0.84,
+    chromatic: 0.06,
+    doubleRim: 0.94,
+    asymHighlight: 0.72,
+    topGloss: 0.22,
+    cornerSheen: 0.0,
+    bottomMilkFade: 0.0,
+    shadowAlpha: 0.14,
+  },
+  'feed-milky': {
+    milk: 0.78,
+    milkColor: [0.912, 0.956, 0.996],
+    tintColor: [0.84, 0.93, 1.0],
+    tintAlpha: 0.08,
+    blur: 0.88,
+    refractPx: 19.0,
+    bevelW: 18.0,
+    rimScale: 0.84,
+    chromatic: 0.06,
+    doubleRim: 0.94,
+    asymHighlight: 0.70,
+    topGloss: 0.18,
+    cornerSheen: 0.0,
+    bottomMilkFade: 0.26,
+    shadowAlpha: 0.14,
+  },
+  'sidebar-milky': {
+    milk: 0.62,
+    milkColor: [0.855, 0.935, 0.995],
+    tintColor: [0.72, 0.90, 1.0],
+    tintAlpha: 0.10,
+    blur: 0.72,
+    refractPx: 19.0,
+    bevelW: 18.0,
+    rimScale: 0.84,
+    chromatic: 0.07,
+    doubleRim: 0.94,
+    asymHighlight: 0.75,
+    topGloss: 0.24,
+    cornerSheen: 0.0,
+    bottomMilkFade: 0.08,
+    shadowAlpha: 0.16,
+  },
+  'feature-card': {
+    milk: 0.28,
+    milkColor: [0.88, 0.95, 1.0],
+    tintColor: [0.64, 0.88, 1.0],
+    tintAlpha: 0.20,
+    blur: 0.28,
+    refractPx: 16.0,
+    bevelW: 14.0,
+    rimScale: 0.72,
+    chromatic: 0.08,
+    doubleRim: 0.86,
+    asymHighlight: 0.85,
+    topGloss: 0.16,
+    cornerSheen: 1.0,
+    bottomMilkFade: 0.0,
+    shadowAlpha: 0.16,
+  },
+};
+
+const STAGE_BUBBLES = [
+  { x: 279,  y: 649, r: 16.5, alpha: 0.96 },
+  { x: 322,  y: 603, r: 6.5,  alpha: 0.86 },
+  { x: 140,  y: 850, r: 13.0, alpha: 0.92 },
+  { x: 237,  y: 867, r: 11.5, alpha: 0.90 },
+  { x: 1511, y: 217, r: 8.0,  alpha: 0.92 },
+  { x: 1509, y: 372, r: 17.5, alpha: 0.98 },
+  { x: 1512, y: 869, r: 16.0, alpha: 0.94 },
+  { x: 1435, y: 141, r: 5.5,  alpha: 0.56 },
+  { x: 1449, y: 168, r: 7.0,  alpha: 0.48 },
+];
+
+class AeroGlassWebGLEngine {
+  constructor(THREE, canvas) {
+    this.THREE = THREE;
+    this.canvas = canvas;
+    this.renderer = new THREE.WebGLRenderer({
+      canvas,
+      antialias: true,
+      alpha: false,
+      powerPreference: 'high-performance',
+    });
+    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    // Raw 2D sRGB ShaderMaterial passthrough guarantees exact color parity with CSS fallback
+    this.renderer.outputColorSpace = THREE.NoColorSpace;
+
+    this.width = window.innerWidth;
+    this.height = window.innerHeight;
+    this.renderer.setSize(this.width, this.height, false);
+
+    this.camera = new THREE.OrthographicCamera(0, this.width, this.height, 0, -100, 100);
+    this.scene = new THREE.Scene();
+
+    this.blurCam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
+    this.blurSceneH = new THREE.Scene();
+    this.blurSceneV = new THREE.Scene();
+    this.blurQuadGeo = new THREE.PlaneGeometry(2, 2);
+
+    this.rtBlurH = new THREE.WebGLRenderTarget(512, 512, {
+      minFilter: THREE.LinearFilter,
+      magFilter: THREE.LinearFilter,
+      format: THREE.RGBAFormat,
+    });
+    this.rtBlurV = new THREE.WebGLRenderTarget(512, 512, {
+      minFilter: THREE.LinearFilter,
+      magFilter: THREE.LinearFilter,
+      format: THREE.RGBAFormat,
+    });
+
+    this.bgTex = null;
+    this.bgImgSize = new THREE.Vector2(1535, 1024);
+
+    this._initBlurPasses();
+    this._initBgPass();
+    this.panelMeshes = [];
+    this.bubbleMeshes = [];
+    this._unitGeo = new THREE.PlaneGeometry(1, 1);
+  }
+
+  _initBlurPasses() {
+    const THREE = this.THREE;
+    const blurVert = `
+      varying vec2 vUv;
+      void main() {
+        vUv = uv;
+        gl_Position = vec4(position.xy, 0.0, 1.0);
+      }
+    `;
+    const blurFrag = `
+      precision highp float;
+      uniform sampler2D uTex;
+      uniform vec2 uDir;
+      varying vec2 vUv;
+      void main() {
+        vec4 sum = texture2D(uTex, vUv) * 0.1633;
+        sum += texture2D(uTex, clamp(vUv + uDir * 1.4, 0.001, 0.999)) * 0.1531;
+        sum += texture2D(uTex, clamp(vUv - uDir * 1.4, 0.001, 0.999)) * 0.1531;
+        sum += texture2D(uTex, clamp(vUv + uDir * 3.2, 0.001, 0.999)) * 0.12245;
+        sum += texture2D(uTex, clamp(vUv - uDir * 3.2, 0.001, 0.999)) * 0.12245;
+        sum += texture2D(uTex, clamp(vUv + uDir * 5.4, 0.001, 0.999)) * 0.0918;
+        sum += texture2D(uTex, clamp(vUv - uDir * 5.4, 0.001, 0.999)) * 0.0918;
+        sum += texture2D(uTex, clamp(vUv + uDir * 8.0, 0.001, 0.999)) * 0.051;
+        sum += texture2D(uTex, clamp(vUv - uDir * 8.0, 0.001, 0.999)) * 0.051;
+        gl_FragColor = sum;
+      }
+    `;
+
+    this.blurMatH = new THREE.ShaderMaterial({
+      vertexShader: blurVert,
+      fragmentShader: blurFrag,
+      uniforms: {
+        uTex: { value: null },
+        uDir: { value: new THREE.Vector2(1 / 512, 0) },
+      },
+      depthTest: false,
+      depthWrite: false,
+    });
+    this.blurMatV = new THREE.ShaderMaterial({
+      vertexShader: blurVert,
+      fragmentShader: blurFrag,
+      uniforms: {
+        uTex: { value: this.rtBlurH.texture },
+        uDir: { value: new THREE.Vector2(0, 1 / 512) },
+      },
+      depthTest: false,
+      depthWrite: false,
+    });
+
+    this.blurSceneH.add(new THREE.Mesh(this.blurQuadGeo, this.blurMatH));
+    this.blurSceneV.add(new THREE.Mesh(this.blurQuadGeo, this.blurMatV));
+  }
+
+  _initBgPass() {
+    const THREE = this.THREE;
+    const bgVert = `
+      varying vec2 vScreenUv;
+      void main() {
+        vScreenUv = uv;
+        gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+      }
+    `;
+    const bgFrag = `
+      precision highp float;
+      uniform sampler2D uBg;
+      uniform vec2 uViewport;
+      uniform vec2 uImgSize;
+      uniform float uPanY;
+      varying vec2 vScreenUv;
+
+      vec2 coverUv(vec2 screenUv) {
+        float vpAspect = uViewport.x / max(uViewport.y, 1.0);
+        float imgAspect = uImgSize.x / max(uImgSize.y, 1.0);
+        vec2 uv = screenUv;
+        if (vpAspect > imgAspect) {
+          float scaleY = imgAspect / vpAspect;
+          float offsetY = (1.0 - scaleY) * (1.0 - uPanY);
+          uv.y = uv.y * scaleY + offsetY;
+        } else {
+          float scaleX = vpAspect / imgAspect;
+          uv.x = (uv.x - 0.5) * scaleX + 0.5;
+        }
+        return clamp(uv, 0.0005, 0.9995);
+      }
+
+      void main() {
+        gl_FragColor = texture2D(uBg, coverUv(vScreenUv));
+      }
+    `;
+
+    this.bgMat = new THREE.ShaderMaterial({
+      vertexShader: bgVert,
+      fragmentShader: bgFrag,
+      uniforms: {
+        uBg: { value: null },
+        uViewport: { value: new THREE.Vector2(this.width, this.height) },
+        uImgSize: { value: this.bgImgSize },
+        uPanY: { value: 0.5 },
+      },
+      depthTest: false,
+      depthWrite: false,
+    });
+
+    this.bgMesh = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), this.bgMat);
+    this.bgMesh.renderOrder = 0;
+    this.scene.add(this.bgMesh);
+  }
+
+  _createGlassMaterial() {
+    const THREE = this.THREE;
+    const vert = `
+      varying vec2 vLocalPx;
+      uniform vec2 uQuadSize;
+      void main() {
+        vLocalPx = position.xy * uQuadSize;
+        gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+      }
+    `;
+
+    const frag = `
+      precision highp float;
+
+      uniform sampler2D uBgSharp;
+      uniform sampler2D uBgBlur;
+      uniform vec2 uViewport;
+      uniform vec2 uImgSize;
+      uniform float uPanY;
+      uniform vec2 uCenterPx;
+      uniform vec2 uHalfSize;
+      uniform float uRadius;
+      uniform float uBevelW;
+      uniform float uRefractPx;
+      uniform float uRimScale;
+      uniform float uChromatic;
+      uniform float uBlur;
+      uniform float uMilk;
+      uniform vec3 uMilkColor;
+      uniform vec3 uTintColor;
+      uniform float uTintAlpha;
+      uniform float uDoubleRim;
+      uniform float uAsym;
+      uniform float uTopGloss;
+      uniform float uCornerSheen;
+      uniform float uBottomMilkFade;
+      uniform float uShadowAlpha;
+
+      varying vec2 vLocalPx;
+
+      float sdRoundedBox(vec2 p, vec2 b, float r) {
+        vec2 q = abs(p) - b + vec2(r);
+        return min(max(q.x, q.y), 0.0) + length(max(q, 0.0)) - r;
+      }
+
+      vec2 coverUv(vec2 screenUv) {
+        float vpAspect = uViewport.x / max(uViewport.y, 1.0);
+        float imgAspect = uImgSize.x / max(uImgSize.y, 1.0);
+        vec2 uv = screenUv;
+        if (vpAspect > imgAspect) {
+          float scaleY = imgAspect / vpAspect;
+          float offsetY = (1.0 - scaleY) * (1.0 - uPanY);
+          uv.y = uv.y * scaleY + offsetY;
+        } else {
+          float scaleX = vpAspect / imgAspect;
+          uv.x = (uv.x - 0.5) * scaleX + 0.5;
+        }
+        return clamp(uv, 0.0005, 0.9995);
+      }
+
+      vec3 sampleBg(vec2 screenPx, float blurAmt) {
+        vec2 uv = coverUv(screenPx / uViewport);
+        vec3 sharpCol = texture2D(uBgSharp, uv).rgb;
+        if (blurAmt <= 0.005) return sharpCol;
+        vec3 blurCol = texture2D(uBgBlur, uv).rgb;
+        return mix(sharpCol, blurCol, blurAmt);
+      }
+
+      void main() {
+        float r = min(uRadius, min(uHalfSize.x, uHalfSize.y));
+        float sdf = sdRoundedBox(vLocalPx, uHalfSize, r);
+        float d = -sdf;
+        vec2 screenPx = uCenterPx + vLocalPx;
+
+        // Outside glass: soft contact shadow + subtle refractive outer crease
+        if (sdf > 0.0) {
+          float shSdf = sdRoundedBox(vLocalPx - vec2(1.0, -3.2 * uRimScale), uHalfSize, r);
+          float softShadow = exp(-max(shSdf, 0.0) / (6.5 * uRimScale + 2.0)) * uShadowAlpha;
+          float outerCrease = exp(-pow(sdf / (1.5 * uRimScale + 0.4), 2.0)) * 0.22;
+          float outerGlow = exp(-pow(sdf / (1.8 * uRimScale + 0.5), 2.0)) * 0.36 * uDoubleRim;
+
+          vec3 col = mix(vec3(0.01, 0.16, 0.42), vec3(0.84, 0.96, 1.0),
+                         clamp(outerGlow / (softShadow + outerCrease + outerGlow + 0.001), 0.0, 1.0));
+          float alpha = clamp(softShadow + outerCrease + outerGlow * 0.55, 0.0, 0.85);
+          if (alpha < 0.004) discard;
+          gl_FragColor = vec4(col, alpha);
+          return;
+        }
+
+        // Outward SDF gradient (+y is UP in WebGL)
+        float eps = 0.75;
+        vec2 grad = vec2(
+          sdRoundedBox(vLocalPx + vec2(eps, 0.0), uHalfSize, r) - sdRoundedBox(vLocalPx - vec2(eps, 0.0), uHalfSize, r),
+          sdRoundedBox(vLocalPx + vec2(0.0, eps), uHalfSize, r) - sdRoundedBox(vLocalPx - vec2(0.0, eps), uHalfSize, r)
+        );
+        float gLen = length(grad);
+        grad = (gLen > 0.0001) ? (grad / gLen) : vec2(0.0, 1.0);
+
+        // Bevel refraction: strong optical bending near rounded edges, minimal through flat center
+        float bw = max(uBevelW, 4.0);
+        float t = clamp(d / bw, 0.0, 1.0);
+        float bevelSlope = pow(1.0 - t, 1.80);
+        vec2 normPos = vLocalPx / max(uHalfSize, vec2(1.0));
+        vec2 microCenter = -normPos * (0.035 * uRefractPx * (1.0 - bevelSlope));
+        vec2 dispPx = -grad * (bevelSlope * uRefractPx) + microCenter;
+
+        // Keep outer crystalline rim slightly sharper even on milky panels
+        float localBlur = uBlur * mix(0.28, 1.0, smoothstep(0.0, 0.68, t));
+
+        // Chromatic dispersion strongest in steep edge bevel
+        float dispSpread = bevelSlope * uChromatic;
+        vec3 colR = sampleBg(screenPx + dispPx * (1.0 + dispSpread), localBlur);
+        vec3 colG = sampleBg(screenPx + dispPx, localBlur);
+        vec3 colB = sampleBg(screenPx + dispPx * (1.0 - dispSpread), localBlur);
+        vec3 refracted = vec3(colR.r, colG.g, colB.b);
+
+        // Cool blue Aero glass tint
+        vec3 glassCol = mix(refracted, uTintColor, uTintAlpha * (0.78 + 0.22 * (1.0 - t)));
+
+        // Milky frosted blend for content panels (with optional soft bottom grass bloom)
+        float verticalNorm = (vLocalPx.y / max(uHalfSize.y, 1.0)) * 0.5 + 0.5;
+        float milkAmt = uMilk * (1.0 - uBottomMilkFade * (1.0 - smoothstep(0.0, 0.36, verticalNorm)));
+        milkAmt *= mix(0.45, 1.0, smoothstep(0.0, 7.0 * uRimScale, d));
+        glassCol = mix(glassCol, uMilkColor, clamp(milkAmt, 0.0, 0.94));
+
+        // Thin Double Rim matched to e7-glass-pill-search-bar.png profile
+        float s = max(uRimScale, 0.42);
+        float outerRim = exp(-pow((d - 1.25 * s) / (1.35 * s), 2.0));
+        float trough   = exp(-pow((d - 4.70 * s) / (2.00 * s), 2.0));
+        float innerRim = exp(-pow((d - 8.80 * s) / (2.50 * s), 2.0));
+
+        // Asymmetric directional highlights (+y UP, -y DOWN)
+        float tlArc   = pow(max(dot(grad, normalize(vec2(-0.62, 0.78))), 0.0), 2.6);
+        float trArc   = pow(max(dot(grad, normalize(vec2( 0.72, 0.69))), 0.0), 3.6);
+        float topLine = smoothstep(0.20, 0.96, grad.y);
+        float botLine = smoothstep(0.20, 0.96, -grad.y);
+        float leftCap = smoothstep(0.35, 0.98, -grad.x);
+        float rightCap = smoothstep(0.35, 0.98, grad.x);
+
+        // Cool refractive trough between outer and inner rim
+        float troughStrength = (0.14 + 0.10 * (leftCap + rightCap)) * (1.0 - milkAmt * 0.65);
+        glassCol = mix(glassCol, glassCol * vec3(0.74, 0.86, 1.0), trough * troughStrength * uDoubleRim);
+
+        // Soft luminous bottom inner caustic lip (stronger toward bottom-right)
+        float botCausticMask = exp(-pow((d - 8.5 * s) / (8.5 * s), 2.0)) * smoothstep(-0.08, 0.88, -grad.y);
+        float rightBias = 0.78 + 0.30 * smoothstep(-0.5, 0.85, normPos.x);
+        float botCaustic = botCausticMask * rightBias * (0.28 * uAsym) * (1.0 - milkAmt * 0.62);
+        glassCol += vec3(0.68, 0.88, 1.0) * botCaustic;
+
+        // Inner bevel rim
+        float innerBoost = 0.16 + 0.32 * topLine + 0.36 * tlArc * uAsym + 0.24 * trArc * uAsym + 0.26 * botLine + 0.18 * leftCap + 0.14 * rightCap;
+        glassCol = mix(glassCol, vec3(0.92, 0.97, 1.0), clamp(innerRim * innerBoost * uDoubleRim, 0.0, 0.72));
+
+        // Outer crisp specular rim
+        float outerBoost = 0.44 + 0.42 * topLine + 0.38 * botLine + 0.34 * tlArc * uAsym + 0.26 * trArc * uAsym + 0.26 * leftCap + 0.15 * rightCap;
+        glassCol = mix(glassCol, vec3(0.96, 0.99, 1.0), clamp(outerRim * outerBoost * uDoubleRim, 0.0, 0.94));
+
+        // Upper Aero surface gloss sheen (left sidebar & outer shell)
+        if (uTopGloss > 0.01) {
+          float sheenBand = smoothstep(0.54, 1.0, verticalNorm - normPos.x * 0.14);
+          float topFade = smoothstep(0.0, 12.0 * s, d);
+          glassCol = mix(glassCol, vec3(0.94, 0.985, 1.0), sheenBand * topFade * uTopGloss * 0.38);
+        }
+
+        // Top-right diagonal sheen (right sidebar raised feature card)
+        if (uCornerSheen > 0.01) {
+          float diag = dot(normPos - vec2(0.45, 0.48), normalize(vec2(0.72, 0.69)));
+          float sweep = exp(-pow(diag * 2.1, 2.0)) * smoothstep(-0.3, 0.9, normPos.x + normPos.y);
+          glassCol = mix(glassCol, vec3(0.97, 0.995, 1.0), clamp(sweep * 0.56 * uCornerSheen, 0.0, 0.68));
+        }
+
+        float edgeAlpha = smoothstep(0.0, 1.25, d);
+        gl_FragColor = vec4(glassCol, edgeAlpha);
+      }
+    `;
+
+    return new THREE.ShaderMaterial({
+      vertexShader: vert,
+      fragmentShader: frag,
+      uniforms: {
+        uBgSharp: { value: this.bgTex },
+        uBgBlur: { value: this.rtBlurV.texture },
+        uViewport: { value: new THREE.Vector2(this.width, this.height) },
+        uImgSize: { value: this.bgImgSize },
+        uPanY: { value: 0.5 },
+        uQuadSize: { value: new THREE.Vector2(100, 100) },
+        uCenterPx: { value: new THREE.Vector2(0, 0) },
+        uHalfSize: { value: new THREE.Vector2(50, 50) },
+        uRadius: { value: 24.0 },
+        uBevelW: { value: 20.0 },
+        uRefractPx: { value: 20.0 },
+        uRimScale: { value: 1.0 },
+        uChromatic: { value: 0.10 },
+        uBlur: { value: 0.05 },
+        uMilk: { value: 0.05 },
+        uMilkColor: { value: new THREE.Vector3(0.9, 0.96, 1.0) },
+        uTintColor: { value: new THREE.Vector3(0.4, 0.76, 1.0) },
+        uTintAlpha: { value: 0.12 },
+        uDoubleRim: { value: 1.0 },
+        uAsym: { value: 1.0 },
+        uTopGloss: { value: 0.15 },
+        uCornerSheen: { value: 0.0 },
+        uBottomMilkFade: { value: 0.0 },
+        uShadowAlpha: { value: 0.22 },
+      },
+      transparent: true,
+      depthTest: false,
+      depthWrite: false,
+    });
+  }
+
+  _createBubbleMaterial() {
+    const THREE = this.THREE;
+    const vert = `
+      varying vec2 vUv;
+      void main() {
+        vUv = uv * 2.0 - 1.0;
+        gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+      }
+    `;
+    const frag = `
+      precision highp float;
+      uniform sampler2D uBgSharp;
+      uniform vec2 uViewport;
+      uniform vec2 uImgSize;
+      uniform float uPanY;
+      uniform vec2 uCenterPx;
+      uniform float uRadiusPx;
+      uniform float uOpacity;
+      varying vec2 vUv;
+
+      vec2 coverUv(vec2 screenUv) {
+        float vpAspect = uViewport.x / max(uViewport.y, 1.0);
+        float imgAspect = uImgSize.x / max(uImgSize.y, 1.0);
+        vec2 uv = screenUv;
+        if (vpAspect > imgAspect) {
+          float scaleY = imgAspect / vpAspect;
+          float offsetY = (1.0 - scaleY) * (1.0 - uPanY);
+          uv.y = uv.y * scaleY + offsetY;
+        } else {
+          float scaleX = vpAspect / imgAspect;
+          uv.x = (uv.x - 0.5) * scaleX + 0.5;
+        }
+        return clamp(uv, 0.0005, 0.9995);
+      }
+
+      void main() {
+        vec2 p = vUv * 1.35;
+        float r = length(p);
+
+        if (r > 1.0) {
+          float sh = length(p - vec2(0.08, -0.14));
+          float shadow = exp(-max(sh - 0.92, 0.0) * 5.2) * 0.26 * uOpacity;
+          if (shadow < 0.004) discard;
+          gl_FragColor = vec4(0.01, 0.14, 0.36, shadow);
+          return;
+        }
+
+        float z = sqrt(max(1.0 - r * r, 0.001));
+        vec2 dispPx = -p * (0.62 + 0.55 * r * r) * uRadiusPx;
+        vec2 screenPx = uCenterPx + p * uRadiusPx;
+        vec3 refr = texture2D(uBgSharp, coverUv((screenPx + dispPx) / uViewport)).rgb;
+
+        float fresnel = pow(1.0 - z, 2.2);
+        vec3 col = mix(refr * 1.05, vec3(0.04, 0.34, 0.72), fresnel * 0.55);
+
+        float caustic = smoothstep(0.18, 0.95, dot(p, normalize(vec2(0.42, -0.88)))) * smoothstep(0.25, 0.92, r);
+        col += vec3(0.55, 0.88, 1.0) * caustic * 0.58;
+
+        float specMain = exp(-pow(length(p - vec2(-0.34, 0.38)) * 3.8, 2.0));
+        float specPin  = exp(-pow(length(p - vec2(-0.42, 0.44)) * 8.5, 2.0));
+        col = mix(col, vec3(1.0), clamp(specMain * 0.65 + specPin * 0.92, 0.0, 0.96));
+
+        float rimLine = exp(-pow((1.0 - r) * 14.0, 2.0));
+        col = mix(col, vec3(0.92, 0.98, 1.0), rimLine * 0.76);
+
+        float alpha = smoothstep(1.0, 0.92, r) * uOpacity;
+        gl_FragColor = vec4(col, alpha);
+      }
+    `;
+
+    return new THREE.ShaderMaterial({
+      vertexShader: vert,
+      fragmentShader: frag,
+      uniforms: {
+        uBgSharp: { value: this.bgTex },
+        uViewport: { value: new THREE.Vector2(this.width, this.height) },
+        uImgSize: { value: this.bgImgSize },
+        uPanY: { value: 0.5 },
+        uCenterPx: { value: new THREE.Vector2(0, 0) },
+        uRadiusPx: { value: 16.0 },
+        uOpacity: { value: 0.95 },
+      },
+      transparent: true,
+      depthTest: false,
+      depthWrite: false,
+    });
+  }
+
+  setBackgroundSource(source) {
+    const THREE = this.THREE;
+    if (this.bgTex) this.bgTex.dispose();
+
+    const tex = new THREE.Texture(source);
+    // Keep NoColorSpace so sRGB wallpaper pixels pass through 1:1 with CSS fallback
+    tex.colorSpace = THREE.NoColorSpace;
+    tex.wrapS = THREE.ClampToEdgeWrapping;
+    tex.wrapT = THREE.ClampToEdgeWrapping;
+    tex.minFilter = THREE.LinearFilter;
+    tex.magFilter = THREE.LinearFilter;
+    tex.generateMipmaps = false;
+    tex.needsUpdate = true;
+
+    const w = source.naturalWidth || source.width || 1535;
+    const h = source.naturalHeight || source.height || 1024;
+    this.bgTex = tex;
+    this.bgImgSize.set(w, h);
+    this.bgMat.uniforms.uBg.value = tex;
+
+    this._bakeBlurTexture();
+  }
+
+  _bakeBlurTexture() {
+    if (!this.bgTex) return;
+    const bw = Math.min(512, Math.max(256, Math.round(this.bgImgSize.x * 0.35)));
+    const bh = Math.min(512, Math.max(256, Math.round(this.bgImgSize.y * 0.35)));
+    if (this.rtBlurH.width !== bw || this.rtBlurH.height !== bh) {
+      this.rtBlurH.setSize(bw, bh);
+      this.rtBlurV.setSize(bw, bh);
+    }
+
+    const prevTarget = this.renderer.getRenderTarget();
+
+    this.blurMatH.uniforms.uTex.value = this.bgTex;
+    this.blurMatH.uniforms.uDir.value.set(1.5 / bw, 0);
+    this.renderer.setRenderTarget(this.rtBlurH);
+    this.renderer.render(this.blurSceneH, this.blurCam);
+
+    this.blurMatV.uniforms.uTex.value = this.rtBlurH.texture;
+    this.blurMatV.uniforms.uDir.value.set(0, 1.5 / bh);
+    this.renderer.setRenderTarget(this.rtBlurV);
+    this.renderer.render(this.blurSceneV, this.blurCam);
+
+    this.blurMatH.uniforms.uTex.value = this.rtBlurV.texture;
+    this.blurMatH.uniforms.uDir.value.set(2.4 / bw, 0);
+    this.renderer.setRenderTarget(this.rtBlurH);
+    this.renderer.render(this.blurSceneH, this.blurCam);
+
+    this.blurMatV.uniforms.uTex.value = this.rtBlurH.texture;
+    this.blurMatV.uniforms.uDir.value.set(0, 2.4 / bh);
+    this.renderer.setRenderTarget(this.rtBlurV);
+    this.renderer.render(this.blurSceneV, this.blurCam);
+
+    this.renderer.setRenderTarget(prevTarget);
+  }
+
+  syncPanelsFromDOM() {
+    const THREE = this.THREE;
+    const w = window.innerWidth;
+    const h = window.innerHeight;
+    if (w !== this.width || h !== this.height) {
+      this.width = w;
+      this.height = h;
+      this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+      this.renderer.setSize(w, h, false);
+      this.camera.right = w;
+      this.camera.top = h;
+      this.camera.updateProjectionMatrix();
+    }
+
+    const panY = getBgPanY();
+    this.bgMesh.scale.set(w, h, 1);
+    this.bgMesh.position.set(w * 0.5, h * 0.5, 0);
+    this.bgMat.uniforms.uViewport.value.set(w, h);
+    this.bgMat.uniforms.uPanY.value = panY;
+
+    const els = Array.from(document.querySelectorAll('[data-glass]')).filter((el) => {
+      const r = el.getBoundingClientRect();
+      return r.width > 1 && r.height > 1;
+    });
+
+    while (this.panelMeshes.length < els.length) {
+      const mesh = new THREE.Mesh(this._unitGeo, this._createGlassMaterial());
+      mesh.renderOrder = 10 + this.panelMeshes.length;
+      this.scene.add(mesh);
+      this.panelMeshes.push(mesh);
+    }
+
+    const scaleFactor = (state.viewMode === 'mockup')
+      ? state.stageScale
+      : Math.min(1.0, (els[0]?.getBoundingClientRect().height || 115) / 115);
+
+    for (let i = 0; i < this.panelMeshes.length; i++) {
+      const mesh = this.panelMeshes[i];
+      if (i >= els.length) {
+        mesh.visible = false;
+        continue;
+      }
+      const el = els[i];
+      const rect = el.getBoundingClientRect();
+      const preset = GLASS_PRESETS[el.dataset.glass] || GLASS_PRESETS['nav-clear'];
+      const rawRad = parseFloat(el.dataset.radius || '24');
+      const scaledRad = rawRad >= 999 ? Math.min(rect.width, rect.height) * 0.5 : rawRad * scaleFactor;
+
+      const pad = Math.max(18, 22 * scaleFactor);
+      const quadW = rect.width + pad * 2;
+      const quadH = rect.height + pad * 2;
+      const cx = rect.left + rect.width * 0.5;
+      const cy = h - (rect.top + rect.height * 0.5);
+
+      mesh.visible = true;
+      mesh.scale.set(quadW, quadH, 1);
+      mesh.position.set(cx, cy, 0);
+
+      const u = mesh.material.uniforms;
+      u.uBgSharp.value = this.bgTex;
+      u.uBgBlur.value = this.rtBlurV.texture;
+      u.uViewport.value.set(w, h);
+      u.uImgSize.value.copy(this.bgImgSize);
+      u.uPanY.value = panY;
+      u.uQuadSize.value.set(quadW, quadH);
+      u.uCenterPx.value.set(cx, cy);
+      u.uHalfSize.value.set(rect.width * 0.5, rect.height * 0.5);
+      u.uRadius.value = scaledRad;
+      u.uBevelW.value = preset.bevelW * scaleFactor;
+      u.uRefractPx.value = preset.refractPx * scaleFactor;
+      u.uRimScale.value = preset.rimScale * scaleFactor;
+      u.uChromatic.value = preset.chromatic;
+      u.uBlur.value = preset.blur;
+      u.uMilk.value = preset.milk;
+      u.uMilkColor.value.set(...preset.milkColor);
+      u.uTintColor.value.set(...preset.tintColor);
+      u.uTintAlpha.value = preset.tintAlpha;
+      u.uDoubleRim.value = preset.doubleRim;
+      u.uAsym.value = preset.asymHighlight;
+      u.uTopGloss.value = preset.topGloss;
+      u.uCornerSheen.value = preset.cornerSheen;
+      u.uBottomMilkFade.value = preset.bottomMilkFade;
+      u.uShadowAlpha.value = preset.shadowAlpha;
+    }
+
+    const showBubbles = state.viewMode === 'mockup';
+    while (this.bubbleMeshes.length < STAGE_BUBBLES.length) {
+      const bm = new THREE.Mesh(this._unitGeo, this._createBubbleMaterial());
+      bm.renderOrder = 60 + this.bubbleMeshes.length;
+      this.scene.add(bm);
+      this.bubbleMeshes.push(bm);
+    }
+
+    const stageRect = showBubbles ? mockupWrapper.getBoundingClientRect() : null;
+    for (let i = 0; i < this.bubbleMeshes.length; i++) {
+      const bm = this.bubbleMeshes[i];
+      if (!showBubbles || !stageRect || stageRect.width < 10) {
+        bm.visible = false;
+        continue;
+      }
+      const b = STAGE_BUBBLES[i];
+      const radPx = b.r * state.stageScale;
+      const cx = stageRect.left + b.x * state.stageScale;
+      const cy = h - (stageRect.top + b.y * state.stageScale);
+      const quadD = radPx * 2.7;
+
+      bm.visible = true;
+      bm.scale.set(quadD, quadD, 1);
+      bm.position.set(cx, cy, 0);
+
+      const u = bm.material.uniforms;
+      u.uBgSharp.value = this.bgTex;
+      u.uViewport.value.set(w, h);
+      u.uImgSize.value.copy(this.bgImgSize);
+      u.uPanY.value = panY;
+      u.uCenterPx.value.set(cx, cy);
+      u.uRadiusPx.value = radPx;
+      u.uOpacity.value = b.alpha;
+    }
+  }
+
+  render() {
+    if (!this.bgTex) return;
+    this.renderer.render(this.scene, this.camera);
+  }
+}
+
+let glEngine = null;
+
+/* ============================================================================
+   3. MODE, LAYOUT & FALLBACK ORCHESTRATION
+   ============================================================================ */
+
+function updateStageScale() {
+  const s = Math.min(window.innerWidth / 1535, window.innerHeight / 1024);
+  state.stageScale = s;
+  document.documentElement.style.setProperty('--stage-scale', s.toFixed(6));
+}
+
+function updateRendererModeUI() {
+  const useCss = state.forceCssFallback || !state.webglAvailable;
+  body.classList.toggle('css-fallback', useCss);
+
+  btnCssFallback.classList.toggle('warn-active', state.forceCssFallback);
+  btnCssFallback.textContent = state.forceCssFallback ? 'CSS Fallback: ON' : 'Force CSS Fallback';
+
+  hudDot.classList.toggle('fallback', useCss);
+  if (useCss) {
+    hudStatusText.textContent = state.forceCssFallback
+      ? 'CSS Fallback (forced)'
+      : `CSS Fallback (auto: ${state.webglReason || 'WebGL unavailable'})`;
+  } else {
+    hudStatusText.textContent = `Three.js 0.180.0 WebGL • ${state.bgSource === 'checker' ? 'Checkerboard' : state.wallpaperLabel}`;
+  }
+
+  applyBackgroundToCss();
+  if (!useCss && glEngine) {
+    glEngine.syncPanelsFromDOM();
+    glEngine.render();
+  }
+}
+
+function setViewMode(mode) {
+  state.viewMode = mode;
+  body.classList.toggle('mode-pill', mode === 'pill');
+  body.classList.toggle('mode-mockup', mode === 'mockup');
+  btnModePill.classList.toggle('active', mode === 'pill');
+  btnModeMockup.classList.toggle('active', mode === 'mockup');
+
+  updateStageScale();
+  applyBackgroundToCss();
+
+  requestAnimationFrame(() => {
+    if (glEngine && !body.classList.contains('css-fallback')) {
+      glEngine.syncPanelsFromDOM();
+      glEngine.render();
+    }
+  });
+}
+
+function setBgSource(src) {
+  state.bgSource = src;
+  btnBgWallpaper.classList.toggle('active', src === 'wallpaper');
+  btnBgChecker.classList.toggle('active', src === 'checker');
+
+  if (src === 'checker') {
+    activeBgCanvasOrImg = checkerCanvas;
+    activeBgCssUrl = checkerDataUrl;
+  } else if (state.customWallpaperImg) {
+    activeBgCanvasOrImg = state.customWallpaperImg.el;
+    activeBgCssUrl = state.customWallpaperImg.cssUrl;
+  } else {
+    activeBgCanvasOrImg = proceduralAeroCanvas;
+    activeBgCssUrl = proceduralAeroDataUrl;
+  }
+
+  applyBackgroundToCss();
+  if (glEngine) {
+    try {
+      glEngine.setBackgroundSource(activeBgCanvasOrImg);
+      glEngine.syncPanelsFromDOM();
+      glEngine.render();
+    } catch (err) {
+      console.warn('WebGL texture upload blocked, falling back to procedural Aero sky:', err);
+      activeBgCanvasOrImg = proceduralAeroCanvas;
+      activeBgCssUrl = proceduralAeroDataUrl;
+      state.wallpaperLabel = 'Procedural Aero Sky';
+      applyBackgroundToCss();
+      glEngine.setBackgroundSource(activeBgCanvasOrImg);
+      glEngine.syncPanelsFromDOM();
+      glEngine.render();
+      showToast('Use "Load aero-bg.png" to open local images cleanly in WebGL.');
+    }
+  }
+  updateRendererModeUI();
+}
+
+function loadWallpaperFromFile(file) {
+  if (!file || !file.type.startsWith('image/')) {
+    showToast('Please choose an image file (e.g., aero-bg.png).');
+    return;
+  }
+  const reader = new FileReader();
+  reader.onload = () => {
+    const dataUrl = reader.result;
+    const img = new Image();
+    img.onload = () => {
+      state.customWallpaperImg = { el: img, cssUrl: dataUrl };
+      state.wallpaperLabel = file.name;
+      setBgSource('wallpaper');
+      showToast(`Loaded wallpaper: ${file.name}`);
+    };
+    img.onerror = () => showToast('Could not decode image file.');
+    img.src = dataUrl;
+  };
+  reader.readAsDataURL(file);
+}
+
+function tryAutoLoadAeroBg() {
+  if (location.protocol === 'file:') return;
+  const img = new Image();
+  img.crossOrigin = 'anonymous';
+  img.onload = () => {
+    try {
+      const testC = document.createElement('canvas');
+      testC.width = 2; testC.height = 2;
+      testC.getContext('2d').drawImage(img, 0, 0, 2, 2);
+      testC.toDataURL();
+      state.customWallpaperImg = { el: img, cssUrl: './aero-bg.png' };
+      state.wallpaperLabel = 'aero-bg.png';
+      if (state.bgSource === 'wallpaper') setBgSource('wallpaper');
+    } catch {
+      // Ignore CORS-tainted local load
+    }
+  };
+  img.src = './aero-bg.png';
+}
+
+/* ============================================================================
+   4. INTERACTIVE CONTROLS WIRING
+   ============================================================================ */
+
+const heroSearchForm = document.getElementById('hero-search-form');
+const heroSearchInput = document.getElementById('hero-search-input');
+const heroClearBtn = document.getElementById('hero-clear-btn');
+const mockupSearchForm = document.getElementById('mockup-search-form');
+const mockupSearchInput = document.getElementById('mockup-search-input');
+
+function syncSearchInputs(val, sourceEl) {
+  if (sourceEl !== heroSearchInput) heroSearchInput.value = val;
+  if (sourceEl !== mockupSearchInput) mockupSearchInput.value = val;
+  heroClearBtn.classList.toggle('visible', val.length > 0);
+}
+
+heroSearchForm.addEventListener('click', (e) => {
+  if (e.target !== heroClearBtn) heroSearchInput.focus();
+});
+mockupSearchForm.addEventListener('click', () => mockupSearchInput.focus());
+
+heroSearchInput.addEventListener('input', () => syncSearchInputs(heroSearchInput.value, heroSearchInput));
+mockupSearchInput.addEventListener('input', () => syncSearchInputs(mockupSearchInput.value, mockupSearchInput));
+
+heroClearBtn.addEventListener('click', () => {
+  syncSearchInputs('', null);
+  heroSearchInput.focus();
+});
+
+function handleSearchSubmit(e, inputEl) {
+  e.preventDefault();
+  const q = inputEl.value.trim();
+  if (!q) {
+    showToast('Type a search query and press Enter');
+    inputEl.focus();
+    return;
+  }
+  showToast(`Searching Aero for “${q}”`);
+}
+
+heroSearchForm.addEventListener('submit', (e) => handleSearchSubmit(e, heroSearchInput));
+mockupSearchForm.addEventListener('submit', (e) => handleSearchSubmit(e, mockupSearchInput));
+
+[heroSearchInput, mockupSearchInput].forEach((inp) => {
+  inp.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') {
+      if (inp.value) syncSearchInputs('', null);
+      else inp.blur();
+    }
+  });
+});
+
+const navActivePill = document.getElementById('nav-active-pill');
+const navItems = Array.from(document.querySelectorAll('.nav-item'));
+navItems.forEach((btn) => {
+  btn.addEventListener('click', () => {
+    navItems.forEach((b) => b.classList.remove('active'));
+    btn.classList.add('active');
+    const offsetTop = parseFloat(btn.style.top || '0');
+    navActivePill.style.top = `${95 + offsetTop}px`;
+    if (btn.dataset.nav === 'Explore') mockupSearchInput.focus();
+  });
+});
+
+document.getElementById('brand-bird').addEventListener('click', () => navItems[0].click());
+
+const composerInput = document.getElementById('composer-input');
+const composerPostBtn = document.getElementById('composer-post-btn');
+const postSlot0 = document.getElementById('post-slot-0');
+
+document.getElementById('feather-compose-btn').addEventListener('click', () => composerInput.focus());
+
+function submitComposerPost() {
+  const txt = composerInput.value.trim();
+  if (!txt) {
+    composerInput.focus();
+    return;
+  }
+  postSlot0.textContent = txt;
+  composerInput.value = '';
+  showToast('Posted to Aero feed');
+}
+
+composerPostBtn.addEventListener('click', submitComposerPost);
+composerInput.addEventListener('keydown', (e) => {
+  if ((e.metaKey || e.ctrlKey) && e.key === 'Enter') {
+    e.preventDefault();
+    submitComposerPost();
+  }
+});
+
+document.querySelectorAll('.feed-action-btn').forEach((btn) => {
+  btn.addEventListener('click', () => {
+    const act = btn.dataset.action;
+    if (act === 'like') btn.classList.toggle('liked');
+    else if (act === 'repost') btn.classList.toggle('reposted');
+    else if (act === 'reply') composerInput.focus();
+    else if (act === 'share') showToast('Link copied');
+  });
+});
+
+document.getElementById('gear-btn').addEventListener('click', () => {
+  hud.classList.remove('collapsed');
+  hudReopenBtn.classList.remove('visible');
+  showToast('Use the controls dock below to switch views, wallpaper, or renderer');
+});
+
+btnModePill.addEventListener('click', () => setViewMode('pill'));
+btnModeMockup.addEventListener('click', () => setViewMode('mockup'));
+btnBgWallpaper.addEventListener('click', () => setBgSource('wallpaper'));
+btnBgChecker.addEventListener('click', () => setBgSource('checker'));
+btnLoadBg.addEventListener('click', () => bgFileInput.click());
+bgFileInput.addEventListener('change', (e) => {
+  if (e.target.files && e.target.files[0]) {
+    loadWallpaperFromFile(e.target.files[0]);
+    e.target.value = '';
+  }
+});
+
+btnCssFallback.addEventListener('click', () => {
+  state.forceCssFallback = !state.forceCssFallback;
+  updateRendererModeUI();
+});
+
+function toggleHud(hide) {
+  hud.classList.toggle('collapsed', hide);
+  hudReopenBtn.classList.toggle('visible', hide);
+}
+btnHideHud.addEventListener('click', () => toggleHud(true));
+hudReopenBtn.addEventListener('click', () => toggleHud(false));
+
+let dragCounter = 0;
+window.addEventListener('dragenter', (e) => {
+  e.preventDefault();
+  dragCounter++;
+  dropOverlay.classList.add('visible');
+});
+window.addEventListener('dragover', (e) => e.preventDefault());
+window.addEventListener('dragleave', () => {
+  dragCounter = Math.max(0, dragCounter - 1);
+  if (dragCounter === 0) dropOverlay.classList.remove('visible');
+});
+window.addEventListener('drop', (e) => {
+  e.preventDefault();
+  dragCounter = 0;
+  dropOverlay.classList.remove('visible');
+  if (e.dataTransfer?.files?.[0]) loadWallpaperFromFile(e.dataTransfer.files[0]);
+});
+
+window.addEventListener('keydown', (e) => {
+  const tag = document.activeElement?.tagName;
+  if (tag === 'INPUT' || tag === 'TEXTAREA') return;
+  if (e.key === '1') setViewMode('pill');
+  else if (e.key === '2') setViewMode('mockup');
+  else if (e.key.toLowerCase() === 'c') setBgSource(state.bgSource === 'checker' ? 'wallpaper' : 'checker');
+  else if (e.key.toLowerCase() === 'f') {
+    state.forceCssFallback = !state.forceCssFallback;
+    updateRendererModeUI();
+  } else if (e.key.toLowerCase() === 'h') {
+    toggleHud(!hud.classList.contains('collapsed'));
+  }
+});
+
+let resizeRaf = null;
+window.addEventListener('resize', () => {
+  updateStageScale();
+  if (resizeRaf) cancelAnimationFrame(resizeRaf);
+  resizeRaf = requestAnimationFrame(() => {
+    if (glEngine && !body.classList.contains('css-fallback')) {
+      glEngine.syncPanelsFromDOM();
+      glEngine.render();
+    }
+  });
+});
+
+/* ============================================================================
+   5. BOOTSTRAP THREE.JS 0.180.0 (WITH AUTOMATIC CSS FALLBACK)
+   ============================================================================ */
+
+async function loadThreeWithFallback() {
+  const cdns = [
+    'https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.min.js',
+    'https://unpkg.com/three@0.180.0/build/three.module.min.js',
+  ];
+  for (const url of cdns) {
+    try {
+      const mod = await Promise.race([
+        import(url),
+        new Promise((_, reject) => setTimeout(() => reject(new Error('CDN timeout')), 4500)),
+      ]);
+      if (mod && mod.WebGLRenderer) return mod;
+    } catch (err) {
+      console.warn(`Three.js 0.180.0 load failed from ${url}:`, err);
+    }
+  }
+  return null;
+}
+
+function hasWebGLSupport() {
+  try {
+    const test = document.createElement('canvas');
+    return !!(test.getContext('webgl2') || test.getContext('webgl') || test.getContext('experimental-webgl'));
+  } catch {
+    return false;
+  }
+}
+
+async function init() {
+  updateStageScale();
+  applyBackgroundToCss();
+
+  if (location.hash === '#pill') setViewMode('pill');
+
+  if (!hasWebGLSupport()) {
+    state.webglAvailable = false;
+    state.webglReason = 'WebGL unavailable';
+    updateRendererModeUI();
+    tryAutoLoadAeroBg();
+    return;
+  }
+
+  const THREE = await loadThreeWithFallback();
+  if (!THREE) {
+    state.webglAvailable = false;
+    state.webglReason = 'Three.js 0.180.0 unreachable';
+    updateRendererModeUI();
+    tryAutoLoadAeroBg();
+    return;
+  }
+
+  try {
+    state.three = THREE;
+    glEngine = new AeroGlassWebGLEngine(THREE, glCanvas);
+    glEngine.setBackgroundSource(activeBgCanvasOrImg);
+    glEngine.syncPanelsFromDOM();
+    glEngine.render();
+    state.webglAvailable = true;
+  } catch (err) {
+    console.warn('WebGL engine initialization failed; activating CSS fallback:', err);
+    state.webglAvailable = false;
+    state.webglReason = 'WebGL init error';
+  }
+
+  updateRendererModeUI();
+  tryAutoLoadAeroBg();
+}
+
+init();
+</script>
+</body>
+</html>

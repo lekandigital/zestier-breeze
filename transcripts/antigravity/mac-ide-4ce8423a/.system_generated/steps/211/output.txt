@@ -1,0 +1,4 @@
+Command exited with code 0.
+
+Command output:
+Saved inspect_iter03.png

@@ -1,0 +1,14 @@
+Chromium 141.0.7390.37 at 1535 × 1024, DPR 1
+/Users/lekan/.gemini/antigravity/brain/4ce8423a-f9ef-46d1-a0f1-c4811d92aae3/scratch/iter-05/capture.json
+Full-frame RGB MAE 13.15/255
+Search pill RGB MAE 10.69/255
+Comparisons and metrics saved to /Users/lekan/.gemini/antigravity/brain/4ce8423a-f9ef-46d1-a0f1-c4811d92aae3/scratch/iter-05-cmp
+      "renderer": "webgl",
+      "errors": [],
+      "renderer": "webgl",
+      "errors": [],
+      "renderer": "css",
+        "renderer": "css"
+      "errors": [],
+    "renderer": "css",
+    "errors": []

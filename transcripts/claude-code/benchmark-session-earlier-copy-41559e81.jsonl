@@ -449,3 +449,4 @@
 {"type": "custom-title", "sessionId": "41559e81-f8a9-4ca0-bf80-477c0b310c7f", "customTitle": "Aero glass model benchmark (fork)"}
 {"type": "custom-title", "customTitle": "Aero glass model benchmark (fork)", "sessionId": "41559e81-f8a9-4ca0-bf80-477c0b310c7f"}
 {"type": "data-flow-incomplete", "v": 1, "sessionId": "41559e81-f8a9-4ca0-bf80-477c0b310c7f", "codes": [9]}
+{"type": "mode", "mode": "normal", "sessionId": "41559e81-f8a9-4ca0-bf80-477c0b310c7f"}

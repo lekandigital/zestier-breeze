@@ -12,6 +12,10 @@
   <div class="viewport">
     <main id="desktop" class="desktop" aria-label="Aero glass demo">
       <canvas id="optics" aria-hidden="true" hidden></canvas>
+      <form class="search glass clear" data-surface="search" data-bench="search-pill" role="search" aria-label="Search">
+        <span class="search-icon" data-icon="search" data-size="20"></span>
+        <input aria-label="Search" type="search" name="q" autocomplete="off" spellcheck="false">
+      </form>
       <nav class="nav glass clear" data-surface="rail" aria-label="Main navigation">
         <a class="brand control" href="./index.html" aria-label="Home" data-icon="bird" data-size="46"></a>
         <div class="nav-items" id="nav-items"></div>
@@ -23,10 +27,6 @@
       </div>
 
       <div class="frame glass clear" data-surface="frame" aria-hidden="true"></div>
-      <form class="search glass clear" data-surface="search" data-bench="search-pill" role="search" aria-label="Search">
-        <span class="search-icon" data-icon="search" data-size="20"></span>
-        <input aria-label="Search" type="search" name="q" autocomplete="off" spellcheck="false">
-      </form>
       <button class="settings glass clear control" type="button" data-surface="settings" aria-label="Appearance settings" aria-expanded="false" aria-controls="appearance" data-icon="settings" data-size="22"></button>
       <div id="appearance" class="appearance" hidden>
         <label><input id="checker" type="checkbox"> Checkerboard</label>

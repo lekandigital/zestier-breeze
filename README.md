@@ -12,6 +12,53 @@ Can a frontier model rebuild a Frutiger Aero glass mockup as a plain browser pag
 
 > **Scoring blind?** `round-1/results/BLIND-KEY.md` and `round-1/results/blind-key.json` say which letter is which model. So do the transcripts and the per-workspace READMEs. Score on `round-1/review/index.html` first.
 
+## Every attempt (times US Eastern, 2026-12-09)
+
+**Early benchmark (`00-early-benchmark/`)**
+
+| Model | Attempt | Time | Where |
+|---|---|---|---|
+| Claude Fable (`claude -p`) | first | 6:48 PM | Failed. An account guard blocked it and it made nothing; see `records/claude-initial.*`. |
+| Gemini 4 Carbon High (`agy`) | first | 6:48 PM | Failed. The model isn't offered on this account and it made nothing; see `records/gemini-initial.*`. |
+| GPT-6.2 Sol ultra (`codex exec`) | first | 6:48–6:54 PM | `scratch/tmp/aero-codex.1LPt0OFK/` and `records/codex-initial.jsonl` |
+| GPT-6.2 Sol ultra (Codex chat, built it itself) | first | 6:39–6:59 PM | `snapshots/first/` and `captures/first/` |
+| GPT-6.2 Sol ultra (Codex chat) | revision | to 7:02 PM | `demo/` and `captures/revised/` |
+| GPT-6.2 Sol ultra ("Reproduce with Sol Ultra") | first | 6:56–7:07 PM | `sol-ultra-first/` and `records/sol-ultra-initial.jsonl` |
+| GPT-6.2 Sol ultra ("Reproduce with Sol Ultra") | revision | 7:08–7:13 PM | Screenshots in `scratch/tmp/aero-revision*/` and `scratch/tmp/aero-sol-ultra-replay*/`, plus `records/sol-ultra-revision.jsonl`. The 9:31 PM Codex own-model runs later edited `sol-ultra-demo/` in place, so this version's code survives only in the Codex transcripts (18-56-*). |
+
+**Round 1 (`round-1/results/ws-N/attempt-K/`: snapshot, captures, run log)**
+
+| Model | Attempt 1 | Attempt 2 (revision) |
+|---|---|---|
+| ws-1: GPT-6.2 Sol ultra | 7:03–7:13 PM | 7:14–7:22 PM |
+| ws-2: Gemini 4 Hydrogen xhigh | 7:03–7:13 PM | 7:14–7:17 PM |
+| ws-3: Claude Opus 5.5 max | 7:17–8:04 PM | 8:05–8:31 PM |
+| Gemini web, run by the owner in the browser | `round-1/gemini-web/`: `frutiger_…_webgl2_dom.html` (7:21 PM, as Codex fixed it 7:17–7:21) and `gemini-code-1796862194625.html` (7:23 PM) | |
+
+**Round 2, persistence (`round-2-persistence/mac/results/`; Gemini's workspace is in `box/`)**
+
+| Model | Attempts |
+|---|---|
+| ws-2: Gemini 4 Hydrogen xhigh, on the box | attempt 1: 9:33–9:48 PM<br>attempt 2: 9:51–9:57 PM |
+| ws-1: GPT-6.2 Sol ultra | first try: 9:33 PM, aborted when the Mac's disk filled (`aborted-1/`)<br>attempt 1, restarted: 10:04–10:20 PM<br>attempt 2: started 10:21 PM |
+| ws-3: Claude Opus 5.5 max | first try: 9:33 PM, aborted with no files (`aborted-1/`)<br>attempt 1, restarted: 10:04 PM |
+
+**Own-model prompt runs (`own-model-runs/`), from the owner's 9:30 PM prompts**
+
+| Model | Prompt | Time | Where |
+|---|---|---|---|
+| GPT-6.2 Sol ultra (Codex chat 1, plus 2 helper sessions) | 1, own model | 9:31–9:55 PM | It edited `00-early-benchmark/sol-ultra-demo/` in place. Captures are in `00-early-benchmark/captures/reference-match/` (9:34–9:54 PM). |
+| GPT-6.2 Sol ultra (Codex chat 2) | 1, own model | 9:33–9:43 PM | Same folder |
+| Claude Opus 5.5 | 1, own model | from 9:30 PM | `claude-opus-prompt1-14379f65/` (plus its `.git.bundle`) |
+| Claude Opus 5.5 | 2, own model | from 9:31 PM | `claude-opus-prompt2-63c88002/` (plus its `.git.bundle`) |
+| Gemini 4 Hydrogen xhigh (Antigravity) | 1, own model | 9:34–10:21 PM | `antigravity-gemini-4ce8423a/` |
+| Gemini 4 Hydrogen xhigh (Antigravity) | 2, own model | 9:34–10:20 PM | `antigravity-gemini-d16f55e8/` |
+| Gemini web, run by the owner | – | downloaded 9:45 and 9:48 PM | `gemini-web/` |
+
+**Repro kit:** no model runs yet. There are only seven scripted baselines from 7:51–8:03 PM: plate-only, three-smoke ×2, css-naive, cheat-reference, cheat-painted-plate and cheat-base64. They're in `repro-kit/runs-mac/` and `repro-kit/box/runs/`.
+
+The planning chats made no pages; their transcripts are in `transcripts/`. That covers the Codex chats at 6:35 PM, 6:39–6:55 PM and 7:08 PM (the Gemini web rewrite), the harness smoke test at 6:45–6:58 PM, and the Claude repro kit session.
+
 ## What's where
 
 | Folder | What it is | Where it came from |
@@ -21,6 +68,7 @@ Can a frontier model rebuild a Frutiger Aero glass mockup as a plain browser pag
 | [`round-1/`](round-1/) | **Round 1 of the three-way benchmark.** GPT-6.2 Sol (ultra), Gemini 4 Hydrogen (xhigh) and Claude Opus 5.5 (max) each build the same demo from the same starter. Each gets one first attempt and one screenshot-assisted revision. Every attempt is captured in one pinned Chromium build. Includes the blind review page (`review/index.html`), the harness and each entrant's workspace. `gemini-web/` holds the owner's Gemini web attempt, with the frutiger file as two Codex sessions fixed it. See [`round-1/README.md`](round-1/README.md). | `~/Dev/aero-glass-benchmark-2026-12-09` |
 | [`round-2-persistence/`](round-2-persistence/) | **Round 2:** the same test with one change, a `<persistence>` block in the brief. `mac/` is the main folder. `box/` is the box copy where the Gemini entrant runs. **This round was still running when this snapshot was taken.** | `~/Dev/aero-glass-benchmark-persist-2026-12-09` and `box:~/aero-glass-benchmark-persist-2026-12-09` |
 | [`repro-kit/`](repro-kit/) | **The three.js repro kit:** a separate, stricter method. The model works alone in a run folder. Its only tool is `./check`, which renders and scores against the reference. It gets a fixed check budget, and cheating is detected by the harness. `kit/` holds the prompts, rubric, harness and Blender recipe. `runs-mac/` and `box/` hold the six verified baseline runs and the board. See [`repro-kit/kit/README.md`](repro-kit/kit/README.md). | `~/Downloads/Context Dumps/2026-12-09/…`, `~/Dev/aero-glass-repro-runs`, `box:~/aero-glass-repro` |
+| [`own-model-runs/`](own-model-runs/) | The owner's 9:30 PM "own model" prompt runs: Claude Opus 5.5 (prompts 1 and 2), Antigravity Gemini (prompts 1 and 2) and two Gemini web downloads. The Codex own-model runs edited `00-early-benchmark/sol-ultra-demo/` in place. | `~/Dev/aero-glass-own-model-2026-12-09`, `~/Dev/aero-glass-demo-2026-12-09`, `misccomputerthings/aero-glass-repro` and `misccomputerthings/aero-glass-demo`, plus `~/Downloads` |
 | [`scratch/tmp/`](scratch/tmp/) | The agents' working files in `/tmp`: shader trials, optics checks, revision and replay folders, pill comparisons, decor passes. | `/private/tmp/aero-*` |
 | [`transcripts/`](transcripts/) | Every agent session that worked on this (see below). | Codex, Claude Code, Antigravity |
 | [`git-history/`](git-history/) | The commit logs of the round 1 and round 2 folders and of the repro kit. | local git |
@@ -50,3 +98,4 @@ Where a session surveyed folders outside this project (`~/Downloads`, `~/Dev`, t
 
 - Downloaded browser builds (`harness/browsers/`, `/tmp` browser caches) and `node_modules/`. They are reproducible from each `package.json` and the harness READMEs.
 - The Antigravity conversation databases. Their readable logs are included instead.
+- Round 1's own git history: at 134 MB it's over GitHub's per-file limit, so only its log is in `git-history/`. The round 2 history and the own-model runs' histories are included as `.git.bundle` files.

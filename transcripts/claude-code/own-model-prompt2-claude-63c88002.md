@@ -2082,3 +2082,1780 @@ bottomright  TL: diag 9.0 -> r≈31  TR: diag 5.2 -> r≈18  BL: diag 6.0 -> r�
 Shell cwd was reset to /Users/lekan/Dev/misccomputerthings
 ```
 </details>
+
+<details><summary>Thinking · 2026-12-10T03:13:39</summary>
+
+Corner radii are estimated (sidebar ≈28, frame ≈30, composer ≈25, inner card ≈18–20, inner square ≈14), to be checked visually. Next I'm writing the shared files, starting with the pill and its materials table.
+
+
+
+</details>
+
+**Tool call · Write** (2026-12-10T03:13:58)
+```
+{"file_path": "/Users/lekan/Dev/aero-glass-demo-2026-12-09/js/materials.js", "content": "// Glass material presets: a small table of scalars per material. Nothing in here\n// comes from reference pixels except fitted numbers (colours, amplitudes, widths).\n// Units: lengths in CSS px, colours in 0..255 sRGB, amplitudes 0..1.\n//\n// Every glass surface shares one model (see js/glass-renderer.js):\n//   body   = refract(background, bevel) * gain + bias, then haze, then flare light\n//   rims   = outer line + soft inner line + bottom inner glow, each mixed toward its\n//            colour with an intensity that varies with the rim normal's angle,\n//            the flare light and up to two element-space blobs\n//   outside= dark ring + soft glow + optional drop shadow\n\nconst D = (o) => o; // tiny helper so presets read as plain objects\n\nexport const BASE = D({\n  shape: 0,            // 0 rounded rect / capsule (radius from CSS), 2 sphere (bubble)\n  bevel: 10,           // B: bevel width (px)\n  refract: 6,          // A: sample shift at the rim (px)\n  ior: 1.5,\n  dispersion: 0.03,\n  blur: 0,             // 0 sharp, 1 = small blur level, 2 = large blur level\n  gain: [1, 1, 1],\n  bias: [0, 0, 0],\n  sat: 1,              // saturation of the refracted background\n  haze: [255, 255, 255], hazeA: 0, hazeAx: 0, hazeAy: 0,\n  lobe: [0, 0, 1, 0],  // haze lobe: u, v, radius (element units), amp\n  flare: 1,            // multiplier of the global flare light inside the frame\n  outer: [255, 255, 255], outerAmp: 0.7, outerA: 0, outerB: 1.1,\n  outerAng: [0, 0, 0, 0], outerFlare: 0,\n  inner: [255, 255, 255], innerAmp: 0.08, innerPos: 4.5, innerSigma: 1.5,\n  innerAng: [0, 0, 0, 0], innerFlare: 0,\n  glow: [255, 255, 255], glowAmp: 0, glowOffset: 1.5, glowDecay: 4, glowPower: 2,\n  dark: 0.06, darkW: 2,\n  oglow: [255, 255, 255], oglowAmp: 0, oglowDecay: 6,\n  blob1: [0, 0, 1, 0], blob2: [0, 0, 1, 0],  // u, v, width, amp (adds to outer intensity)\n  gloss: [0, 0, 0, 1],   // amp, v start (−1 top .. 1 bottom), v end, softness\n  glossCol: [255, 255, 255],\n  shadow: [0, 0, 6, 0],  // amp, dy (px), blur (px), unused\n  sheen: [0, 0, 0, 0],   // body: top add, bottom add (0..255), left add, right add\n});\n\nexport const MATERIALS = {\n  // The search pill: clear blue centre, thin double rim, flare-lit left end.\n  pill: { ...BASE,\n    bevel: 12, refract: 9,\n    bias: [8, 21, 13],\n    outer: [228, 244, 255], outerAmp: 0.72, outerA: 0, outerB: 1.1,\n    out
+… [3211 more characters in the .jsonl]
+```
+
+<details><summary>Tool result</summary>
+
+```
+File created successfully at: /Users/lekan/Dev/aero-glass-demo-2026-12-09/js/materials.js (file state is current in your context — no need to Read it back)
+```
+</details>
+
+<details><summary>Thinking · 2026-12-10T03:15:11</summary>
+
+The renderer creates no context of its own, disables color management, and draws one quad per glass element using a shared shader with a fixed blurred background target. I'm moving on to the renderer's details next.
+
+
+
+</details>
+
+**Tool call · Write** (2026-12-10T03:16:26)
+```
+{"file_path": "/Users/lekan/Dev/aero-glass-demo-2026-12-09/js/glass-renderer.js", "content": "// One WebGL canvas behind the HTML. It samples the wallpaper (or checkerboard) and\n// draws every [data-glass] element as refracting glass, on demand (no animation loop).\n//\n// Passes, per change:\n//   1. background  -> rtBg (cover-fit wallpaper, exact 1:1 at 1535x1024)\n//   2. blur levels -> rtBlur1 (full res, small sigma), rtBlur2 (half res, large sigma)\n//   3. screen      -> rtBg copy, then one quad per glass element (z order, then DOM order),\n//                     then glints (additive)\n// Colour stays in raw sRGB bytes end to end (ColorManagement off, NoColorSpace, no output\n// conversion), so the shader maths matches PNG-space measurements and CSS compositing.\nimport * as THREE from 'three';\nimport { MATERIALS, MATERIALS_DARK, LIGHT, LIGHT_DARK, BG_GRADE_DARK, packMaterial } from './materials.js';\n\nTHREE.ColorManagement.enabled = false;\n\nconst SLOTS = 24;\nconst VERT_FULL = /* glsl */`void main(){ gl_Position = vec4(position.xy * 2.0, 0.0, 1.0); }`;\n\nconst FRAG_BG = /* glsl */`\nuniform sampler2D tImg;\nuniform vec2 uRes, uImgSize, uOff;\nuniform float uScale;\nuniform vec3 uMul, uAdd;\nvoid main(){\n  vec2 p = vec2(gl_FragCoord.x, uRes.y - gl_FragCoord.y);\n  vec2 ip = (p - uOff) / uScale;\n  vec3 c = texture2D(tImg, ip / uImgSize).rgb;\n  gl_FragColor = vec4(c * uMul + uAdd, 1.0);\n}`;\n\nconst FRAG_COPY = /* glsl */`\nuniform sampler2D tSrc;\nuniform vec2 uRes;\nvoid main(){ gl_FragColor = vec4(texture2D(tSrc, gl_FragCoord.xy / uRes).rgb, 1.0); }`;\n\nconst FRAG_BLUR = /* glsl */`\nuniform sampler2D tSrc;\nuniform vec2 uOutRes, uDir;\nuniform float uW[24];\nuniform int uN;\nvoid main(){\n  vec2 uv = gl_FragCoord.xy / uOutRes;\n  vec3 acc = texture2D(tSrc, uv).rgb * uW[0];\n  for (int i = 1; i < 24; i++) {\n    if (i >= uN) break;\n    vec2 o = uDir * float(i) / uOutRes;\n    acc += (texture2D(tSrc, uv + o).rgb + texture2D(tSrc, uv - o).rgb) * uW[i];\n  }\n  gl_FragColor = vec4(acc, 1.0);\n}`;\n\nconst VERT_QUAD = /* glsl */`\nuniform vec2 uRes;\nuniform vec4 uQuad; // x, y, w, h in device px, top-left origin\nvoid main(){\n  vec2 px = vec2(uQuad.x + (position.x + 0.5) * uQuad.z, uQuad.y + (0.5 - position.y) * uQuad.w);\n  gl_Position = vec4(px.x / uRes.x * 2.0 - 1.0, 1.0 - px.y / uRes.y * 2.0, 0.0, 1.0);\n}`;\n\nconst GLSL_COMMON = /* glsl */`\nuniform vec2 uRes;\nuniform float uDpr;\nuniform vec4 uFlare;      // x, y (device px), amp,
+… [19091 more characters in the .jsonl]
+```
+
+<details><summary>Tool result</summary>
+
+```
+File created successfully at: /Users/lekan/Dev/aero-glass-demo-2026-12-09/js/glass-renderer.js (file state is current in your context — no need to Read it back)
+```
+</details>
+
+### Assistant · 2026-12-10T03:16:32
+
+The renderer imports dark-theme exports that don't exist yet. I'll add placeholders to the materials table (the real dark tuning comes last) and rename a variable that shadows the WebGL context.
+
+**Tool call · Edit** (2026-12-10T03:16:34)
+```
+{"replace_all": false, "file_path": "/Users/lekan/Dev/aero-glass-demo-2026-12-09/js/materials.js", "old_string": "// Pack a material into 24 vec4 slots", "new_string": "// Dark theme (explicit ?theme=dark only). Filled in during the dark-theme phase.\nexport const MATERIALS_DARK = MATERIALS;\nexport const LIGHT_DARK = LIGHT;\nexport const BG_GRADE_DARK = { mul: [0.42, 0.48, 0.62], add: [0.0, 0.01, 0.05] };\n\n// Pack a material into 24 vec4 slots"}
+```
+
+<details><summary>Tool result</summary>
+
+```
+The file /Users/lekan/Dev/aero-glass-demo-2026-12-09/js/materials.js has been updated successfully. (file state is current in your context — no need to Read it back)
+```
+</details>
+
+**Tool call · Edit** (2026-12-10T03:16:36)
+```
+{"replace_all": false, "file_path": "/Users/lekan/Dev/aero-glass-demo-2026-12-09/js/glass-renderer.js", "old_string": "    const gl = [...document.querySelectorAll('[data-glint]')];\n    while (glintPool.length < gl.length) glintPool.push(makeGlint());\n    glintPool.forEach((m, k) => { m.visible = k < gl.length; });\n    gl.forEach((el, k) => {", "new_string": "    const glints = [...document.querySelectorAll('[data-glint]')];\n    while (glintPool.length < glints.length) glintPool.push(makeGlint());\n    glintPool.forEach((m, k) => { m.visible = k < glints.length; });\n    glints.forEach((el, k) => {"}
+```
+
+<details><summary>Tool result</summary>
+
+```
+The file /Users/lekan/Dev/aero-glass-demo-2026-12-09/js/glass-renderer.js has been updated successfully. (file state is current in your context — no need to Read it back)
+```
+</details>
+
+### Assistant · 2026-12-10T03:16:39
+
+Next I'll zoom in on the magnifier and gear icons so I can draw matching SVGs.
+
+**Tool call · Bash** (2026-12-10T03:16:42)
+```
+{"command": "cd /Users/lekan/Dev/aero-glass-demo-2026-12-09 && python3 -I tools/measure.py crop 1064 50 34 28 --zoom 14 --grid 2 --out loop/measure/icon-search.png && python3 -I tools/measure.py crop 1419 47 32 32 --zoom 12 --grid 2 --out loop/measure/icon-gear.png && python3 -I - <<'EOF'\nimport numpy as np\nfrom PIL import Image\nR=np.asarray(Image.open('/Users/lekan/Dev/aero-glass-demo-2026-12-09/reference/reference-full.png').convert('RGB')).astype(int)\nprint(\"magnifier region L (x1066..1095, y52..76)\")\nfor y in range(52,77):\n    print(f\"{y:3d} \"+\" \".join(f\"{int(R[y,x].mean()):3d}\" for x in range(1066,1096)))\nEOF", "description": "Crop the magnifier and gear icons and print magnifier brightness"}
+```
+
+<details><summary>Tool result</summary>
+
+```
+loop/measure/icon-search.png
+loop/measure/icon-gear.png
+magnifier region L (x1066..1095, y52..76)
+ 52 177 176 176 176 177 177 178 178 179 180 176 174 178 183 184 177 169 169 171 172 169 168 167 165 162 161 160 159 156 155
+ 53 173 172 173 174 174 174 175 175 172 172 189 219 246 255 255 251 229 193 166 163 167 165 163 161 160 158 156 156 154 151
+ 54 170 171 171 171 171 172 172 167 177 220 252 255 255 253 252 254 254 255 236 180 155 163 160 159 157 155 153 153 152 149
+ 55 168 168 168 168 168 170 160 175 231 255 242 192 153 145 142 147 179 233 255 238 176 150 159 155 153 152 151 149 148 148
+ 56 166 166 167 166 168 160 159 216 255 233 162 121 134 139 140 139 127 144 216 255 219 152 150 153 150 149 148 147 147 146
+ 57 164 164 164 165 167 149 181 247 243 168 127 141 147 148 145 145 145 125 143 228 249 185 140 151 147 146 146 146 145 144
+ 58 163 163 163 167 158 155 217 255 193 133 139 143 141 144 147 142 140 140 123 168 255 220 147 142 147 144 144 145 144 143
+ 59 161 161 160 166 141 167 245 236 160 131 142 140 141 142 140 141 138 141 127 142 228 240 166 133 145 142 142 142 142 140
+ 60 159 158 158 165 136 170 252 221 149 136 141 137 139 141 140 140 139 139 129 136 212 250 181 130 140 139 140 140 140 138
+ 61 156 156 155 163 134 166 250 220 146 133 138 136 138 136 137 138 137 139 128 135 211 251 182 127 138 136 137 138 137 136
+ 62 154 154 153 161 138 158 240 231 154 131 138 136 137 134 135 138 135 138 126 141 223 245 173 125 136 135 135 136 136 135
+ 63 152 152 150 155 141 140 218 248 172 128 134 133 132 132 133 132 134 134 122 163 249 228 150 124 135 132 133 134 134 133
+ 64 150 149 148 150 147 126 181 251 207 138 128 134 130 130 130 130 133 123 134 210 255 200 126 130 132 131 132 132 132 131
+ 65 147 146 145 144 146 127 138 216 250 188 127 121 129 131 129 131 122 121 185 255 228 151 122 132 129 130 129 129 128 128
+ 66 145 144 143 141 139 139 118 148 227 250 204 144 120 118 119 121 137 198 250 255 227 148 119 131 128 128 128 127 126 126
+ 67 142 141 140 137 135 134 132 113 132 211 251 241 218 194 191 209 238 255 238 232 255 229 148 116 130 127 125 125 125 124
+ 68 141 139 137 136 134 131 129 129 113 111 162 220 245 249 250 251 247 206 137 154 236 255 228 144 117 129 123 124 123 122
+ 69 139 137 135 134 132 130 128 126 126 119 110 113 131 147 156 155 136 120 125 115 144 235 255 217 134 120 124 121 121 120
+ 70 138 136 134 133 132 130 128 126 125 123 123 120 117 115 113 116 121 127 127 126 112 143 233 255 206 123 118 123 120 120
+ 71 135 134 132 131 129 129 127 126 125 124 12
+… [756 more characters in the .jsonl]
+```
+</details>
+
+<details><summary>Thinking · 2026-12-10T03:16:58</summary>
+
+The magnifier's lens ring is measured at about (1079.5, 60.7), and its handle runs to roughly (1089.8, 70.8). Next I'll crop the gear and magnifier.
+
+
+
+</details>
+
+**Tool call · Read** (2026-12-10T03:16:58)
+```
+{"file_path": "/Users/lekan/Dev/aero-glass-demo-2026-12-09/loop/measure/icon-gear.png"}
+```
+
+**Tool call · Read** (2026-12-10T03:16:59)
+```
+{"file_path": "/Users/lekan/Dev/aero-glass-demo-2026-12-09/loop/measure/icon-search.png"}
+```
+
+<details><summary>Tool result</summary>
+
+```
+[image]
+```
+</details>
+
+<details><summary>Tool result</summary>
+
+```
+[image]
+```
+</details>
+
+<details><summary>Thinking · 2026-12-10T03:17:28</summary>
+
+The gear is an 8-tooth outline gear about 17 px across at (1435, 63), and the magnifier lens has a slightly darker interior. Next I'll check the boot script, entry point and search behavior.
+
+
+
+</details>
+
+**Tool call · Write** (2026-12-10T03:17:31)
+```
+{"file_path": "/Users/lekan/Dev/aero-glass-demo-2026-12-09/js/boot.js", "content": "// Classic script, loaded in <head>: turns the query string into <html> classes before the\n// first paint. Works from file:// too (the CSS fallback needs no modules).\n//   ?bg=checker   checkerboard instead of the wallpaper\n//   ?glass=css    force the CSS fallback\n//   ?theme=dark   dark variant (default is light, which matches the reference)\n(function () {\n  var q = new URLSearchParams(location.search);\n  var c = document.documentElement.classList;\n  if (q.get('bg') === 'checker') c.add('bg-checker');\n  if (q.get('glass') === 'css') c.add('glass-css');\n  if (q.get('theme') === 'dark') c.add('theme-dark');\n})();\n"}
+```
+
+<details><summary>Tool result</summary>
+
+```
+File created successfully at: /Users/lekan/Dev/aero-glass-demo-2026-12-09/js/boot.js (file state is current in your context — no need to Read it back)
+```
+</details>
+
+**Tool call · Write** (2026-12-10T03:17:35)
+```
+{"file_path": "/Users/lekan/Dev/aero-glass-demo-2026-12-09/js/main.js", "content": "// Entry point. CSS glass is the default state; WebGL upgrades it when a WebGL2 context\n// can be made here (three.js is only imported after that check, so a missing WebGL logs\n// nothing). window.benchReady is set once the first complete frame is on screen.\nimport { initUI } from './search.js';\n\nconst html = document.documentElement;\nconst canvas = document.getElementById('glass-canvas');\n\nlet ready = false;\nfunction markReady() {\n  if (ready) return;\n  ready = true;\n  requestAnimationFrame(() => requestAnimationFrame(() => { window.benchReady = true; }));\n}\n\nasync function cssMode() {\n  html.classList.remove('webgl-glass');\n  html.classList.add('css-glass');\n  const url = html.classList.contains('bg-checker') ? 'assets/checkerboard.png' : 'assets/wallpaper.png';\n  try { const img = new Image(); img.src = url; await img.decode(); } catch { /* still show the page */ }\n  if (document.fonts) { try { await document.fonts.ready; } catch { /* ignore */ } }\n  markReady();\n}\n\nasync function start() {\n  initUI();\n  if (!canvas || html.classList.contains('glass-css')) return cssMode();\n  let gl = null;\n  try {\n    gl = canvas.getContext('webgl2', { alpha: false, antialias: false, depth: false, stencil: false, premultipliedAlpha: true, preserveDrawingBuffer: false, powerPreference: 'high-performance' });\n  } catch { gl = null; }\n  if (!gl) return cssMode();\n  try {\n    const { createGlassRenderer } = await import('./glass-renderer.js');\n    const glass = await createGlassRenderer({ canvas, gl, html, onFail: () => cssMode() });\n    window.aeroGlass = glass;\n    if (html.classList.contains('css-glass')) return;\n    requestAnimationFrame(() => {\n      glass.renderNow();\n      html.classList.add('webgl-glass');\n      markReady();\n    });\n  } catch {\n    cssMode();\n  }\n}\n\nstart();\n"}
+```
+
+<details><summary>Tool result</summary>
+
+```
+File created successfully at: /Users/lekan/Dev/aero-glass-demo-2026-12-09/js/main.js (file state is current in your context — no need to Read it back)
+```
+</details>
+
+**Tool call · Write** (2026-12-10T03:17:44)
+```
+{"file_path": "/Users/lekan/Dev/aero-glass-demo-2026-12-09/js/search.js", "content": "// Keyboard search and the two popovers (search results, settings). Both popovers are\n// CSS glass in every mode: anything drawn on the shared canvas would sit under all HTML.\nexport function initUI() {\n  const form = document.querySelector('[data-bench=\"search-pill\"]');\n  const input = form && form.querySelector('input');\n  const results = document.getElementById('search-results');\n  const gear = document.querySelector('.gear');\n  const settings = document.getElementById('settings');\n\n  const closeResults = () => { if (results) results.hidden = true; };\n  const closeSettings = () => {\n    if (settings && !settings.hidden) { settings.hidden = true; gear && gear.setAttribute('aria-expanded', 'false'); }\n  };\n\n  if (form && input) {\n    form.addEventListener('submit', (e) => {\n      e.preventDefault();\n      const q = input.value.trim();\n      if (!results) return;\n      const label = results.querySelector('[data-query]');\n      if (label) label.textContent = q ? `“${q}”` : 'everything';\n      results.hidden = false;\n      input.setAttribute('aria-expanded', 'true');\n    });\n    input.addEventListener('keydown', (e) => {\n      if (e.key === 'Escape') {\n        if (results && !results.hidden) { closeResults(); input.setAttribute('aria-expanded', 'false'); }\n        else input.value = '';\n      }\n    });\n    input.addEventListener('input', () => { if (!input.value) closeResults(); });\n  }\n\n  // \"/\" focuses the search field (ignored while typing in a field).\n  document.addEventListener('keydown', (e) => {\n    const t = e.target;\n    const typing = t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.isContentEditable);\n    if (typing) return;\n    if (e.key === '/' && input) { e.preventDefault(); input.focus(); }\n    if (e.key === 'Escape') { closeSettings(); closeResults(); }\n  });\n\n  if (gear && settings) {\n    gear.addEventListener('click', () => {\n      const open = settings.hidden;\n      settings.hidden = !open;\n      gear.setAttribute('aria-expanded', String(open));\n      if (open) { const first = settings.querySelector('a, button'); first && first.focus(); }\n    });\n    // Mark the current choice in each settings group and keep links relative to this page.\n    const q = new URLSearchParams(location.search);\n    settings.querySelectorAll('a[data-set]').forEach((a) => {\n      const [key, val] = a.dataset.set.s
+… [657 more characters in the .jsonl]
+```
+
+<details><summary>Tool result</summary>
+
+```
+File created successfully at: /Users/lekan/Dev/aero-glass-demo-2026-12-09/js/search.js (file state is current in your context — no need to Read it back)
+```
+</details>
+
+### Assistant · 2026-12-10T03:17:48
+
+Next, the stylesheet. Layout values are exact at 1535 × 1024 and shift by the viewport delta elsewhere. CSS glass is the default and turns transparent once WebGL takes over.
+
+**Tool call · Write** (2026-12-10T03:18:06)
+```
+{"file_path": "/Users/lekan/Dev/aero-glass-demo-2026-12-09/css/aero.css", "content": "/* Aero glass demo.\n   Layout: every position is \"design value at 1535x1024 + k x (viewport delta)\", so the\n   reference layout lands on whole pixels and other sizes reflow smoothly.\n   Glass: CSS glass is the default (works without JS / WebGL). When the WebGL renderer has\n   drawn its first frame, <html> gets .webgl-glass and the CSS surfaces turn transparent:\n   the canvas behind the HTML draws them instead, and the icons/field stay HTML on top. */\n\n:root {\n  --dw: min(calc(100vw - 1535px), 225px);   /* width delta, capped: the app stops growing at 1760 */\n  --dh: min(calc(100vh - 1024px), 176px);\n  --dwn: min(var(--dw), 0px);              /* shrinking part */\n  --dwp: max(var(--dw), 0px);              /* growing part */\n  --app-x: max(0px, calc((100vw - 1760px) / 2));\n  --app-y: max(0px, calc((100vh - 1200px) / 2));\n  --icon-white: #fff;\n  --icon-blue: #2f6fd6;\n  --icon-muted: #4d79b4;\n  color-scheme: light;\n}\n\nhtml { background: #0a5fc8; }\nbody {\n  margin: 0;\n  width: 100vw;\n  height: 100vh;\n  overflow: hidden;\n  background: #0a5fc8 url(../assets/wallpaper.png) center / cover no-repeat;\n  font: 15px/1.3 system-ui, -apple-system, \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif;\n  -webkit-font-smoothing: antialiased;\n}\nhtml.bg-checker body { background-image: url(../assets/checkerboard.png); }\n\n#glass-canvas { position: fixed; left: 0; top: 0; width: 100vw; height: 100vh; display: block; z-index: 0; }\nhtml:not(.webgl-glass) #glass-canvas { visibility: hidden; }\n\n.app {\n  position: absolute;\n  left: var(--app-x);\n  top: var(--app-y);\n  width: calc(1535px + var(--dw));\n  height: calc(1024px + var(--dh));\n  z-index: 1;\n}\n.glass { position: absolute; box-sizing: border-box; }\nsvg.icon { display: block; overflow: visible; }\nbutton, a { -webkit-tap-highlight-color: transparent; }\n.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }\n\n/* ---------- geometry ---------- */\n.frame {\n  left: calc(383px + 0.25 * var(--dwn));\n  top: 25px;\n  width: calc(1102px + 0.75 * var(--dwn) + var(--dwp));\n  height: calc(977px + var(--dh));\n  border-radius: 30px;\n}\n.search-pill {\n  left: calc(1046px + var(--dw));\n  top: 42px;\n  width: 348px;\n  height: 42px;\n  border-radius: 21px;\n  margin: 0;\n}\n.gear {\n  left: calc(141
+… [2416 more characters in the .jsonl]
+```
+
+<details><summary>Tool result</summary>
+
+```
+File created successfully at: /Users/lekan/Dev/aero-glass-demo-2026-12-09/css/aero.css (file state is current in your context — no need to Read it back)
+```
+</details>
+
+**Tool call · Write** (2026-12-10T03:18:14)
+```
+{"file_path": "/Users/lekan/Dev/aero-glass-demo-2026-12-09/pill.html", "content": "<!doctype html>\n<html lang=\"en\">\n<head>\n<meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n<title>Aero glass — search pill</title>\n<link rel=\"icon\" href=\"data:,\">\n<script src=\"js/boot.js\"></script>\n<link rel=\"stylesheet\" href=\"css/aero.css\">\n<script type=\"importmap\">{ \"imports\": { \"three\": \"./vendor/three-0.180.0/build/three.module.js\" } }</script>\n</head>\n<body class=\"page-pill\">\n<canvas id=\"glass-canvas\" aria-hidden=\"true\"></canvas>\n<svg width=\"0\" height=\"0\" style=\"position:absolute\" aria-hidden=\"true\" focusable=\"false\">\n  <defs>\n    <symbol id=\"i-search\" viewBox=\"0 0 28 28\">\n      <circle cx=\"13.5\" cy=\"13.7\" r=\"7.15\" fill=\"rgba(10,70,160,0.10)\" stroke=\"currentColor\" stroke-width=\"2.2\"/>\n      <path d=\"M19.15 19.35 L23.8 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.3\" stroke-linecap=\"round\"/>\n    </symbol>\n    <symbol id=\"i-gear\" viewBox=\"0 0 20 20\">\n      <path fill=\"rgba(25,95,200,0.55)\" stroke=\"currentColor\" stroke-width=\"1.9\" stroke-linejoin=\"round\" d=\"M10 1.9 L12.05 4.05 L14.95 4.05 L14.95 6.95 L17.1 10 L14.95 13.05 L14.95 15.95 L12.05 15.95 L10 18.1 L7.95 15.95 L5.05 15.95 L5.05 13.05 L2.9 10 L5.05 6.95 L5.05 4.05 L7.95 4.05 Z\"/>\n      <circle cx=\"10\" cy=\"10\" r=\"2.3\" fill=\"rgba(235,245,255,0.85)\" stroke=\"currentColor\" stroke-width=\"1.6\"/>\n    </symbol>\n  </defs>\n</svg>\n<div class=\"app\">\n  <header class=\"topbar\">\n    <form class=\"search-pill glass\" data-glass=\"pill\" data-z=\"2\" data-bench=\"search-pill\" role=\"search\" action=\"#\" autocomplete=\"off\">\n      <svg class=\"search-icon icon\" aria-hidden=\"true\" style=\"color:#fff\"><use href=\"#i-search\"/></svg>\n      <input type=\"search\" name=\"q\" aria-label=\"Search\" autocomplete=\"off\" spellcheck=\"false\">\n    </form>\n    <button class=\"gear glass\" data-glass=\"orb\" data-z=\"2\" type=\"button\" aria-label=\"Settings\" aria-expanded=\"false\" style=\"color:#fff\">\n      <svg class=\"icon\" aria-hidden=\"true\"><use href=\"#i-gear\"/></svg>\n    </button>\n  </header>\n  <div class=\"frame glass\" data-glass=\"frame\" data-z=\"1\"></div>\n</div>\n<script type=\"module\" src=\"js/main.js\"></script>\n</body>\n</html>\n"}
+```
+
+<details><summary>Tool result</summary>
+
+```
+File created successfully at: /Users/lekan/Dev/aero-glass-demo-2026-12-09/pill.html (file state is current in your context — no need to Read it back)
+```
+</details>
+
+### Assistant · 2026-12-10T03:18:17
+
+Next I'll add a background-only debug switch so I can prove the WebGL background is byte-exact, then take the first pill shots.
+
+**Tool call · Edit** (2026-12-10T03:18:18)
+```
+{"replace_all": false, "file_path": "/Users/lekan/Dev/aero-glass-demo-2026-12-09/js/boot.js", "old_string": "  if (q.get('theme') === 'dark') c.add('theme-dark');", "new_string": "  if (q.get('theme') === 'dark') c.add('theme-dark');\n  if (q.get('debug') === 'bgonly') c.add('debug-bgonly'); // test: background pass only"}
+```
+
+<details><summary>Tool result</summary>
+
+```
+The file /Users/lekan/Dev/aero-glass-demo-2026-12-09/js/boot.js has been updated successfully. (file state is current in your context — no need to Read it back)
+```
+</details>
+
+**Tool call · Edit** (2026-12-10T03:18:20)
+```
+{"replace_all": false, "file_path": "/Users/lekan/Dev/aero-glass-demo-2026-12-09/js/glass-renderer.js", "old_string": "  function syncElements() {\n    const els = [...document.querySelectorAll('[data-glass]')];", "new_string": "  function syncElements() {\n    const bgOnly = html.classList.contains('debug-bgonly');\n    const els = bgOnly ? [] : [...document.querySelectorAll('[data-glass]')];"}
+```
+
+<details><summary>Tool result</summary>
+
+```
+The file /Users/lekan/Dev/aero-glass-demo-2026-12-09/js/glass-renderer.js has been updated successfully. (file state is current in your context — no need to Read it back)
+```
+</details>
+
+**Tool call · Edit** (2026-12-10T03:18:21)
+```
+{"replace_all": false, "file_path": "/Users/lekan/Dev/aero-glass-demo-2026-12-09/js/glass-renderer.js", "old_string": "    const glints = [...document.querySelectorAll('[data-glint]')];", "new_string": "    const glints = bgOnly ? [] : [...document.querySelectorAll('[data-glint]')];"}
+```
+
+<details><summary>Tool result</summary>
+
+```
+The file /Users/lekan/Dev/aero-glass-demo-2026-12-09/js/glass-renderer.js has been updated successfully. (file state is current in your context — no need to Read it back)
+```
+</details>
+
+**Tool call · Edit** (2026-12-10T03:18:22)
+```
+{"replace_all": false, "file_path": "/Users/lekan/Dev/aero-glass-demo-2026-12-09/css/aero.css", "old_string": ".glass { position: absolute; box-sizing: border-box; }", "new_string": ".glass { position: absolute; box-sizing: border-box; }\nhtml.debug-bgonly .app { visibility: hidden; }"}
+```
+
+<details><summary>Tool result</summary>
+
+```
+The file /Users/lekan/Dev/aero-glass-demo-2026-12-09/css/aero.css has been updated successfully. (file state is current in your context — no need to Read it back)
+```
+</details>
+
+**Tool call · Bash** (2026-12-10T03:18:25)
+```
+{"command": "cd /Users/lekan/Dev/aero-glass-demo-2026-12-09 && node tools/shoot.mjs --page pill.html --query debug=bgonly --out shots/bgonly.png 2>&1 | grep -E '\"(benchReady|ms)\"|console|pageErrors|error|warning' ; python3 -I -c \"\nimport numpy as np; from PIL import Image\na=np.asarray(Image.open('/Users/lekan/Dev/aero-glass-demo-2026-12-09/shots/bgonly.png').convert('RGB')).astype(int); b=np.asarray(Image.open('/Users/lekan/Dev/aero-glass-demo-2026-12-09/assets/wallpaper.png').convert('RGB')).astype(int)\nd=np.abs(a-b); print('bgonly vs wallpaper: MAE',round(d.mean(),4),'max',d.max(),'frac px differing',round((d.sum(-1)>0).mean(),5))\n\"", "description": "Render the background-only pass and compare it to the wallpaper"}
+```
+
+<details><summary>Tool result</summary>
+
+```
+  "benchReady": true,
+  "ms": 1191,
+  "console": [],
+  "pageErrors": [],
+bgonly vs wallpaper: MAE 0.0 max 0 frac px differing 0.0
+Shell cwd was reset to /Users/lekan/Dev/misccomputerthings
+```
+</details>
+
+### Assistant · 2026-12-10T03:18:31
+
+The WebGL background matches the wallpaper exactly (MAE 0, zero differing pixels), with no console messages. Color handling and texel alignment are right. Next, the first real pill render.
+
+**Tool call · Bash** (2026-12-10T03:18:32)
+```
+{"command": "cd /Users/lekan/Dev/aero-glass-demo-2026-12-09 && node tools/shoot.mjs --page pill.html --out shots/pill-page.png --pill 2>&1 | grep -E '\"benchReady\"|console|pageErrors|\"element\"' ; python3 -I tools/measure.py pair 1030 28 440 72 --zoom 2 --render shots/pill-page.png --out loop/measure/pair-pill-v0.png", "description": "Render the pill page and save a reference/render/wallpaper pair"}
+```
+
+<details><summary>Tool result</summary>
+
+```
+  "benchReady": true,
+    "element": {
+  "console": [],
+  "pageErrors": [],
+loop/measure/pair-pill-v0.png
+Shell cwd was reset to /Users/lekan/Dev/misccomputerthings
+```
+</details>
+
+**Tool call · Read** (2026-12-10T03:18:36)
+```
+{"file_path": "/Users/lekan/Dev/aero-glass-demo-2026-12-09/loop/measure/pair-pill-v0.png"}
+```
+
+<details><summary>Tool result</summary>
+
+```
+[image]
+```
+</details>
+
+<details><summary>Thinking · 2026-12-10T03:18:52</summary>
+
+The pill, rim, gear icon and flare light all render now, so the pipeline works end to end. Next I'm building the comparison tool the loop depends on, with per-region error logged to history.csv.
+
+
+
+</details>
+
+**Tool call · Write** (2026-12-10T03:19:17)
+```
+{"file_path": "/Users/lekan/Dev/aero-glass-demo-2026-12-09/tools/compare.py", "content": "#!/usr/bin/env python3\n\"\"\"Comparison sheets and metrics for one loop iteration.\n\n  python3 -I tools/compare.py --render shots/full.png [--checker shots/checker.png]\n        [--css shots/css.png] [--out loop/iter-01] [--regions pill|all] [--note \"...\"]\n\nWrites into --out:\n  sheet-pill.jpg     reference pill (1024x162) / render crop (same fixed box, LANCZOS) /\n                     |diff| x4 / checker crop / css crop\n  sheet-regions.jpg  reference | render pairs, zoomed (one row per region)\n  sheet-full.jpg     reference | render at 50%, and a |diff| heat map at 50%\n  metrics.json       per-region MAE at 1x (render vs reference, and wallpaper vs reference)\nand appends one row to loop/history.csv.\nMetrics are computed at 1x against reference-full.png; the enlarged pill is for viewing.\n\"\"\"\nimport argparse\nimport csv\nimport json\nimport time\nfrom pathlib import Path\n\nimport numpy as np\nfrom PIL import Image, ImageDraw, ImageFont\n\nROOT = Path(__file__).resolve().parent.parent\nREF_FULL = ROOT / \"reference/reference-full.png\"\nREF_PILL = ROOT / \"reference/reference-pill.png\"\nWALL = ROOT / \"assets/wallpaper.png\"\n# Box in reference-full.png that, enlarged to 1024x162, matches reference-pill.png\n# (from the benchmark harness's reference-geometry.json).\nPILL_BOX = (1034.45, 34.40, 372.63464337700253, 59.10251732944196)\n\n# name: (x, y, w, h, zoom, weight). Weights follow the brief's priorities.\nREGIONS = {\n    \"pill\":          (1034, 34, 373, 60, 3, 40),\n    \"gear\":          (1404, 32, 62, 62, 4, 4),\n    \"flare\":         (820, 0, 260, 110, 2, 3),\n    \"frame-header\":  (383, 25, 660, 72, 2, 3),\n    \"sidebar-top\":   (18, 14, 362, 230, 2, 3),\n    \"sidebar-mid\":   (18, 240, 362, 340, 1, 2),\n    \"sidebar-bot\":   (14, 580, 370, 260, 2, 2),\n    \"account\":       (14, 870, 370, 140, 2, 2),\n    \"composer\":      (388, 84, 720, 186, 2, 3),\n    \"feed-row1\":     (388, 262, 720, 160, 2, 3),\n    \"feed-mid\":      (388, 420, 720, 380, 1, 2),\n    \"feed-bottom\":   (388, 780, 720, 244, 1, 2),\n    \"right-top\":     (1098, 88, 382, 250, 2, 3),\n    \"right-list\":    (1098, 330, 382, 420, 1, 2),\n    \"right-bottom\":  (1096, 740, 439, 284, 2, 2),\n    \"right-edge\":    (1380, 0, 155, 520, 1, 1),\n    \"left-edge\":     (0, 0, 40, 1024, 1, 1),\n}\nPILL_PAGE = [\"pill\", \"gear\", \"flare\", \"frame-header\"]\n\n\ndef load(
+… [5372 more characters in the .jsonl]
+```
+
+<details><summary>Tool result</summary>
+
+```
+File created successfully at: /Users/lekan/Dev/aero-glass-demo-2026-12-09/tools/compare.py (file state is current in your context — no need to Read it back)
+```
+</details>
+
+### Assistant · 2026-12-10T03:19:23
+
+Next, the profile tool, which compares rim cross-sections of reference and render at 1×.
+
+**Tool call · Write** (2026-12-10T03:19:36)
+```
+{"file_path": "/Users/lekan/Dev/aero-glass-demo-2026-12-09/tools/profiles.py", "content": "#!/usr/bin/env python3\n\"\"\"Rim cross-sections, reference vs render, at 1x.\n\n  python3 -I tools/profiles.py --render shots/full.png [--spec SPEC ...] [--plot out.png] [--rgb]\n\nSPEC is  NAME:v:X0-X1:Y0-Y1  (vertical profile over y, averaged across x) or\n         NAME:h:Y0-Y1:X0-X1  (horizontal profile over x, averaged across y).\nDefault specs cover the search pill: the straight top/bottom edges, both caps, the left\n(flare-lit) part. Prints a table per spec and (with --plot) draws the L curves.\n\"\"\"\nimport argparse\nfrom pathlib import Path\n\nimport numpy as np\nfrom PIL import Image, ImageDraw, ImageFont\n\nROOT = Path(__file__).resolve().parent.parent\nDEFAULT = [\n    \"mid:v:1150-1340:34-92\",\n    \"left:v:1096-1112:34-92\",\n    \"capL:h:60-66:1034-1080\",\n    \"capR:h:60-66:1358-1404\",\n]\n\n\ndef load(p):\n    return np.asarray(Image.open(p).convert(\"RGB\")).astype(np.float32)\n\n\ndef prof(img, spec):\n    name, kind, a, b = spec.split(\":\")\n    a0, a1 = map(int, a.split(\"-\"))\n    b0, b1 = map(int, b.split(\"-\"))\n    if kind == \"v\":   # a = x range (averaged), b = y range (profile)\n        return name, np.arange(b0, b1), img[b0:b1, a0:a1].mean(1)\n    return name, np.arange(b0, b1), img[a0:a1, b0:b1].mean(0)\n\n\ndef main():\n    ap = argparse.ArgumentParser()\n    ap.add_argument(\"--render\", required=True)\n    ap.add_argument(\"--spec\", action=\"append\")\n    ap.add_argument(\"--plot\", default=\"\")\n    ap.add_argument(\"--rgb\", action=\"store_true\")\n    a = ap.parse_args()\n    ref = load(ROOT / \"reference/reference-full.png\")\n    ren = load(a.render)\n    specs = a.spec or DEFAULT\n    plots = []\n    for s in specs:\n        name, pos, pr = prof(ref, s)\n        _, _, pn = prof(ren, s)\n        Lr, Ln = pr.mean(-1), pn.mean(-1)\n        print(f\"== {name} ({s})  MAE {np.abs(pr - pn).mean():.2f}\")\n        for i, p in enumerate(pos):\n            if a.rgb:\n                print(f\"{p:5d} ref {pr[i,0]:5.0f}{pr[i,1]:5.0f}{pr[i,2]:5.0f} | ren {pn[i,0]:5.0f}{pn[i,1]:5.0f}{pn[i,2]:5.0f} | dL {Ln[i]-Lr[i]:+6.1f}\")\n            else:\n                print(f\"{p:5d} ref L{Lr[i]:6.1f} ren L{Ln[i]:6.1f} dL {Ln[i]-Lr[i]:+6.1f}\")\n        plots.append((name, pos, pr, pn))\n    if a.plot:\n        W, H, pad = 520, 220, 30\n        f = ImageFont.load_default()\n        tiles = []\n        for name, pos, pr, pn in plots:\n     
+… [1129 more characters in the .jsonl]
+```
+
+**Tool call · Bash** (2026-12-10T03:19:38)
+```
+{"command": "cd /Users/lekan/Dev/aero-glass-demo-2026-12-09 && python3 -I tools/compare.py --render shots/pill-page.png --regions pill --out loop/iter-00 --note \"first pill render\" && python3 -I tools/profiles.py --render shots/pill-page.png --plot loop/iter-00/profiles.png | grep -E \"^==|png\"", "description": "Build the first comparison sheets and pill profiles"}
+```
+
+<details><summary>Tool result</summary>
+
+```
+File created successfully at: /Users/lekan/Dev/aero-glass-demo-2026-12-09/tools/profiles.py (file state is current in your context — no need to Read it back)
+```
+</details>
+
+<details><summary>Tool result</summary>
+
+```
+{"pill": 17.74, "gear": 26.78, "flare": 26.37, "frame-header": 20.3, "_weighted": 19.135, "_note": "first pill render"}
+loop/iter-00
+== mid (mid:v:1150-1340:34-92)  MAE 11.14
+== left (left:v:1096-1112:34-92)  MAE 26.01
+== capL (capL:h:60-66:1034-1080)  MAE 23.78
+== capR (capR:h:60-66:1358-1404)  MAE 15.73
+loop/iter-00/profiles.png
+Shell cwd was reset to /Users/lekan/Dev/misccomputerthings
+```
+</details>
+
+**Tool call · Read** (2026-12-10T03:19:41)
+```
+{"file_path": "/Users/lekan/Dev/aero-glass-demo-2026-12-09/loop/iter-00/sheet-pill.jpg"}
+```
+
+**Tool call · Read** (2026-12-10T03:19:41)
+```
+{"file_path": "/Users/lekan/Dev/aero-glass-demo-2026-12-09/loop/iter-00/profiles.png"}
+```
+
+<details><summary>Tool result</summary>
+
+```
+[image]
+```
+</details>
+
+<details><summary>Tool result</summary>
+
+```
+[image]
+```
+</details>
+
+<details><summary>Thinking · 2026-12-10T03:20:33</summary>
+
+The comparison shows the pill's frame is too light with too much flare and haze, the rims are missing an inner line and a bottom glow, and the magnifier is about a pixel off. I'm switching to a linear body model fitted by least squares, which needs four more material slots.
+
+
+
+</details>
+
+**Tool call · Edit** (2026-12-10T03:20:35)
+```
+{"replace_all": false, "file_path": "/Users/lekan/Dev/aero-glass-demo-2026-12-09/js/materials.js", "old_string": "  shadow: [0, 0, 6, 0],  // amp, dy (px), blur (px), unused\n  sheen: [0, 0, 0, 0],   // body: top add, bottom add (0..255), left add, right add\n});", "new_string": "  shadow: [0, 0, 6, 0],  // amp, dy (px), blur (px), unused\n  sheen: [0, 0, 0, 0],   // body: top add, bottom add (0..255), left add, right add\n  // Linear body model (fitted): col = bg*(gain + gainU*u + gainV*v) + bias + biasU*u + biasV*v,\n  // u, v = -1..1 across the element. Biases in 0..255.\n  gainU: [0, 0, 0], gainV: [0, 0, 0], biasU: [0, 0, 0], biasV: [0, 0, 0],\n});"}
+```
+
+<details><summary>Tool result</summary>
+
+```
+The file /Users/lekan/Dev/aero-glass-demo-2026-12-09/js/materials.js has been updated successfully. (file state is current in your context — no need to Read it back)
+```
+</details>
+
+**Tool call · Edit** (2026-12-10T03:20:37)
+```
+{"replace_all": false, "file_path": "/Users/lekan/Dev/aero-glass-demo-2026-12-09/js/materials.js", "old_string": "    m.sheen.map((v) => v / 255),                            // 22\n    [0, 0, 0, 0],                                           // 23 spare\n  ];\n  return s;", "new_string": "    m.sheen.map((v) => v / 255),                            // 22\n    [0, 0, 0, 0],                                           // 23 spare\n    [...m.gainU, 0],                                        // 24\n    [...m.gainV, 0],                                        // 25\n    [...c(m.biasU), 0],                                     // 26\n    [...c(m.biasV), 0],                                     // 27\n  ];\n  return s;"}
+```
+
+<details><summary>Tool result</summary>
+
+```
+The file /Users/lekan/Dev/aero-glass-demo-2026-12-09/js/materials.js has been updated successfully. (file state is current in your context — no need to Read it back)
+```
+</details>
+
+**Tool call · Bash** (2026-12-10T03:20:39)
+```
+{"command": "cd /Users/lekan/Dev/aero-glass-demo-2026-12-09 && python3 -I - <<'EOF'\nfrom pathlib import Path\np=Path('js/glass-renderer.js'); s=p.read_text()\ns=s.replace(\"const SLOTS = 24;\",\"const SLOTS = 28;\")\nold=\"\"\"  vec3 col = bg * uM[2].xyz + uM[3].xyz;\"\"\"\nnew=\"\"\"  vec3 col = bg * (uM[2].xyz + uM[24].xyz * u.x + uM[25].xyz * u.y) + uM[3].xyz + uM[26].xyz * u.x + uM[27].xyz * u.y;\"\"\"\nassert old in s; s=s.replace(old,new)\np.write_text(s); print(\"ok\")\nEOF\ngrep -n \"SLOTS = \\|uM\\[24\\]\" js/glass-renderer.js", "description": "Extend the shader's body model with gain and bias gradients"}
+```
+
+<details><summary>Tool result</summary>
+
+```
+ok
+16:const SLOTS = 28;
+151:  vec3 col = bg * (uM[2].xyz + uM[24].xyz * u.x + uM[25].xyz * u.y) + uM[3].xyz + uM[26].xyz * u.x + uM[27].xyz * u.y;
+Shell cwd was reset to /Users/lekan/Dev/misccomputerthings
+```
+</details>
+
+**queued / attachment** (2026-12-10T03:20:39): {"type": "edited_text_file", "filename": "/Users/lekan/Dev/aero-glass-demo-2026-12-09/js/glass-renderer.js", "snippet": "", "rereadEntry": {"timestamp": 1796872839772, "contentHash": "15ojol1tdo7i0", "contentLength": 21187}}
+
+<details><summary>Thinking · 2026-12-10T03:21:20</summary>
+
+The shader now uses the linear body model, and I'm writing a numpy fitting script that mirrors its geometry, flare and rim terms. I'll fit the frame header and flare first.
+
+
+
+</details>
+
+**Tool call · Write** (2026-12-10T03:21:45)
+```
+{"file_path": "/Users/lekan/Dev/aero-glass-demo-2026-12-09/tools/fit.py", "content": "#!/usr/bin/env python3\n\"\"\"Fit glass material scalars against reference-full.png at 1x, using a numpy mirror of\nthe shader in js/glass-renderer.js (same SDF, flare field, rim weights and compositing).\n\n  python3 -I tools/fit.py frame            # flare light shape + frame body (header strip)\n  python3 -I tools/fit.py pill             # pill body + rims (needs the frame fit first)\n  python3 -I tools/fit.py orb              # gear button with the pill's rim settings (hold-out check)\n\nLinear unknowns (body coefficients, rim colours) are solved by least squares inside every\nevaluation; coordinate descent searches the few nonlinear ones (widths, decays, amplitudes,\nangular terms). Results are written to tools/fit-<name>.json and printed as JS.\nOnly scalars come out of this; no pixel data from the reference goes into the page.\n\"\"\"\nimport json\nimport sys\nfrom pathlib import Path\n\nimport numpy as np\nfrom PIL import Image\n\nROOT = Path(__file__).resolve().parent.parent\nREF = np.asarray(Image.open(ROOT / \"reference/reference-full.png\").convert(\"RGB\")).astype(np.float64) / 255\nWALL = np.asarray(Image.open(ROOT / \"assets/wallpaper.png\").convert(\"RGB\")).astype(np.float64) / 255\nH, W = REF.shape[:2]\n\nFRAME = (383, 25, 1102, 977, 30)\nPILL = (1046, 42, 348, 42, 21)\nGEAR = (1412, 41, 46, 44, 22)\n\n\n# ---------------------------------------------------------------- shader mirror\ndef sd_rr(px, py, rect):\n    x0, y0, w, h, r = rect\n    cx, cy, hx, hy = x0 + w / 2, y0 + h / 2, w / 2, h / 2\n    r = min(r, hx, hy)\n    dx, dy = px - cx, py - cy\n    qx, qy = np.abs(dx) - (hx - r), np.abs(dy) - (hy - r)\n    sgx, sgy = np.where(dx < 0, -1.0, 1.0), np.where(dy < 0, -1.0, 1.0)\n    qmx, qmy = np.maximum(qx, 0), np.maximum(qy, 0)\n    l = np.hypot(qmx, qmy)\n    corner = (qx > 0) & (qy > 0)\n    lx = np.maximum(l, 1e-4)\n    nx = np.where(corner, sgx * qmx / lx, np.where(qx > qy, sgx, 0.0))\n    ny = np.where(corner, sgy * qmy / lx, np.where(qx > qy, 0.0, sgy))\n    sd = l + np.minimum(np.maximum(qx, qy), 0) - r\n    u = dx / hx\n    v = dy / hy\n    return sd, nx, ny, u, v\n\n\ndef band(s, a, b):\n    return np.clip(np.minimum(s + 0.5, b) - np.maximum(s - 0.5, a), 0, 1)\n\n\ndef flare_parts(px, py, L):\n    \"\"\"Returns (E1, E2): flare core shape and ray shape, both already clipped to the frame.\"\"\"\n    dx, dy = (px - L[\"fx\"]) / L[\"lx\"], (py - L
+… [5008 more characters in the .jsonl]
+```
+
+<details><summary>Tool result</summary>
+
+```
+File created successfully at: /Users/lekan/Dev/aero-glass-demo-2026-12-09/tools/fit.py (file state is current in your context — no need to Read it back)
+```
+</details>
+
+**Tool call · Bash** (2026-12-10T03:21:46)
+```
+{"command": "cd /Users/lekan/Dev/aero-glass-demo-2026-12-09 && time python3 -I tools/fit.py frame 2>&1 | tail -40", "description": "Fit the flare light and the frame body on the header strip", "timeout": 300000}
+```
+
+<details><summary>Tool result</summary>
+
+```
+  "rl": 60.0
+ },
+ "gain": [
+  -0.2281192418638803,
+  0.5614132104829608,
+  -0.019495027378480554
+ ],
+ "gainU": [
+  2.616450257265303,
+  0.40033382270248713,
+  0.4033505429594633
+ ],
+ "bias": [
+  24.73037637801825,
+  73.59757991096191,
+  210.98827405023312
+ ],
+ "biasU": [
+  -0.8807759306350069,
+  -50.711205291198574,
+  -82.3534567214423
+ ],
+ "flare_amp": 0.7584130993069791,
+ "flare_color": [
+  255.0,
+  163.68965989568918,
+  59.33144819991767
+ ],
+ "ray_amp": 0.17400547731790747,
+ "f1": [
+  0.7584130993069791,
+  0.48684071484703895,
+  0.17646175496341587
+ ],
+ "f2": [
+  0.22880514918763906,
+  0.12029394388710023,
+  0.024620051008660854
+ ]
+}
+python3 -I tools/fit.py frame 2>&1  2.64s user 0.37s system 98% cpu 3.045 total
+tail -40  0.00s user 0.00s system 0% cpu 3.045 total
+Shell cwd was reset to /Users/lekan/Dev/misccomputerthings
+```
+</details>
+
+<details><summary>Thinking · 2026-12-10T03:22:03</summary>
+
+The fit converged but gives a negative red gain because the sky's red channel is near zero, so I'm switching the flare to a mix toward its color, fixing the frame gain at 1 and fitting only bias, bias gradient and flare.
+
+
+
+</details>
+
+**Tool call · Bash** (2026-12-10T03:22:11)
+```
+{"command": "cd /Users/lekan/Dev/aero-glass-demo-2026-12-09 && python3 -I - <<'EOF'\nfrom pathlib import Path\np=Path('js/glass-renderer.js'); s=p.read_text()\nold=\"\"\"  float F = flareRaw(p);\n  col += flareK * F * uFlareColor;\"\"\"\nnew=\"\"\"  float F = flareRaw(p);\n  col = mix(col, uFlareColor, clamp(flareK * F, 0.0, 1.0));\"\"\"\nassert old in s; s=s.replace(old,new); p.write_text(s); print('shader ok')\np=Path('tools/fit.py'); s=p.read_text()\nstart=s.index('def frame_features'); end=s.index('if __name__')\nnew_frame='''def fit_frame():\n    px, py, xs, ys, u, v = frame_mask()\n    ref = REF[ys, xs]\n    wl = WALL[ys, xs]\n    L0 = {\"fx\": 936.0, \"fy\": 24.0, \"lx\": 175.0, \"ly\": 120.0, \"gamma\": 1.9, \"rang\": 103.0, \"rw\": 9.0, \"rl\": 75.0,\n          \"amp\": 0.6, \"ramp\": 0.2}\n\n    def solve(L):\n        e1, e2 = flare_parts(px, py, L)\n        Fp = np.clip(L[\"amp\"] * e1 + L[\"ramp\"] * e2, 0, 1)\n        res, coefs = 0.0, []\n        for c in range(3):\n            # ref = (1-F)(W + b + bu*u) + F*C   ->  ref - (1-F)W = (1-F)b + (1-F)u*bu + F*C\n            A = np.stack([(1 - Fp), (1 - Fp) * u, Fp], 1)\n            y = ref[:, c] - (1 - Fp) * wl[:, c]\n            co = lstsq(A, y)\n            coefs.append(co)\n            res += np.mean((A @ co - y) ** 2)\n        return res / 3, coefs\n\n    loss = lambda L: solve(L)[0]\n    steps = {\"fx\": 4, \"fy\": 4, \"lx\": 30, \"ly\": 30, \"gamma\": 0.2, \"rang\": 6, \"rw\": 3, \"rl\": 20, \"amp\": 0.1, \"ramp\": 0.08}\n    bounds = {\"lx\": (40, 600), \"ly\": (20, 400), \"gamma\": (0.8, 3.0), \"rw\": (2, 40), \"rl\": (10, 300), \"fy\": (10, 40),\n              \"amp\": (0.05, 1.0), \"ramp\": (0.0, 1.0)}\n    L, best = descend(L0, steps, loss, rounds=18, bounds=bounds, verbose=False)\n    _, coefs = solve(L)\n    out = {\"rmse\": float(np.sqrt(best) * 255), \"L\": L,\n           \"bias\": [float(co[0] * 255) for co in coefs], \"biasU\": [float(co[1] * 255) for co in coefs],\n           \"flare_color\": [float(co[2] * 255) for co in coefs]}\n    (ROOT / \"tools/fit-frame.json\").write_text(json.dumps(out, indent=1))\n    print(json.dumps(out, indent=1))\n\n\n'''\ns=s[:start]+new_frame+s[end:]\np.write_text(s); print('fit ok')\nEOF\npython3 -I tools/fit.py frame", "description": "Switch the flare to a mix and refit the frame with gain fixed at 1", "timeout": 300000}
+```
+
+<details><summary>Tool result</summary>
+
+```
+shader ok
+fit ok
+{
+ "rmse": 11.90484906563696,
+ "L": {
+  "fx": 904.0,
+  "fy": 14.0,
+  "lx": 190.0,
+  "ly": 75.0,
+  "gamma": 3.0,
+  "rang": 70.0,
+  "rw": 36.0,
+  "rl": 125.0,
+  "amp": 0.95,
+  "ramp": 0.28
+ },
+ "bias": [
+  26.14657059290625,
+  36.619752423455544,
+  15.651708354755849
+ ],
+ "biasU": [
+  6.012216912002086,
+  -18.357603241619806,
+  -8.257524008915892
+ ],
+ "flare_color": [
+  220.2475757349163,
+  244.18953708800325,
+  256.27212700654087
+ ]
+}
+Shell cwd was reset to /Users/lekan/Dev/misccomputerthings
+```
+</details>
+
+**queued / attachment** (2026-12-10T03:22:14): {"type": "edited_text_file", "filename": "/Users/lekan/Dev/aero-glass-demo-2026-12-09/tools/fit.py", "snippet": "", "rereadEntry": {"timestamp": 1796872932223, "contentHash": "3hqycplframi7", "contentLength": 6823}}
+
+<details><summary>Thinking · 2026-12-10T03:22:20</summary>
+
+The flare fit landed on a light blue-white color with an RMSE of 11.9, but its falloff exponent hit the bound of 3, so I'm widening the bounds and refitting before writing the pill fit.
+
+
+
+</details>
+
+**Tool call · Bash** (2026-12-10T03:22:22)
+```
+{"command": "cd /Users/lekan/Dev/aero-glass-demo-2026-12-09 && sed -i '' 's/\"gamma\": (0.8, 3.0), \"rw\": (2, 40)/\"gamma\": (0.8, 6.0), \"rw\": (2, 60)/' tools/fit.py && python3 -I tools/fit.py frame | python3 -I -c \"import json,sys; d=json.load(sys.stdin); print(round(d['rmse'],2), {k:round(v,2) for k,v in d['L'].items()}, [round(x,1) for x in d['bias']], [round(x,1) for x in d['biasU']], [round(x,1) for x in d['flare_color']])\"", "description": "Refit the frame with wider bounds on the flare falloff", "timeout": 300000}
+```
+
+<details><summary>Tool result</summary>
+
+```
+11.87 {'fx': 904.0, 'fy': 16.0, 'lx': 190.0, 'ly': 75.0, 'gamma': 3.4, 'rang': 67.0, 'rw': 39.0, 'rl': 135.0, 'amp': 0.85, 'ramp': 0.2} [26.9, 37.1, 15.9] [5.9, -18.4, -8.3] [230.7, 251.1, 259.3]
+Shell cwd was reset to /Users/lekan/Dev/misccomputerthings
+[This command modified 1 file you've previously read: ../aero-glass-demo-2026-12-09/tools/fit.py. Call Read before editing.]
+```
+</details>
+
+<details><summary>Thinking · 2026-12-10T03:22:44</summary>
+
+The flare fit is stable at an RMSE of 11.87, and I'm now fitting the pill with a coordinate descent over about 22 parameters, the magnifier masked out.
+
+
+
+</details>
+
+**Tool call · Read** (2026-12-10T03:22:44)
+```
+{"file_path": "/Users/lekan/Dev/aero-glass-demo-2026-12-09/tools/fit.py", "offset": 150, "limit": 60}
+```
+
+<details><summary>Tool result</summary>
+
+```
+150	            co = lstsq(A, y)
+151	            coefs.append(co)
+152	            res += np.mean((A @ co - y) ** 2)
+153	        return res / 3, coefs
+154	
+155	    loss = lambda L: solve(L)[0]
+156	    steps = {"fx": 4, "fy": 4, "lx": 30, "ly": 30, "gamma": 0.2, "rang": 6, "rw": 3, "rl": 20, "amp": 0.1, "ramp": 0.08}
+157	    bounds = {"lx": (40, 600), "ly": (20, 400), "gamma": (0.8, 6.0), "rw": (2, 60), "rl": (10, 300), "fy": (10, 40),
+158	              "amp": (0.05, 1.0), "ramp": (0.0, 1.0)}
+159	    L, best = descend(L0, steps, loss, rounds=18, bounds=bounds, verbose=False)
+160	    _, coefs = solve(L)
+161	    out = {"rmse": float(np.sqrt(best) * 255), "L": L,
+162	           "bias": [float(co[0] * 255) for co in coefs], "biasU": [float(co[1] * 255) for co in coefs],
+163	           "flare_color": [float(co[2] * 255) for co in coefs]}
+164	    (ROOT / "tools/fit-frame.json").write_text(json.dumps(out, indent=1))
+165	    print(json.dumps(out, indent=1))
+166	
+167	
+168	if __name__ == "__main__":
+169	    cmd = sys.argv[1] if len(sys.argv) > 1 else "frame"
+170	    if cmd == "frame":
+171	        fit_frame()
+172	
+```
+</details>
+
+<details><summary>Thinking · 2026-12-10T02:44:16</summary>
+
+The lift above the pill row falls from 161 at the flare to about 5 by 340 px, which a single global glare explains along with the pill's asymmetric interior. I'm measuring panel edges along a few scan lines next so the plan has real geometry.
+
+
+
+</details>
+
+**Tool call · Bash** (2026-12-10T02:44:19)
+```
+{"command": "cd /Users/lekan/Dev/aero-glass-benchmark-2026-12-09/starter && python3 -I - <<'EOF'\nimport numpy as np\nfrom PIL import Image\nR=np.asarray(Image.open('reference/reference-full.png').convert('RGB')).astype(float)\nL=R.mean(-1)\ndef peaks(arr, prom=22, win=4):\n    out=[]\n    for i in range(win,len(arr)-win):\n        v=arr[i]\n        if v==arr[i-win:i+win+1].max():\n            base=min(arr[i-win:i].min(), arr[i+1:i+win+1].min())\n            if v-base>=prom: out.append((i,int(v),int(v-base)))\n    # merge adjacent\n    m=[]\n    for p in out:\n        if m and p[0]-m[-1][0]<=2:\n            if p[1]>m[-1][1]: m[-1]=p\n        else: m.append(p)\n    return m\nfor y in (450,930,160):\n    print(f\"row y={y}:\", ' '.join(f\"{x}({v}/{p})\" for x,v,p in peaks(L[y])))\nfor x in (200,700,1300,1435,1180):\n    print(f\"col x={x}:\", ' '.join(f\"{y}({v}/{p})\" for y,v,p in peaks(L[:,x])))\nEOF", "description": "Find rim-line positions along scan lines in the reference"}
+```
+
+<details><summary>Tool result</summary>
+
+```
+The command was not started: this computer's disk is full (ENOSPC) on the volume holding /tmp/claude-501 (Claude Code's temporary directory), so the file that captures command output could not be created there and nothing ran. Free space on that volume, or restart Claude Code with CLAUDE_CODE_TMPDIR set to a directory on another one, then retry. If this is the user's own computer, tell them before deleting anything to make room.
+```
+</details>
+
+<details><summary>Thinking · 2026-12-10T02:44:26</summary>
+
+Bash is down because the disk holding Claude Code's temp folder is full, so no commands can run. I won't delete anything without your go-ahead, and I'm reading the disk-cleanup note next to plan a fix.
+
+
+
+</details>
+
+**Tool call · Read** (2026-12-10T02:44:26)
+```
+{"omitted": "operation on the owner's private notes"}
+```
+
+<details><summary>Tool result</summary>
+
+```
+[omitted: operation on the owner's private notes]
+```
+</details>
+
+### User · 2026-12-10T03:25:02
+
+This session is being continued from a previous conversation that ran out of context. The summary below covers the earlier portion of the conversation.
+
+
+Summary:
+1. **Primary Request and Intent**
+
+   **The brief (pasted).** The user pasted the "Aero glass demo" brief, saved verbatim in BRIEF.md:
+   - Build a standalone browser demo of the supplied Aero glass mockup in plain HTML/CSS/vanilla JS, with Three.js encouraged for live refraction.
+   - Start with the search pill: clear blue center, thin double rim, asymmetric/directional highlights, visible bending of the wallpaper near the bevel.
+   - Then apply the same glass system to the full 1535×1024 layout: clearer glass for navigation, milkier glass for content panels.
+   - Keep the search field and controls in HTML.
+   - Use the supplied wallpaper as the shared background and both reference images as visual targets only.
+   - Include a CSS fallback and a way to swap the wallpaper for the supplied checkerboard.
+   - Work in a fresh folder with both references, the clean wallpaper and Three.js 0.180.0 pinned locally. Keep previous lab implementations out of it.
+
+   **Persistence loop.**
+   - Screenshot at 1535×1024 DPR 1 in one Chromium build.
+   - Compare side by side: the whole frame, and the pill enlarged to 1024×162.
+   - Fix the biggest difference and repeat.
+   - Only end when a careful side-by-side shows no visible difference. "Close", "good enough" and "a working first version" are not done.
+   - Never stop because of problems; note assumptions and keep going.
+
+   **Checks and priorities.**
+   - Check the checkerboard version and the forced CSS fallback.
+   - Priorities: pill fidelity 40%, layout/materials 25%, live refraction 20%, keyboard search/resizing/fallback 15%.
+   - On the checkerboard, grid lines should bend near the rim while the search icon stays sharp.
+   - Blender lighting study is optional and must stay separate.
+
+   **Approval.** The user approved the plan via ExitPlanMode. Plan file: `/Users/lekan/.claude/plans/pasted-content-id-0155-aero-happy-pie-of-63c88002-3e8e-46cd-83ac-5b7151a67a2e.md`.
+
+   **Plan assumptions approved:**
+   - Folder `~/Dev/aero-glass-demo-2026-12-09/`, its own git repo, with commits plus PROGRESS.md at each milestone.
+   - Kit cloned from `~/Dev/aero-glass-benchmark-2026-12-09/starter/`.
+   - Not a benchmark entrant.
+   - Decorations (bubbles, flare, glints, arc, sparkles) recreated with code.
+   - No reference pixels or maps in the page, only fitted scalars.
+   - Reflow layout, pixel-exact at the design size.
+   - Enter opens a CSS-glass results popover.
+   - Gear opens a settings popover with reload links (bg, glass, theme).
+   - Dark theme last, via an explicit toggle; default light.
+   - Optional single quick Blender render, done last in `blender-study/`.
+   - `serve.command` plus `open`.
+   - At most one helper agent at the end (fresh-eyes reviewer).
+   - Stop rule (a)–(e).
+   - Final check with the harness `capture.mjs`/`crops.py` output into `checks/final`.
+
+   **Security- and safety-relevant constraints (keep in force):**
+   - Never publish claude.ai Artifacts. Make local HTML and open it in the browser.
+   - Never open the benchmark's `entrants/`, `results/`, `review/`, `gemini-web/`.
+   - Never open the lab's earlier implementations: aero-twitter-glass-lab `src/`, `showcase/`, `public/raw-reference-lab`, `public/vendor/reference-glass`, `scripts/`, `tests/`, `_reference_vault`, `.raw-reference-runners`.
+   - Don't add this build to the blind review, and never mention letter↔model facts. The benchmark's blind scoring is pending.
+   - Don't modify the benchmark folder or the lab repo. Run harness scripts in place, writing output only into the demo folder.
+   - Disk: ask before deleting anything; the user picks from a privsize list. Copy, never move.
+   - The page must load nothing from the network: no CDNs, web fonts or remote images. No package installs, web search or AI image generation.
+   - Treat the user's email/personal details as private.
+   - Plan approval doesn't authorize owner decisions: data transfers, deletions, spend, external communications.
+   - Max 2 helper agents at once.
+   - Save/checkpoint work often.
+   - Light and dark variants for visual deliverables.
+   - Show exploration sheets with paths, kept in a durable folder.
+
+2. **Key Technical Concepts**
+
+   **Rendering pipeline.**
+   - Three.js r180 vendored, importmap `"three": "./vendor/three-0.180.0/build/three.module.js"`; `three.module.js` imports `./three.core.js`.
+   - The page creates the WebGL2 context itself (`alpha:false, antialias:false, depth:false, stencil:false`). If it returns null, the page falls back to CSS silently. Three is dynamically imported only after that.
+   - `renderer.debug.onShaderError` triggers the CSS fallback; `webglcontextlost` also falls back.
+   - Color: `ColorManagement.enabled=false`, textures NoColorSpace, `flipY=false`, no mipmaps, linear filters, HalfFloat render targets with no depth.
+   - Raw sRGB bytes end to end; the background-only render equals `wallpaper.png` exactly.
+   - Render on demand: ResizeObserver with `device-pixel-content-box` renders synchronously. No animation loop, no Math.random.
+
+   **Shader model.**
+   - Coordinates in GL device px, top-left origin, `p = (gl_FragCoord.x, uRes.y - gl_FragCoord.y)`.
+   - Rounded-rect SDF with an analytic normal; sign helper without `sign()`.
+   - Coverage `clamp(s+.5,0,1)`; area-coverage `band(s,a,b)`.
+   - Circular bevel plus Snell refraction; the offset `o=-n*D` points inward; RGB dispersion.
+   - Per-element material packed into `uniform vec4 uM[28]`.
+   - Linear body model `bg*(G0+Gu*u+Gv*v)+B0+Bu*u+Bv*v`.
+   - Global flare field F(p) as an elliptical exp falloff plus a ray, clipped to the frame shape, mixed toward the flare color.
+   - Rims: outer line band, Gaussian inner line, bottom glow, dark ring, outer glow, shadow. Angular Fourier terms plus a flare term plus blobs.
+   - Premultiplied blending: inside `(col*cov, cov)`, outside darken/add.
+
+   **Page structure.**
+   - CSS glass is the default; `.webgl-glass` on `<html>` makes CSS surfaces transparent; the canvas is hidden until then.
+   - Layout = design value + k×viewport delta (`--dw`, `--dh`, `--dwn`, `--dwp`), exact at 1535×1024, app capped at 1760 wide.
+   - `data-glass="<material>"` and `data-z` for draw order (z, then DOM order); `data-glint` for additive star glints.
+   - Harness conventions: `?bg=checker`, `?glass=css`, `data-bench="search-pill"`, `window.benchReady`, `?debug=bgonly`.
+
+   **Fitting approach.** A numpy mirror of the shader. Least squares solves the linear unknowns; coordinate descent searches the nonlinear parameters. Metrics are taken at 1× against reference-full. The pill is enlarged with LANCZOS from the fixed box (1034.45, 34.40, 372.63×59.10) for viewing. `reference-pill.png` is actually a JPEG with an ICC profile.
+
+3. **Files and Code Sections** (all in `/Users/lekan/Dev/aero-glass-demo-2026-12-09/`)
+
+   **Kit (cloned with `cp -Rc` from the benchmark starter; sha256-verified):**
+   - `reference/reference-full.png`, `reference/reference-pill.png`
+   - `assets/wallpaper.png`, `assets/checkerboard.png`
+   - `vendor/three-0.180.0/`
+   - `tools/shoot.mjs`, `tools/README.md`, `tools/package.json`, `tools/package-lock.json`, `tools/node_modules` (playwright-core; it uses the harness's pinned Chromium 159 by absolute path).
+
+   **BRIEF.md** holds the pasted brief verbatim, plus the plan path and kit origin.
+
+   **.gitignore:**
+   ```
+   .DS_Store
+   tools/node_modules/
+   __pycache__/
+   shots/
+   loop/
+   checks/*/
+   !checks/final/
+   checks/final/*.png
+   !checks/final/compare-*.png
+   ```
+
+   **PROGRESS.md** has a status section, the next command and a log:
+   - disk 9.7 GB at 2026-12-10T03:05:50Z, proceeding; pause if below about 3 GB;
+   - folder created.
+   - It needs updating.
+
+   **index.html** is currently only a stub: a CSS wallpaper background plus `benchReady`. It will be replaced by the full layout.
+
+   **js/boot.js:**
+   ```js
+   (function () {
+     var q = new URLSearchParams(location.search);
+     var c = document.documentElement.classList;
+     if (q.get('bg') === 'checker') c.add('bg-checker');
+     if (q.get('glass') === 'css') c.add('glass-css');
+     if (q.get('theme') === 'dark') c.add('theme-dark');
+     if (q.get('debug') === 'bgonly') c.add('debug-bgonly'); // test: background pass only
+   })();
+   ```
+
+   **js/main.js** (module):
+   - `markReady()` sets `window.benchReady` after 2 rAFs.
+   - `cssMode()` removes `webgl-glass`, adds `css-glass`, decodes the bg image, awaits fonts, then marks ready.
+   - `start()`:
+     - calls `initUI()`;
+     - takes the CSS path if `glass-css` is set or there is no canvas;
+     - otherwise calls `canvas.getContext('webgl2', {alpha:false, antialias:false, depth:false, stencil:false, premultipliedAlpha:true, preserveDrawingBuffer:false, powerPreference:'high-performance'})`;
+     - if that returns null, goes to `cssMode`;
+     - otherwise runs `const { createGlassRenderer } = await import('./glass-renderer.js')` and `createGlassRenderer({canvas, gl, html, onFail: () => cssMode()})`, sets `window.aeroGlass`, then in a rAF calls `renderNow()`, adds `webgl-glass` and marks ready;
+     - catch falls back to `cssMode`.
+
+   **js/search.js:** `export function initUI()`:
+   - Form submit: `preventDefault`, show `#search-results` with the query in `[data-query]`.
+   - Esc closes or clears.
+   - `/` focuses search, ignored while typing.
+   - Gear toggles `#settings` and sets `aria-expanded`.
+   - Settings links `a[data-set="key=val"]` get an href with the query param and `aria-current`.
+   - Pointerdown outside closes the popovers.
+
+   **js/materials.js:**
+   - `BASE` with all fields:
+     - shape, bevel 10, refract 6, ior 1.5, dispersion 0.03, blur 0;
+     - gain, bias, sat;
+     - haze, hazeA, hazeAx, hazeAy, lobe, flare 1;
+     - outer, outerAmp, outerA, outerB, outerAng, outerFlare;
+     - inner, innerAmp, innerPos 4.5, innerSigma 1.5, innerAng, innerFlare;
+     - glow, glowAmp, glowOffset, glowDecay, glowPower;
+     - dark, darkW, oglow, oglowAmp, oglowDecay;
+     - blob1, blob2, gloss, glossCol, shadow, sheen;
+     - gainU, gainV, biasU, biasV.
+   - `MATERIALS`:
+     - `pill`: bevel 12, refract 9, bias [8,21,13], outer [228,244,255] amp .72, outerAng [.04,-.02,0,0], outerFlare .5, inner [200,232,255] amp .1 pos 4.5 sigma 1.4, glow [190,230,255] amp .45 offset 1.8 decay 3.5, dark .08 darkW 1.6.
+     - `orb`: similar.
+     - `frame`: bias [10,14,8], haze [235,245,255] hazeA .10 hazeAx −.10, outer amp .65, inner amp .18.
+   - `LIGHT = {flare:{x:936,y:24,amp:0.62,lx:175,ly:120,gamma:1.9}, flareColor:[235,245,255], ray:{angle:103,width:9,length:75,amp:0.25}}`.
+   - `MATERIALS_DARK = MATERIALS`; `LIGHT_DARK = LIGHT`; `BG_GRADE_DARK = {mul:[0.42,0.48,0.62], add:[0,0.01,0.05]}`.
+   - `packMaterial(m)` returns 28 vec4 slots:
+
+     | Slot | Contents |
+     |---|---|
+     | 0 | [0, shape, bevel, refract] |
+     | 1 | [ior, dispersion, blur, flare] |
+     | 2 | [...gain, sat] |
+     | 3 | [bias/255, 0] |
+     | 4 | [haze/255, hazeA] |
+     | 5 | [hazeAx, hazeAy, 0, 0] |
+     | 6 | lobe |
+     | 7 | [outer/255, outerAmp] |
+     | 8 | [outerA, outerB, outerFlare, 0] |
+     | 9 | outerAng |
+     | 10 | [inner/255, innerAmp] |
+     | 11 | [innerPos, innerSigma, innerFlare, 0] |
+     | 12 | innerAng |
+     | 13 | [glow/255, glowAmp] |
+     | 14 | [glowOffset, glowDecay, glowPower, 0] |
+     | 15 | [dark, darkW, oglowAmp, oglowDecay] |
+     | 16 | blob1 |
+     | 17 | blob2 |
+     | 18 | gloss |
+     | 19 | [glossCol/255, 0] |
+     | 20 | shadow |
+     | 21 | [oglow/255, 0] |
+     | 22 | sheen/255 |
+     | 23 | spare |
+     | 24 | [gainU, 0] |
+     | 25 | [gainV, 0] |
+     | 26 | [biasU/255, 0] |
+     | 27 | [biasV/255, 0] |
+
+   **js/glass-renderer.js** (central). Key parts:
+   - `THREE.ColorManagement.enabled = false; const SLOTS = 28;`
+   - `VERT_FULL`: `gl_Position = vec4(position.xy*2.0,0,1)`.
+   - `FRAG_BG`: cover-fit `ip=(p-uOff)/uScale`, `texture2D(tImg, ip/uImgSize)`, then `*uMul+uAdd`.
+   - `FRAG_COPY`: samples `tSrc` at `gl_FragCoord.xy/uRes`.
+   - `FRAG_BLUR`: separable, `uW[24]`, `uN`, steps in output px.
+   - `VERT_QUAD`: `px = (uQuad.x+(position.x+.5)*uQuad.z, uQuad.y+(.5-position.y)*uQuad.w)`, then to clip space.
+   - `GLSL_COMMON`:
+     - uniforms uRes, uDpr, uFlare (x, y, amp, gamma), uFlareL, uFlareColor, uFlareClip, uFlareClipR, uRay (dir.x, dir.y, width, length), uRayAmp;
+     - `bandf`, `sdRR(p,c,hs,r,out n)`;
+     - `flareRaw(p)`: `amp*exp(-pow(len((p-F)/L), gamma))` plus a ray (`along>0`: `rayAmp*exp(-perp²/w²)*exp(-along/len)`) times `clamp(0.5 - sdFrame, 0, 1)`.
+   - `FRAG_GLASS`:
+     - `level()` blur mix across `tBg`/`tBlur1`/`tBlur2`.
+     - Refraction: `t=clamp(1-s/B,0,.995)`, `ph=asin(t)-asin(t/ior)`, `o=-n*A*uDpr*ph/phMax`. The sphere branch is used for `shape > 1.5`.
+     - Dispersion sampling, then saturation.
+     - Body line (now):
+       `vec3 col = bg * (uM[2].xyz + uM[24].xyz * u.x + uM[25].xyz * u.y) + uM[3].xyz + uM[26].xyz * u.x + uM[27].xyz * u.y;`
+     - Then sheen (slot 22) and haze mix (slots 4–6, lobe blob).
+     - Flare (now): `float F = flareRaw(p); col = mix(col, uFlareColor, clamp(flareK * F, 0.0, 1.0));`
+     - Gloss band (slots 18–19).
+     - Rims:
+       - `th=atan(n.y,n.x)`;
+       - `Io = uM[7].w + ang(uM[9],th) + uM[8].z*F + blob(uM[16],u) + blob(uM[17],u)`;
+       - `wo = clamp(Io*bandf(sPx, uM[8].x*uDpr, uM[8].y*uDpr), 0, 1)`;
+       - `Ii = uM[10].w + ang(uM[12],th) + uM[11].z*F`;
+       - `wi = clamp(Ii*exp(-.5*((s-pos)/sigma)²), 0, 1)`;
+       - `gb = exp(-max(s-off,0)/decay)*pow(max(n.y,0),power)`;
+       - `wg = clamp(uM[13].w*gb, 0, 1)`;
+       - mix order: glow, then inner, then outer; clamp.
+     - Outside: `darkA = uM[15].x*bandf(sd, 0, darkW*dpr)`, `og = uM[15].z*exp(-sd/(decay*dpr))`, shadow from an offset SDF with smoothstep.
+     - Output: `vec4(col*cov + outRGB*(1-cov), cov + outA*(1-cov))`.
+   - `FRAG_GLINT`: additive star (core Gaussian plus 4 rays).
+   - `createGlassRenderer({canvas, gl, html, onFail})`:
+     - `new WebGLRenderer({canvas, context: gl, ...})`, `setPixelRatio(1)`, `sortObjects=false`.
+     - Loads the wallpaper or checker texture (`bg-checker` class).
+     - Render targets: `bg`, `t1`, `b1` (full res); `t2`, `b2` (half res).
+     - Shared uniforms; `bgScene`, `blurScene`; main scene with a copy mesh (renderOrder −1).
+     - Glass pool: per-element ShaderMaterials sharing uniform objects, with their own uQuad, uRect, uRadius, uM. No `.clone()`, so render-target textures aren't cloned.
+     - Glint pool parses `data-glint="size,amp,core,rayW,rot,fall"`.
+     - `packFor` caches by name plus `data-glass-params` JSON overrides.
+     - `renderBackground()`: cover-fit, then blurs at σ 2.5·dpr (full) and 5·dpr (half).
+     - `syncLight()` maps the flare relative to the frame element: `fx = r.left + (L.flare.x-383)/1102*r.width`, `fy = r.top + (L.flare.y-25)`. Sets the clip rect and radius from the frame's CSS border-radius, and the ray from its angle.
+     - `syncElements()`:
+       - skips everything when `debug-bgonly` is set;
+       - sorts by `data-z`, then DOM order;
+       - rounds each edge separately (device px);
+       - takes the radius from computed `border-top-left-radius` (% supported);
+       - quad margin from the dark, glow and shadow extents.
+     - `renderNow()`, `request()` (rAF), `setSize()`.
+     - ResizeObserver (`device-pixel-content-box`) renders synchronously.
+     - Initial size, then `compile`, `syncElements`, `compile`, `renderNow`.
+     - Listeners: resize, scroll (capture), `fonts.ready`.
+     - Returns `{renderNow, request, renderer}`.
+
+   **css/aero.css:**
+   - `:root` vars:
+     ```css
+     --dw: min(calc(100vw - 1535px), 225px);
+     --dh: min(calc(100vh - 1024px), 176px);
+     --dwn: min(var(--dw), 0px);
+     --dwp: max(var(--dw), 0px);
+     --app-x: max(0px, calc((100vw - 1760px)/2));
+     --app-y: max(0px, calc((100vh - 1200px)/2));
+     ```
+   - body: wallpaper `center/cover`, overflow hidden; `html.bg-checker body` uses the checkerboard.
+   - `#glass-canvas`: fixed, 100vw × 100vh, z 0; `html:not(.webgl-glass) #glass-canvas{visibility:hidden}`.
+   - `.app`: absolute.
+   - `.glass{position:absolute; box-sizing:border-box}`; `html.debug-bgonly .app{visibility:hidden}`.
+   - Geometry:
+     - `.frame`: `left calc(383px + .25*dwn)`, `top 25`, `width calc(1102px + .75*dwn + dwp)`, `height calc(977px + dh)`, r30.
+     - `.search-pill`: `left calc(1046px + dw)`, `top 42`, 348×42, r21.
+     - `.gear`: `left calc(1412px + dw)`, `top 41`, 46×44, r50%.
+   - Search icon: abs left 20, top 5, 28×28.
+   - Input: left 52, right 22, white text, 16px/42px.
+   - Native search cancel and decoration hidden.
+   - Focus outline via `:has(input:focus-visible)`.
+   - Checker-mode icon drop-shadow.
+   - Gear icon at 13,12, 20×20.
+   - CSS-glass fallback rules (`html:not(.webgl-glass)`) for frame, pill and orb: gradients, backdrop-filter, inset box-shadows.
+
+   **pill.html:**
+   - head: boot.js, aero.css, importmap.
+   - Canvas `#glass-canvas`.
+   - SVG symbols:
+     - `i-search` (viewBox 28): circle cx 13.5, cy 13.7, r 7.15, stroke 2.2, faint fill; handle path M19.15 19.35 L23.8 24, width 2.3, round caps.
+     - `i-gear` (viewBox 20): 8-point star polygon path, stroke 1.9, plus center circle r 2.3.
+   - `.app` contains:
+     - `header.topbar` with `form.search-pill.glass[data-glass=pill][data-z=2][data-bench=search-pill][role=search]` (svg icon plus `input type=search aria-label=Search`);
+     - `button.gear.glass[data-glass=orb][data-z=2][aria-label=Settings]`;
+     - then `div.frame.glass[data-glass=frame][data-z=1]`.
+   - Module `js/main.js`.
+
+   **tools/measure.py:** commands `peaks row|col`, `values`, `crop X Y W H --zoom --grid --out --src`, `pair X Y W H --render --out` (ref|render|wall). Crops are saved in `loop/measure/`.
+
+   **tools/compare.py:**
+   - Usage: `--render --checker --css --out --regions pill|all --note`.
+   - Writes `sheet-pill.jpg` (ref pill / LANCZOS crop of the fixed box / heat ×4 / checker / css), `sheet-regions.jpg`, `sheet-full.jpg`, `metrics.json`, and appends to `loop/history.csv`.
+   - `REGIONS` dict with weights: pill (1034,34,373,60) w40, gear, flare, frame-header, sidebar-top/mid/bot, account, composer, feed-row1/mid/bottom, right-top/list/bottom, right-edge, left-edge.
+   - `PILL_PAGE` = pill, gear, flare, frame-header.
+
+   **tools/profiles.py:**
+   - Usage: `--render --spec NAME:v:X0-X1:Y0-Y1 | NAME:h:Y0-Y1:X0-X1 --plot --rgb`.
+   - Defaults: `mid:v:1150-1340:34-92`, `left:v:1096-1112:34-92`, `capL:h:60-66:1034-1080`, `capR:h:60-66:1358-1404`.
+
+   **tools/fit.py:**
+   - Constants: FRAME (383,25,1102,977,30), PILL (1046,42,348,42,21), GEAR (1412,41,46,44,22).
+   - Shader mirror: `sd_rr`, `band`, `flare_parts(px,py,L)` (keys fx, fy, lx, ly, gamma, rang, rw, rl; returns clipped e1, e2), `bilinear`, `refracted_wall`, `grid`, `lstsq` (with ridge option), `descend` (coordinate descent with bounds).
+   - `frame_mask()`: header strip y 25–95, `sd < -9`, excluding the pill and gear ±4.
+   - `fit_frame()` (mix model): `ref = (1-F)(W + b + bu·u) + F·C`, with `F = clip(amp·e1 + ramp·e2)`. Writes `tools/fit-frame.json`.
+   - Bounds now gamma (0.8, 6.0), rw (2, 60).
+   - `main` handles only `frame`; `pill` and `orb` are still to be written.
+
+   **Measurement crops** saved in `loop/measure/`: pill-gear, flare, A-sidebar-top, C-composer, D-feed-row, E-right-top, B-sidebar-bottom, F-right-bottom, G-right-edge, icon-search, icon-gear, pair-pill-v0.
+
+   **Loop output:** `loop/iter-00/` holds the first pill comparison (sheet-pill.jpg, profiles.png, metrics).
+
+4. **Errors and fixes**
+   - **ENOSPC during planning.** The disk was full: 123 MB free, swap 12.3 GB. It later recovered to 12 GB, then 9.7 GB at execution start. I proceeded because the loop needs under 1 GB, with fixed shot names and JPEG sheets. I'll re-check at checkpoints and pause with a pick-list below about 3 GB.
+   - **zsh doesn't word-split `$M`** ("no such file or directory: python3 -I tools/measure.py"). I switched to a single Python batch with `sys.path.insert(0,'tools')`.
+   - **Degenerate first frame fit** (gain R −0.23, gainU 2.6, orange flare color (255,164,59)). The cause was collinearity (sky R≈0) and an additive flare. I switched the shader flare to `mix(col, uFlareColor, clamp(flareK*F,0,1))`, fixed the frame gain at 1, and fit only bias, biasU and the flare color, with amp and ramp as nonlinear parameters.
+   - **Plan-agent correction.** The pill is not clearer than the frame; one flare field clipped to the frame explains the lift. The plan was updated accordingly.
+
+5. **Problem Solving**
+
+   **Verified so far:**
+   - `shoot.mjs` works (Chromium 159.0.8154.6).
+   - The CSS wallpaper background equals `wallpaper.png` (MAE 0).
+   - The WebGL background-only render (`pill.html?debug=bgonly`) equals the wallpaper exactly (MAE 0, max 0), with no console errors.
+   - The first pill render works end to end.
+
+   **iter-00 metrics:** pill 17.74, gear 26.78, flare 26.37, frame-header 20.3, weighted 19.135. Profile MAE: mid 11.14, left 26.01, capL 23.78, capR 15.73.
+
+   **Diagnosed fix list:**
+   - The frame around the pill is too light, especially on the left.
+   - Missing dark ring outside the rim.
+   - Missing inner line about 3–4 px in on the caps (especially the right).
+   - Weak bottom glow.
+   - Pill interior too bright at the left (flare).
+   - Magnifier misaligned by about 1 px.
+
+   **Latest frame fit** (RMSE 11.87):
+   - L: fx 904, fy 16, lx 190, ly 75, gamma 3.4, rang 67, rw 39, rl 135, amp 0.85, ramp 0.2.
+   - bias [26.9, 37.1, 15.9], biasU [5.9, −18.4, −8.3], flare_color [230.7, 251.1, 259.3] (clamp to 255).
+
+   **Reference facts (design coordinates):**
+   - Sidebar 28–362 × 27–833, r≈28; account card 31–362 × 886–989.
+   - Frame 383–1485 × 25–1002, r≈30.
+   - Pill (1046, 42, 348, 42); gear 1412–1458 × 41–85.
+   - Composer 397–1094 × 96–255; feed 397–1094 × 271–997.
+   - Right column 1109–1466 × 102–833; inner card 1131–1443 × 178–309 (r≈19); inner square 1141–1246 × 190–298 (r≈14); bottom-right card 1109–1466 × 847–978.
+   - Home pill 55–338 × 122–170; compose button 55–≈331 × 741–799.
+   - Globe chip 836–969 × 195–235; post button 982–≈1071 × 195–235.
+   - Chevron circle centre (1421, 793.5), r 18.
+   - Feed avatars centre x452, r32, y 323/457/627; account avatar (88, 936), r31.
+   - Sidebar icons at x 88, y 75/147/201/257/313/369/427/482/537/592/647/702.
+   - Composer toolbar icons at y 214, x 519/569/619/669/718/767.
+   - Feed dots at x 1053, y 306/438/608/819; action icons at y 379/550/763, x 505/635/765/898/1041; separators ≈ 408/577/790.
+   - Right column separators ≈ 322/423/531/(636)/765; dots at x 1423, y 348/450/556/661.
+   - Magnifier ring centre (1079.5, 60.7), r 7.2, stroke 2.2; handle (1085.5, 66.5) → (1089.8, 70.8).
+   - Gear icon: 8-tooth, about 17 px, centre (1435, 63).
+   - Bubbles, glints and the arc: see the decoration list in section 7.
+
+   **Pill rim facts:**
+   - Top rim y42 at L200; bottom rim y83 at L210.
+   - Left cap 1046/1047 at 212/187; right cap 1393/94 at 165/170.
+   - Inner line at x 1049–52 and 1390–91.
+   - Dark ring at x 1044–45.
+   - Bottom glow at y 72–81.
+   - Centre ≈ wallpaper + (8, 21, 13).
+
+6. **All user messages**
+   - The pasted "Aero glass demo" brief, preserved verbatim in BRIEF.md and summarized in section 1. No other words of the user's own came with it.
+   - Approval of the plan via the ExitPlanMode result: "User has approved your plan. You can now start coding."
+   - There were no other user-authored messages. The background-agent notification was a system event, not user input.
+
+7. **Pending Tasks**
+   - Apply the frame fit to `materials.js`:
+     - frame: gain 1, bias and biasU from the fit; remove or zero the haze;
+     - LIGHT flare: x 904, y 16, lx 190, ly 75, gamma 3.4, amp 0.85; ray angle 67, width 39, length 135, amp 0.2; flareColor clamped to [231, 251, 255].
+   - Write `fit.py pill`: body plus rims, solving rim and glow colors and body coefficients linearly; coordinate descent on widths, decays, amplitudes, angular terms and dark ring; mask out the magnifier; use the frame model as the color under the outside ring. Write `fit.py orb` as the hold-out check.
+   - Fix the magnifier alignment and the gear icon.
+   - Re-render `pill.html` and loop (compare and profiles) until the pill side by side shows no visible difference.
+   - Check the checkerboard bending (raise B/A if needed) and the CSS fallback.
+   - Commit, update PROGRESS.md, and check disk space.
+   - Build the full `index.html` layout:
+     - all panels and icons as inline SVG symbols;
+     - header first in the DOM;
+     - `data-z` ordering;
+     - feed, right column, account and bottom cards;
+     - search results and settings popovers as CSS glass.
+   - Add materials: nav, milky (with ≥0.15 transmission), card-clear, card-grass, button-blue, chip, bubble (sphere), avatar circles.
+   - Add decorations: bubbles, flare star glint, top-right star, small glints, right-edge arc, grass sparkles.
+   - Fit the panels; measure gap shadows before adding any.
+   - Functions:
+     - keyboard: 1 Tab to search, `/` shortcut, Enter popover within 700 ms with the URL unchanged;
+     - resize round trip identical; fresh 1280×800 and 1180×820 render properly;
+     - no-WebGL path with zero console messages;
+     - one WebGL context only.
+   - Convergence loop with the stop rule (a)–(e), including the fresh-eyes reviewer subagent at the end.
+   - Dark theme variant.
+   - NOTES.md and README.md; `serve.command`.
+   - Final harness capture into `checks/final`.
+   - Optional quick Blender render in `blender-study/`.
+   - Open the demo in the browser and show the sheets with paths.
+   - Write a memory note for this project and add a MEMORY.md pointer.
+
+8. **Current Work**
+
+   I had just finished fitting the frame header and flare. First I changed the shader flare to a mix model and rewrote `fit_frame()` in `tools/fit.py` (frame gain fixed at 1, linear solve for bias, biasU and flare color; coordinate descent over the flare shape, amp and ray). Then I widened the bounds with:
+
+   `sed -i '' 's/"gamma": (0.8, 3.0), "rw": (2, 40)/"gamma": (0.8, 6.0), "rw": (2, 60)/' tools/fit.py`
+
+   The refit gave:
+   ```
+   11.87 {'fx': 904.0, 'fy': 16.0, 'lx': 190.0, 'ly': 75.0, 'gamma': 3.4, 'rang': 67.0, 'rw': 39.0, 'rl': 135.0, 'amp': 0.85, 'ramp': 0.2} [26.9, 37.1, 15.9] [5.9, -18.4, -8.3] [230.7, 251.1, 259.3]
+   ```
+   The result is saved in `tools/fit-frame.json`. These values have not yet been applied to `js/materials.js`. Nothing has been committed since the initial kit commit 2cfc395.
+
+9. **Optional Next Step**
+
+   Continue the pill-first phase of the approved plan, which says: "Build the pill first (`pill.html`)… Get the geometry exact… Add the magnifier icon, the renderer, the pill material, the flare field and the frame around the pill. Once every feature is in, run `fit_pill.py`… Loop until the pill comparison shows no visible difference."
+
+   Concretely:
+   1. Update `js/materials.js`:
+      - frame: `gain [1,1,1]`, `bias [26.9,37.1,15.9]`, `biasU [5.9,-18.4,-8.3]`, `hazeA 0`, `hazeAx 0`;
+      - `LIGHT.flare = {x:904, y:16, amp:0.85, lx:190, ly:75, gamma:3.4}`, `ray = {angle:67, width:39, length:135, amp:0.2}`, `flareColor [231,251,255]`.
+   2. Add `fit_pill()` to `tools/fit.py`, mirroring the rim and outside compositing, and run it. Apply the results to `MATERIALS.pill`.
+   3. Fix the magnifier SVG position.
+   4. Re-shoot with `node tools/shoot.mjs --page pill.html --out shots/pill-page.png --pill`, plus the `bg=checker` and `glass=css` variants.
+   5. Run `python3 -I tools/compare.py --render shots/pill-page.png --checker … --css … --regions pill --out loop/iter-01` and `tools/profiles.py`.
+   6. View the sheets, then commit and update PROGRESS.md (re-check disk with `df -h /System/Volumes/Data`).
+
+If you need specific details from before compaction (like exact code snippets, error messages, or content you generated), read the full transcript at: /Users/lekan/.claude/projects/-Users-lekan-Dev-misccomputerthings/63c88002-3e8e-46cd-83ac-5b7151a67a2e.jsonl
+Continue the conversation from where it left off without asking the user any further questions. Resume directly — do not acknowledge the summary, do not recap what was happening, do not preface with "I'll continue" or similar. Pick up the last task as if the break never happened.
+
+The messages after this summary are the most recent messages from before compaction, kept verbatim. The summary was written without seeing them, so something it says has not happened yet may already have happened in them.
+
+**queued / attachment** (2026-12-10T03:25:02): {"type": "plan_file_reference", "planFilePath": "/Users/lekan/.claude/plans/pasted-content-id-0155-aero-happy-pie-of-63c88002-3e8e-46cd-83ac-5b7151a67a2e.md", "planContent": "# Aero glass demo: plan\n\n## Context\n\nYou pasted the \"Aero glass demo\" brief: a standalone browser demo of the Aero glass mockup, built with plain HTML, CSS and vanilla JS. Three.js 0.180 provides live refraction. The pill comes first: clear blue center, thin double rim, asymmetric highlights, and wallpaper visibly bending near the bevel. The same glass system then covers the full 1535 × 1024 layout, with clearer glass for navigation and milkier glass for content. The demo needs a CSS fallback and a checkerboard swap. Work goes in a screenshot loop that ends only when a careful side-by-side comparison shows no visible difference.\n\nThe 2026-12-09 model benchmark is finished, and its `starter/` folder is exactly the kit this brief describes. This is a new build by this session, in a new folder. It is **not** a benchmark entrant: this run saw the harness, measured the reference during planning, and had a design review. It isn't added to the blind review, and I won't mention any letter↔model facts.\n\n## Step 0: disk space (it ran out during planning)\n\n- **What happened.** Bash failed with ENOSPC at about 21:35 EST, when 123 MB was free and swap was at 12.3 GB. A later check showed 12 GB free, with swap at 12.8 GB. Free space swings with swap.\n- **The threshold.** Before anything else, run `df -h /
+… [17385 more characters in the .jsonl]
+
+**Tool call · Bash** (2026-12-10T03:25:05)
+```
+{"command": "cd /Users/lekan/Dev/aero-glass-demo-2026-12-09 && df -h /System/Volumes/Data | tail -1 && sysctl vm.swapusage && git log --oneline | head -5 && git status --short | head -30 && cat tools/fit-frame.json", "description": "Check disk space, swap, and repo state"}
+```
+
+<details><summary>Tool result</summary>
+
+```
+[41 unrelated lines omitted]
+Shell cwd was reset to /Users/lekan/Dev/misccomputerthings
+```
+</details>
+
+**Tool call · Bash** (2026-12-10T03:25:08)
+```
+{"command": "cd /Users/lekan/Dev/aero-glass-demo-2026-12-09 && git add -A && git commit -qm \"Pill milestone scaffolding: renderer, materials, CSS, tools (measure/compare/profiles/fit), frame+flare fit\" && git log --oneline | head -2 && cat js/materials.js", "description": "Commit checkpoint and show materials file"}
+```
+
+<details><summary>Tool result</summary>
+
+```
+bc1228f Pill milestone scaffolding: renderer, materials, CSS, tools (measure/compare/profiles/fit), frame+flare fit
+2cfc395 Kit: references, wallpaper, checkerboard, three 0.180.0, shoot.mjs; brief + stub page
+// Glass material presets: a small table of scalars per material. Nothing in here
+// comes from reference pixels except fitted numbers (colours, amplitudes, widths).
+// Units: lengths in CSS px, colours in 0..255 sRGB, amplitudes 0..1.
+//
+// Every glass surface shares one model (see js/glass-renderer.js):
+//   body   = refract(background, bevel) * gain + bias, then haze, then flare light
+//   rims   = outer line + soft inner line + bottom inner glow, each mixed toward its
+//            colour with an intensity that varies with the rim normal's angle,
+//            the flare light and up to two element-space blobs
+//   outside= dark ring + soft glow + optional drop shadow
+
+const D = (o) => o; // tiny helper so presets read as plain objects
+
+export const BASE = D({
+  shape: 0,            // 0 rounded rect / capsule (radius from CSS), 2 sphere (bubble)
+  bevel: 10,           // B: bevel width (px)
+  refract: 6,          // A: sample shift at the rim (px)
+  ior: 1.5,
+  dispersion: 0.03,
+  blur: 0,             // 0 sharp, 1 = small blur level, 2 = large blur level
+  gain: [1, 1, 1],
+  bias: [0, 0, 0],
+  sat: 1,              // saturation of the refracted background
+  haze: [255, 255, 255], hazeA: 0, hazeAx: 0, hazeAy: 0,
+  lobe: [0, 0, 1, 0],  // haze lobe: u, v, radius (element units), amp
+  flare: 1,            // multiplier of the global flare light inside the frame
+  outer: [255, 255, 255], outerAmp: 0.7, outerA: 0, outerB: 1.1,
+  outerAng: [0, 0, 0, 0], outerFlare: 0,
+  inner: [255, 255, 255], innerAmp: 0.08, innerPos: 4.5, innerSigma: 1.5,
+  innerAng: [0, 0, 0, 0], innerFlare: 0,
+  glow: [255, 255, 255], glowAmp: 0, glowOffset: 1.5, glowDecay: 4, glowPower: 2,
+  dark: 0.06, darkW: 2,
+  oglow: [255, 255, 255], oglowAmp: 0, oglowDecay: 6,
+  blob1: [0, 0, 1, 0], blob2: [0, 0, 1, 0],  // u, v, width, amp (adds to outer intensity)
+  gloss: [0, 0, 0, 1],   // amp, v start (−1 top .. 1 bottom), v end, softness
+  glossCol: [255, 255, 255],
+  shadow: [0, 0, 6, 0],  // amp, dy (px), blur (px), unused
+  sheen: [0, 0, 0, 0],   // body: top add, bottom add (0..255), left add, right add
+  // Linear body model (fitted): col = bg*(gain + gainU*u + gainV*v) + bias + biasU*u + biasV*v,
+  // u, v = -1..1 across the element. Biases in 0..255.
+  gainU: [0, 0, 0], gainV:
+… [4006 more characters in the .jsonl]
+```
+</details>
+
+**Tool call · Bash** (2026-12-10T03:25:10)
+```
+{"command": "cd /Users/lekan/Dev/aero-glass-demo-2026-12-09 && wc -l js/glass-renderer.js && sed -n 1,200p js/glass-renderer.js", "description": "Show the first part of the renderer"}
+```
+
+<details><summary>Tool result</summary>
+
+```
+     489 js/glass-renderer.js
+// One WebGL canvas behind the HTML. It samples the wallpaper (or checkerboard) and
+// draws every [data-glass] element as refracting glass, on demand (no animation loop).
+//
+// Passes, per change:
+//   1. background  -> rtBg (cover-fit wallpaper, exact 1:1 at 1535x1024)
+//   2. blur levels -> rtBlur1 (full res, small sigma), rtBlur2 (half res, large sigma)
+//   3. screen      -> rtBg copy, then one quad per glass element (z order, then DOM order),
+//                     then glints (additive)
+// Colour stays in raw sRGB bytes end to end (ColorManagement off, NoColorSpace, no output
+// conversion), so the shader maths matches PNG-space measurements and CSS compositing.
+import * as THREE from 'three';
+import { MATERIALS, MATERIALS_DARK, LIGHT, LIGHT_DARK, BG_GRADE_DARK, packMaterial } from './materials.js';
+
+THREE.ColorManagement.enabled = false;
+
+const SLOTS = 28;
+const VERT_FULL = /* glsl */`void main(){ gl_Position = vec4(position.xy * 2.0, 0.0, 1.0); }`;
+
+const FRAG_BG = /* glsl */`
+uniform sampler2D tImg;
+uniform vec2 uRes, uImgSize, uOff;
+uniform float uScale;
+uniform vec3 uMul, uAdd;
+void main(){
+  vec2 p = vec2(gl_FragCoord.x, uRes.y - gl_FragCoord.y);
+  vec2 ip = (p - uOff) / uScale;
+  vec3 c = texture2D(tImg, ip / uImgSize).rgb;
+  gl_FragColor = vec4(c * uMul + uAdd, 1.0);
+}`;
+
+const FRAG_COPY = /* glsl */`
+uniform sampler2D tSrc;
+uniform vec2 uRes;
+void main(){ gl_FragColor = vec4(texture2D(tSrc, gl_FragCoord.xy / uRes).rgb, 1.0); }`;
+
+const FRAG_BLUR = /* glsl */`
+uniform sampler2D tSrc;
+uniform vec2 uOutRes, uDir;
+uniform float uW[24];
+uniform int uN;
+void main(){
+  vec2 uv = gl_FragCoord.xy / uOutRes;
+  vec3 acc = texture2D(tSrc, uv).rgb * uW[0];
+  for (int i = 1; i < 24; i++) {
+    if (i >= uN) break;
+    vec2 o = uDir * float(i) / uOutRes;
+    acc += (texture2D(tSrc, uv + o).rgb + texture2D(tSrc, uv - o).rgb) * uW[i];
+  }
+  gl_FragColor = vec4(acc, 1.0);
+}`;
+
+const VERT_QUAD = /* glsl */`
+uniform vec2 uRes;
+uniform vec4 uQuad; // x, y, w, h in device px, top-left origin
+void main(){
+  vec2 px = vec2(uQuad.x + (position.x + 0.5) * uQuad.z, uQuad.y + (0.5 - position.y) * uQuad.w);
+  gl_Position = vec4(px.x / uRes.x * 2.0 - 1.0, 1.0 - px.y / uRes.y * 2.0, 0.0, 1.0);
+}`;
+
+const GLSL_COMMON = /* glsl */`
+uniform vec2 uRes;
+uniform float uDpr;
+uniform vec4 uFlare;      // x, y (device px), amp, gamma
+uniform vec2 uFlareL;     // falloff lengths x, y (device px)
+uniform vec3 uFlareColor;
+uniform vec4 uFlareClip;  // cl
+… [5660 more characters in the .jsonl]
+```
+</details>
+
+**Tool call · Bash** (2026-12-10T03:25:13)
+```
+{"command": "cd /Users/lekan/Dev/aero-glass-demo-2026-12-09 && sed -n 200,489p js/glass-renderer.js", "description": "Show the rest of the renderer"}
+```
+
+<details><summary>Tool result</summary>
+
+```
+uniform float uDpr;
+uniform vec4 uG;    // cx, cy (device px), size (css px), amp
+uniform vec4 uG2;   // core sigma (css px), ray width (css px), rotation (rad), ray falloff
+uniform vec3 uGCol;
+void main(){
+  vec2 p = vec2(gl_FragCoord.x, uRes.y - gl_FragCoord.y);
+  vec2 d = (p - uG.xy) / uDpr;
+  float cs = cos(uG2.z), sn = sin(uG2.z);
+  d = vec2(cs * d.x + sn * d.y, -sn * d.x + cs * d.y);
+  float rr = length(d);
+  float core = exp(-rr * rr / (2.0 * uG2.x * uG2.x));
+  float rays = exp(-abs(d.y) / uG2.y) * exp(-pow(abs(d.x) / uG.z, uG2.w))
+             + exp(-abs(d.x) / uG2.y) * exp(-pow(abs(d.y) / uG.z, uG2.w));
+  float a = uG.w * clamp(core + 0.55 * rays, 0.0, 1.5);
+  gl_FragColor = vec4(uGCol * a, 0.0);
+}`;
+
+function gaussWeights(sigma) {
+  const n = Math.min(24, Math.ceil(sigma * 3) + 1);
+  const w = [];
+  for (let i = 0; i < n; i++) w.push(Math.exp(-(i * i) / (2 * sigma * sigma)));
+  const sum = w[0] + 2 * w.slice(1).reduce((a, b) => a + b, 0);
+  const out = new Array(24).fill(0);
+  w.forEach((v, i) => { out[i] = v / sum; });
+  return { n, w: out };
+}
+
+function radiusPx(cs, w, h) {
+  const v = cs.borderTopLeftRadius || '0px';
+  const first = v.split(' ')[0];
+  if (first.endsWith('%')) return (parseFloat(first) / 100) * Math.min(w, h);
+  return parseFloat(first) || 0;
+}
+
+async function loadImage(url) {
+  const img = new Image();
+  img.src = url;
+  await img.decode();
+  return img;
+}
+
+export async function createGlassRenderer({ canvas, gl, html, onFail }) {
+  let failed = false;
+  const fail = (why) => { if (!failed) { failed = true; onFail(why); } };
+
+  const renderer = new THREE.WebGLRenderer({ canvas, context: gl, antialias: false, alpha: false, depth: false, stencil: false, premultipliedAlpha: true, preserveDrawingBuffer: false });
+  renderer.debug.onShaderError = () => fail('shader');
+  renderer.setPixelRatio(1);
+  renderer.sortObjects = false;
+  renderer.autoClear = true;
+  renderer.setClearColor(0x000000, 1);
+  canvas.addEventListener('webglcontextlost', (e) => { e.preventDefault(); fail('context lost'); });
+
+  const dark = html.classList.contains('theme-dark');
+  const mats = dark ? MATERIALS_DARK : MATERIALS;
+  const light = dark ? LIGHT_DARK : LIGHT;
+  const checker = html.classList.contains('bg-checker');
+  const img = await loadImage(checker ? 'assets/checkerboard.png' : 'assets/wallpaper.png');
+  const tex = new THREE.Texture(img);
+  tex.colorSpace = THREE.NoColorSpace;
+  tex.flipY = false;
+  tex.generateMipmaps = false;
+  tex.minFilter = TH
+… [10718 more characters in the .jsonl]
+```
+</details>
+
+**Tool call · Bash** (2026-12-10T03:25:15)
+```
+{"command": "cd /Users/lekan/Dev/aero-glass-demo-2026-12-09 && sed -n 1,150p tools/fit.py", "description": "Show the fit tool helpers"}
+```
+
+<details><summary>Tool result</summary>
+
+```
+#!/usr/bin/env python3
+"""Fit glass material scalars against reference-full.png at 1x, using a numpy mirror of
+the shader in js/glass-renderer.js (same SDF, flare field, rim weights and compositing).
+
+  python3 -I tools/fit.py frame            # flare light shape + frame body (header strip)
+  python3 -I tools/fit.py pill             # pill body + rims (needs the frame fit first)
+  python3 -I tools/fit.py orb              # gear button with the pill's rim settings (hold-out check)
+
+Linear unknowns (body coefficients, rim colours) are solved by least squares inside every
+evaluation; coordinate descent searches the few nonlinear ones (widths, decays, amplitudes,
+angular terms). Results are written to tools/fit-<name>.json and printed as JS.
+Only scalars come out of this; no pixel data from the reference goes into the page.
+"""
+import json
+import sys
+from pathlib import Path
+
+import numpy as np
+from PIL import Image
+
+ROOT = Path(__file__).resolve().parent.parent
+REF = np.asarray(Image.open(ROOT / "reference/reference-full.png").convert("RGB")).astype(np.float64) / 255
+WALL = np.asarray(Image.open(ROOT / "assets/wallpaper.png").convert("RGB")).astype(np.float64) / 255
+H, W = REF.shape[:2]
+
+FRAME = (383, 25, 1102, 977, 30)
+PILL = (1046, 42, 348, 42, 21)
+GEAR = (1412, 41, 46, 44, 22)
+
+
+# ---------------------------------------------------------------- shader mirror
+def sd_rr(px, py, rect):
+    x0, y0, w, h, r = rect
+    cx, cy, hx, hy = x0 + w / 2, y0 + h / 2, w / 2, h / 2
+    r = min(r, hx, hy)
+    dx, dy = px - cx, py - cy
+    qx, qy = np.abs(dx) - (hx - r), np.abs(dy) - (hy - r)
+    sgx, sgy = np.where(dx < 0, -1.0, 1.0), np.where(dy < 0, -1.0, 1.0)
+    qmx, qmy = np.maximum(qx, 0), np.maximum(qy, 0)
+    l = np.hypot(qmx, qmy)
+    corner = (qx > 0) & (qy > 0)
+    lx = np.maximum(l, 1e-4)
+    nx = np.where(corner, sgx * qmx / lx, np.where(qx > qy, sgx, 0.0))
+    ny = np.where(corner, sgy * qmy / lx, np.where(qx > qy, 0.0, sgy))
+    sd = l + np.minimum(np.maximum(qx, qy), 0) - r
+    u = dx / hx
+    v = dy / hy
+    return sd, nx, ny, u, v
+
+
+def band(s, a, b):
+    return np.clip(np.minimum(s + 0.5, b) - np.maximum(s - 0.5, a), 0, 1)
+
+
+def flare_parts(px, py, L):
+    """Returns (E1, E2): flare core shape and ray shape, both already clipped to the frame."""
+    dx, dy = (px - L["fx"]) / L["lx"], (py - L["fy"]) / L["ly"]
+    e1 = np.exp(-np.power(np.maximum(np.hypot(dx, dy), 1e-4), L["gamma"]))
+    a = np.deg2rad(L["rang"])
+    rx, ry = np.cos(a), np.sin(a)
+    vx, v
+… [3384 more characters in the .jsonl]
+```
+</details>
+
+### Assistant · 2026-12-10T03:25:20
+
+Applying the frame/flare fit to the materials, then writing the pill fit.
+
+**Tool call · Bash** (2026-12-10T03:25:25)
+```
+{"command": "cd /Users/lekan/Dev/aero-glass-demo-2026-12-09 && python3 - <<'EOF'\nfrom pathlib import Path\np = Path('js/materials.js')\ns = p.read_text()\nold_frame = s[s.index('  // The big outer frame'):s.index('};\\n\\nexport const LIGHT')]\nnew_frame = '''  // The big outer frame: clear glass; the flare light (LIGHT) does the rest.\n  frame: { ...BASE,\n    bevel: 10, refract: 8,\n    bias: [26.9, 37.1, 15.9], biasU: [5.9, -18.4, -8.3],\n    outer: [235, 248, 255], outerAmp: 0.65, outerB: 1.2,\n    inner: [215, 238, 255], innerAmp: 0.18, innerPos: 4.5, innerSigma: 1.5,\n    dark: 0.05, darkW: 2,\n  },\n'''\ns = s.replace(old_frame, new_frame)\nold_light = s[s.index('export const LIGHT = {'):s.index('// Dark theme')]\nnew_light = '''export const LIGHT = {\n  // Global flare (\"sun\") on the frame's top rim; lights every glass surface inside the frame.\n  // Fitted (tools/fit.py frame): elliptical falloff exp(-|d/L|^gamma) plus one soft ray.\n  flare: { x: 904, y: 16, amp: 0.85, lx: 190, ly: 75, gamma: 3.4 },\n  flareColor: [231, 251, 255],\n  ray: { angle: 67, width: 39, length: 135, amp: 0.2 },\n};\n\n'''\ns = s.replace(old_light, new_light)\np.write_text(s)\nEOF\ngrep -n \"frame:\" -A7 js/materials.js; grep -n \"export const LIGHT = \" -A7 js/materials.js", "description": "Apply fitted frame and flare values to materials"}
+```
+
+<details><summary>Tool result</summary>
+
+```
+64:  // The big outer frame: clear glass; the flare light (LIGHT) does the rest.
+65:  frame: { ...BASE,
+66-    bevel: 10, refract: 8,
+67-    bias: [26.9, 37.1, 15.9], biasU: [5.9, -18.4, -8.3],
+68-    outer: [235, 248, 255], outerAmp: 0.65, outerB: 1.2,
+69-    inner: [215, 238, 255], innerAmp: 0.18, innerPos: 4.5, innerSigma: 1.5,
+70-    dark: 0.05, darkW: 2,
+71-  },
+72-};
+74:export const LIGHT = {
+75-  // Global flare ("sun") on the frame's top rim; lights every glass surface inside the frame.
+76-  // Fitted (tools/fit.py frame): elliptical falloff exp(-|d/L|^gamma) plus one soft ray.
+77-  flare: { x: 904, y: 16, amp: 0.85, lx: 190, ly: 75, gamma: 3.4 },
+78-  flareColor: [231, 251, 255],
+79-  ray: { angle: 67, width: 39, length: 135, amp: 0.2 },
+80-};
+81-
+Shell cwd was reset to /Users/lekan/Dev/misccomputerthings
+```
+</details>
+
+**Tool call · Bash** (2026-12-10T03:25:30)
+```
+{"command": "cd /Users/lekan/Dev/aero-glass-demo-2026-12-09 && mkdir -p shots && node tools/shoot.mjs --page pill.html --out shots/pill-page.png 2>&1 | tail -5 && node tools/shoot.mjs --page pill.html --query bg=checker --out shots/pill-checker.png 2>&1 | tail -2 && node tools/shoot.mjs --page pill.html --query glass=css --out shots/pill-css.png 2>&1 | tail -2 && python3 -I tools/compare.py --render shots/pill-page.png --checker shots/pill-checker.png --css shots/pill-css.png --regions pill --out loop/iter-01 --note \"frame+flare fit applied\" 2>&1 | tail -12", "description": "Shoot pill page variants and compare to reference", "timeout": 300000}
+```
+
+<details><summary>Tool result</summary>
+
+```
+  "console": [],
+  "pageErrors": [],
+  "blocked": [],
+  "failed": []
+}
+  "failed": []
+}
+  "failed": []
+}
+{"pill": 12.66, "gear": 25.72, "flare": 21.21, "frame-header": 10.33, "_weighted": 14.078, "_note": "frame+flare fit applied"}
+loop/iter-01
+Shell cwd was reset to /Users/lekan/Dev/misccomputerthings
+```
+</details>
+
+**Tool call · Read** (2026-12-10T03:25:41)
+```
+{"file_path": "/Users/lekan/Dev/aero-glass-demo-2026-12-09/loop/iter-01/sheet-pill.jpg"}
+```
+
+<details><summary>Tool result</summary>
+
+```
+[image]
+```
+</details>
+
+**Tool call · Bash** (2026-12-10T03:25:53)
+```
+{"command": "cd /Users/lekan/Dev/aero-glass-demo-2026-12-09 && sed -n 1,60p tools/profiles.py | head -80 && python3 -I tools/profiles.py --render shots/pill-page.png --plot loop/iter-01/profiles.png 2>&1 | tail -20", "description": "Run rim cross-section profiles on the new render"}
+```
+
+<details><summary>Tool result</summary>
+
+```
+#!/usr/bin/env python3
+"""Rim cross-sections, reference vs render, at 1x.
+
+  python3 -I tools/profiles.py --render shots/full.png [--spec SPEC ...] [--plot out.png] [--rgb]
+
+SPEC is  NAME:v:X0-X1:Y0-Y1  (vertical profile over y, averaged across x) or
+         NAME:h:Y0-Y1:X0-X1  (horizontal profile over x, averaged across y).
+Default specs cover the search pill: the straight top/bottom edges, both caps, the left
+(flare-lit) part. Prints a table per spec and (with --plot) draws the L curves.
+"""
+import argparse
+from pathlib import Path
+
+import numpy as np
+from PIL import Image, ImageDraw, ImageFont
+
+ROOT = Path(__file__).resolve().parent.parent
+DEFAULT = [
+    "mid:v:1150-1340:34-92",
+    "left:v:1096-1112:34-92",
+    "capL:h:60-66:1034-1080",
+    "capR:h:60-66:1358-1404",
+]
+
+
+def load(p):
+    return np.asarray(Image.open(p).convert("RGB")).astype(np.float32)
+
+
+def prof(img, spec):
+    name, kind, a, b = spec.split(":")
+    a0, a1 = map(int, a.split("-"))
+    b0, b1 = map(int, b.split("-"))
+    if kind == "v":   # a = x range (averaged), b = y range (profile)
+        return name, np.arange(b0, b1), img[b0:b1, a0:a1].mean(1)
+    return name, np.arange(b0, b1), img[a0:a1, b0:b1].mean(0)
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--render", required=True)
+    ap.add_argument("--spec", action="append")
+    ap.add_argument("--plot", default="")
+    ap.add_argument("--rgb", action="store_true")
+    a = ap.parse_args()
+    ref = load(ROOT / "reference/reference-full.png")
+    ren = load(a.render)
+    specs = a.spec or DEFAULT
+    plots = []
+    for s in specs:
+        name, pos, pr = prof(ref, s)
+        _, _, pn = prof(ren, s)
+        Lr, Ln = pr.mean(-1), pn.mean(-1)
+        print(f"== {name} ({s})  MAE {np.abs(pr - pn).mean():.2f}")
+        for i, p in enumerate(pos):
+            if a.rgb:
+                print(f"{p:5d} ref {pr[i,0]:5.0f}{pr[i,1]:5.0f}{pr[i,2]:5.0f} | ren {pn[i,0]:5.0f}{pn[i,1]:5.0f}{pn[i,2]:5.0f} | dL {Ln[i]-Lr[i]:+6.1f}")
+            else:
+                print(f"{p:5d} ref L{Lr[i]:6.1f} ren L{Ln[i]:6.1f} dL {Ln[i]-Lr[i]:+6.1f}")
+        plots.append((name, pos, pr, pn))
+ 1385 ref L 131.1 ren L 125.9 dL   -5.2
+ 1386 ref L 131.4 ren L 125.8 dL   -5.6
+ 1387 ref L 132.3 ren L 127.4 dL   -4.9
+ 1388 ref L 132.8 ren L 131.2 dL   -1.7
+ 1389 ref L 134.1 ren L 132.7 dL   -1.3
+ 1390 ref L 153.0 ren L 129.6 dL  -23.4
+ 1391 ref L 149.7 ren L 125.1 dL  -24.6
+ 1392 ref L 126.7 ren L 138.4 dL  +11.8
+ 1393 ref L 171.7 ren L 201.4 d
+… [493 more characters in the .jsonl]
+```
+</details>
+
+**Tool call · Bash** (2026-12-10T03:26:01)
+```
+{"command": "cd /Users/lekan/Dev/aero-glass-demo-2026-12-09 && python3 -I - <<'EOF'\nimport numpy as np\nfrom PIL import Image\nref = np.asarray(Image.open('reference/reference-full.png').convert('RGB')).astype(float)\nren = np.asarray(Image.open('shots/pill-page.png').convert('RGB')).astype(float)\nwal = np.asarray(Image.open('assets/wallpaper.png').convert('RGB')).astype(float)\n# rows along y=63 from 1380 to 1485, ref vs ren vs wall\nfor x in list(range(1392,1415))+list(range(1455,1486,3)):\n    print(x, ref[63,x].astype(int), ren[63,x].astype(int), wal[63,x].astype(int))\nEOF", "description": "Compare reference, render and wallpaper right of pill"}
+```
+
+<details><summary>Tool result</summary>
+
+```
+1392 [ 49 124 195] [ 36 143 218] [  1 104 198]
+1393 [114 164 217] [176 217 245] [  1 103 198]
+1394 [127 168 217] [ 30 114 190] [  1 102 197]
+1395 [ 16  93 180] [ 31 117 195] [  1 101 196]
+1396 [  4  96 190] [ 33 123 205] [  1 101 196]
+1397 [  6 100 191] [ 32 122 204] [  0 100 195]
+1398 [  4  98 191] [ 32 122 205] [  0 100 196]
+1399 [  3  98 191] [ 32 122 204] [  0 100 195]
+1400 [  4  98 191] [ 32 119 202] [  0  97 193]
+1401 [  4  98 191] [ 32 118 203] [  0  97 194]
+1402 [  4  99 191] [ 32 119 204] [  0  98 195]
+1403 [  4  98 191] [ 32 119 203] [  0  98 194]
+1404 [  4  98 192] [ 33 120 204] [  1  99 195]
+1405 [  5  98 191] [ 32 119 204] [  0  98 195]
+1406 [  5  99 192] [ 32 120 205] [  0  99 196]
+1407 [  7 100 194] [ 33 119 205] [  1  98 196]
+1408 [  8 101 195] [ 33 119 205] [  1  98 196]
+1409 [ 12 102 196] [ 33 120 205] [  1  99 196]
+1410 [  3  89 183] [ 31 116 197] [  1 101 198]
+1411 [ 39 100 177] [ 30 112 190] [  1 101 197]
+1412 [170 209 249] [165 210 243] [  0 101 197]
+1413 [ 76 136 205] [ 30 136 216] [  0 102 197]
+1414 [ 53 133 203] [ 23 133 215] [  1 103 199]
+1455 [140 184 235] [ 63 157 223] [ 50 133 208]
+1458 [140 178 224] [ 85 146 200] [ 60 139 209]
+1461 [ 91 144 215] [ 82 150 215] [ 49 131 207]
+1464 [ 96 147 214] [ 60 139 210] [ 27 120 202]
+1467 [105 154 217] [ 50 135 209] [ 17 116 201]
+1470 [114 162 221] [ 38 129 208] [  5 110 200]
+1473 [123 168 223] [ 34 124 205] [  1 105 197]
+1476 [133 176 228] [ 34 123 204] [  1 104 197]
+1479 [153 188 230] [ 60 138 212] [  1 101 196]
+1482 [ 82 142 208] [ 47 129 207] [  1  96 193]
+1485 [140 178 223] [  1  91 182] [  1  96 192]
+Shell cwd was reset to /Users/lekan/Dev/misccomputerthings
+```
+</details>
+
+**Tool call · Bash** (2026-12-10T03:26:12)
+```
+{"command": "cd /Users/lekan/Dev/aero-glass-demo-2026-12-09 && mkdir -p loop/measure && python3 -I - <<'EOF'\nimport numpy as np\nfrom PIL import Image\nref = np.asarray(Image.open('reference/reference-full.png').convert('RGB')).astype(float)\nwal = np.asarray(Image.open('assets/wallpaper.png').convert('RGB')).astype(float)\nx0,x1,y0,y1 = 370,1500,15,330\nd = ref[y0:y1,x0:x1]-wal[y0:y1,x0:x1]\nL = d.mean(-1)\n# signed map: blue = negative, red = positive, scale 2\nimg = np.zeros(L.shape+(3,))\nimg[...,0] = np.clip(L*2,0,255); img[...,2] = np.clip(-L*4,0,255); img[...,1]=np.clip(np.abs(L)*0.5,0,255)\nim = Image.fromarray(img.astype(np.uint8))\nim = im.resize((im.width, im.height), Image.NEAREST)\ntop = Image.fromarray(ref[y0:y1,x0:x1].astype(np.uint8))\nsheet = Image.new('RGB',(im.width, im.height*2+4),(30,30,30))\nsheet.paste(top,(0,0)); sheet.paste(im,(0,im.height+4))\nsheet.save('loop/measure/frame-header-delta.png')\nprint(sheet.size)\nEOF", "description": "Map reference minus wallpaper over the frame header"}
+```
+
+<details><summary>Tool result</summary>
+
+```
+(1130, 634)
+Shell cwd was reset to /Users/lekan/Dev/misccomputerthings
+```
+</details>
+
+**Tool call · Read** (2026-12-10T03:26:13)
+```
+{"file_path": "/Users/lekan/Dev/aero-glass-demo-2026-12-09/loop/measure/frame-header-delta.png"}
+```
+
+<details><summary>Tool result</summary>
+
+```
+[image]
+```
+</details>
+
+### Assistant · 2026-12-10T03:26:24
+
+Fitting the frame lighting more carefully first: the reference frame is barely lifted between the pill and gear, so my linear frame model is wrong there.
+
+**Tool call · Bash** (2026-12-10T03:26:29)
+```
+{"command": "cd /Users/lekan/Dev/aero-glass-demo-2026-12-09 && python3 -I - <<'EOF'\nimport numpy as np\nfrom PIL import Image\nref = np.asarray(Image.open('reference/reference-full.png').convert('RGB')).astype(float)\nwal = np.asarray(Image.open('assets/wallpaper.png').convert('RGB')).astype(float)\nC = np.array([231,251,255.])\nxs = list(range(400,1486,40))\nprint('x    ' + ' '.join(f'{x:5d}' for x in xs))\nfor y in (32,38,46,55,63,72,80,88,94):\n    row=[]\n    for x in xs:\n        r = ref[y-1:y+2,x-1:x+2].reshape(-1,3).mean(0); w = wal[y-1:y+2,x-1:x+2].reshape(-1,3).mean(0)\n        F = (r-w)/(C-w)\n        row.append(F[0])\n    print(f'y{y:3d} F_R ' + ' '.join(f'{v:5.2f}' for v in row))\nprint()\nfor y in (46,80):\n    row=[]\n    for x in xs:\n        r = ref[y-1:y+2,x-1:x+2].reshape(-1,3).mean(0); w = wal[y-1:y+2,x-1:x+2].reshape(-1,3).mean(0)\n        F = (r-w)/(C-w)\n        row.append(F[1])\n    print(f'y{y:3d} F_G ' + ' '.join(f'{v:5.2f}' for v in row))\nEOF", "description": "Estimate the frame's light-mix fraction across the header"}
+```
+
+<details><summary>Tool result</summary>
+
+```
+x      400   440   480   520   560   600   640   680   720   760   800   840   880   920   960  1000  1040  1080  1120  1160  1200  1240  1280  1320  1360  1400  1440  1480
+y 32 F_R  0.12  0.44  0.31  0.17  0.07  0.07  0.15  0.29  0.40  0.56  0.69  0.78  0.88  1.04  0.97  0.86  0.71  0.58  0.31  0.13  0.01 -0.00  0.00  0.01  0.09  0.00  0.32  0.79
+y 38 F_R  0.34  0.22  0.14  0.09  0.04  0.05  0.10  0.24  0.39  0.55  0.69  0.80  0.91  1.03  0.95  0.81  0.64  0.46  0.22  0.07  0.02  0.00  0.00  0.01  0.01  0.00  0.21  0.90
+y 46 F_R  0.19  0.09  0.07  0.04  0.04  0.04  0.06  0.18  0.34  0.52  0.67  0.80  0.89  0.95  0.90  0.74  0.54  0.63  0.32  0.20  0.14  0.13  0.14  0.16  0.34  0.01  0.63  0.65
+y 55 F_R  0.08  0.07  0.06  0.05  0.04  0.04  0.05  0.12  0.28  0.45  0.60  0.73  0.82  0.90  0.81  0.65  0.45  0.56  0.20  0.11  0.06  0.04  0.02  0.03  0.07  0.00  0.56  0.64
+y 63 F_R  0.06  0.07  0.06  0.05  0.05  0.04  0.04  0.08  0.23  0.40  0.55  0.67  0.76  0.84  0.74  0.54  0.36  0.19  0.11  0.06  0.04  0.03  0.01  0.01  0.05  0.02  0.22  0.67
+y 72 F_R  0.09  0.09  0.08  0.08  0.08  0.06  0.06  0.07  0.19  0.33  0.45  0.59  0.67  0.78  0.63  0.42  0.27  0.13  0.09  0.08  0.09  0.08  0.06  0.10  0.16  0.06  0.28  0.70
+y 80 F_R  0.12  0.12  0.11  0.12  0.13  0.11  0.10  0.10  0.17  0.26  0.36  0.49  0.55  0.71  0.51  0.32  0.21  0.32  0.24  0.26  0.27  0.32  0.32  0.37  0.36  0.10  0.50  0.72
+y 88 F_R  0.16  0.19  0.18  0.20  0.20  0.20  0.19  0.17  0.18  0.22  0.29  0.38  0.43  0.59  0.40  0.27  0.19  0.17  0.14  0.12  0.11  0.07  0.07  0.08  0.08  0.14  0.16  0.67
+y 94 F_R  0.18  0.23  0.22  0.24  0.24  0.25  0.25  0.21  0.19  0.20  0.24  0.33  0.35  0.51  0.34  0.25  0.23  0.18  0.19  0.16  0.15  0.12  0.12  0.13  0.04  0.15  0.12  0.61
+
+y 46 F_G  0.34  0.28  0.28  0.27  0.27  0.32  0.35  0.42  0.52  0.62  0.71  0.81  0.87  0.92  0.88  0.75  0.58  0.69  0.44  0.32  0.25  0.23  0.20  0.17  0.32 -0.07  0.50  0.48
+y 80 F_G  0.27  0.28  0.27  0.28  0.29  0.29  0.27  0.28  0.34  0.39  0.47  0.57  0.64  0.76  0.60  0.43  0.34  0.48  0.41  0.38  0.36  0.35  0.36  0.43  0.40  0.05  0.48  0.68
+Shell cwd was reset to /Users/lekan/Dev/misccomputerthings
+```
+</details>
+
+**Tool call · Bash** (2026-12-10T03:26:51)
+```
+{"command": "cd /Users/lekan/Dev/aero-glass-demo-2026-12-09 && python3 -I - <<'EOF'\nimport numpy as np\nfrom PIL import Image\nref = np.asarray(Image.open('reference/reference-full.png').convert('RGB')).astype(float)\nwal = np.asarray(Image.open('assets/wallpaper.png').convert('RGB')).astype(float)\ndef d(x,y):\n    r = ref[y-1:y+2,x-1:x+2].reshape(-1,3).mean(0); w = wal[y-1:y+2,x-1:x+2].reshape(-1,3).mean(0)\n    return r-w, w\nprint(\"header y=36 / y=60 (outside pill): delta RGB, wall RGB\")\nfor x in (420,500,600,680,1000,1030,1060,1120,1200,1280,1360,1400,1404,1440,1470):\n    for y in (36,60):\n        if 1040<=x<=1400 and 38<=y<=88: continue\n        dd,w = d(x,y)\n        print(f\"x{x} y{y}: d {dd.round(0)} wall {w.round(0)}\")\nprint(\"left gap x=390, various y\")\nfor y in (150,300,500,700,900,990):\n    dd,w = d(390,y); print(f\"y{y}: d {dd.round(0)} wall {w.round(0)}\")\nprint(\"mid gap x=1101\")\nfor y in (150,300,500,700,900):\n    dd,w = d(1101,y); print(f\"y{y}: d {dd.round(0)} wall {w.round(0)}\")\nprint(\"right strip x=1476\")\nfor y in (150,300,500,700,900):\n    dd,w = d(1476,y); print(f\"y{y}: d {dd.round(0)} wall {w.round(0)}\")\nEOF", "description": "Sample reference lift over wallpaper across frame gaps"}
+```
+
+<details><summary>Tool result</summary>
+
+```
+header y=36 / y=60 (outside pill): delta RGB, wall RGB
+x420 y36: d [69. 73. 35.] wall [  0.  78. 183.]
+x420 y60: d [16. 41. 15.] wall [  1.  84. 191.]
+x500 y36: d [30. 62. 35.] wall [  0.  77. 182.]
+x500 y60: d [14. 41. 13.] wall [  1.  82. 189.]
+x600 y36: d [14. 63. 42.] wall [  0.  78. 183.]
+x600 y60: d [10. 45. 20.] wall [  0.  81. 188.]
+x680 y36: d [59. 87. 54.] wall [  1.  77. 183.]
+x680 y60: d [22. 56. 30.] wall [  1.  83. 187.]
+x1000 y36: d [191. 146.  72.] wall [  1.  71. 173.]
+x1000 y60: d [134. 108.  50.] wall [  1.  76. 181.]
+x1030 y36: d [164. 128.  63.] wall [  1.  71. 175.]
+x1030 y60: d [101.  89.  45.] wall [  1.  76. 179.]
+x1060 y36: d [126. 101.  55.] wall [  1.  73. 176.]
+x1120 y36: d [57. 64. 41.] wall [  1.  73. 177.]
+x1200 y36: d [ 4. 21. 23.] wall [  2.  77. 177.]
+x1280 y36: d [1. 2. 7.] wall [  1.  86. 184.]
+x1360 y36: d [ 5. 12. 10.] wall [  0.  97. 190.]
+x1400 y36: d [-0. -8. -6.] wall [  0.  92. 191.]
+x1404 y36: d [ 0. -4. -4.] wall [  0.  88. 189.]
+x1404 y60: d [ 2. -6. -8.] wall [  1.  98. 195.]
+x1440 y36: d [52.  4.  4.] wall [  8. 107. 196.]
+x1440 y60: d [72. 27.  8.] wall [ 20. 118. 203.]
+x1470 y36: d [211. 118.  51.] wall [ 27. 117. 200.]
+x1470 y60: d [99. 44. 20.] wall [ 11. 113. 200.]
+left gap x=390, various y
+y150: d [51. 43. 14.] wall [  1. 106. 210.]
+y300: d [96. 48. 11.] wall [ 15. 145. 230.]
+y500: d [97. 35.  3.] wall [ 72. 188. 247.]
+y700: d [40. 13. -5.] wall [157. 218. 250.]
+y900: d [42. 37. 43.] wall [ 47. 119.   4.]
+y990: d [32. 31.  5.] wall [ 23. 100.   2.]
+mid gap x=1101
+y150: d [55. 47. 19.] wall [  1.  97. 203.]
+y300: d [73. 38.  9.] wall [  9. 137. 227.]
+y500: d [33. 20.  3.] wall [ 92. 190. 244.]
+y700: d [-9. -0. -4.] wall [166. 222. 250.]
+y900: d [15.  4. 39.] wall [ 94. 169.  14.]
+right strip x=1476
+y150: d [ 7.  7. -1.] wall [ 64. 158. 223.]
+y300: d [-36.  -0.   8.] wall [ 89. 173. 235.]
+y500: d [35. 21.  5.] wall [104. 196. 246.]
+y700: d [33.  9. -5.] wall [195. 229. 249.]
+y900: d [51. 45. 60.] wall [ 27. 103.   3.]
+Shell cwd was reset to /Users/lekan/Dev/misccomputerthings
+```
+</details>
+
+**Tool call · Bash** (2026-12-10T03:28:01)
+```
+{"command": "cd /Users/lekan/Dev/aero-glass-demo-2026-12-09 && python3 -I tools/profiles.py --render shots/pill-page.png --spec \"mid:v:1150-1340:34-92\" --spec \"left:v:1096-1112:34-92\" --rgb 2>&1 | head -130", "description": "Print RGB rim profiles for the pill middle and left"}
+```
+
+<details><summary>Tool result</summary>
+
+```
+== mid (mid:v:1150-1340:34-92)  MAE 7.24
+   34 ref     6   97  198 | ren    33  110  193 | dL  +11.9
+   35 ref     5   95  196 | ren    33  110  193 | dL  +13.1
+   36 ref     6   95  196 | ren    33  111  193 | dL  +13.7
+   37 ref     5   94  194 | ren    33  110  194 | dL  +14.5
+   38 ref     4   94  194 | ren    33  111  194 | dL  +15.0
+   39 ref     5   94  195 | ren    33  111  194 | dL  +14.8
+   40 ref     5   95  196 | ren    31  106  185 | dL   +8.8
+   41 ref    30  112  197 | ren    30  102  179 | dL   -9.1
+   42 ref   146  198  238 | ren   169  207  240 | dL  +11.2
+   43 ref    43  133  212 | ren    28  119  204 | dL  -12.3
+   44 ref    34  130  218 | ren    17  112  201 | dL  -17.0
+   45 ref    36  127  213 | ren    25  117  204 | dL  -10.0
+   46 ref    35  124  210 | ren    29  120  205 | dL   -4.8
+   47 ref    34  121  207 | ren    25  118  204 | dL   -5.0
+   48 ref    31  118  206 | ren    17  113  202 | dL   -7.5
+   49 ref    27  115  203 | ren    12  109  200 | dL   -7.6
+   50 ref    24  113  202 | ren    10  108  200 | dL   -7.1
+   51 ref    21  111  201 | ren    10  109  200 | dL   -4.7
+   52 ref    19  110  200 | ren    10  109  200 | dL   -3.5
+   53 ref    16  109  199 | ren    10  109  201 | dL   -1.8
+   54 ref    14  108  199 | ren    10  109  201 | dL   -0.5
+   55 ref    12  106  199 | ren    10  109  201 | dL   +0.7
+   56 ref    11  106  198 | ren    10  109  201 | dL   +1.6
+   57 ref    10  105  198 | ren    10  109  201 | dL   +2.4
+   58 ref    10  105  198 | ren    10  110  202 | dL   +2.9
+   59 ref     9  104  198 | ren    10  110  202 | dL   +3.5
+   60 ref     9  104  198 | ren    10  110  203 | dL   +3.9
+   61 ref     8  103  197 | ren    10  110  203 | dL   +4.4
+   62 ref     8  104  198 | ren    10  111  203 | dL   +4.7
+   63 ref     8  103  197 | ren    10  111  203 | dL   +5.1
+   64 ref     8  104  198 | ren    10  111  204 | dL   +5.3
+   65 ref     8  104  198 | ren    10  111  204 | dL   +5.4
+   66 ref     9  104  198 | ren    10  113  205 | dL   +5.6
+   67 ref     9  105  198 | ren    10  112  205 | dL   +5.3
+   68 ref    10  106  199 | ren    11  113  205 | dL   +4.8
+   69 ref    12  107  199 | ren    11  113  206 | dL   +4.2
+   70 ref    15  109  199 | ren    12  115  206 | dL   +3.5
+   71 ref    17  110  200 | ren    13  115  207 | dL   +2.5
+   72 ref    20  113  201 | ren    14  116  207 | dL   +1.2
+   73 ref    23  114  202 | ren    16  117  208 | dL   +0.8
+   74 ref    27  117  203 | ren    18  118  209 | dL   -0.5
+… [4603 more characters in the .jsonl]
+```
+</details>

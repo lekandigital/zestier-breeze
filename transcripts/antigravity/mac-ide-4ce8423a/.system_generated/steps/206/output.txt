@@ -1,0 +1,36 @@
+Command exited with code 0.
+
+Command output:
+=== Border Peak Alignment (Ref vs Cap) ===
+shell L (y=500)   : Ref= 383 | Cap= 382
+shell R (y=500)   : Ref=1484 | Cap=1485
+shell T (x=750)   : Ref=  25 | Cap=  24
+shell B (x=750)   : Ref= 993 | Cap= 993
+nav L (y=500)     : Ref=  33 | Cap=  27
+nav R (y=500)     : Ref= 361 | Cap= 362
+nav T (x=200)     : Ref=  27 | Cap=  26
+nav B (x=200)     : Ref= 832 | Cap= 832
+profile L (y=935) : Ref=  31 | Cap=  29
+profile R (y=935) : Ref= 361 | Cap= 362
+profile T (x=200) : Ref= 886 | Cap= 884
+profile B (x=200) : Ref= 988 | Cap= 989
+comp L (y=180)    : Ref= 397 | Cap= 397
+comp R (y=180)    : Ref=1093 | Cap=1093
+comp T (x=750)    : Ref= 106 | Cap=  96
+comp B (x=750)    : Ref= 257 | Cap= 257
+feed L (y=500)    : Ref= 397 | Cap= 397
+feed R (y=500)    : Ref=1093 | Cap=1093
+feed T (x=750)    : Ref= 271 | Cap= 271
+feed B (x=750)    : Ref= 990 | Cap= 991
+side L (y=500)    : Ref=1109 | Cap=1108
+side R (y=500)    : Ref=1465 | Cap=1465
+side T (x=1290)   : Ref= 102 | Cap= 101
+side B (x=1290)   : Ref= 824 | Cap= 832
+
+=== Nav cloud check (Ref vs RawBg at x=120..260) ===
+y=180: Ref=[  9 138 225] | RawBg=[  2 113 213] | Diff=[ 7 25 12]
+y=260: Ref=[  2 136 226] | RawBg=[  9 134 227] | Diff=[-7  2 -1]
+y=340: Ref=[ 24 159 236] | RawBg=[ 54 167 237] | Diff=[-30  -8  -1]
+y=420: Ref=[ 52 177 240] | RawBg=[ 47 170 239] | Diff=[5 7 1]
+y=500: Ref=[131 207 243] | RawBg=[130 205 247] | Diff=[ 1  2 -4]
+Saved feather_cmp.png

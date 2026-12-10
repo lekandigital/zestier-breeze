@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Aero glass demo (stub)</title>
+<link rel="icon" href="data:,">
+<style>
+  html, body { margin: 0; height: 100%; overflow: hidden; }
+  body { background: #0a5ec8 url(assets/wallpaper.png) center / cover no-repeat; }
+</style>
+</head>
+<body>
+<script>
+  const img = new Image();
+  img.src = 'assets/wallpaper.png';
+  img.decode().then(() => requestAnimationFrame(() => { window.benchReady = true; }));
+</script>
+</body>
+</html>

@@ -1,0 +1,17 @@
+{
+  "ws": "ws-1",
+  "attempt": 1,
+  "tool_calls": {
+    "agent_message": 5,
+    "command_execution": 62
+  },
+  "usage": {
+    "input_tokens": 5698950,
+    "cached_input_tokens": 5537664,
+    "cache_write_input_tokens": 0,
+    "output_tokens": 39561,
+    "reasoning_output_tokens": 9050
+  },
+  "flags_for_review": [],
+  "flag_count": 0
+}

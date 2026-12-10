@@ -1,0 +1,6 @@
+2026-12-10T03:26:13.749332Z ERROR codex_core::tools::router: error=apply_patch verification failed: Failed to find expected lines in /Users/lekan/Dev/aero-glass-benchmark-persist-2026-12-09/entrants/ws-1/glass.js:
+      } else {
+        float rimDepth = large ? .94 : finish == glassSearch ? .71 : .65;
+        float rimWidth = large ? .85 : finish == glassSearch ? .74 : .56;
+        float veinDepth = finish == glassRail ? 6.90 : large ? 5.93 : 2.95;
+        float outer = band(inside, rimDepth, rimWidth);

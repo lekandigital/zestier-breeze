@@ -1,0 +1,18 @@
+Duration: 46s
+Command exited with code 0.
+
+Command output:
+Chromium 141.0.7390.37 at 1535 × 1024, DPR 1
+/Users/lekan/.gemini/antigravity/brain/4ce8423a-f9ef-46d1-a0f1-c4811d92aae3/scratch/iter-04/capture.json
+Full-frame RGB MAE 13.62/255
+Search pill RGB MAE 11.95/255
+Comparisons and metrics saved to /Users/lekan/.gemini/antigravity/brain/4ce8423a-f9ef-46d1-a0f1-c4811d92aae3/scratch/iter-04-cmp
+      "renderer": "webgl",
+      "errors": [],
+      "renderer": "webgl",
+      "errors": [],
+      "renderer": "css",
+        "renderer": "css"
+      "errors": [],
+    "renderer": "css",
+    "errors": []

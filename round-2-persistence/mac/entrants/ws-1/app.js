@@ -11,7 +11,7 @@ const background = checker ? "./assets/checkerboard.png" : "./assets/wallpaper.p
 const iconButton = (name, size, label, className = "", attributes = "") =>
   `<button class="control ${className}" type="button" aria-label="${label}" ${attributes}>${icon(name, size)}</button>`;
 
-stage.dataset.background = checker ? "checker" : "wallpaper";
+stage.parentElement.dataset.background = checker ? "checker" : "wallpaper";
 installAtmosphere(stage);
 
 const navigation = [
@@ -102,7 +102,6 @@ let optics;
 function fit() {
   const scale = Math.min(innerWidth / 1535, innerHeight / 1024);
   stage.style.setProperty("--desktop-scale", String(scale));
-  optics?.draw();
 }
 fit();
 window.addEventListener("resize", fit);

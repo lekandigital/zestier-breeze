@@ -1,0 +1,125 @@
+/* Aero glass demo.
+   Layout: every position is "design value at 1535x1024 + k x (viewport delta)", so the
+   reference layout lands on whole pixels and other sizes reflow smoothly.
+   Glass: CSS glass is the default (works without JS / WebGL). When the WebGL renderer has
+   drawn its first frame, <html> gets .webgl-glass and the CSS surfaces turn transparent:
+   the canvas behind the HTML draws them instead, and the icons/field stay HTML on top. */
+
+:root {
+  --dw: min(calc(100vw - 1535px), 225px);   /* width delta, capped: the app stops growing at 1760 */
+  --dh: min(calc(100vh - 1024px), 176px);
+  --dwn: min(var(--dw), 0px);              /* shrinking part */
+  --dwp: max(var(--dw), 0px);              /* growing part */
+  --app-x: max(0px, calc((100vw - 1760px) / 2));
+  --app-y: max(0px, calc((100vh - 1200px) / 2));
+  --icon-white: #fff;
+  --icon-blue: #2f6fd6;
+  --icon-muted: #4d79b4;
+  color-scheme: light;
+}
+
+html { background: #0a5fc8; }
+body {
+  margin: 0;
+  width: 100vw;
+  height: 100vh;
+  overflow: hidden;
+  background: #0a5fc8 url(../assets/wallpaper.png) center / cover no-repeat;
+  font: 15px/1.3 system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+html.bg-checker body { background-image: url(../assets/checkerboard.png); }
+
+#glass-canvas { position: fixed; left: 0; top: 0; width: 100vw; height: 100vh; display: block; z-index: 0; }
+html:not(.webgl-glass) #glass-canvas { visibility: hidden; }
+
+.app {
+  position: absolute;
+  left: var(--app-x);
+  top: var(--app-y);
+  width: calc(1535px + var(--dw));
+  height: calc(1024px + var(--dh));
+  z-index: 1;
+}
+.glass { position: absolute; box-sizing: border-box; }
+html.debug-bgonly .app { visibility: hidden; }
+svg.icon { display: block; overflow: visible; }
+button, a { -webkit-tap-highlight-color: transparent; }
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+
+/* ---------- geometry ---------- */
+.frame {
+  left: calc(383px + 0.25 * var(--dwn));
+  top: 25px;
+  width: calc(1102px + 0.75 * var(--dwn) + var(--dwp));
+  height: calc(977px + var(--dh));
+  border-radius: 30px;
+}
+.search-pill {
+  left: calc(1046px + var(--dw));
+  top: 42px;
+  width: 348px;
+  height: 42px;
+  border-radius: 21px;
+  margin: 0;
+}
+.gear {
+  left: calc(1412px + var(--dw));
+  top: 41px;
+  width: 46px;
+  height: 44px;
+  border-radius: 50%;
+}
+
+/* ---------- search pill ---------- */
+.search-pill .search-icon {
+  position: absolute;
+  left: 20px;
+  top: 5px;
+  width: 28px;
+  height: 28px;
+  pointer-events: none;
+}
+.search-pill input {
+  position: absolute;
+  left: 52px;
+  right: 22px;
+  top: 0;
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: #fff;
+  caret-color: #fff;
+  font: 16px/42px system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  letter-spacing: 0.1px;
+  text-shadow: 0 0 6px rgba(0, 40, 110, 0.35);
+  outline: none;
+  -webkit-appearance: none;
+  appearance: none;
+}
+.search-pill input::-webkit-search-cancel-button,
+.search-pill input::-webkit-search-decoration { -webkit-appearance: none; appearance: none; display: none; }
+.search-pill:has(input:focus-visible) { outline: 2px solid rgba(200, 236, 255, 0.9); outline-offset: 2px; }
+html.bg-checker .search-pill .search-icon { filter: drop-shadow(0 0 0.6px rgba(0, 30, 80, 0.85)); }
+
+/* ---------- gear ---------- */
+.gear { padding: 0; border: 0; background: none; cursor: pointer; }
+.gear .icon { position: absolute; left: 13px; top: 12px; width: 20px; height: 20px; }
+.gear:focus-visible { outline: 2px solid rgba(200, 236, 255, 0.9); outline-offset: 2px; }
+
+/* ---------- CSS glass (fallback, and the default before WebGL is ready) ---------- */
+html:not(.webgl-glass) [data-glass="frame"] {
+  background: linear-gradient(90deg, rgba(235, 245, 255, 0.16), rgba(235, 245, 255, 0.03) 70%), rgba(120, 190, 255, 0.06);
+  -webkit-backdrop-filter: brightness(1.05);
+  backdrop-filter: brightness(1.05);
+  box-shadow: inset 0 0 0 1.2px rgba(235, 248, 255, 0.65), inset 0 0 0 3.5px rgba(30, 110, 210, 0.06), inset 0 0 0 5px rgba(215, 238, 255, 0.16), 0 0 0 2px rgba(0, 25, 80, 0.05);
+}
+html:not(.webgl-glass) [data-glass="pill"],
+html:not(.webgl-glass) [data-glass="orb"] {
+  background: linear-gradient(180deg, rgba(150, 205, 255, 0.10), rgba(60, 150, 240, 0.05) 55%, rgba(170, 220, 255, 0.24));
+  -webkit-backdrop-filter: saturate(1.1) brightness(1.06);
+  backdrop-filter: saturate(1.1) brightness(1.06);
+  box-shadow: inset 0 0 0 1.1px rgba(228, 244, 255, 0.75), inset 0 0 0 3.6px rgba(20, 90, 190, 0.08), inset 0 0 0 5.2px rgba(200, 232, 255, 0.12), 0 0 0 1.6px rgba(0, 30, 90, 0.08);
+}

@@ -1,0 +1,14 @@
+Command exited with code 0.
+
+Command output:
+total 5640
+drwxr-xr-x@ 10 lekan  staff      320 Dec  9 22:19 .
+drwxr-xr-x@ 11 lekan  staff      352 Dec  9 22:18 ..
+-rw-r--r--@  1 lekan  staff     3624 Dec  9 22:19 capture.json
+-rw-r--r--@  1 lekan  staff    61302 Dec  9 22:19 checkerboard-pill.png
+-rw-r--r--@  1 lekan  staff   578167 Dec  9 22:19 checkerboard.png
+drwxr-xr-x@  7 lekan  staff      224 Dec  9 22:19 compare
+-rw-r--r--@  1 lekan  staff    89739 Dec  9 22:19 css-fallback-pill.png
+-rw-r--r--@  1 lekan  staff  1052773 Dec  9 22:19 css-fallback.png
+-rw-r--r--@  1 lekan  staff   110498 Dec  9 22:18 wallpaper-pill.png
+-rw-r--r--@  1 lekan  staff   982071 Dec  9 22:18 wallpaper.png

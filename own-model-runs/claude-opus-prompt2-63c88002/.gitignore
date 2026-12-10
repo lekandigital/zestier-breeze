@@ -1,0 +1,9 @@
+.DS_Store
+tools/node_modules/
+__pycache__/
+shots/
+loop/
+checks/*/
+!checks/final/
+checks/final/*.png
+!checks/final/compare-*.png

@@ -1,0 +1,234 @@
+:root {
+  font-family: system-ui, sans-serif;
+  color: #f4fbff;
+  background: #0768a4;
+}
+* { box-sizing: border-box; }
+body { margin: 0; overflow: hidden; }
+button, input, textarea { font: inherit; }
+button { cursor: pointer; }
+[hidden] { display: none !important; }
+.viewport { position: relative; width: 100vw; height: 100vh; height: 100dvh; overflow: hidden; }
+.desktop {
+  --wallpaper: url("./assets/wallpaper.png");
+  position: absolute;
+  width: 1535px;
+  height: 1024px;
+  left: 50%;
+  top: 50%;
+  isolation: isolate;
+  overflow: hidden;
+  transform: translate(-50%, -50%) scale(var(--desktop-scale, 1));
+  background: #0768a4 var(--wallpaper) center / 100% 100%;
+}
+.desktop[data-background="checker"] { --wallpaper: url("./assets/checkerboard.png"); }
+#optics { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 1; }
+.atmosphere { z-index: 2; }
+.desktop > :is(nav, form, section, aside, div, button) { z-index: 3; }
+.control {
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  text-decoration: none;
+}
+.control svg, .search-icon svg, .audience svg { display: block; overflow: visible; }
+.control:focus-visible, .search:focus-within, textarea:focus-visible {
+  outline: 2px solid #effcff;
+  outline-offset: 3px;
+}
+.control[aria-pressed="true"] { color: #0066d3; }
+.glass { position: absolute; border-radius: var(--radius, 22px); }
+.nav { left: 27px; top: 26px; width: 336px; height: 807px; --radius: 36px; }
+.brand { position: absolute; top: 27px; left: 35px; width: 51px; height: 45px; }
+.nav-items { position: absolute; inset: 96px 24px auto 27px; }
+.nav-item {
+  position: relative;
+  width: 284px;
+  height: 55.6px;
+  grid-template-columns: 68px 1fr;
+  color: #f5fcff;
+}
+.nav-item > svg, .brand > svg, .compose-button > svg, .profile-more > svg {
+  filter: drop-shadow(0 1.4px 1.5px #155b8690);
+}
+.nav-item .selection {
+  inset: 0 auto auto 0;
+  width: 284px;
+  height: 49px;
+  --radius: 24.5px;
+  visibility: hidden;
+  pointer-events: none;
+}
+.nav-item[aria-current="page"] .selection { visibility: visible; }
+.nav-item > svg { position: relative; transform: translateY(-3px); }
+.nav-badge { left: 241px; top: 10px; width: 29px; height: 29px; --radius: 50%; pointer-events: none; }
+.compose-button { left: 27px; top: 714px; width: 276px; height: 60px; --radius: 30px; justify-items: start; padding-left: 88px; }
+.profile { left: 30px; top: 885px; width: 333px; height: 104px; --radius: 29px; }
+.profile-avatar { left: 25px; top: 20px; width: 63px; height: 63px; --radius: 50%; }
+.profile-more { position: absolute; left: 266px; top: 37px; width: 41px; height: 30px; }
+.frame { left: 382px; top: 24px; width: 1105px; height: 979px; --radius: 34px; pointer-events: none; }
+.search { left: 1046.4px; top: 41.9px; width: 347.7px; height: 42px; --radius: 21px; margin: 0; }
+.search-icon { position: absolute; top: 10px; left: 25px; color: #f5fcff; pointer-events: none; filter: drop-shadow(0 1px 0.7px #1466a9a8); }
+.search input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  color: #f7fbff;
+  padding: 0 18px 0 54px;
+  background: none;
+  border: 0;
+  border-radius: inherit;
+  outline: none;
+}
+.settings { left: 1412px; top: 41px; width: 47px; height: 45px; --radius: 50%; }
+.settings svg { filter: drop-shadow(0 1px 1px #256eac); }
+.desktop > .appearance {
+  position: absolute;
+  z-index: 5;
+  left: 1267px;
+  top: 94px;
+  padding: 12px 15px;
+  border: 1px solid #e5f6ff;
+  border-radius: 15px;
+  color: #113f70;
+  background: #eaf6ffed;
+  box-shadow: 0 5px 16px #10578b50;
+}
+.appearance label { display: block; padding: 5px 0; cursor: pointer; }
+.composer { left: 397px; top: 96px; width: 698px; height: 163px; --radius: 23px; color: #0065fa; }
+.composer textarea {
+  position: absolute;
+  left: 27px;
+  top: 23px;
+  width: 640px;
+  height: 62px;
+  resize: none;
+  border: 0;
+  border-radius: 7px;
+  padding: 5px;
+  outline-color: #5287c9;
+  background: none;
+  color: #234e77;
+}
+.compose-tools { position: absolute; left: 99px; top: 97px; display: flex; }
+.compose-tools .control { width: 50px; height: 43px; }
+.audience { left: 437px; top: 97px; width: 137px; height: 43px; --radius: 22px; grid-template-columns: 1fr auto; justify-items: start; padding: 0 13px 0 17px; }
+.audience > span { position: relative; }
+.publish { left: 586px; top: 97px; width: 89px; height: 43px; --radius: 22px; }
+.publish:focus-visible { outline-color: #1f77c8; }
+.feed { left: 397px; top: 270px; width: 698px; height: 731px; --radius: 24px; color: #4178b4; overflow: hidden; }
+.post { position: relative; margin: 0 10px 0 5px; }
+.post:nth-child(1) { height: 139px; }
+.post:nth-child(2) { height: 169px; }
+.post:nth-child(3) { height: 213px; }
+.post:not(:last-child) { border-bottom: 1px solid #6daccb4d; box-shadow: 0 1px #ffffff23; }
+.post-avatar { left: 19px; top: 18px; width: 62px; height: 62px; --radius: 50%; }
+.post:first-child .post-avatar { top: 23px; }
+.post-more { position: absolute; right: 17px; top: 14px; width: 28px; height: 29px; }
+.post:first-child .post-more { top: 22px; }
+.post-actions { position: absolute; inset: auto 29.5px 14px 90px; display: flex; justify-content: space-between; }
+.post:first-child .post-actions { bottom: 15px; }
+.post-actions .control { width: 27px; height: 25px; }
+.post-copy { margin: 0; position: absolute; left: 104px; top: 25px; right: 63px; font-size: 17px; color: #224e75; overflow-wrap: anywhere; }
+
+.right { left: 1108px; top: 101px; width: 359px; height: 733px; --radius: 25px; color: #4277b0; overflow: hidden; }
+.feature { left: 22px; top: 76px; width: 314px; height: 132px; --radius: 23px; }
+.feature-image { left: 11px; top: 14px; width: 107px; height: 109px; --radius: 16px; }
+.right-rows { position: absolute; left: 27px; top: 221px; width: 303px; }
+.right-row { position: relative; height: 105px; border-top: 1px solid #f6ffff70; box-shadow: inset 0 1px #2c7faa20; }
+.right-row:first-child { height: 100px; }
+.right-row:nth-child(2) { height: 108px; }
+.right-row:last-child { height: 130px; border-bottom: 1px solid #f6ffff72; }
+.right-row .control { position: absolute; right: 0; top: 12px; width: 28px; height: 27px; }
+.right-next { left: 294px; top: 674px; width: 38px; height: 37px; --radius: 50%; }
+.right-next > svg { position: relative; }
+.right-bottom { left: 1108px; top: 847px; width: 359px; height: 133px; --radius: 23px; }
+.visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+/* The layered CSS finish uses the same HTML silhouettes and kept-in-place backdrop. */
+.desktop:not([data-renderer="webgl"]) .glass {
+  --surface: #99d9ff21;
+  --light: linear-gradient(155deg, #effdff97, #c4efff00 29%, #c6edff03 67%, #d7fcff7a);
+  background: var(--light), var(--surface);
+  box-shadow: inset 0 0 0 1px #f6fdffcc, inset 0 0 0 2px #77d3ff29,
+    inset 0 0 0 3px #d9f5ff7a, inset 0 0 11px 2px #c6f2ff55,
+    0 2px 6px #164b751f;
+}
+.desktop:not([data-renderer="webgl"]) .clear {
+  backdrop-filter: blur(1.2px) saturate(114%);
+}
+.desktop:not([data-renderer="webgl"]) .frame {
+  z-index: 0;
+  --surface: #20a3f111;
+  --light: radial-gradient(ellipse 187px 49px at 50% 1%, #f2f9fff2, transparent),
+    radial-gradient(ellipse 44px 80px at 99% 3%, #dfe7ffc2, transparent),
+    linear-gradient(90deg, #98d6fc65, transparent 7%, transparent 94%, #bde1f84d);
+}
+.desktop:not([data-renderer="webgl"]) .nav {
+  --surface: #37c1f31c;
+  --light: linear-gradient(180deg, #caeeffb3, transparent 15%, transparent 88%, #d4f6d24f),
+    linear-gradient(90deg, #a4e4ff59, transparent 11%, transparent 88%, #c2efff5e);
+}
+.desktop:not([data-renderer="webgl"]) .search {
+  --surface: #005ebc40;
+  --light: radial-gradient(ellipse 99px 54px at 0% 0%, #b6dcff9e, transparent),
+    radial-gradient(ellipse 107px 38px at 100% 100%, #a9e2fc9c, transparent),
+    linear-gradient(180deg, #a6defd37, transparent 29%, transparent 71%, #a1dbfc50);
+  box-shadow: inset 0 0 0 1px #f2fcffe6, inset 0 0 0 2px #1468b782,
+    inset 0 0 0 3px #d4efff6e, inset 0 0 8px #87cbf679, 0 1px 3px #0d549239;
+}
+.desktop:not([data-renderer="webgl"]) .frost {
+  --surface: #e4f1fdeb;
+  --light: linear-gradient(155deg, #f3f8fbb0, #f3f8ff00 28%, #b5e7fe1d 77%, #f0ffff36);
+  backdrop-filter: blur(6px);
+  box-shadow: inset 0 0 0 1px #f6fcffee, inset 0 0 0 4px #a9d4ed9e,
+    inset 0 0 0 6px #f9fcffba, 0 2px 9px #377da83d;
+}
+.desktop:not([data-renderer="webgl"]) .composer {
+  --light: radial-gradient(ellipse 150px 90px at 76% 8%, #fffffff0, transparent),
+    linear-gradient(150deg, #edf7ff78, transparent 55%, #92ccf44d);
+}
+.desktop:not([data-renderer="webgl"]) .feed {
+  --surface: linear-gradient(180deg, #e7f3fdeb, #d6eef9d4 60%, #cdeee3b3);
+  --light: radial-gradient(ellipse at 88% 30%, #a6d6f74d, transparent 59%);
+}
+.desktop:not([data-renderer="webgl"]) .right {
+  --surface: linear-gradient(180deg, #c8e4f9de, #c9e8f9c7 48%, #def0eac7);
+  --light: linear-gradient(90deg, #edfbff87, transparent 51%, #e9faff52);
+}
+.desktop:not([data-renderer="webgl"]) .feature {
+  --surface: #9ed6f38a;
+  --light: linear-gradient(159deg, #e7f7ffd9, transparent 51%, #d5f2ff6a);
+}
+.desktop:not([data-renderer="webgl"]) .feature-image {
+  --surface: #cee9f9a3;
+  --light: linear-gradient(180deg, #ebf6ff8f, #a8d3eda6);
+}
+.desktop:not([data-renderer="webgl"]) .selection {
+  --surface: linear-gradient(#219cff, #0051e3 64%, #098cf1);
+  --light: linear-gradient(172deg, #e8faffba, #9ddcff00 44%, #6966ff33 76%);
+}
+.desktop:not([data-renderer="webgl"]) .compose-button {
+  --surface: linear-gradient(#178cd6, #04a9e8 32%, #057bbd 80%, #00a8e7);
+  --light: linear-gradient(162deg, #e8faff99, transparent 53%);
+}
+.desktop:not([data-renderer="webgl"]) .audience {
+  --surface: #ecf4ffb3;
+  --light: linear-gradient(#f7fbffe5, #d4e5f8bc);
+}
+.desktop:not([data-renderer="webgl"]) .publish {
+  --surface: #4189ed91;
+  --light: linear-gradient(#b0ddffde, #77a6eadc);
+}
+.desktop:not([data-renderer="webgl"]) .nav-badge { --surface: #1e8affc9; }
+.desktop:not([data-renderer="webgl"]) .post-avatar {
+  --surface: #afd8ef54;
+  --light: linear-gradient(#c0dff351, #b0d9ee38);
+  box-shadow: inset 0 0 0 1px #8ebde2a6;
+}
+.desktop:not([data-renderer="webgl"]) .profile-avatar { --surface: #d4eee653; }
+.desktop:not([data-renderer="webgl"]) .right-next { --surface: #c7efe59e; }

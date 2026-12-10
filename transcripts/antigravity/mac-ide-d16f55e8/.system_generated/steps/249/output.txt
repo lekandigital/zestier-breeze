@@ -1,0 +1,15 @@
+Duration: 25s
+Command exited with code 0.
+
+Command output:
+{
+  "menuVisible": true,
+  "bgAttr1": "checkerboard",
+  "renAttr1": "css",
+  "menuHidden": true,
+  "searchMatchesText": "Matches for “messages” (1)\nMessages",
+  "highlightedCount": 1,
+  "errors": [
+    "Failed to load resource: the server responded with a status of 404 (Not Found)"
+  ]
+}
