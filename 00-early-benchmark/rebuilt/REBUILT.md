@@ -17,12 +17,14 @@ CUTOFF=2026-12-10T00:14:00 python3 replay.py out-dir
 
 ## 2. The own-model prompt runs (9:31–9:55 PM)
 
-Two Codex chats worked on the same `../sol-ultra-demo/` at the same time:
+One Codex chat worked on `../sol-ultra-demo/`, together with three helper agents it started. They edited the same files at the same time:
 
-- Chat 1 (`21-30-57`), with its helpers `21-31-14` and `21-31-16`, ran from 9:31 to 9:55 PM.
-- Chat 2 (`21-33-35`) ran from 9:33 to 9:43 PM.
+- The chat (`21-30-57`) ran from 9:31 to 9:55 PM.
+- Its helpers, named by Codex: Helmholtz (`21-31-14`, "repo"), Huygens (`21-31-16`, "optics") and Archimedes (`21-33-35`, "decor", 9:33–9:43 PM).
 
-Their edits interleave. Chat 1 kept going after chat 2 finished, so the page as it stood when chat 2 was done was overwritten.
+An earlier version of this note called `21-33-35` a second chat. Its session metadata shows it is a helper forked from `21-30-57` (`thread_source: subagent`, `parent_thread_id` = the chat). The two user messages in it are copies of the chat's own.
+
+Their edits interleave. The chat kept going after Archimedes finished, so the page as it stood at that moment was overwritten.
 
 [`replay_own.py`](replay_own.py) starts from `sol-ultra-revision-7.13pm/` and replays the page edits from all four sessions in timestamp order: 32 patches and 1 shell write. It saves a snapshot just before each of the runs' own captures in `../captures/reference-match/iteration-NN/`. Those folders are in `codex-own-model-9.31pm/`:
 
@@ -31,12 +33,12 @@ Their edits interleave. Chat 1 kept going after chat 2 finished, so the page as 
 | `iteration-00-9.34pm/` | 9:34:25 PM | `iteration-00/` |
 | `iteration-01-9.36pm/` | 9:36:00 PM | `iteration-01/` |
 | `iteration-02-9.39pm/` | 9:38:54 PM | `iteration-02/` |
-| `iteration-03-9.42pm/` | 9:42:25 PM. This is also the page when **chat 2 finished** (9:43:37 PM): no edits landed between 9:42:17 and 9:44:01. | `iteration-03/` |
+| `iteration-03-9.42pm/` | 9:42:25 PM. This is also the page when the **Archimedes helper finished** (9:43:37 PM): no edits landed between 9:42:17 and 9:44:01. | `iteration-03/` |
 | `iteration-04-9.49pm/` | 9:48:45 PM | `iteration-04/` |
 | `iteration-05-9.50pm/` | 9:50:30 PM | `iteration-05/` |
 | `iteration-06-9.52pm/` | 9:52:30 PM | `iteration-06/` |
 
-The end of chat 1 (9:55 PM) is `../sol-ultra-demo/` itself. The replay's end state is byte-identical to it in all four files (`index.html`, `styles.css`, `glass.js`, `app.js`). That also confirms the 7:13 PM rebuild independently, because the chain only lands on the right result if it starts from the right page.
+The end of the chat (9:55 PM) is `../sol-ultra-demo/` itself. The replay's end state is byte-identical to it in all four files (`index.html`, `styles.css`, `glass.js`, `app.js`). That also confirms the 7:13 PM rebuild independently, because the chain only lands on the right result if it starts from the right page.
 
 To run it:
 

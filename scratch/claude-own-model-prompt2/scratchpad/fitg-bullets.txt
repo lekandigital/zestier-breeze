@@ -1,0 +1,8 @@
+bullets loss: current 983.2  start 506.8  fitted 41.4   full ink 133.0 (bg 236, stroke lum 103)
+<rect x="3.05" y="3.38" width="4.42" height="4.2" rx="2.2" fill="none" stroke="currentColor" stroke-width="1.91"/>
+<rect x="2.4" y="9.8" width="5.8" height="4.17" rx="1.1" fill="currentColor"/>
+<rect x="3.14" y="16.41" width="4.27" height="3.8" rx="1.12" fill="none" stroke="currentColor" stroke-width="1.75"/>
+<path d="M2.9 20.8 3.2 21.4" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M10.72 5.45 21.05 5.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M11.1 11.7 20.65 11.6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M10.97 18.1 20.9 18.1" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>

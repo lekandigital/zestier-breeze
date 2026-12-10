@@ -47,7 +47,7 @@ navLinks.addEventListener('click', (event) => {
   navLinks.querySelector('[aria-current]')?.removeAttribute('aria-current');
   btn.setAttribute('aria-current', 'page');
   const idx = Number(btn.dataset.idx);
-  const top = NAV_ITEMS[idx].top - 11;
+  const top = NAV_ITEMS[idx].top - 6;
   activePill.style.top = `calc(${top} * var(--u))`;
   schedulePaint();
 });
@@ -68,13 +68,13 @@ scene.querySelector('.compose-actions').innerHTML = COMPOSE_TOOLS.map(
      </button>`
 ).join('');
 
-// Feed rows sized to exact measured divider positions in reference.png:
-// Feed top = 271. Dividers at 404, 574, 787. Feed height = 730.
+// Feed rows sized to exact measured divider, avatar, and action positions in reference.png:
+// Feed top = 271. Dividers at 408, 577, 790. Feed height = 729.
 const FEED_ROWS = [
-  { top: 0, height: 133 },
-  { top: 133, height: 170 },
-  { top: 303, height: 213 },
-  { top: 516, height: 214, compact: true },
+  { top: 0, height: 137, avTop: 21, avSize: 60, moreTop: 23.5, actBot: 16.5 },
+  { top: 137, height: 169, avTop: 17, avSize: 60, moreTop: 19.5, actBot: 14.8 },
+  { top: 306, height: 213, avTop: 18, avSize: 60, moreTop: 20.5, actBot: 14.2 },
+  { top: 519, height: 210, moreTop: 18, compact: true },
 ];
 const POST_ACTIONS = [
   { id: 'f-reply', label: 'Reply' },
@@ -85,7 +85,7 @@ const POST_ACTIONS = [
 ];
 scene.querySelector('.feed').innerHTML = FEED_ROWS.map(
   (row, idx) => `
-  <article class="post-row" aria-label="Post ${idx + 1}" style="top: calc(${row.top} * var(--u)); height: calc(${row.height} * var(--u))">
+  <article class="post-row" aria-label="Post ${idx + 1}" style="top: calc(${row.top} * var(--u)); height: calc(${row.height} * var(--u)); --av-top: ${row.avTop ?? 21}; --av-size: ${row.avSize ?? 62}; --more-top: ${row.moreTop}; --act-bot: ${row.actBot ?? 15.5}">
     ${row.compact ? '' : `<span class="post-avatar" data-glass="avatarRing" aria-hidden="true"></span>`}
     <button class="row-more" type="button" aria-label="More options for post ${idx + 1}">
       <svg aria-hidden="true"><use href="#dots"/></svg>
@@ -103,13 +103,12 @@ scene.querySelector('.feed').innerHTML = FEED_ROWS.map(
   </article>`
 ).join('');
 
-// Sidebar rows sized to exact measured divider positions in reference.png:
-// Sidebar top = 101. Dividers at 419, 527, 632 -> relative to side-rows top (323): 0, 96, 204, 309
+// Sidebar rows sized to exact measured divider & dot positions in reference.png:
 const SIDE_ROWS = [
-  { top: 0, height: 96 },
-  { top: 96, height: 108 },
-  { top: 204, height: 105 },
-  { top: 309, height: 112 },
+  { top: 0, height: 100 },
+  { top: 100, height: 107.5 },
+  { top: 207.5, height: 105.5 },
+  { top: 313, height: 129 },
 ];
 scene.querySelector('.side-rows').innerHTML = SIDE_ROWS.map(
   (row, idx) => `

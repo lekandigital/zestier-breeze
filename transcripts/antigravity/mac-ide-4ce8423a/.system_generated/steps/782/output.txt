@@ -1,0 +1,126 @@
+Command exited with code 0.
+
+Command output:
+    // Calibrated per panel against reference.png and e7-glass-pill-search-bar.png
+    float outerPeak = exp(-sq((depth - 0.68) / 0.44));
+    float darkTrough = exp(-sq((depth - 1.65) / 0.36));
+    float innerPeak = exp(-sq((depth - 2.65) / 0.68));
+    vec3 outerCol = vec3(0.95, 0.988, 1.0);
+    vec3 innerCol = vec3(0.80, 0.945, 1.0);
+
+    float rimStrength = (uKind > 9.5 && uKind < 12.5) ? 0.68 : 1.0;
+    float outerIntensity = (0.48 + 0.38 * light) * rimStrength;
+    float innerIntensity = (0.18 + 0.26 * (1.0 - light)) * rimStrength;
+
+    if (uKind < 0.5) {
+      // Search pill: bright sky-white outer rim, clean top trough, luminous lower caustic shelf
+      outerPeak = exp(-sq((depth - 0.68) / 0.56));
+      float centerDip = lobe(p, vec2(0.50, 0.2), vec2(0.20, 0.4)) * step(p.y, 0.5);
+      outerCol = mix(vec3(0.88, 0.97, 1.0), vec3(0.62, 0.85, 1.0), centerDip);
+      innerCol = vec3(0.56, 0.86, 1.0);
+      innerPeak = exp(-sq((depth - 3.0) / 1.15));
+      outerIntensity = mix(0.88, 0.92, step(p.y, 0.5));
+      innerIntensity = (0.14 + 0.50 * clamp(normal.x * 0.25 + 0.5, 0.0, 1.0)) * smoothstep(0.28, 0.68, p.y);
+      col *= 1.0 - darkTrough * (0.15 + 0.06 * (1.0 - light));
+    } else if (uKind > 0.5 && uKind < 1.5) {
+      // Outer shell: crisp double bevel measured at y=25 outer & y=30 inner caustic
+      outerPeak = exp(-sq((depth - 1.2) / 0.65));
+      darkTrough = exp(-sq((depth - 4.2) / 0.85));
+      innerPeak = exp(-sq((depth - 6.0) / 0.90));
+      outerCol = vec3(0.82, 0.93, 1.0);
+      innerCol = vec3(0.36, 0.82, 1.0);
+      outerIntensity = 0.76 + 0.18 * light;
+      innerIntensity = 0.34 + 0.14 * light;
+      col *= 1.0 - darkTrough * 0.24;
+    } else if (uKind > 1.5 && uKind < 2.5) {
+      // Navigation panel: wide double rim matching measured y=27 outer / y=30 trough / y=33 inner (and x=361 / 359 / 355)
+      outerPeak = exp(-sq((depth - 1.2) / 0.65));
+      darkTrough = exp(-sq((depth - 4.0) / 0.80));
+      innerPeak = exp(-sq((depth - 6.5) / 0.90));
+      outerCol = vec3(0.88, 0.96, 1.0);
+      innerCol = vec3(0.72, 0.92, 1.0);
+      outerIntensity = 0.76 + 0.16 * light;
+      innerIntensity = 0.42 + 0.16 * (1.0 - light);
+      col *= 1.0 - darkTrough * 0.24;
+    } else if (uKind > 2.5 && uKind < 3.5) {
+      // Profile pill: outer rim at depth~1.1px (y=886/988), wide inner caustic at depth~6.6px (y=891/982)
+      outerPeak = exp(-sq((depth - 1.1) / 0.55));
+      darkTrough = exp(-sq((depth - 3.8) / 0.75));
+      innerPeak = exp(-sq((depth - 6.6) / 0.85));
+      outerIntensity = 0.86 + 0.12 * light;
+      innerIntensity = 0.44 + 0.16 * (1.0 - light);
+      col *= 1.0 - darkTrough * 0.14;
+    } else if (uKind > 3.5 && uKind < 8.5) {
+      // Frosted light cards (composer, feed, sidebar, featureCard, featureThumb): soften very bottom edge of feed over grass
+      float feedBotFade = (uKind > 4.5 && uKind < 5.5) ? (1.0 - 0.26 * smoothstep(0.95, 1.0, p.y)) : 1.0;
+      outerIntensity = (0.78 + 0.20 * light) * feedBotFade;
+      innerIntensity = (0.26 + 0.16 * (1.0 - light)) * feedBotFade;
+      col *= 1.0 - darkTrough * 0.04;
+    } else if (uKind > 8.5 && uKind < 9.5) {
+      // Footer card: outer rim + inner caustic at depth~4.5px (stronger on lower rim)
+      float lowBoost = 1.0 + 0.22 * smoothstep(0.65, 1.0, p.y);
+      outerPeak = exp(-sq((depth - 0.8) / 0.55));
+      innerPeak = exp(-sq((depth - 4.4) / 0.80));
+      outerIntensity = (0.76 + 0.18 * light) * lowBoost;
+      innerIntensity = 0.34 * lowBoost;
+      col *= 1.0 - darkTrough * 0.08;
+    } else if (uKind > 11.5 && uKind < 13.5) {
+      // Audience & Post pills: clean bright edge without dark groove
+      outerIntensity = 0.72 + 0.20 * light;
+      innerIntensity = 0.14;
+    } else if (uKind > 15.5 && uKind < 16.5) {
+      // Feed Avatar rings: delicate crisp 1px edge border without dark bubble groove
+      outerPeak = exp(-sq((depth - 0.55) / 0.42));
+      outerIntensity = 0.42 + 0.22 * light;
+      innerIntensity = 0.0;
+    } else if (uKind > 16.5) {
+      // Profile Avatar ring: crisp bright white circle
+      outerPeak = exp(-sq((depth - 0.65) / 0.48));
+      outerIntensity = 0.72 + 0.22 * light;
+      innerIntensity = 0.08;
+    } else {
+      col *= 1.0 - darkTrough * (0.10 + 0.08 * (1.0 - light));
+    }
+
+    blitMat.uniforms.uSource.value = readRT.texture;
+    renderToTarget(blitScene, writeRT, true);
+    dropletMat.uniforms.uScene.value = readRT.texture;
+    for (const [cx, cy, r, mode] of DROPLETS) {
+      const span = (r / 0.72) * 2;
+      dropletMat.uniforms.uRect.value.set(cx - span * 0.5, cy - span * 0.5, span, span);
+      dropletMat.uniforms.uCenter.value.set(cx, cy);
+      dropletMat.uniforms.uRadius.value = r;
+      dropletMat.uniforms.uMode.value = mode;
+      renderToTarget(dropletScene, writeRT, false);
+    }
+    {
+      const tmp = readRT;
+      readRT = writeRT;
+      writeRT = tmp;
+    }
+
+    // 6. Blender Cycles studio bevel reflection pass + diffraction starburst flares
+    glossMat.uniforms.uGloss.value = cyclesGlossTex;
+    glossMat.uniforms.uWeight.value = isChecker ? 0.20 : 0.28;
+    renderToTarget(glossScene, readRT, false);
+
+    if (!isChecker) {
+      for (const [cx, cy, rad, intensity, angleDeg] of FLARES) {
+        flareMat.uniforms.uRect.value.set(cx - rad, cy - rad, rad * 2, rad * 2);
+        flareMat.uniforms.uCenter.value.set(cx, cy);
+        flareMat.uniforms.uRadius.value = rad;
+        flareMat.uniforms.uIntensity.value = intensity;
+        flareMat.uniforms.uAngle.value = (angleDeg * Math.PI) / 180;
+        renderToTarget(flareScene, readRT, false);
+      }
+    }
+
+    // 7. Blit final optical buffer to visible canvas
+    blitMat.uniforms.uSource.value = readRT.texture;
+    renderer.setRenderTarget(null);
+    renderer.clear();
+    renderer.render(blitScene, orthoCam);
+  }
+
+  return { paint };
+}

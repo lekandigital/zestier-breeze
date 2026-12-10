@@ -1,0 +1,38 @@
+Command exited with code 0.
+
+Command output:
+=== NAV TOP-LEFT CORNER CONTOUR (x=27..68, y=26..66) ===
+  x=28: TOP_y ref=64 rep=50
+  x=30: TOP_y ref=49 rep=45
+  x=32: TOP_y ref=45 rep=41
+  x=35: TOP_y ref=44 rep=38
+  x=39: TOP_y ref=39 rep=34
+  x=44: TOP_y ref=35 rep=30
+  x=50: TOP_y ref=37 rep=37
+  x=58: TOP_y ref=29 rep=27
+
+=== NAV BOT-RIGHT CORNER CONTOUR (x=325..362, y=795..834) ===
+  x=325: BOT_y ref=826 rep=832
+  x=332: BOT_y ref=832 rep=832
+  x=340: BOT_y ref=824 rep=830
+  x=346: BOT_y ref=827 rep=827
+  x=351: BOT_y ref=824 rep=823
+  x=355: BOT_y ref=795 rep=818
+  x=358: BOT_y ref=818 rep=814
+  x=361: BOT_y ref=800 rep=804
+
+=== FOOTER BOT-RIGHT CORNER CONTOUR (x=1430..1466, y=945..982) ===
+  x=1432: BOT_y ref=977 rep=978
+  x=1440: BOT_y ref=973 rep=978
+  x=1448: BOT_y ref=975 rep=977
+  x=1454: BOT_y ref=973 rep=974
+  x=1459: BOT_y ref=972 rep=970
+  x=1463: BOT_y ref=966 rep=963
+
+=== SIDEBAR TOP-RIGHT CORNER (x=1430..1467, y=100..136) ===
+  x=1435: TOP_y ref=102 rep=102
+  x=1442: TOP_y ref=102 rep=102
+  x=1448: TOP_y ref=105 rep=111
+  x=1454: TOP_y ref=105 rep=116
+  x=1459: TOP_y ref=112 rep=110
+  x=1463: TOP_y ref=115 rep=116

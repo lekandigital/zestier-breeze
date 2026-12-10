@@ -1,0 +1,8 @@
+Command exited with code 2.
+
+Command output:
+Unknown option '--url'. To specify a positional argument starting with a '-', place it at the end of the command after '--', as in '-- "--url"
+usage: compare.py [-h] [--reference REFERENCE]
+                  [--pill-reference PILL_REFERENCE]
+                  capture_dir output_dir
+compare.py: error: unrecognized arguments: --capture-dir --out-dir

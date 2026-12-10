@@ -20,7 +20,27 @@ from PIL import Image
 
 ROOT = Path(__file__).resolve().parent.parent
 REF = np.asarray(Image.open(ROOT / "reference/reference-full.png").convert("RGB")).astype(np.float64) / 255
-WALL = np.asarray(Image.open(ROOT / "assets/wallpaper.png").convert("RGB")).astype(np.float64) / 255
+WALL_SHARP = np.asarray(Image.open(ROOT / "assets/wallpaper.png").convert("RGB")).astype(np.float64) / 255
+# The renderer's wallpaper plate has a depth of field (js/materials.js LIGHT.dof): sigma = slope * max(0, y - y0)
+# wallpaper px. Mirrored here by interpolating, row by row, between Gaussian blurs of the plate.
+DOF = dict(slope=0.0037, y0=520)
+
+
+def dof_plate(a, slope=DOF["slope"], y0=DOF["y0"]):
+    from PIL import ImageFilter
+    levels = [0.0, 0.5, 1.0, 1.5, 2.0, 2.5]
+    im = Image.fromarray(np.clip(a * 255 + 0.5, 0, 255).astype(np.uint8))
+    stack = [a] + [np.asarray(im.filter(ImageFilter.GaussianBlur(s))).astype(np.float64) / 255 for s in levels[1:]]
+    sig = slope * np.clip(np.arange(a.shape[0]) + 0.5 - y0, 0, None)
+    out = np.empty_like(a)
+    for y in range(a.shape[0]):
+        i = min(int(sig[y] / 0.5), len(levels) - 2)
+        t = min(1.0, (sig[y] - levels[i]) / 0.5)
+        out[y] = stack[i][y] * (1 - t) + stack[i + 1][y] * t
+    return out
+
+
+WALL = dof_plate(WALL_SHARP)
 H, W = REF.shape[:2]
 
 FRAME = (383, 25, 1102, 977, 30)
@@ -34,8 +54,9 @@ ICON = (1066, 47, 1096, 77)          # magnifier + its halo: masked out of the p
 BASE = dict(
     shape=0, bevel=10, refract=6, ior=1.5, dispersion=0.03, flare=1.0,
     hazeA=0.0, hazeAx=0.0, hazeAy=0.0, lobe=(0, 0, 1, 0), lobe2=(0, 0, 1, 0),
+    spots=(0, 0, 0.2, 0) * 4,
     outerAmp=0.7, outerA=0.0, outerB=1.1, outerBx=0.0, outerAng=(0, 0, 0, 0), outerFlare=0.0, outerU=0.0, outerUN=0.0,
-    innerU=0.0, innerUN=0.0, glowU=0.0, innerPosX=0.0,
+    innerU=0.0, innerUN=0.0, glowU=0.0, innerPosX=0.0, innerPosY=0.0, line2PosY=0.0,
     line2Amp=0.0, line2Pos=2.0, line2Sigma=0.7, line2Ang=(0, 0, 0, 0), line2Flare=0.0,
     blob1=(0, 0, 1, 0), blob2=(0, 0, 1, 0),
     innerAmp=0.08, innerPos=4.5, innerSigma=1.5, innerAng=(0, 0, 0, 0), innerFlare=0.0,
@@ -43,7 +64,7 @@ BASE = dict(
     glow2Amp=0.0, glow2Offset=0.0, glow2Decay=8.0, glow2Power=2.0, glow2Shape=2.0, glow2Rise=0.0, glow2Dir=-90.0,
     glow2Flare=0.0, glow2U=0.0,
     dark=0.06, darkStart=0.0, darkW=2.0, oglowAmp=0.0, oglowDecay=6.0,
-    bandK=1.0, bandEnd=0.0, bandSoft=0.5, glowVert=0.0,
+    bandK=1.0, bandEnd=0.0, bandSoft=0.5, glowVert=0.0, light2=0.0, light2Rim=0.0,
 )
 
 # Light, as in js/materials.js LIGHT (flare x/y in design px, frame at 383,25).
@@ -151,7 +172,7 @@ def dir_w(nx, ny, deg, pw):
 def geometry(px, py, rect):
     sd, nx, ny, u, v = sd_rr(px, py, rect)
     return dict(px=px, py=py, sd=sd, s=-sd, nx=nx, ny=ny, u=u, v=v, th=np.arctan2(ny, nx),
-                cov=np.clip(-sd + 0.5, 0, 1), hs=(rect[2] / 2, rect[3] / 2), F=flare_raw(px, py),
+                cov=np.clip(-sd + 0.5, 0, 1), hs=(rect[2] / 2, rect[3] / 2), F=flare_raw(px, py), L2=light2_raw(px, py),
                 cx=rect[0] + rect[2] / 2, cy=rect[1] + rect[3] / 2, r=rect[4])
 
 
@@ -173,13 +194,13 @@ def smooth01(t):
 def weights(M, g):
     s, u, v, F, hs, nx, ny, th = g["s"], g["u"], g["v"], g["F"], g["hs"], g["nx"], g["ny"], g["th"]
     Io = (M["outerAmp"] + ang(M["outerAng"], th) + M["outerFlare"] * F + blob(M["blob1"], u, v, hs) + blob(M["blob2"], u, v, hs)
-          + M["outerU"] * u + M["outerUN"] * u * ny)
+          + M["outerU"] * u + M["outerUN"] * u * ny + M.get("light2Rim", 0.0) * g.get("L2", 0.0))
     wo = np.clip(Io * band(s, M["outerA"], M["outerB"] + M["outerBx"] * nx * nx), 0, 1)
     I2 = M["line2Amp"] + ang(M["line2Ang"], th) + M["line2Flare"] * F
-    d2 = (s - M["line2Pos"]) / max(M["line2Sigma"], 1e-3)
+    d2 = (s - M["line2Pos"] - M.get("line2PosY", 0.0) * ny) / max(M["line2Sigma"], 1e-3)
     wl2 = np.clip(I2 * np.exp(-0.5 * d2 * d2), 0, 1)
     Ii = M["innerAmp"] + ang(M["innerAng"], th) + M["innerFlare"] * F + M["innerU"] * u + M["innerUN"] * u * ny
-    di = (s - M["innerPos"] - M["innerPosX"] * nx * nx) / max(M["innerSigma"], 1e-3)
+    di = (s - M["innerPos"] - M["innerPosX"] * nx * nx - M.get("innerPosY", 0.0) * ny) / max(M["innerSigma"], 1e-3)
     wi = np.clip(Ii * np.exp(-0.5 * di * di), 0, 1)
     hmin = min(hs)
     t = np.clip((s - 0.55 * hmin) / (0.43 * hmin), 0, 1)
@@ -200,16 +221,26 @@ def weights(M, g):
     w2 = np.clip((M["glow2Amp"] + M["glow2Flare"] * F + M["glow2U"] * u) * gb2, 0, 1)
     ah = np.clip(M["hazeA"] + M["hazeAx"] * u + M["hazeAy"] * v + blob(M["lobe"], u, v, hs) + blob(M["lobe2"], u, v, hs), 0, 1)
     kF = np.clip(M["flare"] * F, 0, 1)
+    kL = np.clip(M.get("light2", 0.0) * g.get("L2", 0.0), 0, 1) * np.ones_like(s)
     so = g["sd"]
     darkA = M["dark"] * band(so, M["darkStart"], M["darkW"])
     og = M["oglowAmp"] * np.exp(-np.maximum(so, 0) / max(M["oglowDecay"], 1e-3))
     bs = max(M.get("bandSoft", 0.5), 0.05)
     tb = np.clip((s - (M.get("bandEnd", 0.0) - bs)) / (2 * bs), 0, 1)
     kb = M.get("bandK", 1.0) + (1 - M.get("bandK", 1.0)) * tb * tb * (3 - 2 * tb)
-    return dict(wo=wo, wi=wi, wl2=wl2, wg=wg, w2=w2, ah=ah, kF=kF, darkA=darkA, og=og, kb=kb)
+    sp = M.get("spots", (0, 0, 0.2, 0) * 4)
+    wsp = np.zeros_like(s)
+    for i in range(4):
+        su, sv, sr, sa = sp[4 * i:4 * i + 4]
+        if sa != 0:
+            dx, dy = (u - su) * hs[0], (v - sv) * hs[1]
+            rad = max(sr * min(hs), 0.05)
+            wsp = wsp + sa * np.exp(-(dx * dx + dy * dy) / (rad * rad))
+    wsp = np.clip(wsp, 0, 1)
+    return dict(wo=wo, wi=wi, wl2=wl2, wg=wg, w2=w2, ah=ah, kF=kF, kL=kL, darkA=darkA, og=og, kb=kb, wsp=wsp)
 
 
-COLS = ["g", "gu", "gv", "b", "bu", "bv", "haze", "glow2", "glow", "line2", "inner", "outer", "oglow"]
+COLS = ["g", "gu", "gv", "b", "bu", "bv", "haze", "glow2", "glow", "line2", "inner", "outer", "oglow", "spotCol"]
 
 
 def design(M, g, bg, dst, c):
@@ -221,17 +252,21 @@ def design(M, g, bg, dst, c):
     Pl = Pi * (1 - w["wl2"])
     Pg = Pl * (1 - w["wg"])
     P2 = Pg * (1 - w["w2"])
+    P2s = P2 * (1 - w["wsp"])        # spots sit over the body (after the flare mix)
     kb = w["kb"]
-    body = cov * P2 * (1 - w["kF"]) * (1 - w["ah"]) * kb
+    nL = 1 - w["kL"]                 # the corner light mixes in after the flare
+    body = cov * P2s * nL * (1 - w["kF"]) * (1 - w["ah"]) * kb
     cols = {
         "g": body * bg[:, c], "gu": body * bg[:, c] * u, "gv": body * bg[:, c] * v,
         "b": body, "bu": body * u, "bv": body * v,
-        "haze": cov * P2 * (1 - w["kF"]) * w["ah"] * kb,
+        "haze": cov * P2s * nL * (1 - w["kF"]) * w["ah"] * kb,
+        "spotCol": cov * P2 * w["wsp"],
         "glow2": cov * Pg * w["w2"], "glow": cov * Pl * w["wg"], "line2": cov * Pi * w["wl2"],
         "inner": cov * Po * w["wi"], "outer": cov * w["wo"],
         "oglow": (1 - cov) * np.exp(-np.maximum(g["sd"], 0) / max(M["oglowDecay"], 1e-3)),
     }
-    const = (cov * P2 * w["kF"] * FLARE_COLOR[c] + cov * P2 * (1 - w["kF"]) * (1 - kb) * bg[:, c]
+    const = (cov * P2s * nL * w["kF"] * FLARE_COLOR[c] + cov * P2s * nL * (1 - w["kF"]) * (1 - kb) * bg[:, c]
+             + cov * P2s * w["kL"] * light2_color()[c]
              + (1 - cov) * dst[:, c] * (1 - np.clip(w["darkA"], 0, 1)))
     return cols, const
 
@@ -395,11 +430,35 @@ def fit_frame(variant="global"):
 
 
 def load_light():
-    """The flare light lives in tools/light.json (written by the header-strip frame fit)."""
-    global LIGHT
+    """The flare light lives in tools/light.json (written by the header-strip frame fit); the corner light
+    (LIGHT.light2 in js/materials.js) in tools/fit-corner.json (tools/fit_corner.py)."""
+    global LIGHT, LIGHT2
     f = ROOT / "tools/light.json"
     if f.exists():
         LIGHT = json.loads(f.read_text())["light"]
+    f = ROOT / "tools/fit-corner.json"
+    if f.exists():
+        LIGHT2 = json.loads(f.read_text())
+
+
+LIGHT2 = None
+
+
+def light2_raw(px, py):
+    """As the shader's light2Raw: two elliptical lobes exp(-r^gamma), clipped to the frame."""
+    if LIGHT2 is None:
+        return np.zeros_like(px)
+    L = LIGHT2
+    out = np.zeros_like(px)
+    for a, x, y, lx, ly, gm in ((L['aA'], L['xA'], L['yA'], L['lxA'], L['lyA'], L['gA']),
+                                (L['aB'], L['xB'], L['yB'], L['lxB'], L['lyB'], L['gB'])):
+        out = out + a * np.exp(-np.power(np.maximum(np.hypot((px - x) / lx, (py - y) / ly), 1e-4), gm))
+    sd, *_ = sd_rr(px, py, FRAME)
+    return out * np.clip(0.5 - sd, 0, 1)
+
+
+def light2_color():
+    return np.array(LIGHT2['C2']) / 255 if LIGHT2 is not None else np.ones(3)
 
 
 # ---------------------------------------------------------------- pill rims + body
@@ -413,7 +472,7 @@ RIM_KEYS = ["flare", "bevel", "refract",
             "glow2Amp", "glow2Offset", "glow2Decay", "glow2Power", "glow2Shape", "glow2Flare", "glow2U",
             "dark", "darkStart", "darkW", "oglowDecay"]
 STEPS = {"flare": 0.1, "bevel": 2, "refract": 2, "outerAmp": 0.08, "outerB": 0.15, "outerBx": 0.2, "outerFlare": 0.1,
-         "innerAmp": 0.05, "innerPos": 0.4, "innerPosX": 0.3, "innerSigma": 0.2, "innerFlare": 0.1,
+         "innerAmp": 0.05, "innerPos": 0.4, "innerPosX": 0.3, "innerPosY": 0.2, "line2PosY": 0.2, "innerSigma": 0.2, "innerFlare": 0.1,
          "line2Amp": 0.05, "line2Pos": 0.3, "line2Sigma": 0.2, "line2Flare": 0.1,
          "glowAmp": 0.08, "glowOffset": 0.4, "glowDecay": 0.6, "glowPower": 0.4, "glowShape": 0.2, "glowRise": 0.3,
          "glowFlare": 0.1, "glow2Amp": 0.05, "glow2Offset": 0.5, "glow2Decay": 1.0, "glow2Power": 0.4,
@@ -421,7 +480,7 @@ STEPS = {"flare": 0.1, "bevel": 2, "refract": 2, "outerAmp": 0.08, "outerB": 0.1
          "oglowDecay": 0.2, "outerU": 0.05, "outerUN": 0.05, "innerU": 0.05, "innerUN": 0.05, "glowU": 0.05,
          "blob1": 0.05, "blob2": 0.05, "rx0": 0.25, "rx1": 0.25, "ry0": 0.25, "ry1": 0.25}
 BOUNDS = {"flare": (0, 3), "bevel": (3, 30), "refract": (-15, 15), "outerAmp": (0, 2), "outerB": (0.5, 2.5),
-          "outerBx": (-1, 2), "innerAmp": (-0.5, 1.5), "innerPos": (2.0, 3.8), "innerPosX": (-1, 2.5), "innerSigma": (0.35, 0.9),
+          "outerBx": (-1, 2), "innerAmp": (-0.5, 1.5), "innerPos": (2.0, 3.8), "innerPosX": (-1, 2.5), "innerPosY": (-3, 3), "line2PosY": (-3, 3), "innerSigma": (0.35, 0.9),
           "line2Amp": (0, 1), "line2Pos": (1.0, 2.4), "line2Sigma": (0.3, 0.9),
           "glowAmp": (0, 1.5), "glowOffset": (0, 6), "glowDecay": (0.5, 15), "glowPower": (0.5, 8), "glowShape": (0.5, 3),
           "glowRise": (0, 3), "glow2Amp": (-0.5, 1.5), "glow2Offset": (0, 6), "glow2Decay": (1, 25), "glow2Power": (0.5, 8),

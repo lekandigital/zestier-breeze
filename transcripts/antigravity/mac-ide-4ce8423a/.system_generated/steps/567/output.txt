@@ -1,0 +1,35 @@
+Duration: 23s
+Command exited with code 0.
+
+Command output:
+glass-engine.js                                 0%    0     0.0KB/s   --:-- ETAglass-engine.js                               100%   42KB   1.4MB/s   00:00    
+Chromium 149.0.7827.55 at 1535 × 1024, DPR 1
+/home/o/aero-glass-repro-box/captures/iter-13/capture.json
+Full-frame RGB MAE 11.80/255
+Search pill RGB MAE 10.36/255
+Comparisons and metrics saved to /home/o/aero-glass-repro-box/captures/iter-13-cmp
+full-comparison.png                             0%    0     0.0KB/s   --:-- ETAfull-comparison.png                           100% 2446KB   8.4MB/s   00:00    
+full-diff.png                                   0%    0     0.0KB/s   --:-- ETAfull-diff.png                                 100% 1437KB  11.1MB/s   00:00    
+metrics.json                                    0%    0     0.0KB/s   --:-- ETAmetrics.json                                  100% 6752   567.3KB/s   00:00    
+pill-comparison.png                             0%    0     0.0KB/s   --:-- ETApill-comparison.png                           100%  180KB   7.6MB/s   00:00    
+pill-diff.png                                   0%    0     0.0KB/s   --:-- ETApill-diff.png                                 100%  102KB   4.7MB/s   00:00    
+FULL MAE: 11.8035
+  left wallpaper edge   : 11.664
+  right wallpaper edge  : 10.574
+  navigation            : 14.975
+  profile               : 18.367
+  top frame             : 15.054
+  search pill           : 11.703
+  composer              :  7.402
+  feed                  :  8.260
+  lower feed            :  8.454
+  right panel           : 10.552
+  right panel card      :  9.885
+  right footer          : 11.666
+PILL MAE: 10.3604
+  upper rim             : 14.614
+  lower rim             :  9.155
+  left cap              :  7.681
+  right cap             : 21.412
+  face                  :  9.849
+  magnifier             : 10.637

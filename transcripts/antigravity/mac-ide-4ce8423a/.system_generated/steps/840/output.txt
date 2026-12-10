@@ -1,0 +1,38 @@
+Command exited with code 0.
+
+Command output:
+<stdin>:29: RuntimeWarning: Mean of empty slice.
+/home/o/.local/lib/python3.10/site-packages/numpy/core/_methods.py:121: RuntimeWarning: invalid value encountered in divide
+  ret = um.true_divide(
+<stdin>:36: RuntimeWarning: Mean of empty slice.
+=== 1. NAV MORE ICON (y=680..720, x=70..104) ===
+  y=682: REF max=205.7@85 | REP max=210.7@84
+  y=684: REF max=204.7@95 | REP max=209.0@85
+  y=686: REF max=207.7@96 | REP max=207.7@99
+  y=688: REF max=204.7@97 | REP max=206.7@101
+  y=690: REF max=254.7@88 | REP max=255.0@85
+  y=692: REF max=255.0@93 | REP max=255.0@81
+  y=694: REF max=254.0@96 | REP max=255.0@79
+  y=696: REF max=255.0@78 | REP max=255.0@77
+  y=698: REF max=254.7@77 | REP max=255.0@77
+  y=700: REF max=247.7@77 | REP max=255.0@76
+  y=702: REF max=246.3@99 | REP max=255.0@76
+  y=704: REF max=254.3@98 | REP max=255.0@77
+  y=706: REF max=252.0@98 | REP max=255.0@77
+  y=708: REF max=248.3@97 | REP max=255.0@79
+  y=710: REF max=253.7@80 | REP max=255.0@81
+  y=712: REF max=253.0@84 | REP max=255.0@85
+  y=714: REF max=144.7@103 | REP max=139.7@75
+  y=716: REF max=144.0@76 | REP max=139.7@75
+
+=== 2. SIDE ROW DOTS LOCATIONS (x=1400..1455) ===
+  srow1: REF min_y=422 (val=210.6) | REP min_y=421 (val=200.6)
+  srow2: REF min_y=477 (val=224.5) | REP min_y=475 (val=222.0)
+  srow3: REF min_y=634 (val=231.7) | REP min_y=634 (val=209.6)
+  srow4: REF min_y=744 (val=221.9) | REP min_y=744 (val=204.9)
+
+=== 3. DARK ICON STROKE COLOR & AA (compose img 505..530, 215..242) ===
+  compose_img bg: REF=[222. 237. 250.] REP=[218. 237. 252.]
+  compose_img stroke(dark 6%): REF=[ 25.  101.5 226.8] REP=[nan nan nan]
+  row1_reply bg: REF=[238. 245. 252.] REP=[225. 241. 253.]
+  row1_reply stroke: REF=[ 72.6 113.1 166.7] REP=[nan nan nan]

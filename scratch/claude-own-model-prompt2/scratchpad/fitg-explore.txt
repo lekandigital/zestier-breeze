@@ -1,0 +1,4 @@
+explore loss: current 674.2  start 674.2  fitted 147.9   full ink 98.4 (bg 149, glyph lum 247)
+<circle cx="12.19" cy="12.3" r="8.64" fill="none" stroke="currentColor" stroke-width="1.82"/>
+<path d="M16.76 7.12 7.2 17.2" fill="none" stroke="currentColor" stroke-width="2.08" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M16.8 7.65 13.5 14.55 10.75 9.35Z" fill="currentColor"/>

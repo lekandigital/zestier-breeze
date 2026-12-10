@@ -1,0 +1,15 @@
+00:02.112  render           | Saved: '/tmp/aero_blender_bake/refract32.exr'
+/home/o/aero-glass-repro-box/blender/build_aero_glass.py:403: DeprecationWarning: 'World.use_nodes' is expected to be removed in Blender 6.0
+  world.use_nodes = True
+/home/o/aero-glass-repro-box/blender/build_aero_glass.py:253: DeprecationWarning: 'Material.use_nodes' is expected to be removed in Blender 6.0
+  mat.use_nodes = True
+00:05.779  render           | Saved: '/home/o/aero-glass-repro-box/assets/aero-cycles-gloss.png'
+
+Blender Cycles OPTIX renders complete: /home/o/aero-glass-repro-box/assets/aero-refract.png /home/o/aero-glass-repro-box/assets/aero-cycles-gloss.png
+
+Blender quit
+Chromium 149.0.7827.55 at 1535 × 1024, DPR 1
+/home/o/aero-glass-repro-box/captures/iter-08/capture.json
+Full-frame RGB MAE 13.28/255
+Search pill RGB MAE 11.86/255
+Comparisons and metrics saved to /home/o/aero-glass-repro-box/captures/iter-08-cmp

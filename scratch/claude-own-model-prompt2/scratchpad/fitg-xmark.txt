@@ -1,0 +1,4 @@
+xmark loss: current 567.1  start 567.1  fitted 36.7   full ink 83.9 (bg 168, glyph lum 251)
+<path d="M4.4 3.99 8.4 4.73 20.12 20.41 16.29 19.89Z" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M19.52 4.15 13.35 10.4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M10.7 13.4 4.4 20.6" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>

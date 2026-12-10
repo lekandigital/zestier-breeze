@@ -1,0 +1,10 @@
+Command exited with code 0.
+
+Command output:
+Host box
+Host box-wifi
+Host box-dock
+Host box box-wifi box-dock 192.168.86.209 192.168.86.152 192.168.86.80 o-MacPro o-MacPro.local
+[line omitted: private]
+[line omitted: private]
+[line omitted: private]

@@ -1,0 +1,83 @@
+Command exited with code 0.
+
+Command output:
+/home/o/aero-glass-benchmark-persist-2026-12-09:
+total 44
+drwxrwxr-x   6 o o  4096 Dec 10 00:21 .
+drwxr-x--- 357 o o 20480 Dec 10 00:11 ..
+drwxrwxr-x   4 o o  4096 Dec 10 00:21 entrants
+drwxrwxr-x   3 o o  4096 Dec 10 00:26 harness
+drwxrwxr-x   4 o o  4096 Dec 10 00:21 results
+drwxrwxr-x   3 o o  4096 Dec 10 00:21 scratch
+
+/home/o/aero-glass-benchmark-persist-2026-12-09:
+total 44
+drwxrwxr-x   6 o o  4096 Dec 10 00:21 .
+drwxr-x--- 357 o o 20480 Dec 10 00:11 ..
+drwxrwxr-x   4 o o  4096 Dec 10 00:21 entrants
+drwxrwxr-x   3 o o  4096 Dec 10 00:26 harness
+drwxrwxr-x   4 o o  4096 Dec 10 00:21 results
+drwxrwxr-x   3 o o  4096 Dec 10 00:21 scratch
+
+/home/o/aero-glass-demo-2026-12-10:
+total 48
+drwxrwxr-x   6 o o  4096 Dec 10 00:40 .
+drwxr-x--- 357 o o 20480 Dec 10 00:11 ..
+drwxrwxr-x   6 o o  4096 Dec  9 23:55 bg
+drwxrwxr-x   6 o o  4096 Dec 10 00:35 cap
+-rw-rw-r--   1 o o  1597 Dec 10 00:47 cap.log
+drwxrwxr-x   4 o o  4096 Dec 10 00:40 enc-test
+drwxrwxr-x   3 o o  4096 Dec 10 00:40 site
+
+/home/o/aero-glass-repro:
+total 44
+drwxrwxr-x   6 o o  4096 Dec  9 20:27 .
+drwxr-x--- 357 o o 20480 Dec 10 00:11 ..
+drwxrwxr-x   3 o o  4096 Dec  9 20:20 board
+drwxrwxr-x   6 o o  4096 Dec  9 20:27 kit
+drwxrwxr-x   3 o o  4096 Dec  9 19:50 node_modules
+-rw-rw-r--   1 o o     0 Dec  9 20:27 render.lock
+drwxrwxr-x   9 o o  4096 Dec  9 20:03 runs
+
+/home/o/aero-glass-repro-box:
+total 124
+drwxr-xr-x   6 o o  4096 Dec 10 00:18 .
+drwxr-x--- 357 o o 20480 Dec 10 00:11 ..
+-rw-r--r--   1 o o  8066 Dec 10 00:40 app.js
+drwxr-xr-x   2 o o  4096 Dec 10 00:10 assets
+drwxr-xr-x   3 o o  4096 Dec 10 00:17 blender
+drwxrwxr-x  30 o o  4096 Dec 10 00:46 captures
+-rw-r--r--   1 o o 43880 Dec 10 00:46 glass-engine.js
+-rw-r--r--   1 o o 11160 Dec 10 00:27 index.html
+-rw-r--r--   1 o o 15940 Dec 10 00:42 styles.css
+drwxr-xr-x   3 o o  4096 Dec  9 21:44 vendor
+
+/home/o/aero-glass-repro-box:
+total 124
+drwxr-xr-x   6 o o  4096 Dec 10 00:18 .
+drwxr-x--- 357 o o 20480 Dec 10 00:11 ..
+-rw-r--r--   1 o o  8066 Dec 10 00:40 app.js
+drwxr-xr-x   2 o o  4096 Dec 10 00:10 assets
+drwxr-xr-x   3 o o  4096 Dec 10 00:17 blender
+drwxrwxr-x  30 o o  4096 Dec 10 00:46 captures
+-rw-r--r--   1 o o 43880 Dec 10 00:46 glass-engine.js
+-rw-r--r--   1 o o 11160 Dec 10 00:27 index.html
+-rw-r--r--   1 o o 15940 Dec 10 00:42 styles.css
+drwxr-xr-x   3 o o  4096 Dec  9 21:44 vendor
+
+/home/o/aero-glass-repro-box/captures/iter-19:
+total 2888
+drwxrwxr-x  2 o o   4096 Dec 10 00:46 .
+drwxrwxr-x 30 o o   4096 Dec 10 00:46 ..
+-rw-rw-r--  1 o o   3642 Dec 10 00:46 capture.json
+-rw-rw-r--  1 o o 103255 Dec 10 00:46 checkerboard-pill.png
+-rw-rw-r--  1 o o 713930 Dec 10 00:46 checkerboard.png
+-rw-rw-r--  1 o o  90977 Dec 10 00:46 css-fallback-pill.png
+-rw-rw-r--  1 o o 975382 Dec 10 00:46 css-fallback.png
+-rw-rw-r--  1 o o  87806 Dec 10 00:46 wallpaper-pill.png
+-rw-rw-r--  1 o o 958187 Dec 10 00:46 wallpaper.png
+/home/o/aero-tools/references/reference.png
+/home/o/aero-tools/references/e7-glass-pill-search-bar.png
+/home/o/aero-twitter-glass-lab/public/reference.png
+/home/o/aero-twitter-glass-lab/dist/reference.png
+/home/o/aero-glass-repro/board/reference.png

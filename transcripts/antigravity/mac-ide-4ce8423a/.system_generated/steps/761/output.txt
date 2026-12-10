@@ -1,0 +1,79 @@
+Command exited with code 0.
+
+Command output:
+=== EXACT PANEL EDGES VIA PEAK LUM ===
+  shell_left    : REF peak@ 383 (198.9) | REP peak@ 383 (220.5) | d=+0
+  shell_top     : REF peak@  25 (207.2) | REP peak@  25 (218.2) | d=+0
+  shell_right   : REF peak@1484 (205.1) | REP peak@1484 (216.0) | d=+0
+  shell_bot     : REF peak@1001 (158.9) | REP peak@ 996 (176.0) | d=-5
+  nav_left      : REF peak@  27 (214.3) | REP peak@  28 (223.7) | d=+1
+  nav_top       : REF peak@  33 (231.6) | REP peak@  28 (227.4) | d=-5
+  nav_right     : REF peak@ 361 (242.1) | REP peak@ 361 (219.2) | d=+0
+  nav_bot       : REF peak@ 832 (176.6) | REP peak@ 830 (197.9) | d=-2
+  composer_top  : REF peak@ 102 (246.0) | REP peak@  96 (246.6) | d=-6
+  composer_bot  : REF peak@ 254 (241.5) | REP peak@ 257 (244.6) | d=+3
+  feed_left     : REF peak@ 403 (236.4) | REP peak@ 397 (245.7) | d=-6
+  feed_top      : REF peak@ 275 (239.6) | REP peak@ 271 (246.0) | d=-4
+  feed_right    : REF peak@1088 (240.4) | REP peak@1093 (244.9) | d=+5
+  feed_bot      : REF peak@ 996 (179.0) | REP peak@ 998 (221.9) | d=+2
+  sidebar_left  : REF peak@1109 (251.6) | REP peak@1108 (244.2) | d=-1
+  sidebar_top   : REF peak@ 102 (246.1) | REP peak@ 101 (239.6) | d=-1
+  sidebar_right : REF peak@1479 (184.6) | REP peak@1477 (188.7) | d=-2
+  sidebar_bot   : REF peak@ 804 (218.2) | REP peak@ 804 (199.4) | d=+0
+  footer_top    : REF peak@ 824 (226.6) | REP peak@ 832 (228.8) | d=+8
+  footer_bot    : REF peak@1001 (141.9) | REP peak@1000 (187.7) | d=-1
+  feat_left     : REF peak@1131 (226.2) | REP peak@1128 (233.4) | d=-3
+  feat_top      : REF peak@ 178 (241.7) | REP peak@ 177 (244.6) | d=-1
+  feat_right    : REF peak@1457 (226.9) | REP peak@1465 (239.0) | d=+8
+  feat_bot      : REF peak@ 364 (213.3) | REP peak@ 365 (216.0) | d=+1
+  thumb_left    : REF peak@1141 (236.3) | REP peak@1140 (229.6) | d=-1
+  thumb_top     : REF peak@ 196 (226.8) | REP peak@ 195 (208.8) | d=-1
+  thumb_right   : REF peak@1256 (205.8) | REP peak@1254 (202.5) | d=-2
+  thumb_bot     : REF peak@ 342 (215.2) | REP peak@ 342 (214.6) | d=+0
+
+=== SIDEBAR ROW DIVIDERS & TOP BAR CHECK ===
+  y=104: ref=[ 80. 164. 229.] rep=[183. 217. 245.]
+  y=105: ref=[ 85. 166. 229.] rep=[181. 215. 244.]
+  y=106: ref=[ 85. 166. 229.] rep=[180. 215. 244.]
+  y=107: ref=[ 84. 166. 229.] rep=[179. 215. 244.]
+  y=108: ref=[ 86. 167. 229.] rep=[179. 215. 244.]
+  y=174: ref=[170. 212. 243.] rep=[175. 210. 239.]
+  y=175: ref=[166. 210. 242.] rep=[172. 206. 235.]
+  y=176: ref=[148. 194. 230.] rep=[170. 204. 232.]
+  y=354: ref=[167. 216. 247.] rep=[175. 220. 250.]
+  y=355: ref=[167. 215. 246.] rep=[175. 221. 250.]
+  y=356: ref=[168. 216. 246.] rep=[175. 221. 250.]
+  y=357: ref=[168. 216. 246.] rep=[175. 221. 250.]
+  y=358: ref=[168. 216. 247.] rep=[175. 221. 250.]
+  y=366: ref=[171. 217. 247.] rep=[176. 221. 250.]
+  y=367: ref=[171. 217. 247.] rep=[176. 221. 250.]
+  y=368: ref=[171. 218. 247.] rep=[176. 222. 250.]
+  y=468: ref=[188. 227. 249.] rep=[186. 227. 252.]
+  y=469: ref=[188. 227. 249.] rep=[187. 227. 252.]
+  y=470: ref=[188. 228. 249.] rep=[187. 227. 252.]
+  y=574: ref=[208. 234. 249.] rep=[198. 232. 252.]
+  y=575: ref=[207. 234. 249.] rep=[198. 232. 252.]
+  y=576: ref=[207. 234. 249.] rep=[198. 232. 252.]
+  y=680: ref=[215. 236. 248.] rep=[213. 238. 251.]
+  y=681: ref=[215. 236. 248.] rep=[213. 238. 251.]
+  y=682: ref=[215. 236. 248.] rep=[213. 238. 250.]
+
+=== FEED ROW DIVIDERS CHECK ===
+  div1: REF@460 (234.5) | REP@471 (240.0)
+  div2: REF@634 (236.8) | REP@641 (243.8)
+  div3: REF@798 (235.9) | REP@798 (241.4)
+
+=== FEATURE CARD HORIZONTAL GRADIENT (y=260, x=1270..1460) ===
+  x=1270: ref=[157. 212. 243.] rep=[147. 205. 245.]
+  x=1285: ref=[155. 212. 243.] rep=[146. 205. 245.]
+  x=1300: ref=[154. 212. 243.] rep=[147. 206. 245.]
+  x=1315: ref=[154. 211. 243.] rep=[150. 207. 245.]
+  x=1330: ref=[153. 211. 243.] rep=[151. 208. 245.]
+  x=1345: ref=[150. 211. 242.] rep=[149. 207. 245.]
+  x=1360: ref=[147. 211. 242.] rep=[144. 204. 245.]
+  x=1375: ref=[145. 211. 243.] rep=[145. 204. 245.]
+  x=1390: ref=[142. 209. 242.] rep=[146. 204. 245.]
+  x=1405: ref=[142. 209. 242.] rep=[147. 204. 245.]
+  x=1420: ref=[147. 212. 244.] rep=[149. 205. 245.]
+  x=1435: ref=[155. 215. 244.] rep=[166. 213. 246.]
+  x=1450: ref=[144. 212. 249.] rep=[171. 215. 247.]

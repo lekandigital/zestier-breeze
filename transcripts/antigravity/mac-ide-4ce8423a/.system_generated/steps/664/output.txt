@@ -1,0 +1,23 @@
+Command exited with code 0.
+
+Command output:
+=== SIDEBAR DOTS & DIVIDER ROWS ===
+  side_0 REF: x=1422..1432, y=347..349, cy=348.0
+  side_0 R16: x=1422..1437, y=345..348, cy=346.5
+  side_1 REF: x=1422..1432, y=448..451, cy=449.5
+  side_1 R16: x=1422..1437, y=441..444, cy=442.5
+  side_2 REF: x=1422..1431, y=555..558, cy=556.1
+  side_2 R16: x=1422..1437, y=550..552, cy=550.9
+  side_3 REF: x=1422..1432, y=660..662, cy=660.9
+=== POST ACTIONS Y CENTROID ROW 1 & 2 ===
+  post_actions r1 REF: cy=379.1
+  post_actions r2 REF: cy=550.0
+  post_actions r3 REF: cy=763.1
+  post_actions r1 R16: cy=380.0
+  post_actions r2 R16: cy=550.0
+  post_actions r3 R16: cy=763.0
+=== PROFILE DOT & BOTTOMS ===
+  prof_dots REF: cx=317.1, cy=936.2
+  prof_dots R16: cx=314.5, cy=937.5
+  R16 prof_bot_rim   MAE=28.53 signed=[-7.900000095367432, -12.0, -12.399999618530273]
+  R16 prof_avatar    MAE=13.81 signed=[4.400000095367432, 3.700000047683716, -0.8999999761581421]

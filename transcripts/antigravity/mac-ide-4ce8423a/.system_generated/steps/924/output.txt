@@ -1,0 +1,23 @@
+Command exited with code 0.
+
+Command output:
+MD5 (/Users/lekan/Dev/misccomputerthings/aero-glass-repro/index.html) = 843fdcc4f9628562a803fdb4e64dfb70
+MD5 (/Users/lekan/Dev/misccomputerthings/aero-glass-repro/styles.css) = 5bfed195c0359b9fdd0df3443f2ce948
+MD5 (/Users/lekan/Dev/misccomputerthings/aero-glass-repro/app.js) = e6d2d38980a7141cc9a24272282529cb
+MD5 (/Users/lekan/Dev/misccomputerthings/aero-glass-repro/glass-engine.js) = dce579f0eadb42c2544ab19828f027bb
+MD5 (/Users/lekan/Dev/misccomputerthings/aero-glass-repro/blender/build_aero_glass.py) = 8301de15ea997a8712409c69a1410099
+MD5 (/Users/lekan/Dev/misccomputerthings/aero-glass-repro/assets/aero-bg.png) = 283d33e5c3d63699ad0d4e9be7d45634
+MD5 (/Users/lekan/Dev/misccomputerthings/aero-glass-repro/assets/aero-cycles-gloss.png) = f5b1533b85f15980fdb01243882f3016
+MD5 (/Users/lekan/Dev/misccomputerthings/aero-glass-repro/assets/aero-glass.glb) = 78ac2efbb246e1172e1edb67999507aa
+MD5 (/Users/lekan/Dev/misccomputerthings/aero-glass-repro/assets/aero-refract.png) = 11a802f1dbb99ef54d19ac1521254fb9
+MD5 (/Users/lekan/Dev/misccomputerthings/aero-glass-repro/assets/checkerboard.png) = 2c4361d942aa42998bb4e4d06ede5205
+843fdcc4f9628562a803fdb4e64dfb70  /home/o/aero-glass-repro-box/index.html
+5bfed195c0359b9fdd0df3443f2ce948  /home/o/aero-glass-repro-box/styles.css
+e6d2d38980a7141cc9a24272282529cb  /home/o/aero-glass-repro-box/app.js
+dce579f0eadb42c2544ab19828f027bb  /home/o/aero-glass-repro-box/glass-engine.js
+8301de15ea997a8712409c69a1410099  /home/o/aero-glass-repro-box/blender/build_aero_glass.py
+283d33e5c3d63699ad0d4e9be7d45634  /home/o/aero-glass-repro-box/assets/aero-bg.png
+f5b1533b85f15980fdb01243882f3016  /home/o/aero-glass-repro-box/assets/aero-cycles-gloss.png
+78ac2efbb246e1172e1edb67999507aa  /home/o/aero-glass-repro-box/assets/aero-glass.glb
+11a802f1dbb99ef54d19ac1521254fb9  /home/o/aero-glass-repro-box/assets/aero-refract.png
+2c4361d942aa42998bb4e4d06ede5205  /home/o/aero-glass-repro-box/assets/checkerboard.png

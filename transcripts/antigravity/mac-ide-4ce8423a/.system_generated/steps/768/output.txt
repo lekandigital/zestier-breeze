@@ -1,0 +1,171 @@
+Command exited with code 0.
+
+Command output:
+=== COMPOSER vs SIDEBAR TOP REGION (y=84..120) ===
+  y= 84: COMP ref=[ 62. 154. 220.] rep=[ 58. 143. 226.] | SIDE ref=[ 36. 123. 197.] rep=[  9. 109. 201.]
+  y= 85: COMP ref=[ 62. 154. 219.] rep=[ 56. 142. 225.] | SIDE ref=[ 16. 111. 198.] rep=[  9. 109. 202.]
+  y= 86: COMP ref=[ 62. 154. 220.] rep=[ 55. 141. 225.] | SIDE ref=[ 21. 115. 199.] rep=[  9. 110. 204.]
+  y= 87: COMP ref=[ 62. 154. 219.] rep=[ 54. 140. 225.] | SIDE ref=[ 22. 114. 198.] rep=[  9. 110. 205.]
+  y= 88: COMP ref=[ 62. 154. 220.] rep=[ 53. 140. 225.] | SIDE ref=[ 24. 116. 199.] rep=[  9. 111. 205.]
+  y= 89: COMP ref=[ 61. 154. 220.] rep=[ 52. 139. 224.] | SIDE ref=[ 26. 116. 199.] rep=[  9. 111. 206.]
+  y= 90: COMP ref=[ 62. 155. 220.] rep=[ 51. 138. 224.] | SIDE ref=[ 28. 118. 200.] rep=[  9. 112. 206.]
+  y= 91: COMP ref=[ 62. 155. 220.] rep=[ 49. 135. 221.] | SIDE ref=[ 29. 118. 201.] rep=[  9. 111. 206.]
+  y= 92: COMP ref=[ 62. 155. 220.] rep=[ 47. 132. 217.] | SIDE ref=[ 30. 120. 201.] rep=[  9. 112. 206.]
+  y= 93: COMP ref=[ 61. 154. 220.] rep=[ 45. 129. 212.] | SIDE ref=[ 31. 120. 201.] rep=[  9. 112. 206.]
+  y= 94: COMP ref=[ 61. 155. 222.] rep=[ 43. 125. 206.] | SIDE ref=[ 33. 122. 202.] rep=[ 10. 112. 206.]
+  y= 95: COMP ref=[ 57. 147. 214.] rep=[ 41. 121. 202.] | SIDE ref=[ 34. 122. 203.] rep=[ 10. 112. 207.]
+  y= 96: COMP ref=[177. 221. 249.] rep=[237. 248. 255.] | SIDE ref=[ 36. 124. 202.] rep=[ 10. 111. 204.]
+  y= 97: COMP ref=[184. 220. 247.] rep=[224. 236. 246.] | SIDE ref=[ 36. 124. 202.] rep=[ 10. 109. 201.]
+  y= 98: COMP ref=[156. 205. 242.] rep=[224. 242. 253.] | SIDE ref=[ 38. 126. 203.] rep=[ 10. 107. 197.]
+  y= 99: COMP ref=[158. 208. 247.] rep=[229. 242. 253.] | SIDE ref=[ 40. 127. 205.] rep=[ 10. 104. 192.]
+  y=100: COMP ref=[151. 201. 242.] rep=[231. 242. 253.] | SIDE ref=[ 37. 127. 207.] rep=[ 11. 103. 188.]
+  y=101: COMP ref=[152. 197. 234.] rep=[231. 242. 253.] | SIDE ref=[ 54. 135. 205.] rep=[227. 243. 253.]
+  y=102: COMP ref=[234. 247. 254.] rep=[230. 241. 253.] | SIDE ref=[239. 247. 253.] rep=[179. 212. 238.]
+  y=103: COMP ref=[226. 239. 251.] rep=[230. 241. 253.] | SIDE ref=[115. 178. 227.] rep=[188. 223. 247.]
+  y=104: COMP ref=[227. 239. 252.] rep=[230. 241. 253.] | SIDE ref=[ 80. 164. 229.] rep=[183. 217. 245.]
+  y=105: COMP ref=[228. 239. 251.] rep=[230. 241. 253.] | SIDE ref=[ 85. 166. 229.] rep=[181. 215. 244.]
+  y=106: COMP ref=[228. 239. 251.] rep=[230. 241. 253.] | SIDE ref=[ 85. 166. 229.] rep=[180. 215. 244.]
+  y=107: COMP ref=[228. 238. 250.] rep=[230. 241. 253.] | SIDE ref=[ 84. 166. 229.] rep=[179. 215. 244.]
+  y=108: COMP ref=[228. 238. 250.] rep=[229. 241. 253.] | SIDE ref=[ 86. 167. 229.] rep=[179. 215. 244.]
+  y=109: COMP ref=[228. 238. 250.] rep=[229. 241. 253.] | SIDE ref=[ 88. 170. 232.] rep=[179. 214. 244.]
+  y=110: COMP ref=[228. 238. 250.] rep=[229. 241. 253.] | SIDE ref=[ 87. 166. 226.] rep=[178. 214. 244.]
+  y=111: COMP ref=[228. 238. 250.] rep=[229. 241. 253.] | SIDE ref=[214. 236. 251.] rep=[178. 214. 244.]
+  y=112: COMP ref=[228. 238. 250.] rep=[229. 241. 253.] | SIDE ref=[198. 223. 244.] rep=[178. 214. 244.]
+  y=113: COMP ref=[228. 238. 249.] rep=[229. 241. 253.] | SIDE ref=[194. 222. 247.] rep=[178. 214. 244.]
+  y=114: COMP ref=[228. 238. 250.] rep=[229. 241. 253.] | SIDE ref=[196. 222. 247.] rep=[178. 214. 244.]
+  y=115: COMP ref=[228. 238. 249.] rep=[229. 241. 253.] | SIDE ref=[196. 222. 246.] rep=[178. 214. 244.]
+  y=116: COMP ref=[228. 238. 250.] rep=[229. 241. 253.] | SIDE ref=[196. 222. 246.] rep=[178. 214. 244.]
+  y=117: COMP ref=[228. 238. 249.] rep=[228. 241. 253.] | SIDE ref=[196. 222. 246.] rep=[178. 214. 244.]
+  y=118: COMP ref=[228. 238. 249.] rep=[228. 241. 253.] | SIDE ref=[196. 222. 246.] rep=[178. 214. 244.]
+  y=119: COMP ref=[228. 238. 249.] rep=[228. 240. 253.] | SIDE ref=[196. 222. 246.] rep=[178. 214. 244.]
+
+=== SIDEBAR FEATURE CARD HORIZONTAL BANDS (y=170..375) ===
+  y=170: ref=[172. 214. 244.] rep=[183. 219. 246.]
+  y=172: ref=[171. 213. 243.] rep=[180. 217. 245.]
+  y=174: ref=[166. 212. 243.] rep=[177. 212. 240.]
+  y=176: ref=[147. 195. 230.] rep=[172. 206. 233.]
+  y=178: ref=[230. 244. 252.] rep=[190. 220. 242.]
+  y=180: ref=[217. 238. 250.] rep=[191. 225. 248.]
+  y=182: ref=[210. 235. 249.] rep=[187. 222. 247.]
+  y=184: ref=[206. 233. 248.] rep=[185. 221. 247.]
+  y=186: ref=[204. 231. 247.] rep=[183. 220. 247.]
+  y=188: ref=[203. 231. 247.] rep=[182. 220. 247.]
+  y=190: ref=[202. 230. 247.] rep=[182. 220. 247.]
+  y=192: ref=[201. 230. 246.] rep=[182. 220. 247.]
+  y=194: ref=[199. 229. 246.] rep=[180. 219. 247.]
+  y=196: ref=[197. 228. 246.] rep=[178. 218. 247.]
+  y=198: ref=[195. 228. 246.] rep=[176. 217. 247.]
+  y=200: ref=[192. 227. 245.] rep=[176. 217. 246.]
+  y=202: ref=[190. 226. 245.] rep=[175. 216. 246.]
+  y=204: ref=[188. 225. 245.] rep=[174. 216. 246.]
+  --- bottom of feature card ---
+  y=345: ref=[163. 214. 246.] rep=[176. 221. 250.]
+  y=347: ref=[159. 210. 243.] rep=[172. 216. 246.]
+  y=349: ref=[160. 210. 243.] rep=[175. 219. 248.]
+  y=351: ref=[165. 215. 246.] rep=[177. 221. 250.]
+  y=353: ref=[165. 215. 246.] rep=[177. 221. 250.]
+  y=355: ref=[166. 215. 246.] rep=[177. 221. 250.]
+  y=357: ref=[167. 215. 246.] rep=[177. 221. 250.]
+  y=359: ref=[167. 216. 246.] rep=[177. 222. 250.]
+  y=361: ref=[168. 216. 246.] rep=[177. 222. 250.]
+  y=363: ref=[168. 216. 247.] rep=[178. 222. 250.]
+  y=365: ref=[169. 216. 247.] rep=[178. 222. 250.]
+  y=367: ref=[169. 217. 247.] rep=[178. 222. 250.]
+  y=369: ref=[170. 217. 247.] rep=[179. 223. 250.]
+  y=371: ref=[170. 217. 247.] rep=[179. 223. 250.]
+  y=373: ref=[171. 218. 247.] rep=[180. 223. 250.]
+
+=== ALL GLASS RECTANGLES IN CODE ===
+--- index.html ---
+--- styles.css ---
+    7:   min-height: 100%;
+   41:   height: 0;
+   48:   height: 100%;
+   57:   min-height: calc(1024 * var(--u));
+   71:   height: 100%;
+   83:   top: calc(var(--y) * var(--u));
+   85:   height: calc(var(--h) * var(--u));
+  107:   --x: 382;
+  119:   --x: 27;
+  132:   top: calc(28 * var(--u));
+  134:   height: calc(42 * var(--u));
+  142:   top: calc(92 * var(--u));
+  144:   height: calc(50 * var(--u));
+  164:   height: calc(36 * var(--u));
+  176:   height: calc(27 * var(--u));
+  186:   height: calc(28 * var(--u));
+  193:   top: calc(714 * var(--u));
+  195:   height: calc(58 * var(--u));
+  215:   height: calc(35 * var(--u));
+  222:   --x: 29;
+  239:   top: calc(19.5 * var(--u));
+  241:   height: calc(65 * var(--u));
+  253:   top: calc(38.5 * var(--u));
+  255:   height: calc(26 * var(--u));
+  268:   top: calc(42 * var(--u));
+  270:   height: calc(42 * var(--u));
+  287:   height: calc(30 * var(--u));
+  299:   height: calc(25.4 * var(--u));
+  329:   top: calc(100% + 8px);
+  343:   --x: 1409;
+  367:   top: calc(94 * var(--u));
+  389:   --x: 397;
+  402:   top: calc(16 * var(--u));
+  404:   height: calc(76 * var(--u));
+  418:   height: calc(44 * var(--u));
+  432:   height: calc(25 * var(--u));
+  464:   height: calc(42 * var(--u));
+  483:   height: calc(20 * var(--u));
+  491:   height: calc(13 * var(--u));
+  502:   height: calc(43 * var(--u));
+  516:   --x: 397;
+  540:   top: calc(21 * var(--u));
+  542:   height: calc(64 * var(--u));
+  554:   top: calc(23.5 * var(--u));
+  556:   height: calc(22 * var(--u));
+  568:   height: calc(24 * var(--u));
+  573:   top: calc(1 * var(--u));
+  575:   height: calc(22 * var(--u));
+  602:   --x: 1108;
+  615:   top: calc(76 * var(--u));
+  617:   height: calc(133 * var(--u));
+  630:   top: calc(12 * var(--u));
+  632:   height: calc(108 * var(--u));
+  661:   top: calc(13 * var(--u));
+  663:   height: calc(22 * var(--u));
+  675:   height: calc(42 * var(--u));
+  685:   --x: 1108;
+  700:     min-height: 100svh;
+  707:     top: max(12px, calc(32 * var(--u)));
+  709:     height: 40px;
+  716:     height: 28px;
+  721:     height: 19px;
+  728:     top: max(12px, calc(32 * var(--u)));
+  730:     height: 40px;
+--- app.js ---
+   17:   { id: 'i-home', label: 'Home', top: 98 },
+   18:   { id: 'i-search', label: 'Search', top: 156 },
+   19:   { id: 'i-bell', label: 'Notifications', top: 212 },
+   20:   { id: 'i-mail', label: 'Messages', top: 268 },
+   21:   { id: 'i-grok', label: 'Explore', top: 323.5 },
+   22:   { id: 'i-bookmark', label: 'Bookmarks', top: 381 },
+   23:   { id: 'i-list', label: 'Lists', top: 436.5 },
+   24:   { id: 'i-people', label: 'Communities', top: 491.5 },
+   25:   { id: 'i-x', label: 'Premium', top: 547 },
+   26:   { id: 'i-user', label: 'Profile', top: 601.5 },
+   27:   { id: 'i-more', label: 'More', top: 656.5 },
+   34:     `<button type="button" data-idx="${idx}" aria-label="${item.label}" style="top: calc(${item.top} * var(--u))">
+   73: const FEED_ROWS = [
+   74:   { top: 0, height: 133 },
+   75:   { top: 133, height: 170 },
+   76:   { top: 303, height: 213 },
+   77:   { top: 516, height: 214, compact: true },
+   86: scene.querySelector('.feed').innerHTML = FEED_ROWS.map(
+   88:   <article class="post-row" aria-label="Post ${idx + 1}" style="top: calc(${row.top} * var(--u)); height: calc(${row.height} * var(--u))">
+  107: const SIDE_ROWS = [
+  108:   { top: 1, height: 101.5 },
+  109:   { top: 102.5, height: 106.5 },
+  110:   { top: 209, height: 105 },
+  111:   { top: 314, height: 107 },
+  113: scene.querySelector('.side-rows').innerHTML = SIDE_ROWS.map(
+  115:   <div class="side-row" style="top: calc(${row.top} * var(--u)); height: calc(${row.height} * var(--u))">

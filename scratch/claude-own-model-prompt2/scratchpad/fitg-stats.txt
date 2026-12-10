@@ -1,0 +1,6 @@
+stats loss: current 672.4  start 548.1  fitted 278.1   full ink 91.5 (bg 230, glyph lum 138)
+<path d="M6.6 12.85 6.55 19" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M11.1 5.7 11.4 19.11" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M15.98 14.9 15.95 19.15" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M20.4 11.1 20.36 18.9" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/>
+instance offsets (px): [[-0.6, 0.0], [0.6, -0.4], [-0.6, 0.0]]

@@ -1,0 +1,3 @@
+heart loss: current 372.8  start 372.8  fitted 20.2   full ink 121.2 (bg 237, glyph lum 116)
+<path d="M12.06 20.55 5.99 16.05 3.3 11.55 3 9 4.1 6.5 5.9 4.8 8 4 10.42 4.8 11.9 6.4 14.05 4.6 16 4.01 18.18 4.78 19.91 6.28 21.13 9.35 20.42 12.15 17.93 16.1Z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+instance offsets (px): [[0.2, 0.4], [0.2, 0.1], [0.2, 0.2]]

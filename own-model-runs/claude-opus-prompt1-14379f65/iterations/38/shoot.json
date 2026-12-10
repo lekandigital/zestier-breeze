@@ -1,0 +1,28 @@
+{
+  "url": "http://127.0.0.1:49772/index.html",
+  "viewport": "1535x1024@1x",
+  "webgl": true,
+  "chromium": "159.0.8154.6",
+  "benchReady": true,
+  "ms": 322,
+  "out": "iterations/38/shot.png",
+  "pill": {
+    "element": {
+      "x": 1045.03125,
+      "y": 41.109375,
+      "w": 350.59375,
+      "h": 43.6875
+    },
+    "crop": {
+      "x": 1032.916492146597,
+      "y": 34.31824280104712,
+      "w": 375.92460732984296,
+      "h": 59.47244764397906
+    },
+    "out": "iterations/38/shot-pill.png"
+  },
+  "console": [],
+  "pageErrors": [],
+  "blocked": [],
+  "failed": []
+}

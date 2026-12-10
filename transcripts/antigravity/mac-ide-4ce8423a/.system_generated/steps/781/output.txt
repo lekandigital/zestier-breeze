@@ -1,0 +1,163 @@
+Command exited with code 0.
+
+Command output:
+     1	const DROPLETS = [
+     2	  [309.0, 257.5, 13.5, 1],
+     3	  [278.5, 640.5, 15.5, 0],
+     4	  [329.5, 679.5,  7.0, 0],
+     5	  [141.5, 857.0, 14.5, 0],
+     6	  [235.0, 867.0, 11.5, 0],
+     7	  [ 23.0,  34.0,  8.5, 0],
+     8	  [1511.5, 217.0, 9.5, 0],
+     9	  [1506.5, 369.5, 18.0, 0],
+    10	  [1503.0, 451.0, 5.5, 0],
+    11	  [1510.5, 869.5, 17.5, 0],
+    12	  [1431.0, 131.0, 8.0, 2],
+    13	  [1454.0, 154.5, 10.0, 2],
+    14	  [ 86.0, 799.0, 5.5, 0],
+    15	  [ 24.0, 996.0, 6.0, 0],
+    16	];
+    17	
+    18	// Diffraction starburst flares in 1535x1024 stage coords: [x, y, radius, intensity, angleDeg]
+    19	const FLARES = [
+    20	  [ 49.0,  38.0, 18.0, 0.44, 12.0],
+    21	  [354.0,  37.0, 20.0, 0.50, 20.0],
+    22	  [448.0,  25.0, 22.0, 0.62, 18.0],
+    23	  [931.0,  25.0, 54.0, 0.96, 14.0],
+    24	  [1083.0, 26.0, 20.0, 0.50, 16.0],
+    25	  [1469.0, 29.0, 48.0, 1.15, 24.0],
+    26	  [213.0, 735.0, 18.0, 0.55, 15.0],
+    27	  [299.0, 982.0, 24.0, 0.66, 15.0],
+    28	  [337.0, 886.0, 20.0, 0.54, 18.0],
+    29	  [959.0, 977.0, 22.0, 0.42, 12.0],
+    30	  [1410.0, 192.0, 18.0, 0.56, 22.0],
+    31	];
+    32	
+    33	const FULLSCREEN_VERT = /* glsl */ `
+    34	  varying vec2 vUv;
+    35	  void main() {
+    36	    vUv = uv;
+    37	    gl_Position = vec4(position.xy, 0.0, 1.0);
+    38	  }
+    39	`;
+    40	
+    41	    float milkAmt = uMilk;
+    42	
+    43	    if (uKind < 0.5) {
+    44	      // 0: Search pill (compact top-left glare, clear cerulean face, crisp right-cap & lower-right bevel highlight)
+    45	      float tlGlare = lobe(p, vec2(0.048, 0.17), vec2(0.085, 0.20));
+    46	      float topLeftSweep = lobe(p, vec2(0.16, 0.025), vec2(0.20, 0.085));
+    47	      float topRightSweep = lobe(p, vec2(0.86, 0.030), vec2(0.14, 0.085));
+    48	      float blGlare = lobe(p, vec2(0.075, 0.86), vec2(0.08, 0.18));
+    49	      float trGlare = lobe(p, vec2(0.915, 0.19), vec2(0.075, 0.20));
+    50	      float brGlare = lobe(p, vec2(0.900, 0.80), vec2(0.090, 0.23));
+    51	      float rightArc = lobe(p, vec2(0.972, 0.52), vec2(0.030, 0.32));
+    52	      float midDark = lobe(p, vec2(0.55, 0.46), vec2(0.28, 0.36));
+    53	      float lowerEdge = exp(-pow((1.0 - p.y) / 0.15, 2.0)) * lobe(p, vec2(0.62, 1.0), vec2(0.36, 0.24));
+    54	
+    55	      float skyBlueBoost = 1.0 - uChecker;
+    56	      col = mix(col, vec3(0.04, 0.46, 0.84), 0.04 * skyBlueBoost);
+    57	      col = mix(col, vec3(0.03, 0.41, 0.80), 0.08 * midDark * skyBlueBoost);
+    58	      col = mix(col, vec3(0.85, 0.96, 1.0), 0.34 * tlGlare + 0.18 * topLeftSweep + 0.16 * topRightSweep + 0.04 * blGlare + 0.15 * trGlare + 0.28 * brGlare + 0.14 * rightArc + 0.15 * lowerEdge);
+    59	      col = mix(col, vec3(0.88, 0.97, 1.0), bevelEdge * (0.06 + 0.22 * tlGlare + 0.14 * topLeftSweep + 0.12 * topRightSweep + 0.14 * trGlare + 0.18 * brGlare + 0.14 * rightArc));
+    60	    } else if (uKind < 1.5) {
+    61	      // 1: Outer Main Shell (sunlit top crown + luminous frosted sky body visible in interior gutters)
+    62	      float crown = lobe(p, vec2(0.495, 0.0), vec2(0.11, 0.045));
+    63	      float topMask = 1.0 - smoothstep(0.64, 0.75, p.x);
+    64	      float topBand = exp(-p.y * 10.0) * (0.06 + 0.44 * lobe(p, vec2(0.47, 0.0), vec2(0.26, 0.09))) * topMask;
+    65	      float corner = lobe(p, vec2(0.988, 0.015), vec2(0.025, 0.04));
+    66	      float skyTop = exp(-p.y * 6.5) * (1.0 - uChecker) * (1.0 - smoothstep(0.64, 0.78, p.x));
+    67	      float bodyFrost = smoothstep(0.075, 0.14, p.y) * (1.0 - smoothstep(0.76, 0.86, p.y));
+    68	      float botFrost = smoothstep(0.84, 0.98, p.y);
+    69	      col = mix(col, vec3(0.08, 0.54, 0.89), 0.18 * skyTop);
+    70	      col = mix(col, vec3(0.76, 0.92, 0.99), 0.32 * bodyFrost);
+    71	      col = mix(col, vec3(0.78, 0.93, 0.86), 0.26 * botFrost);
+    72	      col = mix(col, vec3(0.88, 0.97, 1.0), topBand + crown * 0.56 + corner * 0.46 + bevelEdge * 0.10);
+    73	    } else if (uKind < 2.5) {
+    74	      // 2: Left Navigation Panel (cool top dome, balanced top-right glare, crisp cerulean sky, cyan bottom edge)
+    75	      float topDome = exp(-p.y * 8.4) * (0.46 + 0.20 * lobe(p, vec2(0.46, 0.02), vec2(0.44, 0.10)));
+    76	      float topRightSpec = lobe(p, vec2(0.85, 0.04), vec2(0.18, 0.065));
+    77	      float topLeftEdge = lobe(p, vec2(0.09, 0.06), vec2(0.14, 0.10));
+    78	      float upperCobalt = lobe(p, vec2(0.46, 0.28), vec2(0.55, 0.24)) * (1.0 - uChecker);
+    79	      float lowerCool = smoothstep(0.66, 0.85, p.y) * (1.0 - smoothstep(0.85, 0.92, p.y)) * (1.0 - uChecker);
+    80	      float botRimWash = smoothstep(0.86, 0.98, p.y) * (1.0 - uChecker);
+    81	      col = mix(col, vec3(0.02, 0.48, 0.88), 0.14 * upperCobalt);
+    82	      col = mix(col, vec3(0.05, 0.39, 0.66), 0.14 * lowerCool);
+    83	      col = mix(col, vec3(0.62, 0.90, 0.92), 0.12 * botRimWash);
+    84	      col = mix(col, vec3(0.58, 0.92, 1.0), topDome + 0.18 * topLeftEdge);
+    85	      col = mix(col, vec3(0.94, 0.99, 1.0), 0.42 * topRightSpec + bevelEdge * 0.16);
+    86	    } else if (uKind < 3.5) {
+    87	      // 3: Bottom-left Profile Pill (bright top-left & top-right specular shoulders + cool mint-emerald glass)
+    88	      float tlCorner = lobe(p, vec2(0.14, 0.14), vec2(0.18, 0.34));
+    89	      float trCorner = lobe(p, vec2(0.93, 0.14), vec2(0.13, 0.24));
+    90	      vec3 mintIce = mix(vec3(0.62, 0.91, 0.89), vec3(0.72, 0.93, 0.90), p.y);
+    91	      col = mix(col, mintIce, milkAmt);
+    92	      col = mix(col, vec3(0.92, 0.99, 0.98), 0.08 * exp(-p.y * 9.0) + 0.50 * tlCorner + 0.28 * trCorner + bevelEdge * 0.18);
+    93	    } else if (uKind < 4.5) {
+    94	      // 4: Composer Card (creamy frosted ice-white)
+    95	      iceTint = mix(vec3(0.945, 0.972, 1.0), vec3(0.90, 0.952, 0.996), p.y);
+    96	      float sheen = lobe(p, vec2(0.20, 0.15), vec2(0.55, 0.42));
+    97	      col = mix(col, iceTint, milkAmt);
+    98	      col = mix(col, vec3(0.98, 0.995, 1.0), 0.14 * sheen + bevelEdge * 0.12);
+    99	    } else if (uKind < 5.5) {
+   100	      // 5: Feed Timeline Card (creamy frosted milk -> gentle icy-mint translucency at bottom over grass)
+   101	      iceTint = mix(vec3(0.945, 0.974, 1.0), vec3(0.82, 0.94, 0.96), smoothstep(0.58, 0.98, p.y));
+   102	      milkAmt = mix(uMilk, uMilk * 0.88, smoothstep(0.68, 0.98, p.y));
+   103	      float cloudSun = lobe(p, vec2(0.66, 0.44), vec2(0.45, 0.35));
+   104	      col = mix(col, iceTint, milkAmt);
+   105	      col = mix(col, vec3(0.97, 0.995, 1.0), 0.14 * cloudSun + bevelEdge * 0.10);
+   106	    } else if (uKind < 6.5) {
+   107	      // 6: Right Sidebar Panel
+   108	      iceTint = mix(vec3(0.87, 0.945, 0.996), vec3(0.82, 0.93, 0.97), smoothstep(0.55, 1.0, p.y));
+   109	      milkAmt = mix(uMilk, uMilk * 0.76, smoothstep(0.68, 0.99, p.y));
+   110	      float topFrost = lobe(p, vec2(0.32, 0.08), vec2(0.58, 0.25));
+   111	      col = mix(col, iceTint, milkAmt);
+   112	      col = mix(col, vec3(0.97, 0.995, 1.0), 0.12 * topFrost + bevelEdge * 0.12);
+   113	    } else if (uKind < 7.5) {
+   114	      // 7: Nested Right Feature Card (icy white-blue top-left -> soft sky right + strong top-right diagonal glare)
+   115	      vec3 cardSky = mix(vec3(0.90, 0.955, 0.995), vec3(0.66, 0.86, 0.98), clamp(p.x * 0.72 + p.y * 0.28, 0.0, 1.0));
+   116	      float diagGlare = lobe(p, vec2(0.90, 0.12), vec2(0.26, 0.38));
+   117	      float botRightGlare = lobe(p, vec2(0.94, 0.92), vec2(0.16, 0.26));
+   118	      float topLeftGlow = lobe(p, vec2(0.10, 0.12), vec2(0.38, 0.44));
+   119	      col = mix(col, cardSky, 0.60);
+   120	      col = mix(col, vec3(0.98, 0.996, 1.0), 0.42 * diagGlare + 0.22 * botRightGlare + 0.22 * topLeftGlow + bevelEdge * 0.22);
+   121	    } else if (uKind < 8.5) {
+   122	      // 8: Rounded Square Thumbnail inside Feature Card
+   123	      col = mix(col, vec3(0.87, 0.935, 0.992), 0.56);
+   124	      col = mix(col, vec3(0.98, 0.996, 1.0), bevelEdge * 0.22);
+   125	    } else if (uKind < 9.5) {
+   126	      // 9: Bottom-Right Footer Card (soft frosted icy-mint over grass + luminous lower edge)
+   127	      float topEdge = exp(-p.y * 7.5) * 0.14;
+   128	      float botGlow = exp(-pow((1.0 - p.y) / 0.14, 2.0)) * 0.22;
+   129	      col = mix(col, vec3(0.77, 0.92, 0.87), milkAmt);
+   130	      col = mix(col, vec3(0.92, 0.985, 0.96), topEdge + botGlow + bevelEdge * 0.14);
+   131	    } else if (uKind < 10.5) {
+   132	      // 10: Active Home Gel Pill (bright cerulean wave top [65,158,243] -> pure deep royal blue [1,100,231])
+   133	      float waveY = 0.42 + 0.07 * sin((p.x - 0.10) * 3.5);
+   134	      float upperDome = 1.0 - smoothstep(waveY - 0.08, waveY + 0.08, p.y);
+   135	      vec3 lowerBlue = mix(vec3(0.004, 0.37, 0.90), vec3(0.006, 0.40, 0.92), p.x);
+   136	      vec3 upperBlue = mix(vec3(0.25, 0.62, 0.96), vec3(0.02, 0.44, 0.93), smoothstep(0.0, 0.44, p.y));
+   137	      col = mix(lowerBlue, upperBlue, upperDome);
+   138	      float leftShine = lobe(p, vec2(0.22, 0.16), vec2(0.28, 0.22));
+   139	    // Calibrated per panel against reference.png and e7-glass-pill-search-bar.png
+   140	    float outerPeak = exp(-sq((depth - 0.68) / 0.44));
+   141	    float darkTrough = exp(-sq((depth - 1.65) / 0.36));
+   142	    float innerPeak = exp(-sq((depth - 2.65) / 0.68));
+   143	    vec3 outerCol = vec3(0.95, 0.988, 1.0);
+   144	    vec3 innerCol = vec3(0.80, 0.945, 1.0);
+   145	
+   146	    float rimStrength = (uKind > 9.5 && uKind < 12.5) ? 0.68 : 1.0;
+   147	    float outerIntensity = (0.48 + 0.38 * light) * rimStrength;
+   148	    float innerIntensity = (0.18 + 0.26 * (1.0 - light)) * rimStrength;
+   149	
+   150	    if (uKind < 0.5) {
+   151	      // Search pill: bright sky-white outer rim, clean top trough, luminous lower caustic shelf
+   152	      outerPeak = exp(-sq((depth - 0.68) / 0.56));
+   153	      float centerDip = lobe(p, vec2(0.50, 0.2), vec2(0.20, 0.4)) * step(p.y, 0.5);
+   154	      outerCol = mix(vec3(0.88, 0.97, 1.0), vec3(0.62, 0.85, 1.0), centerDip);
+   155	      innerCol = vec3(0.56, 0.86, 1.0);
+   156	      innerPeak = exp(-sq((depth - 3.0) / 1.15));
+   157	      outerIntensity = mix(0.88, 0.92, step(p.y, 0.5));
+   158	      innerIntensity = (0.14 + 0.50 * clamp(normal.x * 0.25 + 0.5, 0.0, 1.0)) * smoothstep(0.28, 0.68, p.y);
+   159	      col *= 1.0 - darkTrough * (0.15 + 0.06 * (1.0 - light));
+   160	    } else if (uKind > 0.5 && uKind < 1.5) {

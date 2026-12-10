@@ -1,0 +1,383 @@
+Command exited with code 0.
+
+Command output:
+=== 1. X-SCAN AT y=96, 97, 102, 111 ACROSS SHELL (x=380..1490) ===
+  y= 95: 450:138 700:134 1000:140 1100:127 1200:124 1380:122 1450:146
+  y= 96: 450:214 700:215 1000:214 1100:129 1200:124 1380:123 1450:147
+  y= 97: 450:220 700:214 1000:221 1100:129 1200:123 1380:123 1450:147
+  y=101: 450:193 700:188 1000:205 1100:136 1200:134 1380:131 1450:154
+  y=102: 450:245 700:244 1000:246 1100:137 1200:245 1380:243 1450:151
+  y=103: 450:238 700:235 1000:245 1100:137 1200:181 1380:168 1450:247
+  y=106: 450:239 700:235 1000:245 1100:139 1200:173 1380:162 1450:250
+  y=111: 450:238 700:235 1000:243 1100:137 1200:235 1380:235 1450:201
+  y=112: 450:238 700:234 1000:244 1100:139 1200:228 1380:219 1450:197
+
+=== 2. FEED DIV1 CHECK (y=395..425) + ALL 4 AVATARS ===
+  y=401: hpR= -0.1 hpP=+14.3 ref=[221. 238. 250.] rep=[222. 240. 253.]
+  y=403: hpR= +0.3 hpP=-28.7 ref=[221. 238. 250.] rep=[184. 210. 235.]
+  y=405: hpR= -1.1 hpP=+14.3 ref=[221. 238. 250.] rep=[222. 240. 253.]
+  y=406: hpR=+17.4 hpP= -0.0 ref=[222. 238. 249.] rep=[222. 240. 253.]
+  y=407: hpR= +7.2 hpP= +0.0 ref=[224. 241. 251.] rep=[222. 240. 253.]
+  y=408: hpR=-35.8 hpP= +0.0 ref=[174. 203. 228.] rep=[222. 240. 253.]
+  y=409: hpR=-11.8 hpP= -0.0 ref=[207. 227. 244.] rep=[222. 240. 253.]
+  y=410: hpR=+18.6 hpP= -0.0 ref=[225. 240. 251.] rep=[222. 240. 253.]
+  y=411: hpR= +5.6 hpP= -0.0 ref=[223. 239. 250.] rep=[222. 240. 253.]
+
+=== 3. EXACT CSS OF PANELS IN styles.css ===
+--- lines 106-130 ---
+106: .shell {
+107:   --x: 382;
+108:   --y: 24;
+109:   --w: 1104;
+110:   --h: 978;
+111:   --radius: calc(35 * var(--u));
+112:   --css-blur: 2px;
+113:   --css-fill: radial-gradient(ellipse at 50% 0%, rgba(235, 249, 255, 0.72), rgba(84, 148, 208, 0.18) 38%, rgba(120, 208, 252, 0.14) 70%);
+114:   pointer-events: none;
+115: }
+116: 
+117: /* Left Navigation */
+118: .nav {
+119:   --x: 27;
+120:   --y: 27;
+121:   --w: 336;
+122:   --h: 805;
+123:   --radius: calc(34 * var(--u));
+124:   --css-blur: 2px;
+125:   --css-fill: linear-gradient(180deg, rgba(220, 245, 255, 0.62), rgba(8, 128, 212, 0.28) 18%, rgba(112, 212, 255, 0.16) 78%, rgba(190, 238, 255, 0.22));
+126:   z-index: 2;
+127: }
+128: 
+129: .brand {
+130:   position: absolute;
+--- lines 190-257 ---
+190: .compose-pill {
+191:   position: absolute;
+192:   left: calc(25 * var(--u));
+193:   top: calc(714 * var(--u));
+194:   width: calc(279 * var(--u));
+195:   height: calc(58 * var(--u));
+196:   --radius: calc(29 * var(--u));
+197:   border-radius: var(--radius);
+198:   border: 0;
+199:   padding: 0;
+200:   background: transparent;
+201:   color: #ffffff;
+202:   display: flex;
+203:   align-items: center;
+204:   justify-content: center;
+205:   z-index: 2;
+206: }
+207: 
+208: html:not([data-renderer="webgl"]) .compose-pill {
+209:   background: linear-gradient(180deg, #35c2ff 0%, #0988e8 52%, #0468ca 100%);
+210:   box-shadow: inset 0 1px 1px rgba(235, 252, 255, 0.88), 0 4px 12px rgba(0, 62, 135, 0.36);
+211: }
+212: 
+213: .compose-pill svg {
+214:   width: calc(35 * var(--u));
+215:   height: calc(35 * var(--u));
+216:   transform: translateX(calc(-36 * var(--u)));
+217:   filter: drop-shadow(0 calc(1.5 * var(--u)) calc(2.5 * var(--u)) rgba(0, 48, 110, 0.34));
+218: }
+219: 
+220: /* Bottom-left Profile Pill */
+221: .profile {
+222:   --x: 29;
+223:   --y: 885;
+224:   --w: 334;
+225:   --h: 104;
+226:   --radius: calc(34 * var(--u));
+227:   --css-blur: 2px;
+228:   --css-fill: linear-gradient(180deg, rgba(230, 250, 238, 0.25), rgba(145, 215, 165, 0.14));
+229:   border: 0;
+230:   padding: 0;
+231:   background: transparent;
+232:   color: #ffffff;
+233:   z-index: 2;
+234: }
+235: 
+236: .profile-avatar {
+237:   position: absolute;
+238:   left: calc(24 * var(--u));
+239:   top: calc(19.5 * var(--u));
+240:   width: calc(65 * var(--u));
+241:   height: calc(65 * var(--u));
+242:   border-radius: 50%;
+243: }
+244: 
+245: html:not([data-renderer="webgl"]) .profile-avatar {
+246:   border: 1px solid rgba(255, 255, 255, 0.72);
+247:   background: rgba(255, 255, 255, 0.1);
+248: }
+249: 
+250: .profile-dots {
+251:   position: absolute;
+252:   left: calc(274.5 * var(--u));
+253:   top: calc(38.5 * var(--u));
+254:   width: calc(28 * var(--u));
+255:   height: calc(26 * var(--u));
+256:   filter: drop-shadow(0 1px 2px rgba(0, 48, 22, 0.32));
+257: }
+--- lines 388-465 ---
+388: .composer {
+389:   --x: 397;
+390:   --y: 96;
+391:   --w: 697;
+392:   --h: 162;
+393:   --radius: calc(22 * var(--u));
+394:   --css-blur: 14px;
+395:   --css-fill: linear-gradient(180deg, rgba(244, 249, 255, 0.88), rgba(226, 241, 254, 0.84));
+396:   z-index: 2;
+397: }
+398: 
+399: .composer textarea {
+400:   position: absolute;
+401:   left: calc(24 * var(--u));
+402:   top: calc(16 * var(--u));
+403:   width: calc(648 * var(--u));
+404:   height: calc(76 * var(--u));
+405:   border: 0;
+406:   resize: none;
+407:   background: transparent;
+408:   outline: none;
+409:   color: #123760;
+410:   font-size: calc(17 * var(--u));
+411: }
+412: 
+413: .composer-bar {
+414:   position: absolute;
+415:   left: calc(110 * var(--u));
+416:   right: calc(21 * var(--u));
+417:   bottom: calc(21 * var(--u));
+418:   height: calc(44 * var(--u));
+419:   display: flex;
+420:   align-items: center;
+421: }
+422: 
+423: .compose-actions {
+424:   display: flex;
+425:   align-items: center;
+426:   gap: calc(25 * var(--u));
+427: }
+428: 
+429: .compose-actions button {
+430:   position: relative;
+431:   width: calc(25 * var(--u));
+432:   height: calc(25 * var(--u));
+433:   padding: 0;
+434:   border: 0;
+435:   background: transparent;
+436:   color: #2962b8;
+437: }
+438: 
+439: .compose-actions svg {
+440:   fill: none;
+441:   stroke: currentColor;
+442:   stroke-width: 1.85;
+443:   stroke-linecap: round;
+444:   stroke-linejoin: round;
+445: }
+446: 
+447: .gif-badge {
+448:   position: absolute;
+449:   inset: 0;
+450:   display: flex;
+451:   align-items: center;
+452:   justify-content: center;
+453:   font-size: calc(7.5 * var(--u));
+454:   font-weight: 700;
+455:   letter-spacing: -0.02em;
+456:   color: #2962b8;
+457:   pointer-events: none;
+458: }
+459: 
+460: .audience-pill {
+461:   position: relative;
+462:   margin-left: calc(52 * var(--u));
+463:   width: calc(136 * var(--u));
+464:   height: calc(42 * var(--u));
+465:   --radius: calc(21 * var(--u));
+--- lines 515-696 ---
+515: .feed {
+516:   --x: 397;
+517:   --y: 271;
+518:   --w: 697;
+519:   --h: 728;
+520:   --radius: calc(22 * var(--u));
+521:   --css-blur: 13px;
+522:   --css-fill: linear-gradient(180deg, rgba(242, 248, 255, 0.84) 0%, rgba(235, 246, 255, 0.78) 68%, rgba(220, 242, 228, 0.56) 100%);
+523:   z-index: 2;
+524: }
+525: 
+526: .post-row {
+527:   position: absolute;
+528:   left: 0;
+529:   right: 0;
+530:   border-bottom: 1px solid rgba(112, 152, 198, 0.34);
+531: }
+532: 
+533: .post-row:last-child {
+534:   border-bottom: 0;
+535: }
+536: 
+537: .post-avatar {
+538:   position: absolute;
+539:   left: calc(22 * var(--u));
+540:   top: calc(21 * var(--u));
+541:   width: calc(64 * var(--u));
+542:   height: calc(64 * var(--u));
+543:   border-radius: 50%;
+544: }
+545: 
+546: html:not([data-renderer="webgl"]) .post-avatar {
+547:   border: 1px solid rgba(145, 182, 224, 0.65);
+548:   background: rgba(220, 236, 252, 0.25);
+549: }
+550: 
+551: .row-more {
+552:   position: absolute;
+553:   right: calc(28 * var(--u));
+554:   top: calc(23.5 * var(--u));
+555:   width: calc(24 * var(--u));
+556:   height: calc(22 * var(--u));
+557:   padding: 0;
+558:   border: 0;
+559:   background: transparent;
+560:   color: #4b6891;
+561: }
+562: 
+563: .post-actions {
+564:   position: absolute;
+565:   left: 0;
+566:   right: 0;
+567:   bottom: calc(11.5 * var(--u));
+568:   height: calc(24 * var(--u));
+569: }
+570: 
+571: .post-actions button {
+572:   position: absolute;
+573:   top: calc(1 * var(--u));
+574:   width: calc(22 * var(--u));
+575:   height: calc(22 * var(--u));
+576:   padding: 0;
+577:   border: 0;
+578:   background: transparent;
+579:   color: #46668f;
+580: }
+581: 
+582: .post-actions button:nth-child(1) { left: calc(97 * var(--u)); }
+583: .post-actions button:nth-child(2) { left: calc(227 * var(--u)); }
+584: .post-actions button:nth-child(3) { left: calc(356.5 * var(--u)); }
+585: .post-actions button:nth-child(4) { left: calc(490 * var(--u)); }
+586: .post-actions button:nth-child(5) { left: calc(633 * var(--u)); }
+587: 
+588: .post-actions svg {
+589:   fill: none;
+590:   stroke: currentColor;
+591:   stroke-width: 1.75;
+592:   stroke-linecap: round;
+593:   stroke-linejoin: round;
+594: }
+595: 
+596: .post-actions button[aria-pressed="true"] {
+597:   color: #0b63d6;
+598: }
+599: 
+600: /* Right Explore Sidebar */
+601: .sidebar {
+602:   --x: 1108;
+603:   --y: 101;
+604:   --w: 358;
+605:   --h: 732;
+606:   --radius: calc(24 * var(--u));
+607:   --css-blur: 14px;
+608:   --css-fill: linear-gradient(180deg, rgba(235, 246, 255, 0.80) 0%, rgba(228, 242, 254, 0.72) 70%, rgba(220, 242, 234, 0.56) 100%);
+609:   z-index: 2;
+610: }
+611: 
+612: .feature-card {
+613:   position: absolute;
+614:   left: calc(20 * var(--u));
+615:   top: calc(76 * var(--u));
+616:   width: calc(317 * var(--u));
+617:   height: calc(133 * var(--u));
+618:   --radius: calc(21 * var(--u));
+619:   border-radius: var(--radius);
+620: }
+621: 
+622: html:not([data-renderer="webgl"]) .feature-card {
+623:   background: linear-gradient(135deg, rgba(214, 238, 255, 0.72), rgba(145, 204, 250, 0.56));
+624:   box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.85);
+625: }
+626: 
+627: .feature-thumb {
+628:   position: absolute;
+629:   left: calc(12 * var(--u));
+630:   top: calc(12 * var(--u));
+631:   width: calc(106 * var(--u));
+632:   height: calc(108 * var(--u));
+633:   --radius: calc(16 * var(--u));
+634:   border-radius: var(--radius);
+635: }
+636: 
+637: html:not([data-renderer="webgl"]) .feature-thumb {
+638:   background: rgba(208, 232, 252, 0.45);
+639:   box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.75);
+640: }
+641: 
+642: .side-rows {
+643:   position: absolute;
+644:   inset: calc(222 * var(--u)) 0 calc(72 * var(--u));
+645: }
+646: 
+647: .side-row {
+648:   position: absolute;
+649:   left: calc(20 * var(--u));
+650:   right: calc(20 * var(--u));
+651:   border-bottom: 1px solid rgba(128, 165, 208, 0.34);
+652: }
+653: 
+654: .side-row:last-child {
+655:   border-bottom: 0;
+656: }
+657: 
+658: .side-row button {
+659:   position: absolute;
+660:   right: calc(11 * var(--u));
+661:   top: calc(13 * var(--u));
+662:   width: calc(18 * var(--u));
+663:   height: calc(22 * var(--u));
+664:   padding: 0;
+665:   border: 0;
+666:   background: transparent;
+667:   color: #4b6891;
+668: }
+669: 
+670: .show-more {
+671:   position: absolute;
+672:   right: calc(25 * var(--u));
+673:   bottom: calc(19 * var(--u));
+674:   width: calc(42 * var(--u));
+675:   height: calc(42 * var(--u));
+676:   --radius: 50%;
+677:   border: 0;
+678:   padding: calc(11 * var(--u));
+679:   background: transparent;
+680:   color: #365a86;
+681: }
+682: 
+683: /* Bottom-right Footer Card */
+684: .aside-footer {
+685:   --x: 1108;
+686:   --y: 847;
+687:   --w: 358;
+688:   --h: 132;
+689:   --radius: calc(24 * var(--u));
+690:   --css-blur: 5px;
+691:   --css-fill: linear-gradient(180deg, rgba(226, 245, 235, 0.30), rgba(160, 218, 178, 0.16));
+692:   pointer-events: none;
+693:   z-index: 2;
+694: }
+695: 
+696: /* Responsive mobile / narrow window usability */

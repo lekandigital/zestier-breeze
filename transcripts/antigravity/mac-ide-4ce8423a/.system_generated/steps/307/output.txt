@@ -1,0 +1,14 @@
+Command exited with code 0.
+
+Command output:
+Ref magnifier: x=103..152 (cx=127.5, w=50), y=51..101 (cy=76.0, h=51)
+Cap magnifier: x=106..149 (cx=127.5, w=44), y=54..99 (cy=76.5, h=46)
+total 112
+drwxr-xr-x   4 o o  4096 Dec  9 22:07 .
+drwxr-x--- 356 o o 20480 Dec 10 00:07 ..
+-rw-r--r--   1 o o  8152 Dec  9 22:11 app.js
+drwxr-xr-x   2 o o  4096 Dec  9 22:03 assets
+-rw-r--r--   1 o o 38974 Dec  9 22:21 glass-engine.js
+-rw-r--r--   1 o o 11160 Dec  9 22:18 index.html
+-rw-r--r--   1 o o 15924 Dec  9 22:19 styles.css
+drwxr-xr-x   3 o o  4096 Dec  9 21:44 vendor

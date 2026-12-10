@@ -1,0 +1,29 @@
+Command exited with code 0.
+
+Command output:
+full-comparison.png                             0%    0     0.0KB/s   --:-- ETAfull-comparison.png                           100% 2448KB   3.2MB/s   00:00    
+full-diff.png                                   0%    0     0.0KB/s   --:-- ETAfull-diff.png                                 100% 1438KB   7.0MB/s   00:00    
+metrics.json                                    0%    0     0.0KB/s   --:-- ETAmetrics.json                                  100% 6749   453.4KB/s   00:00    
+pill-comparison.png                             0%    0     0.0KB/s   --:-- ETApill-comparison.png                           100%  179KB   2.1MB/s   00:00    
+pill-diff.png                                   0%    0     0.0KB/s   --:-- ETApill-diff.png                                 100%  101KB   1.8MB/s   00:00    
+=== PROFILE CORNERS (21 vs 22) ===
+  prof_tl  : 21=27.36 -> 22=23.99
+  prof_tr  : 21=35.74 -> 22=27.89
+  prof_bl  : 21=25.34 -> 22=31.71
+  prof_br  : 21=24.56 -> 22=24.02
+  prof_top : 21=21.54 -> 22=21.55
+  prof_bot : 21=26.68 -> 22=27.50
+  prof_int : 21= 7.91 -> 22= 7.84
+
+=== NAV DOME (21 vs 22) ===
+  nav_tl  : 21=15.01 -> 22=13.37
+  nav_mid : 21=13.41 -> 22= 7.07
+  nav_tr  : 21=16.68 -> 22=14.28
+
+=== PILL LOWER RIM & LEFT CAP REGRESSION (21 vs 22) ===
+  top_right : 21=18.65 -> 22=17.24 signed=[-3.   6.3  3.2]
+  rcap      : 21=15.25 -> 22=14.82 signed=[-12.4   0.9   5.3]
+  bot_right : 21=12.37 -> 22=15.47 signed=[-23.5 -16.   -1.7]
+  bot_mid   : 21=11.15 -> 22=11.70 signed=[-13.8 -11.5  -2.2]
+  left_cap  : 21= 7.73 -> 22= 8.26 signed=[-2.6 -1.6  1.8]
+  mag       : 21=10.38 -> 22= 9.54 signed=[7.3 1.1 0.9]

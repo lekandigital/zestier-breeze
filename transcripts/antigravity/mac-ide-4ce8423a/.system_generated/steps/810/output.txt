@@ -1,0 +1,8 @@
+Command exited with code 0.
+
+Command output:
+6:import { chromium } from 'playwright';
+/home/o/.cache/ms-playwright/chromium-1223
+/home/o/.cache/ms-playwright/chromium-1228
+/home/o/.cache/ms-playwright/chromium_headless_shell-1223
+/home/o/.cache/ms-playwright/chromium_headless_shell-1228

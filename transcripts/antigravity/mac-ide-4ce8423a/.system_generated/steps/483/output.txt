@@ -1,0 +1,13 @@
+Command exited with code 0.
+
+Command output:
+REF nav bird (x=50..120, y=45..105) >225: x=67..107, y=60..91, cx=86.7, cy=75.7
+REF feather (x=130..220, y=740..795) >220: x=130..219, y=741..780, cx=163.3, cy=755.3
+  REF feed dots near y=290: x=1045..1062, y=305..307
+  REF feed dots near y=440: x=1045..1062, y=437..439
+  REF feed dots near y=610: x=1045..1061, y=606..609
+REN nav bird (x=50..120, y=45..105) >225: x=70..105, y=60..89, cx=87.0, cy=74.6
+REN feather (x=130..220, y=740..795) >220: x=145..211, y=740..780, cx=156.2, cy=764.8
+  REN feed dots near y=290: x=1046..1061, y=302..305
+  REN feed dots near y=440: x=1046..1061, y=435..438
+  REN feed dots near y=610: x=1046..1061, y=605..608

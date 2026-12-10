@@ -1,0 +1,14 @@
+Command exited with code 0.
+
+Command output:
+/home/o/aero-glass-benchmark-persist-2026-12-09/harness/browsers:
+chromium-1255
+chromium_headless_shell-1255
+ffmpeg-1013
+
+/home/o/.cache/ms-playwright:
+chromium-1223
+chromium-1228
+chromium_headless_shell-1223
+chromium_headless_shell-1228
+ffmpeg-1011

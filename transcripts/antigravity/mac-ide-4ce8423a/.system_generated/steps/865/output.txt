@@ -1,0 +1,8 @@
+Command exited with code 0.
+
+Command output:
+full-comparison.png                             0%    0     0.0KB/s   --:-- ETAfull-comparison.png                           100% 2449KB   6.8MB/s   00:00    
+full-diff.png                                   0%    0     0.0KB/s   --:-- ETAfull-diff.png                                 100% 1439KB   7.3MB/s   00:00    
+metrics.json                                    0%    0     0.0KB/s   --:-- ETAmetrics.json                                  100% 6751   597.3KB/s   00:00    
+pill-comparison.png                             0%    0     0.0KB/s   --:-- ETApill-comparison.png                           100%  179KB   3.5MB/s   00:00    
+pill-diff.png                                   0%    0     0.0KB/s   --:-- ETApill-diff.png                                 100%  101KB   4.8MB/s   00:00    

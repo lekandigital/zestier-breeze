@@ -1,0 +1,21 @@
+Command exited with code 0.
+
+Command output:
+320:'    if (uKind < 0.5) {\n'
+321:'      // 0: Search pill (compact top-left glare, clear cerulean face, crisp right-cap & lower-right bevel highlight)\n'
+322:'      float tlGlare = lobe(p, vec2(0.055, 0.17), vec2(0.095, 0.20));\n'
+323:'      float blGlare = lobe(p, vec2(0.08, 0.86), vec2(0.09, 0.18));\n'
+324:'      float trGlare = lobe(p, vec2(0.90, 0.14), vec2(0.075, 0.14));\n'
+325:'      float brGlare = lobe(p, vec2(0.89, 0.80), vec2(0.085, 0.22));\n'
+326:'      float rightArc = lobe(p, vec2(0.972, 0.52), vec2(0.028, 0.30));\n'
+327:'      float midDark = lobe(p, vec2(0.55, 0.46), vec2(0.28, 0.36));\n'
+328:'      float lowerEdge = exp(-pow((1.0 - p.y) / 0.15, 2.0)) * lobe(p, vec2(0.62, 1.0), vec2(0.36, 0.24));\n'
+329:'\n'
+330:'      float skyBlueBoost = 1.0 - uChecker;\n'
+331:'      col = mix(col, vec3(0.04, 0.46, 0.84), 0.04 * skyBlueBoost);\n'
+332:'      col = mix(col, vec3(0.03, 0.41, 0.80), 0.08 * midDark * skyBlueBoost);\n'
+333:'      col = mix(col, vec3(0.85, 0.96, 1.0), 0.42 * tlGlare + 0.04 * blGlare + 0.10 * trGlare + 0.26 * brGlare + 0.14 * rightArc + 0.15 * lowerEdge);\n'
+334:'      col = mix(col, vec3(0.94, 0.99, 1.0), bevelEdge * (0.08 + 0.26 * tlGlare + 0.16 * brGlare + 0.16 * rightArc));\n'
+335:'    } else if (uKind < 1.5) {\n'
+336:'      // 1: Outer Main Shell (sunlit top crown + luminous frosted sky body visible in interior gutters)\n'
+

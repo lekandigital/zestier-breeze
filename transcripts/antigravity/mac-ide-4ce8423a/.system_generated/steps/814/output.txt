@@ -1,0 +1,72 @@
+Command exited with code 0.
+
+Command output:
+/home/o/aero-glass-benchmark-persist-2026-12-09/harness:
+total 24
+drwxrwxr-x 3 o o 4096 Dec 10 00:26 .
+drwxrwxr-x 6 o o 4096 Dec 10 00:21 ..
+drwxrwxr-x 6 o o 4096 Dec  9 21:30 browsers
+-rw-r--r-- 1 o o  956 Dec 10 00:25 convert-subagent-transcript.py
+-rwxr-xr-x 1 o o 2002 Dec  9 21:32 run-agy-box.sh
+-rw-r--r-- 1 o o 1743 Dec 10 00:26 run-claude-box.sh
+
+/home/o/aero-tools:
+total 64
+drwxrwxr-x   4 o o  4096 Dec 10 00:12 .
+drwxr-x--- 357 o o 20480 Dec 10 00:11 ..
+-rw-r--r--   1 o o 14951 Dec 10 00:55 capture.mjs
+-rw-r--r--   1 o o  5386 Dec 10 00:55 compare.py
+drwxrwxr-x   6 o o  4096 Dec 10 00:12 node_modules
+-rw-r--r--   1 o o   271 Dec  9 18:49 package.json
+drwxrwxr-x   2 o o  4096 Dec 10 00:12 references
+/home/o/.cache/ms-playwright/chromium-1223/chrome-linux64:
+ABOUT
+chrome
+chrome_100_percent.pak
+chrome_200_percent.pak
+chrome_crashpad_handler
+chrome_sandbox
+chrome-wrapper
+deb.deps
+hyphen-data
+icudtl.dat
+libEGL.so
+libGLESv2.so
+libvk_swiftshader.so
+libvulkan.so.1
+locales
+MEIPreload
+PrivacySandboxAttestationsPreloaded
+product_logo_48.png
+resources
+resources.pak
+rpm.deps
+v8_context_snapshot.bin
+vk_swiftshader_icd.json
+WidevineCdm
+
+/home/o/.cache/ms-playwright/chromium-1228/chrome-linux64:
+ABOUT
+chrome
+chrome_100_percent.pak
+chrome_200_percent.pak
+chrome_crashpad_handler
+chrome_sandbox
+chrome-wrapper
+deb.deps
+hyphen-data
+icudtl.dat
+libEGL.so
+libGLESv2.so
+libvk_swiftshader.so
+libvulkan.so.1
+locales
+MEIPreload
+PrivacySandboxAttestationsPreloaded
+product_logo_48.png
+resources
+resources.pak
+rpm.deps
+v8_context_snapshot.bin
+vk_swiftshader_icd.json
+WidevineCdm

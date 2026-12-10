@@ -1,0 +1,304 @@
+/* Aero glass demo — layout + CSS glass fallback.
+   The layout is drawn on a fixed 1535 x 1024 stage (the mockup's size) that is
+   scaled to fit other viewports. Every glass surface is an HTML element with a
+   data-glass name; the WebGL renderer reads their boxes and draws the glass
+   behind them. When WebGL is off (or ?glass=css) the same elements are styled
+   with backdrop-filter glass below. */
+
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; overflow: hidden; }
+body {
+  background: #0a5cc4;
+  font: 15px/1.3 system-ui, -apple-system, "Segoe UI", sans-serif;
+  color: #fff;
+  -webkit-font-smoothing: antialiased;
+}
+button, input { font: inherit; color: inherit; }
+button { background: none; border: 0; padding: 0; margin: 0; cursor: pointer; }
+a { color: inherit; }
+svg { display: block; overflow: visible; fill: currentColor; }
+
+/* ---------- backdrop: the shared wallpaper (or the checkerboard) ---------- */
+.backdrop {
+  position: fixed; inset: 0;
+  background: url(../assets/wallpaper.png) center / cover no-repeat;
+}
+html[data-bg="checker"] .backdrop { background-image: url(../assets/checkerboard.png); }
+#glass-canvas { position: fixed; inset: 0; width: 100vw; height: 100vh; display: none; }
+html[data-glass="webgl"] #glass-canvas { display: block; }
+
+/* ---------- stage ---------- */
+.stage {
+  position: absolute; left: 0; top: 0;
+  width: 1535px; height: 1024px;
+  transform-origin: 0 0;
+}
+.stage * { -webkit-tap-highlight-color: transparent; }
+.g { position: absolute; display: block; z-index: 0; }
+.g > * { position: absolute; }
+
+/* =========================== geometry =========================== */
+/* left column */
+.sidebar   { left: 27px;  top: 27px;  width: 335px; height: 806px; border-radius: 34px; }
+.logo      { left: 39px;  top: 26px;  width: 44px;  height: 44px; color: #fff; }
+.logo svg  { width: 44px; height: 37px; margin-top: 4px; filter: drop-shadow(0 1.5px 1.5px rgba(0, 55, 140, .45)); }
+.nav-home  { left: 28px;  top: 95px;  width: 283px; height: 48px; border-radius: 24px; }
+.nav-home .ico { left: 20px; top: 10px; width: 27px; height: 27px; color: #fff; filter: drop-shadow(0 1.5px 1px rgba(0, 40, 140, .5)); }
+.nav-item  { position: absolute; left: 47px; top: calc((var(--y) - 27) * 1px - 14px); width: 28px; height: 28px; color: #fff; }
+.nav-item .ico { width: 28px; height: 28px; filter: drop-shadow(0 1.5px 1.2px rgba(0, 60, 150, .45)); }
+.post-cta  { left: 28px;  top: 714px; width: 276px; height: 58px; border-radius: 29px; }
+.post-cta .ico { left: 113px; top: 13px; width: 30px; height: 30px; color: #fff; filter: drop-shadow(0 1px 1px rgba(0, 40, 120, .45)); }
+
+.account   { left: 31px;  top: 886px; width: 331px; height: 103px; border-radius: 26px; }
+.acct-avatar { left: 25px; top: 19px; width: 61px; height: 61px; border-radius: 50%; }
+.acct-dots { left: 271px; top: 41px; width: 28px; height: 18px; color: #fff; }
+.acct-dots svg { width: 28px; height: 18px; }
+
+/* main window */
+.window    { left: 383px; top: 25px;  width: 1103px; height: 977px; border-radius: 34px; }
+.search-pill { left: 663px; top: 17px; width: 348px; height: 42px; border-radius: 21px; }
+.search-pill .search-ico { left: 23px; top: 9px; width: 23px; height: 23px; color: #fff; }
+.search-pill input {
+  left: 52px; top: 0; width: 280px; height: 42px;
+  background: transparent; border: 0; outline: 0; padding: 0;
+  color: #fff; caret-color: #fff; font-size: 17px; -webkit-appearance: none; appearance: none;
+}
+.search-pill input::-webkit-search-cancel-button { -webkit-appearance: none; }
+.settings  { left: 1029px; top: 15px; width: 45px; height: 45px; border-radius: 50%; }
+.settings svg { left: 11px; top: 11px; width: 23px; height: 23px; color: #fff; }
+
+.compose   { left: 14px;  top: 71px;  width: 697px; height: 162px; border-radius: 24px; }
+.compose .tools { position: absolute; inset: 0; }
+.compose .tools button { position: absolute; left: calc((var(--x) - 397) * 1px - 12px); top: 106px; width: 24px; height: 24px; color: #1f6ae0; }
+.compose .tools svg { width: 24px; height: 24px; }
+.audience  { left: 439px; top: 98px; width: 133px; height: 42px; border-radius: 21px; }
+.audience .globe { left: 15px; top: 11px; width: 19px; height: 19px; color: #2a6ad8; }
+.audience .chev  { left: 109px; top: 15px; width: 13px; height: 13px; color: #2a6ad8; }
+.compose-post { left: 587px; top: 98px; width: 88px; height: 42px; border-radius: 21px; }
+
+.feed      { left: 14px;  top: 246px; width: 697px; height: 726px; border-radius: 22px; }
+.tweet     { position: static; }
+.tweet::after {
+  content: ""; position: absolute; left: 6px; right: 12px;
+  top: calc((var(--top) + var(--h) - 271) * 1px); height: 1px;
+  background: rgba(70, 120, 170, .32);
+  box-shadow: 0 1px 0 rgba(255, 255, 255, .55);
+}
+.tweet.last::after { display: none; }
+.feed .avatar { left: 23px; top: calc((var(--ay) - 271) * 1px); width: 62px; height: 62px; border-radius: 50%; }
+.feed .dots   { position: absolute; left: 643px; top: calc((var(--dy) - 271) * 1px - 8px); width: 26px; height: 16px; color: #4a6f99; }
+.feed .dots svg { width: 26px; height: 16px; }
+.feed .actions { position: absolute; left: 0; top: calc((var(--ry) - 271) * 1px - 11px); width: 100%; height: 22px; }
+.feed .actions button { position: absolute; top: 0; width: 22px; height: 22px; color: #4a76a6; }
+.feed .actions button:nth-child(1) { left: 97px; }
+.feed .actions button:nth-child(2) { left: 227px; }
+.feed .actions button:nth-child(3) { left: 357px; }
+.feed .actions button:nth-child(4) { left: 490px; }
+.feed .actions button:nth-child(5) { left: 633px; }
+.feed .actions svg { width: 22px; height: 22px; }
+
+.trends    { left: 726px; top: 77px;  width: 357px; height: 731px; border-radius: 26px; }
+.card      { left: 22px;  top: 76px;  width: 312px; height: 131px; border-radius: 22px; }
+.thumb     { left: 10px;  top: 11px;  width: 105px; height: 109px; border-radius: 16px; }
+.trend     { position: static; }
+.trend::before {
+  content: ""; position: absolute; left: 27px; width: 304px;
+  top: calc((var(--top) - 102) * 1px); height: 1px;
+  background: rgba(70, 120, 170, .25);
+  box-shadow: 0 1px 0 rgba(255, 255, 255, .5);
+}
+.trend .dots { position: absolute; left: 301px; top: calc((var(--dy) - 102) * 1px - 8px); width: 26px; height: 16px; color: #4a6f99; }
+.trend .dots svg { width: 26px; height: 16px; }
+.show-more { left: 294px; top: 674px; width: 35px; height: 35px; border-radius: 50%; color: #3a78c8; }
+.show-more svg { left: 9px; top: 10px; width: 17px; height: 17px; }
+
+.who       { left: 726px; top: 822px; width: 357px; height: 131px; border-radius: 22px; }
+
+/* decorative bubbles: --bx/--by = centre, --br = radius, in stage px */
+.bubbles { position: absolute; inset: 0; pointer-events: none; }
+.g-bubble {
+  left: calc((var(--bx) - var(--br)) * 1px); top: calc((var(--by) - var(--br)) * 1px);
+  width: calc(var(--br) * 2px); height: calc(var(--br) * 2px); border-radius: 50%;
+}
+
+/* ---------- interaction ---------- */
+.stage a, .stage button { outline: none; }
+.stage :focus-visible { outline: 2px solid rgba(255, 255, 255, .9); outline-offset: 2px; }
+.search-pill:focus-within { outline: none; }
+
+/* ---------- settings popover (backdrop + glass mode switches) ---------- */
+.prefs {
+  position: fixed; z-index: 10; min-width: 200px; padding: 12px 14px;
+  border-radius: 16px; color: #0b3570;
+  background: rgba(235, 245, 255, .88);
+  border: 1px solid #fff;
+  box-shadow: 0 10px 40px rgba(0, 40, 100, .35), inset 0 0 0 4px rgba(255, 255, 255, .35);
+  backdrop-filter: blur(18px) saturate(1.4);
+  -webkit-backdrop-filter: blur(18px) saturate(1.4);
+  font-size: 14px;
+}
+.prefs[hidden] { display: none; }
+.prefs-title { margin: 6px 0 4px; font-weight: 600; font-size: 12px; text-transform: uppercase; letter-spacing: .06em; color: #2a5d9e; }
+.prefs label { display: block; padding: 3px 0; cursor: pointer; }
+
+/* ============================================================
+   CSS glass fallback (data-glass="css").
+   The glass body lives on ::before so an element is never a
+   backdrop root itself and nested glass still sees the wallpaper.
+   ============================================================ */
+html[data-glass="css"] .g::before,
+html[data-glass="css"] .g::after {
+  content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
+}
+html[data-glass="css"] .g::before { z-index: -1; }
+html[data-glass="css"] .g::after { z-index: 1; }
+
+/* outer frames: clear blue, light blur, double rim */
+html[data-glass="css"] .g-frame::before {
+  background:
+    radial-gradient(120% 60% at 50% -10%, rgba(190, 230, 255, .42), rgba(190, 230, 255, 0) 60%),
+    linear-gradient(180deg, rgba(120, 200, 255, .30), rgba(90, 170, 245, .16) 40%, rgba(110, 190, 250, .18));
+  -webkit-backdrop-filter: blur(2px) saturate(1.15) brightness(1.06);
+  backdrop-filter: blur(2px) saturate(1.15) brightness(1.06);
+  border: 1px solid rgba(255, 255, 255, .92);
+  box-shadow: 0 0 0 1px rgba(0, 60, 140, .28), 0 10px 34px rgba(0, 40, 110, .22), inset 0 1px 10px rgba(255, 255, 255, .22);
+}
+html[data-glass="css"] .g-frame::after {
+  inset: 6px; border-radius: calc(34px - 6px);
+  border: 1px solid rgba(255, 255, 255, .75);
+  box-shadow: inset 0 0 6px rgba(255, 255, 255, .18);
+}
+
+/* frosted content panels */
+html[data-glass="css"] .g-frost::before {
+  background:
+    linear-gradient(180deg, rgba(240, 247, 255, .86), rgba(228, 240, 252, .74) 55%, rgba(225, 240, 248, .70));
+  -webkit-backdrop-filter: blur(22px) saturate(1.3);
+  backdrop-filter: blur(22px) saturate(1.3);
+  border: 1px solid rgba(255, 255, 255, .95);
+  box-shadow: 0 0 0 1px rgba(40, 110, 190, .22), 0 6px 20px rgba(0, 50, 120, .14);
+}
+html[data-glass="css"] .g-frost::after {
+  inset: 6px; border-radius: calc(24px - 6px);
+  border: 1px solid rgba(255, 255, 255, .8);
+}
+
+/* clear panels over the grass */
+html[data-glass="css"] .g-clear::before {
+  background: linear-gradient(180deg, rgba(235, 250, 240, .34), rgba(220, 245, 230, .22));
+  -webkit-backdrop-filter: blur(5px) saturate(1.1) brightness(1.08);
+  backdrop-filter: blur(5px) saturate(1.1) brightness(1.08);
+  border: 1px solid rgba(255, 255, 255, .92);
+  box-shadow: 0 0 0 1px rgba(0, 70, 40, .22), 0 6px 18px rgba(0, 40, 20, .18);
+}
+html[data-glass="css"] .g-clear::after {
+  inset: 5px; border-radius: calc(24px - 5px);
+  border: 1px solid rgba(255, 255, 255, .72);
+}
+
+/* the search pill: clear blue centre, thin double rim */
+html[data-glass="css"] .g-pill::before {
+  background:
+    linear-gradient(180deg, rgba(160, 215, 255, .34) 0%, rgba(40, 120, 230, .10) 22%, rgba(0, 70, 190, .10) 55%, rgba(120, 200, 255, .38) 100%),
+    radial-gradient(40% 120% at 8% 0%, rgba(200, 235, 255, .45), rgba(200, 235, 255, 0) 70%);
+  -webkit-backdrop-filter: blur(1.5px) saturate(1.25);
+  backdrop-filter: blur(1.5px) saturate(1.25);
+  border: 1px solid rgba(255, 255, 255, .95);
+  box-shadow: 0 0 0 1px rgba(0, 50, 140, .30), inset 0 -3px 5px rgba(170, 225, 255, .30), inset 0 2px 3px rgba(200, 235, 255, .25);
+}
+html[data-glass="css"] .g-pill::after {
+  inset: 3px; border: 1px solid rgba(255, 255, 255, .45);
+}
+
+/* round glass buttons */
+html[data-glass="css"] .g-round::before {
+  background: radial-gradient(70% 70% at 40% 30%, rgba(200, 235, 255, .35), rgba(90, 160, 240, .12));
+  -webkit-backdrop-filter: blur(2px) saturate(1.2);
+  backdrop-filter: blur(2px) saturate(1.2);
+  border: 1px solid rgba(255, 255, 255, .9);
+  box-shadow: 0 0 0 1px rgba(0, 50, 140, .25);
+}
+html[data-glass="css"] .g-round::after { inset: 3px; border: 1px solid rgba(255, 255, 255, .5); }
+
+html[data-glass="css"] .g-round-frost::before {
+  background: linear-gradient(180deg, rgba(248, 252, 255, .92), rgba(220, 236, 250, .85));
+  border: 1px solid rgba(255, 255, 255, .95);
+  box-shadow: 0 2px 6px rgba(30, 80, 150, .25);
+}
+
+/* glossy blue buttons */
+html[data-glass="css"] .g-active::before {
+  background:
+    linear-gradient(180deg, rgba(120, 180, 255, .95) 0%, rgba(30, 110, 240, .97) 38%, rgba(0, 72, 225, 1) 55%, rgba(10, 90, 235, 1) 78%, rgba(60, 140, 250, 1) 100%);
+  border: 1px solid rgba(220, 240, 255, .95);
+  box-shadow: 0 0 0 1px rgba(0, 50, 150, .35), 0 3px 10px rgba(0, 40, 140, .35);
+}
+html[data-glass="css"] .g-active::after {
+  inset: 3px; border: 1px solid rgba(255, 255, 255, .45);
+  background: linear-gradient(180deg, rgba(255, 255, 255, .38), rgba(255, 255, 255, .06) 45%, rgba(255, 255, 255, 0) 50%);
+}
+html[data-glass="css"] .g-cta::before {
+  background: linear-gradient(180deg, #45c4fa 0%, #1a9cf0 30%, #0a7fe0 55%, #0670d8 80%, #2b93ea 100%);
+  border: 1px solid rgba(210, 245, 255, .95);
+  box-shadow: 0 0 0 1px rgba(0, 60, 150, .3), 0 4px 12px rgba(0, 50, 120, .35);
+}
+html[data-glass="css"] .g-cta::after {
+  inset: 3px; border: 1px solid rgba(255, 255, 255, .45);
+  background: linear-gradient(180deg, rgba(255, 255, 255, .35), rgba(255, 255, 255, 0) 50%);
+}
+
+/* chips inside the compose panel */
+html[data-glass="css"] .g-chip::before {
+  background: linear-gradient(180deg, rgba(255, 255, 255, .95), rgba(232, 242, 253, .92));
+  border: 1px solid rgba(255, 255, 255, 1);
+  box-shadow: 0 0 0 1px rgba(110, 160, 220, .35), 0 2px 6px rgba(40, 90, 170, .18);
+}
+html[data-glass="css"] .g-chip-blue::before {
+  background: linear-gradient(180deg, #b9d3fb 0%, #94b9f6 45%, #7fa9f2 100%);
+  border: 1px solid rgba(230, 242, 255, 1);
+  box-shadow: 0 0 0 1px rgba(90, 140, 220, .4), 0 2px 6px rgba(40, 90, 170, .2);
+}
+html[data-glass="css"] .g-chip-blue::after { inset: 3px; border: 1px solid rgba(255, 255, 255, .4); }
+
+/* cards + avatars inside frosted panels */
+html[data-glass="css"] .g-card::before {
+  background: linear-gradient(160deg, rgba(235, 245, 255, .55), rgba(150, 210, 245, .35));
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+  border: 1px solid rgba(255, 255, 255, .95);
+  box-shadow: 0 0 0 1px rgba(80, 150, 210, .25), 0 4px 12px rgba(30, 90, 160, .15);
+}
+html[data-glass="css"] .g-card::after { inset: 4px; border: 1px solid rgba(255, 255, 255, .6); }
+html[data-glass="css"] .g-thumb::before {
+  background: linear-gradient(180deg, rgba(230, 242, 255, .5), rgba(205, 228, 250, .4));
+  border: 1px solid rgba(255, 255, 255, .9);
+  box-shadow: 0 0 0 1px rgba(90, 150, 210, .2);
+}
+html[data-glass="css"] .g-avatar::before {
+  background: radial-gradient(80% 80% at 40% 30%, rgba(225, 240, 255, .7), rgba(190, 220, 245, .55));
+  border: 1px solid rgba(160, 200, 235, .8);
+}
+html[data-glass="css"] .account .g-avatar::before {
+  background: radial-gradient(80% 80% at 40% 30%, rgba(230, 250, 235, .45), rgba(200, 235, 210, .25));
+  border: 1.5px solid rgba(255, 255, 255, .85);
+}
+
+/* bubbles */
+html[data-glass="css"] .g-bubble::before {
+  background:
+    radial-gradient(30% 22% at 38% 26%, rgba(255, 255, 255, .95), rgba(255, 255, 255, 0) 100%),
+    radial-gradient(closest-side, rgba(255, 255, 255, 0) 70%, rgba(255, 255, 255, .55) 100%);
+  border: 1px solid rgba(255, 255, 255, .7);
+  -webkit-backdrop-filter: blur(.5px) brightness(1.1);
+  backdrop-filter: blur(.5px) brightness(1.1);
+}
+html[data-glass="css"] .g-bubble.orb::before {
+  background:
+    radial-gradient(40% 18% at 48% 18%, rgba(255, 255, 255, .9), rgba(255, 255, 255, 0)),
+    radial-gradient(closest-side at 50% 55%, #2f8cf5, #1f6fe0 80%, #6fb0ff 100%);
+  border: 1px solid rgba(200, 230, 255, .9);
+}
+
+/* In WebGL mode the canvas draws every glass body; keep only the content. */
+html[data-glass="webgl"] .g::before,
+html[data-glass="webgl"] .g::after { display: none; }

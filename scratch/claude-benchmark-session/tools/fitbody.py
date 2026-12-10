@@ -9,7 +9,7 @@ raw = np.asarray(Image.open(sys.argv[1]).convert('RGB')).astype(float)/255
 LEVEL = int(sys.argv[2])
 sys.path.insert(0, '/private/tmp/claude-501/s/914781595004/scratchpad/tools')
 from lightsmap import light_map, unlit
-refI = Image.open(ROOT+'reference/reference-full.png').convert('RGB')
+refI = Image.open(__import__('os').environ.get('REF', ROOT+'reference/reference-full.png')).convert('RGB')
 LMAP = light_map()
 ref = unlit(np.asarray(refI).astype(float)/255, LMAP)
 LIT = LMAP.max(axis=2) > 0.5
@@ -90,7 +90,10 @@ def rbf_weights(xr, yr, px, py):
     Wm = np.stack(Ws, 1)
     return Wm / Wm.sum(1, keepdims=True)
 GRIDPOS = {
- 'window': (None, [0, 0.008, 0.022, 0.042, 0.06, 0.072, 0.08, 0.25, 0.6, 1.0]),
+ # extra columns / rows across the narrow gaps between the window's panels (feed|trends x 1094-1109,
+ # search|settings x 1394-1412, compose|feed y 258-271, trends|who y 833-847), so the field can follow them
+ 'window': (sorted([k/22 for k in range(23)] + [0.6446, 0.6514, 0.6582, 0.9166, 0.9248, 0.9329]),
+            [0, 0.008, 0.022, 0.042, 0.06, 0.072, 0.08, 0.2385, 0.2451, 0.2518, 0.6, 0.827, 0.8342, 0.8413, 1.0]),
  'sidebar': (None, [0, 0.02, 0.06, 0.13, 0.3, 0.5, 0.75, 1.0]),
 }
 

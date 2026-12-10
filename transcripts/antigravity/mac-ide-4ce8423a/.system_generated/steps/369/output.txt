@@ -1,0 +1,7 @@
+Command exited with code 0.
+
+Command output:
+Ref magnifier: x=103..152 (cx=127.5, w=50), y=51..101 (cy=76.0, h=51)
+Cap magnifier: x=103..151 (cx=127.0, w=49), y=54..101 (cy=77.5, h=48)
+e7 face center x=512,y=81: Ref= [  8.6 104.4 198. ] Cap= [  2.9  86.2 190.4]
+e7 left-top sky x=65,y=10: Ref= [124.  173.  229.8] Cap= [ 45.8 110.5 196.8]

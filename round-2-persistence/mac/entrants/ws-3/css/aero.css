@@ -95,8 +95,8 @@ button.ic::after, a.ic::after { content: ""; position: absolute; inset: -8px; } 
   position: absolute; width: 61px; height: 61px; border-radius: 50%;
   left: calc((var(--cx) - 30.5 - var(--ox)) * 1px); top: calc((var(--cy) - 30.5 - var(--oy)) * 1px);
 }
-.dots { --w: 18.1; --h: 4.1; color: #326496; }
-.actions .ic { color: #46709e; }
+.dots { --w: 18.1; --h: 4.1; color: #3c6ca0; }
+.actions .ic { color: #4873a4; }
 
 /* hairline separators: a dark row with a softer row under it (feed),
    or a faint dark row over a light row (the etched lines in the trends panel) */

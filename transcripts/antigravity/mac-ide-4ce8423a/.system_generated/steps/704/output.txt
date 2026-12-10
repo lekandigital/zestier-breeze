@@ -1,0 +1,102 @@
+Command exited with code 0.
+
+Command output:
+{
+  "browser": "Chromium 149.0.7827.55",
+  "viewport": {
+    "width": 1535,
+    "height": 1024
+  },
+  "deviceScaleFactor": 1,
+  "launchArgs": [
+    "--force-color-profile=srgb",
+    "--use-angle=swiftshader",
+    "--enable-unsafe-swiftshader"
+  ],
+  "pillSize": {
+    "width": 1024,
+    "height": 162
+  },
+  "crop": {
+    "x": 1034.5,
+    "y": 34.4,
+    "width": 372.5,
+    "height": 59.1
+  },
+  "cropSource": "matching area in the reference frame",
+  "variants": {
+    "wallpaper": {
+      "error": "locator.boundingBox: Timeout 4000ms exceeded.\nCall log:\n  - waiting for locator('form[role=\"search\"], form:has(input[type=\"search\"])').first()\n    - locator resolved to visible <form role=\"search\" data-glass=\"search\" aria-label=\"Search\" class=\"search glass\">…</form>\n"
+    },
+    "checkerboard": {
+      "viewport": {
+        "width": 1535,
+        "height": 1024
+      },
+      "deviceScaleFactor": 1,
+      "renderer": "webgl",
+      "background": "checkerboard",
+      "visibleCanvases": 1,
+      "parameters": {
+        "background": "checkerboard"
+      },
+      "fullFile": "checkerboard.png",
+      "pillFile": "checkerboard-pill.png",
+      "pillBounds": {
+        "x": 1046,
+        "y": 42,
+        "width": 349,
+        "height": 42
+      },
+      "networkSettled": true,
+      "errors": [],
+      "failedResponses": [],
+      "blockedRequests": []
+    },
+    "css-fallback": {
+      "viewport": {
+        "width": 1535,
+        "height": 1024
+      },
+      "deviceScaleFactor": 1,
+      "renderer": "css",
+      "background": "wallpaper",
+      "visibleCanvases": 0,
+      "parameters": {
+        "renderer": "css"
+      },
+      "fullFile": "css-fallback.png",
+      "pillFile": "css-fallback-pill.png",
+      "pillBounds": {
+        "x": 1046,
+        "y": 42,
+        "width": 349,
+        "height": 42
+      },
+      "networkSettled": true,
+      "errors": [],
+      "failedResponses": [],
+      "blockedRequests": [],
+      "keyboard": {
+        "htmlInputFound": true,
+        "tabReached": true,
+        "acceptsTyping": true,
+        "formSubmitObserved": true,
+        "urlChanged": false,
+        "pageTextChanged": true
+      }
+    }
+  },
+  "withoutWebGL": {
+    "viewport": {
+      "width": 1535,
+      "height": 1024
+    },
+    "deviceScaleFactor": 1,
+    "renderer": "css",
+    "background": "wallpaper",
+    "visibleCanvases": 0,
+    "searchInputVisible": true,
+    "errors": []
+  }
+}

@@ -1,0 +1,46 @@
+Command exited with code 0.
+
+Command output:
+full-comparison.png                             0%    0     0.0KB/s   --:-- ETAfull-comparison.png                           100% 2417KB   5.6MB/s   00:00    
+full-diff.png                                   0%    0     0.0KB/s   --:-- ETAfull-diff.png                                 100% 1415KB   2.1MB/s   00:00    
+metrics.json                                    0%    0     0.0KB/s   --:-- ETAmetrics.json                                  100% 6756   484.2KB/s   00:00    
+pill-comparison.png                             0%    0     0.0KB/s   --:-- ETApill-comparison.png                           100%  178KB   5.6MB/s   00:00    
+pill-diff.png                                   0%    0     0.0KB/s   --:-- ETApill-diff.png                                 100%  101KB   5.2MB/s   00:00    
+checkerboard.png                                0%    0     0.0KB/s   --:-- ETAcheckerboard.png                              100%  647KB   2.8MB/s   00:00    
+wallpaper-pill.png                              0%    0     0.0KB/s   --:-- ETAwallpaper-pill.png                            100%   85KB   1.3MB/s   00:00    
+FULL MAE: 13.237 p95: 63.0
+  left wallpaper edge   : 11.233
+  right wallpaper edge  : 10.109
+  navigation            : 17.291
+  profile               : 21.995
+  top frame             : 16.604
+  search pill           : 13.718
+  composer              :  7.575
+  feed                  :  9.138
+  lower feed            : 11.067
+  right panel           : 11.009
+  right panel card      :  9.530
+  right footer          : 14.767
+PILL MAE: 11.943 p95: 35.0
+  upper rim             : 21.844
+  lower rim             : 16.733
+  left cap              : 10.156
+  right cap             : 15.917
+  face                  :  8.539
+  magnifier             : 15.101
+  profile_avatar       MAE=19.69 signed(REN-REF)=[-1.0, -3.299999952316284, -17.799999237060547]
+  profile_text_area    MAE=13.38 signed(REN-REF)=[11.199999809265137, -0.800000011920929, -4.599999904632568]
+  profile_top_rim      MAE=38.99 signed(REN-REF)=[6.300000190734863, 4.300000190734863, -3.5999999046325684]
+  nav_top_gloss        MAE=20.53 signed(REN-REF)=[9.399999618530273, -6.0, -4.5]
+  nav_bird             MAE=13.42 signed(REN-REF)=[-4.400000095367432, -20.399999618530273, -10.199999809265137]
+  nav_home_gel         MAE=22.33 signed(REN-REF)=[18.299999237060547, -5.5, -3.9000000953674316]
+  nav_mid_links        MAE=14.13 signed(REN-REF)=[0.6000000238418579, -10.399999618530273, 1.399999976158142]
+  nav_compose_gel      MAE=16.82 signed(REN-REF)=[5.0, -11.100000381469727, 1.2000000476837158]
+  top_frame_crown      MAE=13.92 signed(REN-REF)=[-8.0, -1.7000000476837158, 8.5]
+  top_frame_left       MAE=16.66 signed(REN-REF)=[5.400000095367432, -15.600000381469727, -6.300000190734863]
+  top_frame_right      MAE=17.77 signed(REN-REF)=[-7.599999904632568, -9.899999618530273, -6.599999904632568]
+  footer_body          MAE=14.77 signed(REN-REF)=[1.899999976158142, -0.8999999761581421, -4.699999809265137]
+  sidebar_body         MAE=11.01 signed(REN-REF)=[8.600000381469727, 4.099999904632568, 0.4000000059604645]
+  composer_body        MAE= 6.92 signed(REN-REF)=[0.4000000059604645, 1.399999976158142, 1.0]
+  feed_upper           MAE= 7.45 signed(REN-REF)=[2.700000047683716, 3.200000047683716, 3.200000047683716]
+  feed_lower           MAE=10.91 signed(REN-REF)=[15.0, 6.800000190734863, 2.4000000953674316]

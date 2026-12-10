@@ -1,0 +1,6 @@
+retweet loss: current 895.8  start 895.8  fitted 70.4   full ink 119.7 (bg 238, glyph lum 119)
+<path d="M5.7 5 5.8 17.75 7.35 19.35 12.64 19.5" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M2.6 8.45 5.88 4.77 8.85 8.3" fill="none" stroke="currentColor" stroke-width="1.46" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M19.6 19.25 19.53 6.95 17.8 5.05 12.05 5" fill="none" stroke="currentColor" stroke-width="2.04" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M19.95 15.5 18.45 18.55 16.3 16.1" fill="none" stroke="currentColor" stroke-width="1.27" stroke-linecap="round" stroke-linejoin="round"/>
+instance offsets (px): [[0.2, 0.25], [0.2, 0.0], [0.2, 0.15]]

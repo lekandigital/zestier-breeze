@@ -1,0 +1,35 @@
+Command exited with code 0.
+
+Command output:
+capture.json                                    0%    0     0.0KB/s   --:-- ETAcapture.json                                  100% 3642   344.5KB/s   00:00    
+checkerboard.png                                0%    0     0.0KB/s   --:-- ETAcheckerboard.png                              100%  700KB   4.8MB/s   00:00    
+checkerboard-pill.png                           0%    0     0.0KB/s   --:-- ETAcheckerboard-pill.png                         100%  102KB   2.9MB/s   00:00    
+css-fallback.png                                0%    0     0.0KB/s   --:-- ETAcss-fallback.png                              100%  949KB   7.2MB/s   00:00    
+wallpaper.png                                   0%    0     0.0KB/s   --:-- ETAwallpaper.png                                 100%  936KB   7.4MB/s   00:00    
+/Users/lekan/Dev/misccomputerthings/aero-glass-repro:
+total 176
+drwxr-xr-x@   9 lekan  staff    288 Dec 10 00:08 .
+drwxr-xr-x@ 215 lekan  staff   6880 Dec  9 21:44 ..
+-rw-r--r--@   1 lekan  staff   8378 Dec 10 01:03 app.js
+drwxr-xr-x@   7 lekan  staff    224 Dec 10 00:16 assets
+drwxr-xr-x@   3 lekan  staff     96 Dec 10 00:09 blender
+-rw-r--r--@   1 lekan  staff  47094 Dec 10 01:03 glass-engine.js
+-rw-r--r--@   1 lekan  staff  11160 Dec 10 00:27 index.html
+-rw-r--r--@   1 lekan  staff  16120 Dec 10 01:03 styles.css
+drwxr-xr-x@   3 lekan  staff     96 Dec  9 21:44 vendor
+
+/Users/lekan/Dev/misccomputerthings/aero-glass-repro/assets:
+total 7552
+drwxr-xr-x@ 7 lekan  staff      224 Dec 10 00:16 .
+drwxr-xr-x@ 9 lekan  staff      288 Dec 10 00:08 ..
+-rw-r--r--@ 1 lekan  staff  1785521 Dec 10 01:05 aero-bg.png
+-rw-rw-r--@ 1 lekan  staff   920516 Dec 10 01:05 aero-cycles-gloss.png
+-rw-rw-r--@ 1 lekan  staff   998276 Dec 10 01:05 aero-glass.glb
+-rw-rw-r--@ 1 lekan  staff   151487 Dec 10 01:05 aero-refract.png
+-rw-r--r--@ 1 lekan  staff     5660 Dec 10 01:05 checkerboard.png
+
+/Users/lekan/Dev/misccomputerthings/aero-glass-repro/blender:
+total 40
+drwxr-xr-x@ 3 lekan  staff     96 Dec 10 00:09 .
+drwxr-xr-x@ 9 lekan  staff    288 Dec 10 00:08 ..
+-rw-r--r--@ 1 lekan  staff  19927 Dec 10 01:03 build_aero_glass.py

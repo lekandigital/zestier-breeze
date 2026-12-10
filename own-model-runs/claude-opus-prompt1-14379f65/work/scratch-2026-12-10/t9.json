@@ -1,0 +1,13 @@
+{
+  "url": "http://127.0.0.1:52510/index.html",
+  "viewport": "1535x1024@1x",
+  "webgl": true,
+  "chromium": "159.0.8154.6",
+  "benchReady": true,
+  "ms": 593,
+  "out": "/private/tmp/claude-501/s/481909270267/scratchpad/t9.png",
+  "console": [],
+  "pageErrors": [],
+  "blocked": [],
+  "failed": []
+}

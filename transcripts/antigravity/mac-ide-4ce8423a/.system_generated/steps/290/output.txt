@@ -1,0 +1,22 @@
+Command exited with code 0.
+
+Command output:
+total 48
+drwxr-xr-x@  12 lekan  staff   384 Jan 26  2026 .
+drwxr-xr-x@ 215 lekan  staff  6880 Dec  9 21:44 ..
+-rw-r--r--@   1 lekan  staff  6148 Jan 26  2026 .DS_Store
+-rw-r--r--@   1 lekan  staff   188 Jan 24  2026 .env.example
+-rw-r--r--@   1 lekan  staff  4339 Jan 24  2026 README.md
+drwxr-xr-x@   4 lekan  staff   128 Jan 24  2026 blender_addon
+drwxr-xr-x@   3 lekan  staff    96 Jan 24  2026 docs
+drwxr-xr-x@   8 lekan  staff   256 Jan 24  2026 examples
+drwxr-xr-x@   5 lekan  staff   160 Jan 24  2026 mcp_server
+drwxr-xr-x@   3 lekan  staff    96 Jan 24  2026 outputs
+-rw-r--r--@   1 lekan  staff     4 Jan 24  2026 requirements.txt
+drwxr-xr-x@  12 lekan  staff   384 Jan 24  2026 scripts
+total 48
+drwxr-xr-x@ 5 lekan  staff   160 Nov 29 19:50 .
+drwxr-xr-x@ 5 lekan  staff   160 Nov 29 11:18 ..
+-rw-r--r--@ 1 lekan  staff  5854 Nov 29 16:59 OWNER-MACHINE-CWMB-20261129.md
+-rw-r--r--@ 1 lekan  staff  9943 Dec  5 01:00 SETUP-RECORD.md
+-rw-r--r--@ 1 lekan  staff  2987 Nov 29 17:17 lid-test-20261129.log

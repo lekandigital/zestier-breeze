@@ -1,0 +1,3 @@
+mail loss: current 1075.8  start 1075.8  fitted 74.3   full ink 123.4 (bg 123, glyph lum 246)
+<rect x="2.7" y="4.98" width="19.01" height="14.23" rx="2.1" fill="none" stroke="currentColor" stroke-width="2.17"/>
+<path d="M2.22 7.83 12.02 13.3 22.1 7.7" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>

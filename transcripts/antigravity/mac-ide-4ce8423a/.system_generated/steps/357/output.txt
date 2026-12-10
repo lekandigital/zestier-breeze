@@ -1,0 +1,18 @@
+Duration: 16s
+Command exited with code 0.
+
+Command output:
+Chromium 149.0.7827.55 at 1535 × 1024, DPR 1
+/home/o/aero-glass-repro-box/captures/iter-06/capture.json
+Full-frame RGB MAE 13.54/255
+Search pill RGB MAE 19.49/255
+Comparisons and metrics saved to /home/o/aero-glass-repro-box/captures/iter-06-cmp
+      "renderer": "webgl",
+      "errors": [],
+      "renderer": "webgl",
+      "errors": [],
+      "renderer": "css",
+        "renderer": "css"
+      "errors": [],
+    "renderer": "css",
+    "errors": []

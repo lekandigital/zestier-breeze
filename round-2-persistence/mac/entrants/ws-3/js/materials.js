@@ -1,5 +1,6 @@
 import { BODY } from './body.js';
 import { RIMS } from './rims.js';
+import { BUBS } from './bubbles.js';
 
 // Glass materials. Every glass surface on the page is drawn by the same shader
 // (js/glass-webgl.js); these tables are its per-surface parameters.
@@ -57,7 +58,7 @@ export const MATERIALS = {
     spec: [0.35, 24, 0.6, -0.8],
   },
   account: {
-    blur: 2.0, bevel: 10, refr: 6, refrPow: 2,
+    blur: 3.0, bevel: 10, refr: 6, refrPow: 2,
     rimO: [0.95, 0.6, 0.38, 1.5], band: [0, 0, 0],
     rimI: [0.6, 0.4, 0.22, 5], rimIW: 1.5,
     outline: [0.15, 1, 0, 8], outlineColor: [0, 0.15, 0.05],
@@ -165,6 +166,13 @@ export const MATERIALS = {
     rimO: [0.25, 0.85, 0.45, 1], rimColor: [0.88, 0.95, 1], outlineColor: [0.02, 0.36, 0.72],
     spec: [0.9, 0, 0.55, 0.22],
   },
+  bubbleTiny: {    // a droplet too small for the fitted look below: the plain sphere shading
+    shape: 1, blur: 0.2, refr: 0.85,
+    tint: [0.98, 1.0, 1.0],
+    edgeGlow: [0.0, 0.3, 1.8, 0.45],
+    rimO: [0.25, 0.85, 0.45, 1], rimColor: [0.88, 0.95, 1], outlineColor: [0.02, 0.36, 0.72],
+    spec: [0.9, 0, 0.55, 0.22],
+  },
   bubbleGrass: {   // over the grass: milky film, no dark edge
     shape: 1, blur: 0.3, refr: 0.8,
     edgeGlow: [0.0, 0.3, 2.0, 0.6],
@@ -177,17 +185,14 @@ export const MATERIALS = {
     rimO: [0.3, 0.0, 0, 1], rimColor: [1, 1, 1],
     spec: [0.8, 0, 0.35, 0.2],
   },
-  orb: {
-    shape: 1, blur: 0.5, refr: 0.6,
-    fillTop: [0.42, 0.74, 1.0, 1], fillBot: [0.12, 0.505, 0.965, 1], fillMid: [0, 0, 0, 1],
-    edgeGlow: [0.02, 0, 0, 0],
-    rimO: [0.35, 0.6, 0, 1], rimColor: [0.55, 0.82, 1], outlineColor: [0.02, 0.45, 0.82],
-    spec: [0.0, 0.7, 0, 0],
+  orb: {           // solid blue ball: parametric look fitted to the mockup (see the orb() shader)
+    shape: 2,
+    orb: [0.3477, 0.6642, 0.9675, -0.8043, 0.1149, 0.5075, 0.9636, 0.2036, 0.7534, 0.0375, 0.5359, 1.5, 0.9229, 0.0399, 0.9976, 0.9349, 0.407, 0.7253, 0.9936, 0.8749, 0, 0.4248, 0.7861, 1],
   },
 };
 
 export function materialFor(name) {
   const m = MATERIALS[name] || {};
   const body = BODY[name];
-  return { ...DEFAULTS, ...m, ...(body ? { T: body.T, grid: body } : {}), rim: RIMS[name] || null };
+  return { ...DEFAULTS, ...m, ...(body ? { T: body.T, grid: body } : {}), rim: RIMS[name] || null, bub: BUBS[name] || null };
 }

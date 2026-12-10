@@ -5,3 +5,10 @@ entrants/ws-*/
 starter/vendor/
 results/**/snapshot/vendor/
 review/media/
+# Kept on disk on the Mac and the box, not in git (large, or rebuildable):
+scratch/
+coordinator-scratch/three-pack/
+coordinator-scratch/testsite/
+results/ws-3/attempt-1/run/mac-scratch-at-stop.tar
+results/ws-3/attempt-1/run/box-session-full.jsonl
+results/ws-3/attempt-1/run/failed-old-cli/session.jsonl

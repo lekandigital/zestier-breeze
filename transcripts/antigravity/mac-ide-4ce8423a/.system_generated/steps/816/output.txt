@@ -1,0 +1,26 @@
+Command exited with code 2.
+
+Command output:
+{
+  "name": "aero-glass-benchmark-capture",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "install-browser": "PLAYWRIGHT_SKIP_BROWSER_GC=1 playwright install --no-shell chromium"
+  },
+  "dependencies": {
+    "playwright": "1.56.1",
+    "pngjs": "7.0.0"
+  }
+}
+/home/o/aero-tools/node_modules/playwright:
+cli.js
+index.d.ts
+index.js
+index.mjs
+/home/o/aero-tools/node_modules/playwright-core/browsers.json:      "name": "chromium",
+/home/o/aero-tools/node_modules/playwright-core/browsers.json-      "revision": "1194",
+/home/o/aero-tools/node_modules/playwright-core/browsers.json-      "installByDefault": true,
+/home/o/aero-tools/node_modules/playwright-core/browsers.json-      "browserVersion": "141.0.7390.37"
+/home/o/aero-tools/node_modules/playwright-core/browsers.json-    },
+/home/o/aero-tools/node_modules/playwright-core/browsers.json-    {

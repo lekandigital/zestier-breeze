@@ -1,0 +1,89 @@
+Command exited with code 0.
+
+Command output:
+22:// bevel: bevel width in stage px; bend: UV refraction offset in stage px;
+26:  shell:        { kind: 1,  batch: 0, bevel: 10.5, bend: 15.0, blur: 0.45, milk: 0.04, disp: 0.08, shadow: 0.05, opacity: 1.0 },
+27:  nav:          { kind: 2,  batch: 1, bevel: 9.0,  bend: 18.0, blur: 0.40, milk: 0.02, disp: 0.10, shadow: 0.05, opacity: 1.0 },
+28:  profile:      { kind: 3,  batch: 1, bevel: 7.4,  bend: 14.0, blur: 1.35, milk: 0.21, disp: 0.08, shadow: 0.14, opacity: 1.0 },
+29:  search:       { kind: 0,  batch: 1, bevel: 5.5,  bend: 13.0, blur: 0.02, milk: 0.00, disp: 0.12, shadow: 0.01, opacity: 1.0 },
+30:  gear:         { kind: 14, batch: 1, bevel: 6.0,  bend: 11.0, blur: 0.15, milk: 0.06, disp: 0.10, shadow: 0.10, opacity: 1.0 },
+31:  composer:     { kind: 4,  batch: 1, bevel: 7.5,  bend: 10.0, blur: 2.35, milk: 0.94, disp: 0.02, shadow: 0.10, opacity: 1.0 },
+32:  feed:         { kind: 5,  batch: 1, bevel: 7.5,  bend: 10.0, blur: 2.25, milk: 0.87, disp: 0.02, shadow: 0.10, opacity: 1.0 },
+33:  sidebar:      { kind: 6,  batch: 1, bevel: 7.5,  bend: 10.5, blur: 2.35, milk: 0.74, disp: 0.02, shadow: 0.10, opacity: 1.0 },
+34:  footer:       { kind: 9,  batch: 1, bevel: 7.2,  bend: 13.0, blur: 1.75, milk: 0.25, disp: 0.06, shadow: 0.12, opacity: 1.0 },
+35:  featureCard:  { kind: 7,  batch: 2, bevel: 7.2,  bend: 10.0, blur: 0.65, milk: 0.56, disp: 0.05, shadow: 0.06, opacity: 1.0 },
+36:  featureThumb: { kind: 8,  batch: 3, bevel: 5.0,  bend: 7.0,  blur: 0.45, milk: 0.56, disp: 0.03, shadow: 0.03, opacity: 1.0 },
+37:  audienceBtn:  { kind: 13, batch: 2, bevel: 5.5,  bend: 7.0,  blur: 0.55, milk: 0.84, disp: 0.02, shadow: 0.14, opacity: 1.0 },
+38:  postBtn:      { kind: 12, batch: 2, bevel: 6.0,  bend: 8.5,  blur: 0.50, milk: 0.24, disp: 0.03, shadow: 0.10, opacity: 1.0 },
+39:  showMore:     { kind: 15, batch: 2, bevel: 5.0,  bend: 9.0,  blur: 0.85, milk: 0.72, disp: 0.05, shadow: 0.12, opacity: 1.0 },
+40:  gelHome:      { kind: 10, batch: 2, bevel: 7.0,  bend: 10.0, blur: 0.10, milk: 0.00, disp: 0.04, shadow: 0.14, opacity: 1.0 },
+41:  gelCompose:   { kind: 11, batch: 2, bevel: 7.2,  bend: 10.0, blur: 0.10, milk: 0.00, disp: 0.04, shadow: 0.16, opacity: 1.0 },
+42:  avatarRing:   { kind: 16, batch: 2, bevel: 2.5,  bend: 0.5,  blur: 0.10, milk: 0.06, disp: 0.00, shadow: 0.02, opacity: 1.0 },
+43:  profileAvatar:{ kind: 17, batch: 2, bevel: 4.5,  bend: 6.0,  blur: 1.75, milk: 0.52, disp: 0.02, shadow: 0.04, opacity: 1.0 },
+48:const DROPLETS = [
+66:const FLARES = [
+88:const ATMOSPHERE_FRAG = /* glsl */ `
+178:    // Studio specular light reflected by Blender Cycles 3D bevels
+198:const GLASS_FRAG = /* glsl */ `
+211:  uniform float uKind;
+284:    // Analytical 3D rounded-bevel slope profile + Blender Cycles raytraced 3D refraction map
+285:    float bevelEdge = exp(-depth / max(uBevel, 0.5));
+286:    float slope = bevelEdge * smoothstep(0.05, 1.8, depth);
+296:    if (uKind > 4.5 && uKind < 5.5) {
+320:    if (uKind < 0.5) {
+321:      // 0: Search pill (compact top-left glare, clear cerulean face, crisp right-cap & lower-right bevel highlight)
+336:      col = mix(col, vec3(0.88, 0.97, 1.0), bevelEdge * (0.06 + 0.22 * tlGlare + 0.14 * topLeftSweep + 0.12 * topRightSweep + 0.14 * trGlare + 0.18 * brGlare + 0.14 * rightArc));
+337:    } else if (uKind < 1.5) {
+349:      col = mix(col, vec3(0.88, 0.97, 1.0), topBand + crown * 0.56 + corner * 0.46 + bevelEdge * 0.10);
+350:    } else if (uKind < 2.5) {
+362:      col = mix(col, vec3(0.94, 0.99, 1.0), 0.42 * topRightSpec + bevelEdge * 0.16);
+363:    } else if (uKind < 3.5) {
+369:      col = mix(col, vec3(0.92, 0.99, 0.98), 0.08 * exp(-p.y * 9.0) + 0.50 * tlCorner + 0.28 * trCorner + bevelEdge * 0.18);
+370:    } else if (uKind < 4.5) {
+375:      col = mix(col, vec3(0.98, 0.995, 1.0), 0.14 * sheen + bevelEdge * 0.12);
+376:    } else if (uKind < 5.5) {
+382:      col = mix(col, vec3(0.97, 0.995, 1.0), 0.14 * cloudSun + bevelEdge * 0.10);
+383:    } else if (uKind < 6.5) {
+389:      col = mix(col, vec3(0.97, 0.995, 1.0), 0.12 * topFrost + bevelEdge * 0.12);
+390:    } else if (uKind < 7.5) {
+397:      col = mix(col, vec3(0.98, 0.996, 1.0), 0.42 * diagGlare + 0.22 * botRightGlare + 0.22 * topLeftGlow + bevelEdge * 0.22);
+398:    } else if (uKind < 8.5) {
+401:      col = mix(col, vec3(0.98, 0.996, 1.0), bevelEdge * 0.22);
+402:    } else if (uKind < 9.5) {
+407:      col = mix(col, vec3(0.92, 0.985, 0.96), topEdge + botGlow + bevelEdge * 0.14);
+408:    } else if (uKind < 10.5) {
+417:      col = mix(col, vec3(0.86, 0.96, 1.0), bevelEdge * 0.22);
+418:    } else if (uKind < 11.5) {
+424:      col = mix(col, vec3(0.82, 0.96, 1.0), bevelEdge * 0.22);
+425:    } else if (uKind < 12.5) {
+430:      col = mix(col, vec3(0.94, 0.98, 1.0), exp(-p.y * 5.0) * 0.34 + bevelEdge * 0.18);
+431:    } else if (uKind < 13.5) {
+434:      col = mix(col, vec3(0.99, 0.998, 1.0), exp(-p.y * 4.5) * 0.34 + bevelEdge * 0.18);
+435:    } else if (uKind < 14.5) {
+439:      col = mix(col, vec3(0.94, 0.985, 1.0), 0.28 * tl + bevelEdge * 0.18);
+440:    } else if (uKind < 15.5) {
+444:      col = mix(col, vec3(0.95, 0.99, 1.0), 0.26 * tl + bevelEdge * 0.20);
+445:    } else if (uKind < 16.5) {
+451:      col = mix(col, vec3(0.97, 0.996, 1.0), bevelEdge * 0.24);
+462:    float rimStrength = (uKind > 9.5 && uKind < 12.5) ? 0.68 : 1.0;
+466:    if (uKind < 0.5) {
+476:    } else if (uKind > 0.5 && uKind < 1.5) {
+477:      // Outer shell: crisp double bevel measured at y=25 outer & y=30 inner caustic
+486:    } else if (uKind > 1.5 && uKind < 2.5) {
+487:      // Navigation panel: wide double rim matching measured y=27 outer / y=30 trough / y=33 inner (and x=361 / 359 / 355)
+496:    } else if (uKind > 2.5 && uKind < 3.5) {
+504:    } else if (uKind > 3.5 && uKind < 8.5) {
+506:      float feedBotFade = (uKind > 4.5 && uKind < 5.5) ? (1.0 - 0.26 * smoothstep(0.95, 1.0, p.y)) : 1.0;
+510:    } else if (uKind > 8.5 && uKind < 9.5) {
+518:    } else if (uKind > 11.5 && uKind < 13.5) {
+522:    } else if (uKind > 15.5 && uKind < 16.5) {
+527:    } else if (uKind > 16.5) {
+720:    fragmentShader: ATMOSPHERE_FRAG,
+774:    fragmentShader: GLASS_FRAG,
+786:      uKind: { value: 0 },
+929:    // 4. Layered back-to-front glass passes using Cycles 3D refraction + analytical bevels
+943:        glassMat.uniforms.uKind.value = s.kind;
+944:        glassMat.uniforms.uBevel.value = s.bevel;
+963:    for (const [cx, cy, r, mode] of DROPLETS) {
+977:    // 6. Blender Cycles studio bevel reflection pass + diffraction starburst flares
+983:      for (const [cx, cy, rad, intensity, angleDeg] of FLARES) {

@@ -1,0 +1,89 @@
+{
+ "pill": {
+  "mae": 6.69,
+  "wall_vs_ref": 34.12,
+  "weight": 40
+ },
+ "gear": {
+  "mae": 27.16,
+  "wall_vs_ref": 37.7,
+  "weight": 4
+ },
+ "flare": {
+  "mae": 8.69,
+  "wall_vs_ref": 89.1,
+  "weight": 3
+ },
+ "frame-header": {
+  "mae": 8.51,
+  "wall_vs_ref": 68.83,
+  "weight": 3
+ },
+ "sidebar-top": {
+  "mae": 9.0,
+  "wall_vs_ref": 38.74,
+  "weight": 3
+ },
+ "sidebar-mid": {
+  "mae": 10.4,
+  "wall_vs_ref": 13.81,
+  "weight": 2
+ },
+ "sidebar-bot": {
+  "mae": 11.7,
+  "wall_vs_ref": 38.66,
+  "weight": 2
+ },
+ "account": {
+  "mae": 15.11,
+  "wall_vs_ref": 52.12,
+  "weight": 2
+ },
+ "composer": {
+  "mae": 9.18,
+  "wall_vs_ref": 112.89,
+  "weight": 3
+ },
+ "feed-row1": {
+  "mae": 8.12,
+  "wall_vs_ref": 80.71,
+  "weight": 3
+ },
+ "feed-mid": {
+  "mae": 4.75,
+  "wall_vs_ref": 32.6,
+  "weight": 2
+ },
+ "feed-bottom": {
+  "mae": 7.26,
+  "wall_vs_ref": 83.61,
+  "weight": 2
+ },
+ "right-top": {
+  "mae": 7.81,
+  "wall_vs_ref": 81.6,
+  "weight": 3
+ },
+ "right-list": {
+  "mae": 7.86,
+  "wall_vs_ref": 37.13,
+  "weight": 2
+ },
+ "right-bottom": {
+  "mae": 12.51,
+  "wall_vs_ref": 42.46,
+  "weight": 2
+ },
+ "right-edge": {
+  "mae": 12.86,
+  "wall_vs_ref": 38.7,
+  "weight": 1
+ },
+ "left-edge": {
+  "mae": 12.32,
+  "wall_vs_ref": 18.53,
+  "weight": 1
+ },
+ "_weighted": 8.904,
+ "_note": "panels fitted (band+glowVert), radii, icons"
+}

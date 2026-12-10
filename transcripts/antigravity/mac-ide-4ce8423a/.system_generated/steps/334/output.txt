@@ -1,0 +1,18 @@
+Command exited with code 0.
+
+Command output:
+AttributeError: 'NoneType' object has no attribute 'update_tag'
+File "/home/o/posepuppet-tools/blender-versions/blender-5.1.2-linux-x64/5.1/scripts/addons_core/cycles/properties.py", line 368, in update_world
+Traceback (most recent call last):
+  File "/home/o/posepuppet-tools/blender-versions/blender-5.1.2-linux-x64/5.1/scripts/addons_core/cycles/properties.py", line 371, in update_world
+    context.scene.world.update_tag()
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AttributeError: 'NoneType' object has no attribute 'update_tag'
+File "/home/o/posepuppet-tools/blender-versions/blender-5.1.2-linux-x64/5.1/scripts/addons_core/cycles/properties.py", line 368, in update_world
+/home/o/aero-glass-repro-box/blender/build_aero_glass.py:242: DeprecationWarning: 'Material.use_nodes' is expected to be removed in Blender 6.0
+  mat.use_nodes = True
+00:06.770  render           | Saved: '/home/o/aero-glass-repro-box/assets/aero-cycles-gloss.png'
+
+Blender Cycles OPTIX renders complete: /home/o/aero-glass-repro-box/assets/aero-refract.png /home/o/aero-glass-repro-box/assets/aero-cycles-gloss.png
+
+Blender quit

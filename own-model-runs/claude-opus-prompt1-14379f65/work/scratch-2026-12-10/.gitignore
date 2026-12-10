@@ -1,0 +1,12 @@
+# Diagnostic images and trial shots stay on disk only: each was shot from the page as committed at that iteration
+# (with a dev flag), so it can be made again from git history. The shots used as fit inputs are kept in git.
+*.png
+*.npy
+!nodrops42.png
+!glassnone46.png
+!noflares43.png
+!noflares45.png
+!nf1921.png
+!nftop.png
+!nftop2.png
+!drops47.png

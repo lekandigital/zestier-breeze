@@ -1,0 +1,38 @@
+Command exited with code 0.
+
+Command output:
+    depthTest: false,
+    depthWrite: false,
+  });
+  const dropletMesh = new THREE.Mesh(unitQuad, dropletMat);
+  dropletMesh.frustumCulled = false;
+  const dropletScene = new THREE.Scene();
+  dropletScene.add(dropletMesh);
+
+  // Shared additive diffraction starburst flare shader
+  const flareMat = new THREE.ShaderMaterial({
+    vertexShader: GLASS_VERT,
+    fragmentShader: FLARE_FRAG,
+    uniforms: {
+      uStageSize: { value: stageSize },
+      uRect: { value: new THREE.Vector4() },
+      uCenter: { value: new THREE.Vector2() },
+      uRadius: { value: 20 },
+      uIntensity: { value: 0.5 },
+      uAngle: { value: 0 },
+    },
+    transparent: true,
+    blending: THREE.AdditiveBlending,
+    depthTest: false,
+    depthWrite: false,
+  });
+  const flareMesh = new THREE.Mesh(unitQuad, flareMat);
+  flareMesh.frustumCulled = false;
+  const flareScene = new THREE.Scene();
+  flareScene.add(flareMesh);
+
+  function syncLayout(bgTex) {
+    const rect = sceneEl.getBoundingClientRect();
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const scaleX = BASE_W / rect.width;
+    const scaleY = BASE_H / rect.height;

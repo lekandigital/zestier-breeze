@@ -1,0 +1,4 @@
+Command exited with code 1.
+
+Command output:
+zsh:2: no matches found: box:~/aero-glass-repro-box/captures/iter-20-cmp/*

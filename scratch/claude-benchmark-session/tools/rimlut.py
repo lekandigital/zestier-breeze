@@ -11,15 +11,17 @@ import numpy as np
 from lightsmap import light_map, unlit
 ROOT='/Users/lekan/Dev/aero-glass-benchmark-persist-2026-12-09/entrants/ws-3/'
 raw = np.asarray(Image.open(sys.argv[1]).convert('RGB')).astype(float)/255
+raw0 = raw.copy()   # 'raw' also collects earlier siblings' outside tints (see the end of the loop)
 LEVEL = int(sys.argv[2])
 LMAP = light_map()
-ref = unlit(np.asarray(Image.open(ROOT+'reference/reference-full.png').convert('RGB')).astype(float)/255, LMAP)
+ref = unlit(np.asarray(Image.open(__import__('os').environ.get('REF', ROOT+'reference/reference-full.png')).convert('RGB')).astype(float)/255, LMAP)
 LIT = LMAP.max(axis=2) > 0.5
 H, W = 1024, 1535
 yy, xx = np.mgrid[0:H, 0:W] + 0.5
-N, T0 = 22, -6.5
 # outside, the profile may only act this close to the edge: over the wallpaper (level 1) the reference's
 # backdrop differs, so keep it tight there; nested surfaces sit on fitted glass and may shade more of it
+# (the narrow gaps between siblings are left to the parent's body field, which has extra grid lines there)
+N, T0 = 22, -6.5
 TFREE = -2.5 if LEVEL == 1 else -6.0
 # name: (level, rects (x,y,w,h,r), tmax)
 S = {
@@ -50,6 +52,8 @@ CHILD = {
  'trends': [(1131,178,312,131,22),(1403,776,35,35,17.5)],
  'card': [(1141,189,105,109,16)],
 }
+# more control points where the rim's brightness changes quickly along a side
+MOVR = {'search': 12}
 # HTML content that sits near edges (icons, dots, separators): keep it out of the fit
 CONTENT = [(1066,47,1094,76),(1420,47,1452,79),(296,928,338,946),(1410,786,1434,802)]
 # small bubbles drawn on top (level 99)
@@ -93,7 +97,7 @@ RIMS = json.loads(m.group(1)) if m else {}
 for name, (lvl, rects, tmax) in S.items():
     if lvl != LEVEL: continue
     r_ = rects[0]
-    M = int(min(9, max(3, round(max(r_[2], r_[3]) / 150) + 1)))   # profiles along each side, ~150 px apart
+    M = MOVR.get(name) or int(min(9, max(3, round(max(r_[2], r_[3]) / 150) + 1)))   # profiles along each side, ~150 px apart
     nU = 4*M*N*4
     AtA = np.zeros((nU, nU)); Atb = np.zeros(nU); npx = 0; sse0 = 0
     T = np.array(BODY[name]['T']) if name in BODY else np.ones(3)
@@ -112,13 +116,15 @@ for name, (lvl, rects, tmax) in S.items():
             mask &= (PX-bx)**2 + (PY-by)**2 > (br+2)**2
         X = raw[y0:y1, x0:x1][mask]; Rf = ref[y0:y1, x0:x1][mask]
         tt = t[mask]; GX = gx[mask]; GY = gy[mask]
+        X = np.where(tt[:, None] >= 0, raw0[y0:y1, x0:x1][mask], X)   # inside: the surface's own backdrop
         xr = np.clip((PX[mask]-x)/w, 0, 1); yr = np.clip((PY[mask]-y)/h, 0, 1)
         s = np.clip((tt - (tmax-2))/2, 0, 1); s = s*s*(3-2*s)
         if name in BODY:
             body = T[None,:]*X + body_field(name, xr, yr)
         else:
             body = X
-        tgt = Rf - s[:,None]*body
+        alpha = np.where(tt < 0, np.clip((tt - T0)/3, 0, 1), 1.0)   # outside, the shader fades the profile in
+        tgt = Rf - s[:,None]*body - (1 - alpha)[:,None]*X
         ws = np.stack([np.maximum(-GY,0), np.maximum(GY,0), np.maximum(-GX,0), np.maximum(GX,0)], 1)**2
         ws /= np.maximum(ws.sum(1, keepdims=True), 1e-9)
         f = np.clip(tt - T0, 0, N - 1.001); k0 = np.floor(f).astype(int); fr = f - k0
@@ -131,7 +137,7 @@ for name, (lvl, rects, tmax) in S.items():
                 m0 = np.minimum(np.floor(u).astype(int), M - 2); fm = u - m0
                 for (mm, mw) in ((m0, 1-fm), (m0+1, fm)):
                     for (kk, lw) in ((k0[sl], 1-fr[sl]), (k0[sl]+1, fr[sl])):
-                        wgt = (1 - s[sl]) * ws[sl, side] * lw * mw
+                        wgt = (1 - s[sl]) * alpha[sl] * ws[sl, side] * lw * mw
                         base = ((side*M + mm)*N + kk)*4
                         for c in range(3):
                             rows = np.arange(p)*3 + c
@@ -180,6 +186,31 @@ for name, (lvl, rects, tmax) in S.items():
                 a, br, bg, bb = sol[i:i+4]
                 texels += [round(float(br),4), round(float(bg),4), round(float(bb),4), round(float(a),4)]
     RIMS[name] = {'n': N, 'm': M, 't0': T0, 'tmax': tmax, 'd': texels}
+    # later siblings are drawn over this surface's outside tint (the shader blends A * dst + B), so give
+    # them the tinted frame as their 'X' there
+    for (x, y, w, h, r) in rects:
+        x0, y0 = int(np.floor(x + T0 - 1)), int(np.floor(y + T0 - 1))
+        x1, y1 = int(np.ceil(x + w - T0 + 1)), int(np.ceil(y + h - T0 + 1))
+        PX = xx[y0:y1, x0:x1]; PY = yy[y0:y1, x0:x1]
+        t = -sd_box(PX, PY, x, y, w, h, r); gx, gy = grad_box(PX, PY, x, y, w, h, r)
+        om = (t >= T0) & (t < 0)
+        tt = t[om]; GX = gx[om]; GY = gy[om]
+        xr = np.clip((PX[om]-x)/w, 0, 1); yr = np.clip((PY[om]-y)/h, 0, 1)
+        ws = np.stack([np.maximum(-GY,0), np.maximum(GY,0), np.maximum(-GX,0), np.maximum(GX,0)], 1)**2
+        ws /= np.maximum(ws.sum(1, keepdims=True), 1e-9)
+        f = np.clip(tt - T0, 0, N - 1.001); k0 = np.floor(f).astype(int); fr = f - k0
+        Aout = np.zeros(len(tt)); Bout = np.zeros((len(tt), 3))
+        for side in range(4):
+            u = (xr if side < 2 else yr) * (M - 1)
+            m0 = np.minimum(np.floor(u).astype(int), M - 2); fm = u - m0
+            for (mm, mw) in ((m0, 1-fm), (m0+1, fm)):
+                for (kk, lw) in ((k0, 1-fr), (k0+1, fr)):
+                    base = ((side*M + mm)*N + kk)*4; wgt = ws[:, side]*lw*mw
+                    Aout += wgt*sol[base]
+                    Bout += wgt[:, None]*np.stack([sol[base+1], sol[base+2], sol[base+3]], 1)
+        al = np.clip((tt - T0)/3, 0, 1)
+        Xo = raw[y0:y1, x0:x1][om]
+        raw[y0:y1, x0:x1][om] = al[:, None]*(Aout[:, None]*Xo + Bout) + (1 - al[:, None])*Xo
 
 out = '// Rim profiles: for each surface, side (top, bottom, left, right) and m control points along the side,\n// colour = A(t) * seen + B(t) '
 out += 'at distance t from the edge (texel k is t = t0 + k; rgb = B, a = A). Fitted to the mockup (NOTES.md).\n'

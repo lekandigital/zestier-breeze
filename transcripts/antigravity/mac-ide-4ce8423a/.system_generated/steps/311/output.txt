@@ -1,0 +1,14 @@
+Command exited with code 0.
+
+Command output:
+total 32
+drwxr-xr-x 8 o o 4096 Nov 29 23:47 .
+drwxr-xr-x 3 o o 4096 Jun 23 12:17 ..
+drwxrwxr-x 3 o o 4096 Jul 31 06:24 @anthropic-ai
+drwxr-xr-x 4 o o 4096 Jun 23 12:17 corepack
+drwxr-xr-x 7 o o 4096 Jun 23 12:17 npm
+drwxrwxr-x 5 o o 4096 Jul 11 21:47 playwright
+drwxrwxr-x 4 o o 4096 Oct  7 09:59 vercel
+drwxrwxr-x 3 o o 4096 Nov 29 23:47 @zapier
+/usr/bin/python3
+ok

@@ -1,0 +1,7 @@
+Attempt 1 of ws-3 was stopped by the harness, not ended by the model.
+- Stop: TaskStop at 2026-12-10T05:16:40Z (clock read right after the stop; last transcript line 05:16:30.952Z).
+- Reason: the Mac's free disk space fell below the 1.5 GiB stop line (1107 MiB at 05:16:22Z, 843 MiB at 05:16:26Z). Swap had grown to 22.5 GB, with other sessions on the Mac also running Chromium, Python and git work. ws-3 itself used about 180 MB.
+- Active time before the stop: 03:04:51Z to 05:16:40Z = 2 h 11 min 49 s. Remaining cap: 1 h 48 min 11 s (6491 s).
+- The model was mid-work. Its last message: "Now I'll make the fit scripts accept an alternative reference (env `REF`) and a per-surface control-point override, then generate the pill target."
+- No processes from ws-3 were left running after the stop.
+- Plan: once free space is back above 4 GiB, resume the same agent with a neutral message so that attempt 1 can end on its own, for at most the remaining 6491 s of active time. Then finish-attempt and the revision as for the other entrants.

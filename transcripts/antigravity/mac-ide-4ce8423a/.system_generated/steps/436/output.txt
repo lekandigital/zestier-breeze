@@ -1,0 +1,142 @@
+Command exited with code 0.
+
+Command output:
+build_aero_glass.py                             0%    0     0.0KB/s   --:-- ETAbuild_aero_glass.py                           100%   18KB 232.8KB/s   00:00    
+00:00.597  cycles           | WARNING HIPEW initialization failed: Error opening HIP dynamic library
+/home/o/aero-glass-repro-box/blender/build_aero_glass.py:207: DeprecationWarning: 'Material.use_nodes' is expected to be removed in Blender 6.0
+  mat.use_nodes = True
+/home/o/aero-glass-repro-box/blender/build_aero_glass.py:233: DeprecationWarning: 'Material.use_nodes' is expected to be removed in Blender 6.0
+  mat.use_nodes = True
+INFO Draco mesh compression is available, use library at /home/o/posepuppet-tools/blender-versions/blender-5.1.2-linux-x64/5.1/scripts/addons_core/io_scene_gltf2/libextern_draco.so
+00:18:35 | INFO: Starting glTF 2.0 export
+00:18:35 | INFO: Extracting primitive: shell
+00:18:35 | INFO: Primitives created: 1
+00:18:35 | INFO: Extracting primitive: nav
+00:18:35 | INFO: Primitives created: 1
+00:18:35 | INFO: Extracting primitive: profile
+00:18:35 | INFO: Primitives created: 1
+00:18:35 | INFO: Extracting primitive: search
+00:18:35 | INFO: Primitives created: 1
+00:18:35 | INFO: Extracting primitive: gear
+00:18:35 | INFO: Primitives created: 1
+00:18:35 | INFO: Extracting primitive: composer
+00:18:35 | INFO: Primitives created: 1
+00:18:35 | INFO: Extracting primitive: feed
+00:18:35 | INFO: Primitives created: 1
+00:18:35 | INFO: Extracting primitive: sidebar
+00:18:35 | INFO: Primitives created: 1
+00:18:35 | INFO: Extracting primitive: footer
+00:18:35 | INFO: Primitives created: 1
+00:18:35 | INFO: Extracting primitive: featureCard
+00:18:35 | INFO: Primitives created: 1
+00:18:35 | INFO: Extracting primitive: featureThumb
+00:18:35 | INFO: Primitives created: 1
+00:18:35 | INFO: Extracting primitive: audienceBtn
+00:18:35 | INFO: Primitives created: 1
+00:18:35 | INFO: Extracting primitive: postBtn
+00:18:35 | INFO: Primitives created: 1
+00:18:35 | INFO: Extracting primitive: showMore
+00:18:35 | INFO: Primitives created: 1
+00:18:35 | INFO: Extracting primitive: gelHome
+00:18:35 | INFO: Primitives created: 1
+00:18:35 | INFO: Extracting primitive: gelCompose
+00:18:35 | INFO: Primitives created: 1
+00:18:35 | INFO: Extracting primitive: Sphere
+00:18:35 | INFO: Primitives created: 1
+00:18:35 | INFO: Extracting primitive: Sphere.001
+00:18:35 | INFO: Primitives created: 1
+00:18:35 | INFO: Extracting primitive: Sphere.002
+00:18:35 | INFO: Primitives created: 1
+00:18:35 | INFO: Extracting primitive: Sphere.003
+00:18:35 | INFO: Primitives created: 1
+00:18:35 | INFO: Extracting primitive: Sphere.004
+00:18:35 | INFO: Primitives created: 1
+00:18:35 | INFO: Extracting primitive: Sphere.005
+00:18:35 | INFO: Primitives created: 1
+00:18:35 | INFO: Extracting primitive: Sphere.006
+00:18:35 | INFO: Primitives created: 1
+00:18:35 | INFO: Extracting primitive: Sphere.007
+00:18:35 | INFO: Primitives created: 1
+00:18:35 | INFO: Extracting primitive: Sphere.008
+00:18:35 | INFO: Primitives created: 1
+00:18:35 | INFO: Extracting primitive: Sphere.009
+00:18:35 | INFO: Primitives created: 1
+00:18:35 | INFO: Extracting primitive: Sphere.010
+00:18:35 | INFO: Primitives created: 1
+00:18:35 | INFO: Extracting primitive: Sphere.011
+00:18:35 | INFO: Primitives created: 1
+00:18:35 | INFO: Extracting primitive: Sphere.012
+00:18:35 | INFO: Primitives created: 1
+00:18:35 | INFO: Extracting primitive: Sphere.013
+00:18:35 | INFO: Primitives created: 1
+00:18:35 | INFO: Extracting primitive: Plane
+00:18:35 | INFO: Primitives created: 1
+00:18:35 | INFO: Finished glTF 2.0 export in 0.11043787002563477 s
+Blender 5.1.2 (hash ec6e62d40fa9 built 2026-05-19 02:18:37)
+00:02.160  render           | Saved: '/tmp/aero_blender_bake/refract32.exr'
+/home/o/aero-glass-repro-box/blender/build_aero_glass.py:405: DeprecationWarning: 'World.use_nodes' is expected to be removed in Blender 6.0
+  world.use_nodes = True
+/home/o/aero-glass-repro-box/blender/build_aero_glass.py:255: DeprecationWarning: 'Material.use_nodes' is expected to be removed in Blender 6.0
+  mat.use_nodes = True
+00:05.883  render           | Saved: '/home/o/aero-glass-repro-box/assets/aero-cycles-gloss.png'
+
+Blender Cycles OPTIX renders complete: /home/o/aero-glass-repro-box/assets/aero-refract.png /home/o/aero-glass-repro-box/assets/aero-cycles-gloss.png
+
+Blender quit
+aero-refract min: [ 52  49   0 255] max: [204 210 214 255]
+Zeros check (count of R==0 or G==0): 0 0
+Search top edge x=1220, y=30..50 (R,G,B,A):
+  y=30: [128, 141, 30, 255]
+  y=31: [128, 138, 23, 255]
+  y=32: [128, 135, 17, 255]
+  y=33: [128, 132, 10, 255]
+  y=34: [128, 129, 3, 255]
+  y=35: [128, 128, 0, 255]
+  y=36: [128, 128, 0, 255]
+  y=37: [128, 128, 0, 255]
+  y=38: [128, 128, 0, 255]
+  y=39: [128, 128, 0, 255]
+  y=40: [128, 128, 0, 255]
+  y=41: [128, 132, 10, 255]
+  y=42: [128, 155, 64, 255]
+  y=43: [128, 153, 60, 255]
+  y=44: [128, 147, 47, 255]
+  y=45: [128, 142, 34, 255]
+  y=46: [128, 137, 21, 255]
+  y=47: [128, 132, 9, 255]
+  y=48: [128, 128, 1, 255]
+  y=49: [128, 128, 0, 255]
+Search bot edge x=1220, y=78..92:
+  y=78: [128, 124, 9, 255]
+  y=79: [128, 119, 21, 255]
+  y=80: [128, 114, 34, 255]
+  y=81: [128, 109, 47, 255]
+  y=82: [128, 103, 60, 255]
+  y=83: [128, 101, 64, 255]
+  y=84: [128, 124, 10, 255]
+  y=85: [128, 128, 0, 255]
+  y=86: [128, 128, 0, 255]
+  y=87: [128, 128, 0, 255]
+  y=88: [128, 128, 0, 255]
+  y=89: [128, 128, 0, 255]
+  y=90: [128, 128, 0, 255]
+  y=91: [128, 128, 0, 255]
+Nav left edge y=400, x=24..42:
+  x=24: [128, 128, 0, 255]
+  x=25: [128, 128, 0, 255]
+  x=26: [131, 128, 7, 255]
+  x=27: [157, 128, 69, 255]
+  x=28: [157, 128, 70, 255]
+  x=29: [153, 128, 60, 255]
+  x=30: [149, 128, 51, 255]
+  x=31: [145, 128, 42, 255]
+  x=32: [142, 128, 33, 255]
+  x=33: [138, 128, 25, 255]
+  x=34: [135, 128, 16, 255]
+  x=35: [131, 128, 8, 255]
+  x=36: [129, 128, 1, 255]
+  x=37: [128, 128, 0, 255]
+  x=38: [128, 128, 0, 255]
+  x=39: [128, 128, 0, 255]
+  x=40: [128, 128, 0, 255]
+  x=41: [128, 128, 0, 255]

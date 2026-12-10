@@ -1,3 +1,43 @@
+commit f24162204a285c5c919b66842209d5878a6d4522
+Date:   2026-12-10 05:50:13 -0500
+
+[line omitted: private]
+
+
+ .gitignore                                         |    7 +
+ PROGRESS.md                                        |   20 +
+ README.md                                          |    2 +
+ RESUME.md                                          |  143 +
+ coordinator-scratch/codex_full.py                  |   15 +
+ coordinator-scratch/codex_users.py                 |   21 +
+ coordinator-scratch/make_prompts.py                |  160 +
+ coordinator-scratch/shoot-review.mjs               |   10 +
+ coordinator-scratch/webgl-probe.mjs                |   21 +
+ harness/convert-subagent-transcript.py             |   20 +
+ harness/mac-watchdog.sh                            |   10 +-
+ harness/run-claude-box.sh                          |   25 +
+ ... Prompt 1 concise - multi-model - Gemini web.md |    7 +
+ .../Aero Glass Prompt 1 concise - multi-model.md   |    6 +
+ ...ss Prompt 1 concise - own model - Gemini web.md |    7 +
+ prompts/Aero Glass Prompt 1 concise - own model.md |    6 +
+ ... 2 implementation - multi-model - Gemini web.md |   22 +
+ ... Glass Prompt 2 implementation - multi-model.md |   24 +
+ ...pt 2 implementation - own model - Gemini web.md |   22 +
+ ...ro Glass Prompt 2 implementation - own model.md |   23 +
+ .../ws-3/attempt-1/run/box-session-merged.jsonl    | 4570 ++++++++++++++++++++
+ .../attempt-1/run/box-session-tail-as-found.jsonl  |  188 +
+ results/ws-3/attempt-1/run/box-stream.jsonl        | 2034 +++++++++
+ .../attempt-1/run/failed-old-cli/box-exit-code.txt |    1 +
+ .../run/failed-old-cli/box-finished-utc.txt        |    1 +
+ .../run/failed-old-cli/box-runner-version.txt      |    1 +
+ .../attempt-1/run/failed-old-cli/box-session.txt   |    1 +
+ .../run/failed-old-cli/box-started-utc.txt         |    1 +
+ .../attempt-1/run/failed-old-cli/box-stderr.txt    |    0
+ .../attempt-1/run/failed-old-cli/box-stream.jsonl  |    3 +
+ results/ws-3/attempt-1/run/harness-stop-1.txt      |    7 +
+ results/ws-3/attempt-1/run/mac-transcript.jsonl    | 2235 ++++++++++
+ results/ws-3/attempt-1/run/resume-note.md          |    6 +
+ 33 files changed, 9614 insertions(+), 5 deletions(-)
 commit 05fd1304504fc172aa7f8920c440665a0b5a96af
 Date:   2026-12-09 22:31:46 -0500
 

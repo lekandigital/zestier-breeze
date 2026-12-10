@@ -1,0 +1,21 @@
+Command exited with code 0.
+
+Command output:
+460:'\n'
+461:'    float rimStrength = (uKind > 9.5 && uKind < 12.5) ? 0.68 : 1.0;\n'
+462:'    float outerIntensity = (0.48 + 0.38 * light) * rimStrength;\n'
+463:'    float innerIntensity = (0.18 + 0.26 * (1.0 - light)) * rimStrength;\n'
+464:'\n'
+465:'    if (uKind < 0.5) {\n'
+466:'      // Search pill: bright sky-white outer rim, clean top trough, luminous lower caustic shelf\n'
+467:'      outerPeak = exp(-sq((depth - 0.68) / 0.56));\n'
+468:'      outerCol = vec3(0.86, 0.96, 1.0);\n'
+469:'      innerCol = vec3(0.56, 0.86, 1.0);\n'
+470:'      innerPeak = exp(-sq((depth - 3.0) / 1.15));\n'
+471:'      outerIntensity = mix(0.88, 0.92, step(p.y, 0.5));\n'
+472:'      innerIntensity = (0.14 + 0.50 * clamp(normal.x * 0.25 + 0.5, 0.0, 1.0)) * smoothstep(0.28, 0.68, p.y);\n'
+473:'      col *= 1.0 - darkTrough * (0.15 + 0.06 * (1.0 - light));\n'
+474:'    } else if (uKind > 0.5 && uKind < 1.5) {\n'
+475:'      // Outer shell: crisp double bevel measured at y=25 outer & y=30 inner caustic\n'
+476:'      outerPeak = exp(-sq((depth - 1.2) / 0.65));\n'
+

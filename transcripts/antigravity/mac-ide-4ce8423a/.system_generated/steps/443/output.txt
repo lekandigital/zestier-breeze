@@ -1,0 +1,14 @@
+Command exited with code 0.
+
+Command output:
+v22.23.1
+/sys/devices/system/node
+/sys/bus/node
+/home/o/claude-examples/node
+/home/o/.cache/node
+/proc/irq/0/node
+/proc/irq/1/node
+/proc/irq/2/node
+/proc/irq/3/node
+/proc/irq/4/node
+/proc/irq/5/node

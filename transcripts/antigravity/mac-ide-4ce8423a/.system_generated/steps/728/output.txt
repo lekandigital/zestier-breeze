@@ -1,0 +1,39 @@
+Duration: 46s
+Command exited with code 0.
+
+Command output:
+glass-engine.js                                 0%    0     0.0KB/s   --:-- ETAglass-engine.js                               100%   43KB 221.8KB/s   00:00    
+Chromium 149.0.7827.55 at 1535 × 1024, DPR 1
+/home/o/aero-glass-repro-box/captures/iter-19/capture.json
+Full-frame RGB MAE 11.61/255
+Search pill RGB MAE 8.60/255
+Comparisons and metrics saved to /home/o/aero-glass-repro-box/captures/iter-19-cmp
+full-comparison.png                             0%    0     0.0KB/s   --:-- ETAfull-comparison.png                           100% 2449KB   8.9MB/s   00:00    
+full-diff.png                                   0%    0     0.0KB/s   --:-- ETAfull-diff.png                                 100% 1437KB  10.7MB/s   00:00    
+metrics.json                                    0%    0     0.0KB/s   --:-- ETAmetrics.json                                  100% 6756   648.6KB/s   00:00    
+pill-comparison.png                             0%    0     0.0KB/s   --:-- ETApill-comparison.png                           100%  179KB   6.3MB/s   00:00    
+pill-diff.png                                   0%    0     0.0KB/s   --:-- ETApill-diff.png                                 100%  100KB   4.6MB/s   00:00    
+capture.json                                    0%    0     0.0KB/s   --:-- ETAcapture.json                                  100% 3642   317.1KB/s   00:00    
+checkerboard-pill.png                           0%    0     0.0KB/s   --:-- ETAcheckerboard-pill.png                         100%  101KB   2.7MB/s   00:00    
+checkerboard.png                                0%    0     0.0KB/s   --:-- ETAcheckerboard.png                              100%  697KB   3.9MB/s   00:00    
+css-fallback.png                                0%    0     0.0KB/s   --:-- ETAcss-fallback.png                              100%  953KB   4.7MB/s   00:00    
+FULL MAE: 11.6089
+  left wallpaper edge   : 10.893
+  right wallpaper edge  : 10.429
+  navigation            : 15.034
+  profile               : 17.253
+  top frame             : 14.566
+  search pill           :  8.959
+  composer              :  7.343
+  feed                  :  8.236
+  lower feed            :  8.717
+  right panel           : 10.527
+  right panel card      :  9.885
+  right footer          : 11.616
+PILL MAE: 8.6047
+  upper rim             : 13.775
+  lower rim             : 10.346
+  left cap              :  7.689
+  right cap             : 13.813
+  face                  :  5.647
+  magnifier             :  9.887

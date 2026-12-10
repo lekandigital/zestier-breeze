@@ -23,24 +23,24 @@ const BASE_H = 1024;
 // blur: frost diffusion level (0..4 mapped onto blur pyramid); milk: icy tint amount;
 // disp: chromatic dispersion strength; shadow: outer shadow intensity.
 const MATERIALS = {
-  shell:        { kind: 1,  batch: 0, bevel: 10.5, bend: 15.0, blur: 0.45, milk: 0.04, disp: 0.08, shadow: 0.14, opacity: 1.0 },
-  nav:          { kind: 2,  batch: 1, bevel: 9.0,  bend: 18.0, blur: 0.40, milk: 0.02, disp: 0.10, shadow: 0.22, opacity: 1.0 },
-  profile:      { kind: 3,  batch: 1, bevel: 8.0,  bend: 14.0, blur: 1.45, milk: 0.24, disp: 0.08, shadow: 0.14, opacity: 1.0 },
-  search:       { kind: 0,  batch: 1, bevel: 5.5,  bend: 13.0, blur: 0.02, milk: 0.00, disp: 0.12, shadow: 0.03, opacity: 1.0 },
+  shell:        { kind: 1,  batch: 0, bevel: 10.5, bend: 15.0, blur: 0.45, milk: 0.04, disp: 0.08, shadow: 0.05, opacity: 1.0 },
+  nav:          { kind: 2,  batch: 1, bevel: 9.0,  bend: 18.0, blur: 0.40, milk: 0.02, disp: 0.10, shadow: 0.05, opacity: 1.0 },
+  profile:      { kind: 3,  batch: 1, bevel: 7.6,  bend: 14.0, blur: 1.40, milk: 0.21, disp: 0.08, shadow: 0.11, opacity: 1.0 },
+  search:       { kind: 0,  batch: 1, bevel: 5.5,  bend: 13.0, blur: 0.02, milk: 0.00, disp: 0.12, shadow: 0.01, opacity: 1.0 },
   gear:         { kind: 14, batch: 1, bevel: 6.0,  bend: 11.0, blur: 0.15, milk: 0.06, disp: 0.10, shadow: 0.10, opacity: 1.0 },
   composer:     { kind: 4,  batch: 1, bevel: 7.5,  bend: 10.0, blur: 2.35, milk: 0.94, disp: 0.02, shadow: 0.10, opacity: 1.0 },
   feed:         { kind: 5,  batch: 1, bevel: 7.5,  bend: 10.0, blur: 2.25, milk: 0.87, disp: 0.02, shadow: 0.10, opacity: 1.0 },
-  sidebar:      { kind: 6,  batch: 1, bevel: 7.5,  bend: 10.5, blur: 2.45, milk: 0.83, disp: 0.02, shadow: 0.10, opacity: 1.0 },
-  footer:       { kind: 9,  batch: 1, bevel: 7.5,  bend: 13.0, blur: 1.80, milk: 0.26, disp: 0.06, shadow: 0.12, opacity: 1.0 },
+  sidebar:      { kind: 6,  batch: 1, bevel: 8.2,  bend: 10.5, blur: 2.35, milk: 0.74, disp: 0.02, shadow: 0.10, opacity: 1.0 },
+  footer:       { kind: 9,  batch: 1, bevel: 7.2,  bend: 13.0, blur: 1.75, milk: 0.25, disp: 0.06, shadow: 0.12, opacity: 1.0 },
   featureCard:  { kind: 7,  batch: 2, bevel: 7.2,  bend: 10.0, blur: 0.65, milk: 0.56, disp: 0.05, shadow: 0.06, opacity: 1.0 },
   featureThumb: { kind: 8,  batch: 3, bevel: 5.0,  bend: 7.0,  blur: 0.45, milk: 0.56, disp: 0.03, shadow: 0.03, opacity: 1.0 },
   audienceBtn:  { kind: 13, batch: 2, bevel: 5.5,  bend: 7.0,  blur: 0.55, milk: 0.84, disp: 0.02, shadow: 0.14, opacity: 1.0 },
   postBtn:      { kind: 12, batch: 2, bevel: 6.0,  bend: 8.5,  blur: 0.50, milk: 0.24, disp: 0.03, shadow: 0.10, opacity: 1.0 },
-  showMore:     { kind: 15, batch: 2, bevel: 5.2,  bend: 9.0,  blur: 0.85, milk: 0.45, disp: 0.05, shadow: 0.12, opacity: 1.0 },
+  showMore:     { kind: 15, batch: 2, bevel: 5.0,  bend: 9.0,  blur: 0.85, milk: 0.72, disp: 0.05, shadow: 0.12, opacity: 1.0 },
   gelHome:      { kind: 10, batch: 2, bevel: 7.0,  bend: 10.0, blur: 0.10, milk: 0.00, disp: 0.04, shadow: 0.14, opacity: 1.0 },
   gelCompose:   { kind: 11, batch: 2, bevel: 7.2,  bend: 10.0, blur: 0.10, milk: 0.00, disp: 0.04, shadow: 0.16, opacity: 1.0 },
   avatarRing:   { kind: 16, batch: 2, bevel: 2.5,  bend: 0.5,  blur: 0.10, milk: 0.06, disp: 0.00, shadow: 0.02, opacity: 1.0 },
-  profileAvatar:{ kind: 17, batch: 2, bevel: 4.5,  bend: 6.0,  blur: 1.05, milk: 0.36, disp: 0.02, shadow: 0.04, opacity: 1.0 },
+  profileAvatar:{ kind: 17, batch: 2, bevel: 4.5,  bend: 6.0,  blur: 1.75, milk: 0.52, disp: 0.02, shadow: 0.04, opacity: 1.0 },
 };
 
 // Water droplets mapped in 1535x1024 stage coords: [cx, cy, r, mode]
@@ -58,23 +58,23 @@ const DROPLETS = [
   [1510.5, 869.5, 17.5, 0],
   [1431.0, 131.0, 8.0, 2],
   [1454.0, 154.5, 10.0, 2],
-  [ 86.0, 799.0, 5.5, 0],
+  [ 85.5, 800.0, 4.0, 2],
   [ 24.0, 996.0, 6.0, 0],
 ];
 
-// Diffraction starburst flares in 1535x1024 stage coords: [x, y, radius, intensity, angleDeg]
+// Diffraction starburst flares in 1535x1024 stage coords: [x, y, radius, intensity, angleDeg, topAtten]
 const FLARES = [
-  [ 49.0,  38.0, 18.0, 0.42, 12.0],
-  [355.0,  38.3, 20.0, 0.48, 20.0],
-  [448.5,  25.0, 22.0, 0.62, 18.0],
-  [932.0,  25.0, 56.0, 0.96, 14.0],
-  [1083.0, 25.0, 20.0, 0.48, 16.0],
-  [1470.3, 32.3, 38.0, 0.86, 24.0],
-  [211.0, 738.0, 18.0, 0.55, 15.0],
-  [298.0, 987.0, 24.0, 0.65, 15.0],
-  [959.0, 977.0, 22.0, 0.42, 12.0],
-  [345.0, 886.0, 20.0, 0.50, 18.0],
-  [1432.0, 189.0, 18.0, 0.52, 22.0],
+  [ 49.0,  38.0, 18.0, 0.44, 12.0, 0.25],
+  [354.0,  37.0, 20.0, 0.50, 20.0, 0.25],
+  [448.0,  25.0, 22.0, 0.62, 18.0, 0.65],
+  [934.0,  26.5, 52.0, 0.90, 15.0, 0.95],
+  [1083.0, 26.0, 20.0, 0.50, 16.0, 0.65],
+  [1470.0, 30.0, 52.0, 1.22, 24.0, 0.12],
+  [213.0, 735.0, 18.0, 0.55, 15.0, 0.20],
+  [299.0, 982.0, 24.0, 0.66, 15.0, 0.20],
+  [337.0, 886.0, 20.0, 0.54, 18.0, 0.20],
+  [959.0, 977.0, 22.0, 0.42, 12.0, 0.20],
+  [1410.0, 192.0, 18.0, 0.56, 22.0, 0.20],
 ];
 
 const FULLSCREEN_VERT = /* glsl */ `
@@ -110,38 +110,32 @@ const ATMOSPHERE_FRAG = /* glsl */ `
     vec3 col = sampleBg(p);
 
     if (uWallpaperMode > 0.5) {
-      // Match subtle upper-corner royal-blue sky depth & sun-bloom atmosphere of reference.png
-      float topLeftCorner = gauss(p, vec2(15.0, 15.0), vec2(260.0, 140.0));
-      float topRightCorner = gauss(p, vec2(1520.0, 15.0), vec2(240.0, 160.0));
-      col = mix(col, vec3(0.015, 0.29, 0.62), 0.28 * topLeftCorner + 0.22 * topRightCorner);
-
-      // Warm-cyan sunlit sky glow centered at top shell crown (x~885, y~48), fading before search pill
-      float sunGlow = gauss(p, vec2(885.0, 48.0), vec2(115.0, 54.0)) * smoothstep(10.0, 28.0, p.y);
+      // Sunlit crown glow centered at top shell crown (912, 44), illuminating left shoulder of search pill
+      float sunGlow = gauss(p, vec2(912.0, 44.0), vec2(150.0, 56.0)) * smoothstep(10.0, 26.0, p.y);
       col += vec3(0.32, 0.36, 0.32) * sunGlow;
 
-      // Diagonal sunbeam fanning down-left from (932, 25) across top of composer
-      vec2 beamD = p - vec2(932.0, 25.0);
+      // Diagonal sunbeam fanning down-left from (931, 25) across top of composer
+      vec2 beamD = p - vec2(931.0, 25.0);
       float beamAlong = -beamD.x * 0.65 + beamD.y * 0.76;
       float beamPerp = beamD.x * 0.76 + beamD.y * 0.65;
-      float sunBeam = exp(-sq(beamPerp / 34.0)) * exp(-max(beamAlong, 0.0) / 145.0) * smoothstep(-10.0, 10.0, beamAlong) * step(24.0, p.y) * (1.0 - smoothstep(1030.0, 1100.0, p.x));
-      col += vec3(0.16, 0.18, 0.18) * sunBeam;
+      float sunBeam = exp(-sq(beamPerp / 34.0)) * exp(-max(beamAlong, 0.0) / 145.0) * smoothstep(-10.0, 10.0, beamAlong) * step(24.0, p.y) * (1.0 - smoothstep(1060.0, 1140.0, p.x));
+      col += vec3(0.21, 0.24, 0.22) * sunBeam;
 
-      // Broad soft cyan sky band along left-to-mid top frame (x=420..880, y=24..95)
-      float midTopSky = gauss(p, vec2(650.0, 56.0), vec2(240.0, 54.0)) * smoothstep(16.0, 30.0, p.y);
-      col = mix(col, vec3(0.24, 0.62, 0.88), 0.22 * midTopSky);
+      // Crisp azure-cerulean sky wash across upper shell crown & around search pill (x=500..1460, y=24..95)
+      float midTopSky = gauss(p, vec2(680.0, 56.0), vec2(250.0, 52.0)) * smoothstep(18.0, 30.0, p.y);
+      col = mix(col, vec3(0.15, 0.61, 0.91), 0.22 * midTopSky);
 
-      // Gentle rich blue sky behind mid-to-right half of search pill (x=1120..1420)
-      float rightSearchSky = gauss(p, vec2(1245.0, 62.0), vec2(175.0, 52.0));
-      col = mix(col, vec3(0.01, 0.34, 0.76), 0.24 * rightSearchSky);
+      float rightSearchSky = gauss(p, vec2(1215.0, 62.0), vec2(205.0, 48.0)) * smoothstep(18.0, 34.0, p.y);
+      col = mix(col, vec3(0.11, 0.56, 0.90), 0.22 * rightSearchSky);
 
       // Upper-right subtle circular lens-flare bokeh arc
       float arcDist = length(p - vec2(1470.0, 12.0));
       float arc = exp(-pow((arcDist - 120.0) / 22.0, 2.0));
-      col = mix(col, vec3(0.05, 0.42, 0.78), 0.16 * arc * step(1400.0, p.x));
+      col = mix(col, vec3(0.06, 0.44, 0.80), 0.12 * arc * step(1400.0, p.x));
 
       // Subtle cool-sky reflection over bottom-left profile grass
       float profGrassGlow = gauss(p, vec2(195.0, 935.0), vec2(190.0, 65.0));
-      col += vec3(0.04, 0.06, 0.04) * profGrassGlow;
+      col += vec3(0.03, 0.05, 0.03) * profGrassGlow;
     }
 
     gl_FragColor = vec4(clamp(col, 0.0, 1.0), 1.0);
@@ -174,6 +168,18 @@ const BLIT_FRAG = /* glsl */ `
   }
 `;
 
+const GLOSS_COMPOSITE_FRAG = /* glsl */ `
+  precision highp float;
+  uniform sampler2D uGloss;
+  uniform float uWeight;
+  varying vec2 vUv;
+  void main() {
+    vec4 g = texture2D(uGloss, vUv);
+    // Studio specular light reflected by Blender Cycles 3D bevels
+    gl_FragColor = vec4(g.rgb * g.a * uWeight, g.a * uWeight);
+  }
+`;
+
 const GLASS_VERT = /* glsl */ `
   varying vec2 vLocalUv;
   varying vec2 vStagePos;
@@ -196,6 +202,7 @@ const GLASS_FRAG = /* glsl */ `
   uniform sampler2D uBlur1;
   uniform sampler2D uBlur2;
   uniform sampler2D uBlur3;
+  uniform sampler2D uCyclesRefract;
 
   uniform vec2 uStageSize;
   uniform vec4 uRect;       // x, y, w, h (inner panel rect)
@@ -274,10 +281,15 @@ const GLASS_FRAG = /* glsl */ `
     vec2 normal = (length(roundPart) > 0.0005 ? normalize(roundPart) : axis) * sign(centered);
     float depth = max(-sd, 0.0);
 
-    // Analytical 3D rounded-bevel slope profile: peaks steeply near edge, flattens smoothly inside
+    // Analytical 3D rounded-bevel slope profile + Blender Cycles raytraced 3D refraction map
     float bevelEdge = exp(-depth / max(uBevel, 0.5));
     float slope = bevelEdge * smoothstep(0.05, 1.8, depth);
     float bendPx = uBend * slope;
+
+    vec2 stUV = clamp(vStagePos / uStageSize, vec2(0.0005), vec2(0.9995));
+    vec4 cycRefr = texture2D(uCyclesRefract, vec2(stUV.x, 1.0 - stUV.y));
+    vec2 cycOffset = (cycRefr.rg - 0.5) * 51.0;
+    vec2 totalRefract = mix(-normal * bendPx, cycOffset, 0.72 * smoothstep(0.02, 0.25, cycRefr.b));
 
     // Chromatic dispersion + frosted diffusion sampling
     float localBlur = uBlurLevel;
@@ -286,12 +298,12 @@ const GLASS_FRAG = /* glsl */ `
       localBlur = mix(uBlurLevel, uBlurLevel * 0.78, smoothstep(0.66, 0.98, p.y));
     }
 
-    vec2 baseSamplePt = vStagePos - normal * bendPx;
+    vec2 baseSamplePt = vStagePos + totalRefract;
     vec3 glassBg;
-    if (uDisp > 0.005 && localBlur < 1.2) {
-      vec3 cR = sampleFrosted(vStagePos - normal * bendPx * (1.0 + uDisp), localBlur);
+    if (uDisp > 0.005 && localBlur < 1.2 && dot(totalRefract, totalRefract) > 0.02) {
+      vec3 cR = sampleFrosted(vStagePos + totalRefract * (1.0 + uDisp), localBlur);
       vec3 cG = sampleFrosted(baseSamplePt, localBlur);
-      vec3 cB = sampleFrosted(vStagePos - normal * bendPx * (1.0 - uDisp), localBlur);
+      vec3 cB = sampleFrosted(vStagePos + totalRefract * (1.0 - uDisp), localBlur);
       glassBg = vec3(cR.r, cG.g, cB.b);
     } else {
       glassBg = sampleFrosted(baseSamplePt, localBlur);
@@ -306,97 +318,119 @@ const GLASS_FRAG = /* glsl */ `
     float milkAmt = uMilk;
 
     if (uKind < 0.5) {
-      // 0: Search pill (matches e7-glass-pill-search-bar.png: bright left shoulder, clear royal-blue center, tight diagonal right-bottom sheen)
-      float tlGlare = lobe(p, vec2(0.04, 0.20), vec2(0.10, 0.42));
-      float brGlare = lobe(p, vec2(0.87, 0.88), vec2(0.14, 0.20));
-      float rightArc = lobe(p, vec2(0.968, 0.54), vec2(0.036, 0.34));
-      float midDark = lobe(p, vec2(0.56, 0.44), vec2(0.28, 0.34));
-      float lowerEdge = exp(-pow((1.0 - p.y) / 0.14, 2.0)) * lobe(p, vec2(0.68, 1.0), vec2(0.32, 0.22));
+      // 0: Search pill (compact top-left glare, clear cobalt under magnifier, crisp top-right shoulder specular cushion)
+      float tlGlare = lobe(p, vec2(0.048, 0.17), vec2(0.080, 0.19));
+      float topLeftSweep = lobe(p, vec2(0.16, 0.025), vec2(0.20, 0.085));
+      float topRightSweep = lobe(p, vec2(0.86, 0.036), vec2(0.13, 0.08));
+      float trShoulder = lobe(p, vec2(0.885, 0.115), vec2(0.115, 0.095));
+      float blGlare = lobe(p, vec2(0.075, 0.86), vec2(0.08, 0.18));
+      float trGlare = lobe(p, vec2(0.918, 0.20), vec2(0.068, 0.17));
+      float brGlare = lobe(p, vec2(0.895, 0.84), vec2(0.095, 0.20));
+      float rightArc = lobe(p, vec2(0.968, 0.51), vec2(0.028, 0.30));
+      float midDark = lobe(p, vec2(0.55, 0.46), vec2(0.28, 0.36));
+      float magSky = lobe(p, vec2(0.115, 0.50), vec2(0.075, 0.38));
+      float topMidLift = exp(-sq((p.x - 0.52) / 0.34)) * exp(-sq((p.y - 0.22) / 0.13));
+      float lowerEdge = exp(-pow((1.0 - p.y) / 0.15, 2.0)) * lobe(p, vec2(0.62, 1.0), vec2(0.36, 0.24));
 
       float skyBlueBoost = 1.0 - uChecker;
-      col = mix(col, vec3(0.012, 0.39, 0.80), 0.14 * skyBlueBoost);
-      col = mix(col, vec3(0.01, 0.31, 0.73), 0.20 * midDark * skyBlueBoost);
-      col = mix(col, vec3(0.80, 0.94, 1.0), 0.36 * tlGlare + 0.24 * brGlare + 0.24 * rightArc + 0.12 * lowerEdge);
-      col = mix(col, vec3(0.93, 0.99, 1.0), bevelEdge * (0.08 + 0.22 * tlGlare + 0.26 * rightArc));
+      col = mix(col, vec3(0.04, 0.48, 0.86), 0.04 * skyBlueBoost + 0.05 * topMidLift * skyBlueBoost);
+      col = mix(col, vec3(0.015, 0.42, 0.84), 0.19 * magSky * skyBlueBoost);
+      col = mix(col, vec3(0.03, 0.41, 0.80), 0.07 * midDark * skyBlueBoost);
+      col = mix(col, vec3(0.76, 0.93, 1.0), 0.32 * tlGlare + 0.16 * topLeftSweep + 0.10 * topRightSweep + 0.30 * trShoulder + 0.04 * blGlare + 0.15 * trGlare + 0.30 * brGlare + 0.12 * rightArc + 0.15 * lowerEdge + 0.05 * topMidLift);
+      col = mix(col, vec3(0.84, 0.96, 1.0), bevelEdge * (0.05 + 0.20 * tlGlare + 0.12 * topLeftSweep + 0.08 * topRightSweep + 0.14 * trShoulder + 0.12 * trGlare + 0.18 * brGlare + 0.12 * rightArc));
     } else if (uKind < 1.5) {
-      // 1: Outer Main Shell (broad top sun wash across x=0.30..0.64, bright crown at x=0.50)
-      float crown = lobe(p, vec2(0.50, 0.0), vec2(0.11, 0.045));
-      float topBand = exp(-p.y * 10.0) * (0.10 + 0.44 * lobe(p, vec2(0.46, 0.0), vec2(0.26, 0.09)));
-      float corner = lobe(p, vec2(0.988, 0.015), vec2(0.025, 0.04));
-      float skyTop = exp(-p.y * 5.0) * (1.0 - uChecker) * (1.0 - smoothstep(0.56, 0.84, p.x) * 0.65);
-      col = mix(col, vec3(0.08, 0.56, 0.90), 0.18 * skyTop);
-      col = mix(col, vec3(0.90, 0.98, 1.0), topBand + crown * 0.54 + corner * 0.38 + bevelEdge * 0.10);
+      // 1: Outer Main Shell (sunlit top crown + luminous sky body + gentle sunlit-grass warmth beneath footer)
+      float crown = lobe(p, vec2(0.495, 0.0), vec2(0.11, 0.045));
+      float topMask = 1.0 - smoothstep(0.64, 0.75, p.x);
+      float topBand = exp(-p.y * 10.0) * (0.06 + 0.44 * lobe(p, vec2(0.47, 0.0), vec2(0.26, 0.09))) * topMask;
+      float corner = lobe(p, vec2(0.985, 0.016), vec2(0.028, 0.045));
+      float skyTop = exp(-p.y * 6.5) * (1.0 - uChecker) * (1.0 - smoothstep(0.64, 0.78, p.x));
+      float bodyFrost = smoothstep(0.075, 0.14, p.y) * (1.0 - smoothstep(0.76, 0.86, p.y));
+      float botGrassMist = smoothstep(0.83, 0.92, p.y) * (1.0 - smoothstep(0.955, 0.995, p.y));
+      col = mix(col, vec3(0.08, 0.54, 0.89), 0.18 * skyTop);
+      col = mix(col, vec3(0.76, 0.92, 0.99), 0.32 * bodyFrost);
+      col = mix(col, vec3(0.74, 0.93, 0.78), 0.18 * botGrassMist);
+      col = mix(col, vec3(0.88, 0.97, 1.0), topBand + crown * 0.54 + corner * 0.56 + bevelEdge * 0.09);
     } else if (uKind < 2.5) {
-      // 2: Left Navigation Panel (balanced sky behind bird, glossy top-left & top-right edge highlights)
-      float topSpec = exp(-p.y * 6.5) * (0.36 + 0.32 * lobe(p, vec2(0.50, 0.02), vec2(0.46, 0.12)));
-      float topRightSpec = lobe(p, vec2(0.88, 0.05), vec2(0.24, 0.10));
-      float topLeftEdge = lobe(p, vec2(0.08, 0.08), vec2(0.16, 0.14));
-      float cobaltWash = lobe(p, vec2(0.48, 0.36), vec2(0.62, 0.34)) * (1.0 - uChecker);
-      float bottomAqua = smoothstep(0.68, 1.0, p.y) * (1.0 - uChecker);
-      col = mix(col, vec3(0.01, 0.44, 0.86), 0.38 * cobaltWash);
-      col = mix(col, vec3(0.40, 0.80, 0.84), 0.14 * bottomAqua);
-      col = mix(col, vec3(0.90, 0.98, 1.0), topSpec + 0.24 * topRightSpec + 0.18 * topLeftEdge + bevelEdge * 0.16);
+      // 2: Left Navigation Panel (balanced horizontal top dome, crisp cerulean sky, cyan bottom edge)
+      float topDome = exp(-p.y * 9.0) * (0.52 + 0.24 * lobe(p, vec2(0.50, 0.03), vec2(0.38, 0.09)));
+      float topCapHaze = exp(-sq((p.y - 0.035) / 0.028)) * 0.18;
+      float topRightSpec = lobe(p, vec2(0.85, 0.04), vec2(0.18, 0.065));
+      float topLeftEdge = lobe(p, vec2(0.08, 0.06), vec2(0.12, 0.09));
+      float upperCobalt = lobe(p, vec2(0.46, 0.34), vec2(0.55, 0.20)) * (1.0 - uChecker);
+      float lowerCool = smoothstep(0.66, 0.85, p.y) * (1.0 - smoothstep(0.85, 0.92, p.y)) * (1.0 - uChecker);
+      float botRimWash = smoothstep(0.86, 0.98, p.y) * (1.0 - uChecker);
+      col = mix(col, vec3(0.02, 0.48, 0.88), 0.14 * upperCobalt);
+      col = mix(col, vec3(0.05, 0.39, 0.66), 0.14 * lowerCool);
+      col = mix(col, vec3(0.62, 0.90, 0.92), 0.10 * botRimWash);
+      col = mix(col, vec3(0.70, 0.93, 1.0), clamp(topDome + topCapHaze + 0.08 * topLeftEdge, 0.0, 0.88));
+      col = mix(col, vec3(0.94, 0.99, 1.0), 0.36 * topRightSpec + bevelEdge * 0.16);
     } else if (uKind < 3.5) {
-      // 3: Bottom-left Profile Pill (soft mint-white frosted veil over grass + luminous rim)
-      float topShine = exp(-p.y * 7.0) * 0.26;
-      float cornerGlow = lobe(p, vec2(0.95, 0.10), vec2(0.14, 0.26)) + lobe(p, vec2(0.05, 0.85), vec2(0.12, 0.24));
-      vec3 mintIce = mix(vec3(0.82, 0.94, 0.90), vec3(0.75, 0.90, 0.84), p.y);
+      // 3: Bottom-left Profile Pill (bright top-left & top-right specular shoulders + cool mint-ice-blue glass)
+      float tlCorner = lobe(p, vec2(0.14, 0.14), vec2(0.18, 0.34));
+      float trCorner = lobe(p, vec2(0.93, 0.14), vec2(0.13, 0.24));
+      vec3 mintIce = mix(vec3(0.66, 0.91, 0.94), vec3(0.72, 0.92, 0.92), p.y);
       col = mix(col, mintIce, milkAmt);
-      col = mix(col, vec3(0.95, 0.99, 0.97), topShine + 0.26 * cornerGlow + bevelEdge * 0.22);
+      col = mix(col, vec3(0.92, 0.99, 0.98), 0.08 * exp(-p.y * 9.0) + 0.48 * tlCorner + 0.26 * trCorner + bevelEdge * 0.18);
     } else if (uKind < 4.5) {
-      // 4: Composer Card (creamy frosted ice-white)
+      // 4: Composer Card (creamy frosted ice-white all the way out to 3px double bevel)
       iceTint = mix(vec3(0.945, 0.972, 1.0), vec3(0.90, 0.952, 0.996), p.y);
       float sheen = lobe(p, vec2(0.20, 0.15), vec2(0.55, 0.42));
-      col = mix(col, iceTint, milkAmt);
-      col = mix(col, vec3(0.98, 0.995, 1.0), 0.14 * sheen + bevelEdge * 0.12);
+      float innerGate = smoothstep(1.2, 3.8, depth);
+      col = mix(col, iceTint, milkAmt * mix(0.68, 1.0, innerGate));
+      col = mix(col, vec3(0.98, 0.995, 1.0), 0.14 * sheen * innerGate + bevelEdge * 0.12);
     } else if (uKind < 5.5) {
-      // 5: Feed Timeline Card (creamy frosted milk -> gentle icy-mint translucency at bottom)
-      iceTint = mix(vec3(0.945, 0.974, 1.0), vec3(0.91, 0.96, 0.985), smoothstep(0.55, 1.0, p.y));
+      // 5: Feed Timeline Card (creamy frosted milk -> gentle icy-mint translucency at bottom over grass)
+      iceTint = mix(vec3(0.945, 0.974, 1.0), vec3(0.82, 0.94, 0.96), smoothstep(0.58, 0.98, p.y));
       milkAmt = mix(uMilk, uMilk * 0.88, smoothstep(0.68, 0.98, p.y));
+      float innerGate = smoothstep(1.2, 3.8, depth);
       float cloudSun = lobe(p, vec2(0.66, 0.44), vec2(0.45, 0.35));
-      col = mix(col, iceTint, milkAmt);
-      col = mix(col, vec3(0.97, 0.995, 1.0), 0.14 * cloudSun + bevelEdge * 0.10);
+      col = mix(col, iceTint, milkAmt * mix(0.68, 1.0, innerGate));
+      col = mix(col, vec3(0.97, 0.995, 1.0), 0.14 * cloudSun * innerGate + bevelEdge * 0.10);
     } else if (uKind < 6.5) {
-      // 6: Right Sidebar Panel
-      iceTint = mix(vec3(0.92, 0.965, 1.0), vec3(0.88, 0.955, 0.97), smoothstep(0.55, 1.0, p.y));
-      milkAmt = mix(uMilk, uMilk * 0.80, smoothstep(0.68, 0.99, p.y));
-      float topFrost = lobe(p, vec2(0.32, 0.08), vec2(0.58, 0.25));
-      col = mix(col, iceTint, milkAmt);
-      col = mix(col, vec3(0.97, 0.995, 1.0), 0.14 * topFrost + bevelEdge * 0.12);
+      // 6: Right Sidebar Panel (8px translucent outer glass bevel -> inner frosted panel)
+      iceTint = mix(vec3(0.89, 0.955, 0.996), vec3(0.83, 0.935, 0.975), smoothstep(0.55, 1.0, p.y));
+      milkAmt = mix(uMilk, uMilk * 0.78, smoothstep(0.68, 0.99, p.y));
+      float innerGate = smoothstep(5.5, 9.2, depth);
+      float topFrost = lobe(p, vec2(0.32, 0.09), vec2(0.62, 0.28));
+      col = mix(col, iceTint, milkAmt * mix(0.32, 1.0, innerGate));
+      col = mix(col, vec3(0.97, 0.995, 1.0), 0.20 * topFrost * innerGate + bevelEdge * 0.10);
     } else if (uKind < 7.5) {
       // 7: Nested Right Feature Card (icy white-blue top-left -> soft sky right + strong top-right diagonal glare)
-      vec3 cardSky = mix(vec3(0.90, 0.955, 0.995), vec3(0.66, 0.86, 0.98), clamp(p.x * 0.72 + p.y * 0.28, 0.0, 1.0));
+      vec3 cardSky = mix(vec3(0.92, 0.965, 0.996), vec3(0.68, 0.87, 0.98), clamp(p.x * 0.72 + p.y * 0.28, 0.0, 1.0));
       float diagGlare = lobe(p, vec2(0.90, 0.12), vec2(0.26, 0.38));
       float botRightGlare = lobe(p, vec2(0.94, 0.92), vec2(0.16, 0.26));
       float topLeftGlow = lobe(p, vec2(0.10, 0.12), vec2(0.38, 0.44));
-      col = mix(col, cardSky, 0.60);
-      col = mix(col, vec3(0.98, 0.996, 1.0), 0.42 * diagGlare + 0.22 * botRightGlare + 0.22 * topLeftGlow + bevelEdge * 0.22);
+      float topBarSheen = exp(-p.y * 16.0) * 0.26;
+      col = mix(col, cardSky, 0.62);
+      col = mix(col, vec3(0.98, 0.996, 1.0), topBarSheen + 0.42 * diagGlare + 0.22 * botRightGlare + 0.22 * topLeftGlow + bevelEdge * 0.22);
     } else if (uKind < 8.5) {
       // 8: Rounded Square Thumbnail inside Feature Card
       col = mix(col, vec3(0.87, 0.935, 0.992), 0.56);
       col = mix(col, vec3(0.98, 0.996, 1.0), bevelEdge * 0.22);
     } else if (uKind < 9.5) {
-      // 9: Bottom-Right Footer Card (soft frosted icy-mint over grass)
-      float topEdge = exp(-p.y * 6.5) * 0.22;
-      col = mix(col, vec3(0.80, 0.92, 0.88), milkAmt);
-      col = mix(col, vec3(0.92, 0.985, 0.96), topEdge + bevelEdge * 0.12);
+      // 9: Bottom-Right Footer Card (soft frosted icy-mint over grass + luminous lower edge)
+      float topEdge = exp(-p.y * 7.5) * 0.13;
+      float botGlow = exp(-pow((1.0 - p.y) / 0.14, 2.0)) * 0.20;
+      col = mix(col, vec3(0.77, 0.92, 0.87), milkAmt);
+      col = mix(col, vec3(0.92, 0.985, 0.96), topEdge + botGlow + bevelEdge * 0.14);
     } else if (uKind < 10.5) {
-      // 10: Active Home Gel Pill (bright upper cyan-white diagonal gloss dome -> deep royal cobalt below)
-      float waveY = 0.40 + 0.08 * sin((p.x - 0.10) * 3.5);
-      float upperDome = 1.0 - smoothstep(waveY - 0.09, waveY + 0.09, p.y);
-      vec3 lowerBlue = mix(vec3(0.01, 0.25, 0.84), vec3(0.02, 0.28, 0.88), p.x);
-      vec3 upperBlue = mix(vec3(0.42, 0.78, 1.0), vec3(0.04, 0.46, 0.94), smoothstep(0.0, 0.45, p.y));
+      // 10: Active Home Gel Pill (bright cerulean wave top [65,158,243] -> pure deep royal blue [1,100,231])
+      float waveY = 0.42 + 0.07 * sin((p.x - 0.10) * 3.5);
+      float upperDome = 1.0 - smoothstep(waveY - 0.08, waveY + 0.08, p.y);
+      vec3 lowerBlue = mix(vec3(0.004, 0.37, 0.90), vec3(0.006, 0.40, 0.92), p.x);
+      vec3 upperBlue = mix(vec3(0.25, 0.62, 0.96), vec3(0.02, 0.44, 0.93), smoothstep(0.0, 0.44, p.y));
       col = mix(lowerBlue, upperBlue, upperDome);
-      float leftShine = lobe(p, vec2(0.22, 0.16), vec2(0.32, 0.26));
-      col = mix(col, vec3(0.82, 0.95, 1.0), 0.40 * leftShine);
-      col = mix(col, vec3(0.90, 0.98, 1.0), bevelEdge * 0.24);
+      float leftShine = lobe(p, vec2(0.22, 0.16), vec2(0.28, 0.22));
+      col = mix(col, vec3(0.76, 0.93, 1.0), 0.24 * leftShine);
+      col = mix(col, mix(vec3(0.86, 0.96, 1.0), vec3(0.04, 0.64, 0.98), smoothstep(0.45, 0.80, p.y)), bevelEdge * 0.20);
     } else if (uKind < 11.5) {
-      // 11: Compose Feather Gel Pill (smooth cerulean-to-aqua glow diagonally bright toward upper-right)
-      vec3 baseAqua = mix(vec3(0.02, 0.50, 0.90), vec3(0.01, 0.40, 0.83), smoothstep(0.2, 0.95, p.y));
-      float rightTopGlow = lobe(p, vec2(0.68, 0.18), vec2(0.45, 0.45));
-      float topBand = exp(-p.y * 4.5) * 0.30;
-      col = mix(baseAqua, vec3(0.18, 0.76, 0.99), clamp(0.45 * rightTopGlow + topBand, 0.0, 1.0));
-      col = mix(col, vec3(0.82, 0.96, 1.0), bevelEdge * 0.22);
+      // 11: Compose Feather Gel Pill (bright cyan-aqua top -> pure deep cerulean bottom, pure cyan lower rim)
+      vec3 baseAqua = mix(vec3(0.05, 0.58, 0.92), vec3(0.004, 0.45, 0.85), smoothstep(0.18, 0.88, p.y));
+      float rightTopGlow = lobe(p, vec2(0.68, 0.18), vec2(0.42, 0.38));
+      float topBand = exp(-p.y * 5.2) * 0.32;
+      col = mix(baseAqua, vec3(0.16, 0.76, 0.99), clamp(0.40 * rightTopGlow + topBand, 0.0, 1.0));
+      col = mix(col, mix(vec3(0.82, 0.96, 1.0), vec3(0.04, 0.66, 0.96), smoothstep(0.45, 0.80, p.y)), bevelEdge * 0.20);
     } else if (uKind < 12.5) {
       // 12: Post Button (soft pale sky-blue frosted 3D pillow)
       vec3 topCol = vec3(0.68, 0.83, 0.99);
@@ -407,54 +441,125 @@ const GLASS_FRAG = /* glsl */ `
       // 13: Audience ("Everyone") Pill (bright frosted pale icy-white)
       col = mix(col, vec3(0.94, 0.97, 1.0), 0.86);
       col = mix(col, vec3(0.99, 0.998, 1.0), exp(-p.y * 4.5) * 0.34 + bevelEdge * 0.18);
-    } else if (uKind < 15.5) {
-      // 14 (Gear) & 15 (Show-More circular glass lens)
+    } else if (uKind < 14.5) {
+      // 14: Gear circular glass lens
       col = mix(col, iceTint, milkAmt);
       float tl = lobe(p, vec2(0.28, 0.24), vec2(0.32, 0.32));
       col = mix(col, vec3(0.94, 0.985, 1.0), 0.28 * tl + bevelEdge * 0.18);
+    } else if (uKind < 15.5) {
+      // 15: Show-More circular glass lens (cool icy-cyan frost matching sidebar)
+      col = mix(col, vec3(0.76, 0.90, 0.93), milkAmt);
+      float tl = lobe(p, vec2(0.28, 0.24), vec2(0.32, 0.32));
+      col = mix(col, vec3(0.95, 0.99, 1.0), 0.26 * tl + bevelEdge * 0.20);
     } else if (uKind < 16.5) {
       // 16: Feed Avatar Circle Rings
-      col = mix(col, vec3(0.86, 0.93, 0.99), 0.14);
+      col = mix(col, vec3(0.81, 0.90, 0.97), 0.20);
     } else {
-      // 17: Profile Avatar Circle (soft frosted grass glass with luminous white ring)
-      col = mix(col, vec3(0.84, 0.95, 0.90), milkAmt);
-      col = mix(col, vec3(0.97, 0.996, 0.98), bevelEdge * 0.20);
+      // 17: Profile Avatar Circle (cool frosted icy-aqua-mint disc with luminous white ring)
+      col = mix(col, vec3(0.82, 0.95, 1.0), milkAmt);
+      col = mix(col, vec3(0.97, 0.996, 1.0), bevelEdge * 0.24);
     }
 
     // --- Signature Aero Double-Rim Optical Profile ---
-    // Measured directly from e7-glass-pill-search-bar.png cross-section:
-    // Peak 1 (razor-crisp outer rim) ~ 0.68px, Trough ~ 1.65px, Peak 2 (inner caustic rim) ~ 2.65px
+    // Calibrated per panel against reference.png and e7-glass-pill-search-bar.png
     float outerPeak = exp(-sq((depth - 0.68) / 0.44));
     float darkTrough = exp(-sq((depth - 1.65) / 0.36));
     float innerPeak = exp(-sq((depth - 2.65) / 0.68));
+    vec3 outerCol = vec3(0.95, 0.988, 1.0);
+    vec3 innerCol = vec3(0.80, 0.945, 1.0);
 
     float rimStrength = (uKind > 9.5 && uKind < 12.5) ? 0.68 : 1.0;
     float outerIntensity = (0.48 + 0.38 * light) * rimStrength;
     float innerIntensity = (0.18 + 0.26 * (1.0 - light)) * rimStrength;
 
     if (uKind < 0.5) {
-      // Search pill: razor-bright white outer rim + crisp dark refraction groove + lower-right inner caustic
-      outerIntensity = 0.94;
-      innerIntensity = 0.16 + 0.36 * clamp(normal.y + 0.35 * normal.x, 0.0, 1.0);
-      col *= 1.0 - darkTrough * (0.14 + 0.06 * (1.0 - light));
+      // Search pill: bright sky-white outer rim fading softly on mid/right top, compact 2.5px stage-scale right shoulder caustic
+      outerPeak = exp(-sq((depth - 0.68) / 0.56));
+      darkTrough = exp(-sq((depth - 1.65) / 0.38));
+      float topOuterFalloff = mix(1.0, mix(1.0, 0.62, smoothstep(0.36, 0.68, p.x)) * mix(1.0, 0.84, smoothstep(0.78, 0.96, p.x)), step(p.y, 0.44));
+      float rightShoulder = smoothstep(0.74, 0.94, p.x);
+      outerCol = mix(vec3(0.86, 0.96, 1.0), vec3(0.68, 0.90, 1.0), rightShoulder * step(p.y, 0.46));
+      innerCol = mix(vec3(0.56, 0.86, 1.0), vec3(0.86, 0.96, 1.0), rightShoulder);
+      innerPeak = mix(exp(-sq((depth - 3.0) / 1.15)), exp(-sq((depth - 2.5) / 0.95)), rightShoulder);
+      outerIntensity = 0.90 * topOuterFalloff;
+      float lowCaustic = (0.16 + 0.52 * clamp(normal.x * 0.25 + 0.5, 0.0, 1.0)) * smoothstep(0.28, 0.68, p.y);
+      float shoulderCaustic = rightShoulder * 0.24 * (1.0 - 0.45 * smoothstep(0.42, 0.62, p.y));
+      innerIntensity = clamp(lowCaustic + shoulderCaustic, 0.0, 0.68);
+      col *= 1.0 - darkTrough * (0.09 + 0.04 * (1.0 - light));
+    } else if (uKind > 0.5 && uKind < 1.5) {
+      // Outer shell: crisp double bevel measured at y=25 outer & y=30 inner caustic, green grass-safe bottom
+      outerPeak = exp(-sq((depth - 1.2) / 0.65));
+      darkTrough = exp(-sq((depth - 4.2) / 0.85));
+      innerPeak = exp(-sq((depth - 6.0) / 0.90));
+      outerCol = mix(vec3(0.82, 0.93, 1.0), vec3(0.74, 0.90, 0.78), smoothstep(0.85, 0.99, p.y));
+      innerCol = vec3(0.36, 0.82, 1.0);
+      float botFade = 1.0 - 0.22 * smoothstep(0.90, 0.99, p.y);
+      outerIntensity = (0.76 + 0.18 * light) * botFade;
+      innerIntensity = (0.34 + 0.14 * light) * botFade;
+      col *= 1.0 - darkTrough * 0.22 * botFade;
+    } else if (uKind > 1.5 && uKind < 2.5) {
+      // Navigation panel: wide double rim matching measured y=27 outer / y=30 trough / y=33 inner (and x=361 / 359 / 355)
+      outerPeak = exp(-sq((depth - 1.1) / 0.62));
+      darkTrough = exp(-sq((depth - 3.9) / 0.78));
+      innerPeak = exp(-sq((depth - 6.4) / 0.90));
+      outerCol = vec3(0.88, 0.96, 1.0);
+      innerCol = vec3(0.76, 0.94, 1.0);
+      outerIntensity = 0.76 + 0.16 * light;
+      innerIntensity = 0.44 + 0.16 * (1.0 - light);
+      col *= 1.0 - darkTrough * 0.22;
     } else if (uKind > 2.5 && uKind < 3.5) {
-      // Profile pill: bright icy white outer and inner rim over grass
-      outerIntensity = 0.85 + 0.14 * light;
-      innerIntensity = 0.44 + 0.20 * (1.0 - light);
-      col *= 1.0 - darkTrough * 0.10;
-    } else if (uKind > 3.5 && uKind < 8.5) {
-      // Frosted light cards (composer, feed, sidebar, featureCard, featureThumb)
-      outerIntensity = 0.78 + 0.20 * light;
-      innerIntensity = 0.26 + 0.16 * (1.0 - light);
+      // Profile pill: outer rim at depth~1.1px (y=886/988), wide inner caustic at depth~6.6px (y=891/982)
+      outerPeak = exp(-sq((depth - 1.1) / 0.58));
+      darkTrough = exp(-sq((depth - 3.8) / 0.75));
+      innerPeak = exp(-sq((depth - 6.6) / 0.88));
+      outerIntensity = 0.86 + 0.12 * light;
+      innerIntensity = 0.44 + 0.16 * (1.0 - light);
       col *= 1.0 - darkTrough * 0.04;
+    } else if (uKind > 3.5 && uKind < 5.5) {
+      // Composer (4) & Feed (5): crisp frosted double bevel
+      float feedBotFade = (uKind > 4.5 && uKind < 5.5) ? (1.0 - 0.26 * smoothstep(0.95, 1.0, p.y)) : 1.0;
+      outerIntensity = (0.78 + 0.20 * light) * feedBotFade;
+      innerIntensity = (0.28 + 0.16 * (1.0 - light)) * feedBotFade;
+      col *= 1.0 - darkTrough * 0.04;
+    } else if (uKind > 5.5 && uKind < 6.5) {
+      // Sidebar (6): 8px translucent outer glass bevel -> crisp inner frost rim
+      outerPeak = exp(-sq((depth - 0.75) / 0.48));
+      darkTrough = exp(-sq((depth - 4.4) / 1.0));
+      innerPeak = exp(-sq((depth - 8.2) / 1.10));
+      outerIntensity = 0.90 + 0.14 * light;
+      innerIntensity = 0.70;
+      col *= 1.0 - darkTrough * 0.04;
+    } else if (uKind > 6.5 && uKind < 8.5) {
+      // FeatureCard (7) & FeatureThumb (8)
+      outerIntensity = 0.80 + 0.18 * light;
+      innerIntensity = 0.30 + 0.14 * (1.0 - light);
+      col *= 1.0 - darkTrough * 0.04;
+    } else if (uKind > 8.5 && uKind < 9.5) {
+      // Footer card: outer rim + inner caustic at depth~4.4px (stronger on lower rim)
+      float lowBoost = 1.0 + 0.22 * smoothstep(0.65, 1.0, p.y);
+      outerPeak = exp(-sq((depth - 0.8) / 0.55));
+      innerPeak = exp(-sq((depth - 4.4) / 0.80));
+      outerIntensity = (0.76 + 0.18 * light) * lowBoost;
+      innerIntensity = 0.34 * lowBoost;
+      col *= 1.0 - darkTrough * 0.08;
+    } else if (uKind > 9.5 && uKind < 12.5) {
+      // Home & Compose gels: icy white glint on top edge, pure cyan-aqua rim on bottom so no white ring appears
+      vec3 botCyan = vec3(0.02, 0.62, 0.96);
+      float isBot = smoothstep(0.42, 0.76, p.y);
+      outerCol = mix(vec3(0.92, 0.985, 1.0), botCyan, isBot);
+      innerCol = mix(vec3(0.75, 0.94, 1.0), botCyan, isBot);
+      outerIntensity = (0.50 + 0.32 * light) * rimStrength * mix(1.0, 0.55, isBot);
+      innerIntensity = 0.18 * rimStrength * mix(1.0, 0.65, isBot);
+      col *= 1.0 - darkTrough * 0.05;
     } else if (uKind > 11.5 && uKind < 13.5) {
       // Audience & Post pills: clean bright edge without dark groove
       outerIntensity = 0.72 + 0.20 * light;
       innerIntensity = 0.14;
     } else if (uKind > 15.5 && uKind < 16.5) {
-      // Feed Avatar rings: delicate crisp 1px edge border without dark bubble groove
+      // Feed Avatar rings: delicate crisp 1px edge border with shaded bottom-right azure contour
       outerPeak = exp(-sq((depth - 0.55) / 0.42));
-      outerIntensity = 0.42 + 0.22 * light;
+      outerCol = mix(vec3(0.95, 0.99, 1.0), vec3(0.64, 0.80, 0.95), 1.0 - light);
+      outerIntensity = 0.44 + 0.22 * light;
       innerIntensity = 0.0;
     } else if (uKind > 16.5) {
       // Profile Avatar ring: crisp bright white circle
@@ -465,8 +570,8 @@ const GLASS_FRAG = /* glsl */ `
       col *= 1.0 - darkTrough * (0.10 + 0.08 * (1.0 - light));
     }
 
-    col = mix(col, vec3(0.95, 0.988, 1.0), outerPeak * outerIntensity);
-    col = mix(col, vec3(0.80, 0.945, 1.0), innerPeak * innerIntensity);
+    col = mix(col, outerCol, outerPeak * outerIntensity);
+    col = mix(col, innerCol, innerPeak * innerIntensity);
 
     vec3 outCol = mix(underlying, col, uOpacity * coverage);
     gl_FragColor = vec4(clamp(outCol, 0.0, 1.0), 1.0);
@@ -546,6 +651,7 @@ const FLARE_FRAG = /* glsl */ `
   uniform float uRadius;
   uniform float uIntensity;
   uniform float uAngle;
+  uniform float uTopAtten;
   varying vec2 vLocalUv;
 
   void main() {
@@ -555,17 +661,17 @@ const FLARE_FRAG = /* glsl */ `
     vec2 r = vec2(c * d.x - s * d.y, s * d.x + c * d.y);
 
     float dist = length(d);
-    float core = exp(-dist * dist / (uRadius * uRadius * 0.020));
-    float halo = exp(-dist * dist / (uRadius * uRadius * 0.22)) * 0.34;
-    // Attenuate upward bloom slightly above the rim center so flare cascades downward over glass
-    halo *= mix(1.0, exp(-max(-d.y, 0.0) / (uRadius * 0.22)), step(d.y, 0.0));
+    float rawAtten = exp(-max(-d.y - 2.0, 0.0) / (uRadius * 0.16));
+    float aboveAtten = mix(1.0, mix(1.0, rawAtten, uTopAtten), step(d.y, -2.0));
+    float core = exp(-dist * dist / (uRadius * uRadius * 0.016)) * aboveAtten;
+    float halo = exp(-dist * dist / (uRadius * uRadius * 0.21)) * 0.34 * aboveAtten;
 
     // 4-point diffraction spikes (horizontal + vertical + subtle diagonals)
-    float spikeH = exp(-abs(r.y) / (uRadius * 0.032)) * exp(-abs(r.x) / (uRadius * 0.55));
-    float spikeV = exp(-abs(r.x) / (uRadius * 0.032)) * exp(-abs(r.y) / (uRadius * 0.45));
+    float spikeH = exp(-abs(r.y) / (uRadius * 0.030)) * exp(-abs(r.x) / (uRadius * 0.54));
+    float spikeV = exp(-abs(r.x) / (uRadius * 0.030)) * exp(-abs(r.y) / (uRadius * 0.44)) * aboveAtten;
     vec2 d45 = vec2(r.x + r.y, r.y - r.x) * 0.7071;
-    float spikeD1 = exp(-abs(d45.y) / (uRadius * 0.025)) * exp(-abs(d45.x) / (uRadius * 0.28)) * 0.45;
-    float spikeD2 = exp(-abs(d45.x) / (uRadius * 0.025)) * exp(-abs(d45.y) / (uRadius * 0.28)) * 0.45;
+    float spikeD1 = exp(-abs(d45.y) / (uRadius * 0.025)) * exp(-abs(d45.x) / (uRadius * 0.28)) * 0.44 * aboveAtten;
+    float spikeD2 = exp(-abs(d45.x) / (uRadius * 0.025)) * exp(-abs(d45.y) / (uRadius * 0.28)) * 0.44 * aboveAtten;
 
     float glow = (core + halo + 0.85 * (spikeH + spikeV) + spikeD1 + spikeD2) * uIntensity;
     glow *= 1.0 - smoothstep(uRadius * 0.75, uRadius, dist);
@@ -592,9 +698,8 @@ export function createGlassEngine(sceneEl) {
   const textureLoader = new THREE.TextureLoader();
   const bgTextures = new Map();
 
-  function loadTexture(key) {
-    if (bgTextures.has(key)) return Promise.resolve(bgTextures.get(key));
-    const path = key === 'checkerboard' ? 'assets/checkerboard.png' : 'assets/aero-bg.png';
+  function loadAssetTexture(path) {
+    if (bgTextures.has(path)) return Promise.resolve(bgTextures.get(path));
     return new Promise((resolve, reject) => {
       textureLoader.load(
         path,
@@ -604,13 +709,18 @@ export function createGlassEngine(sceneEl) {
           tex.magFilter = THREE.LinearFilter;
           tex.wrapS = THREE.ClampToEdgeWrapping;
           tex.wrapT = THREE.ClampToEdgeWrapping;
-          bgTextures.set(key, tex);
+          bgTextures.set(path, tex);
           resolve(tex);
         },
         undefined,
         () => reject(new Error(`Failed to load ${path}`))
       );
     });
+  }
+
+  function loadTexture(key) {
+    const path = key === 'checkerboard' ? 'assets/checkerboard.png' : 'assets/aero-bg.png';
+    return loadAssetTexture(path);
   }
 
   function makeRT(w, h) {
@@ -681,6 +791,21 @@ export function createGlassEngine(sceneEl) {
   const blitScene = new THREE.Scene();
   blitScene.add(new THREE.Mesh(fullQuad, blitMat));
 
+  const glossMat = new THREE.ShaderMaterial({
+    vertexShader: FULLSCREEN_VERT,
+    fragmentShader: GLOSS_COMPOSITE_FRAG,
+    uniforms: {
+      uGloss: { value: null },
+      uWeight: { value: 0.28 },
+    },
+    transparent: true,
+    blending: THREE.AdditiveBlending,
+    depthTest: false,
+    depthWrite: false,
+  });
+  const glossScene = new THREE.Scene();
+  glossScene.add(new THREE.Mesh(fullQuad, glossMat));
+
   // Shared single-compilation ShaderMaterial for all glass panes
   const glassMat = new THREE.ShaderMaterial({
     vertexShader: GLASS_VERT,
@@ -691,6 +816,7 @@ export function createGlassEngine(sceneEl) {
       uBlur1: { value: blurLevels[1].out.texture },
       uBlur2: { value: blurLevels[2].out.texture },
       uBlur3: { value: blurLevels[3].out.texture },
+      uCyclesRefract: { value: null },
       uStageSize: { value: stageSize },
       uRect: { value: new THREE.Vector4() },
       uPad: { value: 5.0 },
@@ -750,6 +876,7 @@ export function createGlassEngine(sceneEl) {
       uRadius: { value: 20 },
       uIntensity: { value: 0.5 },
       uAngle: { value: 0 },
+      uTopAtten: { value: 1.0 },
     },
     transparent: true,
     blending: THREE.AdditiveBlending,
@@ -804,7 +931,11 @@ export function createGlassEngine(sceneEl) {
   }
 
   async function paint(bgKey = 'wallpaper') {
-    const bgTex = await loadTexture(bgKey);
+    const [bgTex, cyclesRefractTex, cyclesGlossTex] = await Promise.all([
+      loadTexture(bgKey),
+      loadAssetTexture('assets/aero-refract.png'),
+      loadAssetTexture('assets/aero-cycles-gloss.png'),
+    ]);
     syncLayout(bgTex);
 
     const isChecker = bgKey === 'checkerboard' ? 1 : 0;
@@ -834,7 +965,8 @@ export function createGlassEngine(sceneEl) {
     let readRT = rtSceneA;
     let writeRT = rtSceneB;
 
-    // 4. Layered back-to-front glass passes using single shared Glass shader
+    // 4. Layered back-to-front glass passes using Cycles 3D refraction + analytical bevels
+    glassMat.uniforms.uCyclesRefract.value = cyclesRefractTex;
     for (let b = 0; b < 4; b++) {
       blitMat.uniforms.uSource.value = readRT.texture;
       renderToTarget(blitScene, writeRT, true);
@@ -863,32 +995,37 @@ export function createGlassEngine(sceneEl) {
       writeRT = tmp;
     }
 
-    // 5. Refractive water droplets
+    // 5. Refractive water droplets (single blit source since droplets are disjoint)
+    blitMat.uniforms.uSource.value = readRT.texture;
+    renderToTarget(blitScene, writeRT, true);
+    dropletMat.uniforms.uScene.value = readRT.texture;
     for (const [cx, cy, r, mode] of DROPLETS) {
-      blitMat.uniforms.uSource.value = readRT.texture;
-      renderToTarget(blitScene, writeRT, true);
-
       const span = (r / 0.72) * 2;
-      dropletMat.uniforms.uScene.value = readRT.texture;
       dropletMat.uniforms.uRect.value.set(cx - span * 0.5, cy - span * 0.5, span, span);
       dropletMat.uniforms.uCenter.value.set(cx, cy);
       dropletMat.uniforms.uRadius.value = r;
       dropletMat.uniforms.uMode.value = mode;
       renderToTarget(dropletScene, writeRT, false);
-
+    }
+    {
       const tmp = readRT;
       readRT = writeRT;
       writeRT = tmp;
     }
 
-    // 6. Diffraction starburst flares (wallpaper mode)
+    // 6. Blender Cycles studio bevel reflection pass + diffraction starburst flares
+    glossMat.uniforms.uGloss.value = cyclesGlossTex;
+    glossMat.uniforms.uWeight.value = isChecker ? 0.20 : 0.28;
+    renderToTarget(glossScene, readRT, false);
+
     if (!isChecker) {
-      for (const [cx, cy, rad, intensity, angleDeg] of FLARES) {
+      for (const [cx, cy, rad, intensity, angleDeg, topAtten] of FLARES) {
         flareMat.uniforms.uRect.value.set(cx - rad, cy - rad, rad * 2, rad * 2);
         flareMat.uniforms.uCenter.value.set(cx, cy);
         flareMat.uniforms.uRadius.value = rad;
         flareMat.uniforms.uIntensity.value = intensity;
         flareMat.uniforms.uAngle.value = (angleDeg * Math.PI) / 180;
+        flareMat.uniforms.uTopAtten.value = topAtten;
         renderToTarget(flareScene, readRT, false);
       }
     }

@@ -1,0 +1,13 @@
+Command exited with code 1.
+
+Command output:
+aero-refract.png                                0%    0     0.0KB/s   --:-- ETAaero-refract.png                              100%  146KB   3.2MB/s   00:00    
+aero-cycles-gloss.png                           0%    0     0.0KB/s   --:-- ETAaero-cycles-gloss.png                         100%  688KB   4.4MB/s   00:00    
+aero-glass.glb                                  0%    0     0.0KB/s   --:-- ETAaero-glass.glb                                100%  975KB   4.9MB/s   00:00    
+file:///home/o/aero-tools/capture.mjs:66
+        'Content-Type': contentTypes[extname(path).toLowerCase()] ?? 'application/octet-stream',
+                                                                   ^
+
+SyntaxError: Unexpected token '?'
+    at Loader.moduleStrategy (internal/modules/esm/translators.js:133:18)
+    at async link (internal/modules/esm/module_job.js:42:21)

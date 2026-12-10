@@ -1,0 +1,15 @@
+Command exited with code 0.
+
+Command output:
+466:'      outerPeak = exp(-sq((depth - 0.68) / 0.46));\n'
+467:'      outerCol = mix(vec3(0.57, 0.79, 1.0), vec3(0.65, 0.85, 1.0), smoothstep(0.35, 0.65, p.y));\n'
+468:'      innerCol = vec3(0.56, 0.86, 1.0);\n'
+469:'      innerPeak = exp(-sq((depth - 3.0) / 1.15));\n'
+470:'      outerIntensity = 0.87;\n'
+471:'      innerIntensity = (0.14 + 0.50 * clamp(normal.x * 0.25 + 0.5, 0.0, 1.0)) * smoothstep(0.28, 0.68, p.y);\n'
+472:'      col *= 1.0 - darkTrough * (0.15 + 0.06 * (1.0 - light));\n'
+473:'    } else if (uKind > 0.5 && uKind < 1.5) {\n'
+474:'      // Outer shell: crisp double bevel measured at y=25 outer & y=30 inner caustic\n'
+475:'      outerPeak = exp(-sq((depth - 1.2) / 0.65));\n'
+476:'      darkTrough = exp(-sq((depth - 4.2) / 0.85));\n'
+

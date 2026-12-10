@@ -37,7 +37,11 @@ export function initUI() {
     const typing = t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.isContentEditable);
     if (typing) return;
     if (e.key === '/' && input) { e.preventDefault(); input.focus(); }
-    if (e.key === 'Escape') { closeSettings(); closeResults(); }
+    if (e.key === 'Escape') {
+      const wasOpen = settings && !settings.hidden;
+      closeSettings(); closeResults();
+      if (wasOpen && gear) gear.focus();   // focus returns to the control that opened it
+    }
   });
 
   if (gear && settings) {

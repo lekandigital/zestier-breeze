@@ -1,0 +1,7 @@
+Command exited with code 2.
+
+Command output:
+usage: compare.py [-h] [--reference REFERENCE]
+                  [--pill-reference PILL_REFERENCE]
+                  capture_dir output_dir
+compare.py: error: [Errno 2] No such file or directory: '/home/o/aero-glass-repro-box/captures/iter-21/wallpaper.png'

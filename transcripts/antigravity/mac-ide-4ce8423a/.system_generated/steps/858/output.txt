@@ -1,0 +1,45 @@
+Command exited with code 0.
+
+Command output:
+total 12
+drwxrwxr-x  2 o o 4096 Dec 10 00:59 .
+drwxrwxr-x 34 o o 4096 Dec 10 00:59 ..
+-rw-rw-r--  1 o o  913 Dec 10 00:59 capture.json
+{
+  "browser": "Chromium 149.0.7827.55",
+  "viewport": {
+    "width": 1535,
+    "height": 1024
+  },
+  "deviceScaleFactor": 1,
+  "launchArgs": [
+    "--force-color-profile=srgb",
+    "--use-angle=swiftshader",
+    "--enable-unsafe-swiftshader"
+  ],
+  "pillSize": {
+    "width": 1024,
+    "height": 162
+  },
+  "crop": {
+    "x": 1034.5,
+    "y": 34.4,
+    "width": 372.5,
+    "height": 59.1
+  },
+  "cropSource": "matching area in the reference frame",
+  "variants": {
+    "wallpaper": {
+      "error": "page.evaluate: Target page, context or browser has been closed"
+    },
+    "checkerboard": {
+      "error": "browser.newContext: Target page, context or browser has been closed"
+    },
+    "css-fallback": {
+      "error": "browser.newContext: Target page, context or browser has been closed"
+    }
+  },
+  "withoutWebGL": {
+    "error": "browser.newContext: Target page, context or browser has been closed"
+  }
+}

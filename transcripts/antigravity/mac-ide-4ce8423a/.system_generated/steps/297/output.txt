@@ -1,0 +1,27 @@
+Command exited with code 0.
+
+Command output:
+/home/o/.local/bin/blender
+NVIDIA GeForce RTX 3090 Ti, 24564 MiB
+/home/o/aero-glass-demo-2026-12-10:
+total 32
+drwxrwxr-x   3 o o  4096 Dec  9 23:43 .
+drwxr-x--- 355 o o 20480 Dec  9 23:43 ..
+drwxrwxr-x   6 o o  4096 Dec  9 23:55 bg
+
+/home/o/aero-glass-repro:
+total 44
+drwxrwxr-x   6 o o  4096 Dec  9 20:27 .
+drwxr-x--- 355 o o 20480 Dec  9 23:43 ..
+drwxrwxr-x   3 o o  4096 Dec  9 20:20 board
+drwxrwxr-x   6 o o  4096 Dec  9 20:27 kit
+drwxrwxr-x   3 o o  4096 Dec  9 19:50 node_modules
+-rw-rw-r--   1 o o     0 Dec  9 20:27 render.lock
+drwxrwxr-x   9 o o  4096 Dec  9 20:03 runs
+
+/home/o/blender-jobs:
+total 36
+drwxrwxr-x   4 o o  4096 Jan 21  2026 .
+drwxr-x--- 355 o o 20480 Dec  9 23:43 ..
+drwxr-xr-x   7 o o  4096 Jan 20  2026 demo
+drwxr-xr-x   4 o o  4096 Jan 21  2026 river_flag

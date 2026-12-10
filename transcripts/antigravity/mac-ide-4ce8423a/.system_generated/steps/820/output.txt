@@ -1,0 +1,5 @@
+Command exited with code 255.
+
+Command output:
+Pattern not found
+ssh: Could not resolve hostname box: Name or service not known

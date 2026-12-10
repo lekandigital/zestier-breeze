@@ -10,4 +10,7 @@
   if (q.get('glass') === 'css') c.add('glass-css');
   if (q.get('theme') === 'dark') c.add('theme-dark');
   if (q.get('debug') === 'bgonly') c.add('debug-bgonly'); // test: background pass only
+  if (q.get('debug') === 'nocorner') c.add('debug-nocorner'); // test (fits): no corner bloom, no corner light
+  if (q.get('debug') === 'nodof') c.add('debug-nodof');       // test: wallpaper plate without its depth of field
+  if (q.get('debug') === 'noflarestar') c.add('debug-noflarestar'); // test (fits): base shot without the flare star
 })();

@@ -1,0 +1,14 @@
+Command exited with code 0.
+
+Command output:
+325-  }
+326-  if (positionals.length !== 2) throw new Error(help);
+327-  const [source, output] = positionals;
+328-  const destination = resolve(output);
+329-  let server;
+330:  const browser = await chromium.launch({ channel: 'chromium', args: launchArgs });
+331-  try {
+332-    let url;
+333-    if (/^https?:\/\//i.test(source)) {
+334-      url = new URL(source);
+335-    } else {

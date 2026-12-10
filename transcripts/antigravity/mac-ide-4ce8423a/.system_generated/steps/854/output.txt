@@ -1,0 +1,8 @@
+Command exited with code 255.
+
+Command output:
+styles.css                                      0%    0     0.0KB/s   --:-- ETAstyles.css                                    100%   16KB 390.8KB/s   00:00    
+app.js                                          0%    0     0.0KB/s   --:-- ETAapp.js                                        100% 8378   337.2KB/s   00:00    
+glass-engine.js                                 0%    0     0.0KB/s   --:-- ETAglass-engine.js                               100%   46KB 708.8KB/s   00:00    
+Chromium 149.0.7827.55 at 1535 × 1024, DPR 1
+/home/o/aero-glass-repro-box/captures/iter-21/capture.json

@@ -1,0 +1,119 @@
+Command exited with code 0.
+
+Command output:
+    fragmentShader: ATMOSPHERE_FRAG,
+    uniforms: {
+      uTexture: { value: null },
+      uStageSize: { value: stageSize },
+      uCoverSize: { value: coverSize },
+      uWallpaperMode: { value: 1 },
+    },
+    depthTest: false,
+    depthWrite: false,
+  });
+  const atmScene = new THREE.Scene();
+  atmScene.add(new THREE.Mesh(fullQuad, atmMat));
+
+  const blurMat = new THREE.ShaderMaterial({
+    vertexShader: FULLSCREEN_VERT,
+    fragmentShader: BLUR_FRAG,
+    uniforms: {
+      uSource: { value: null },
+      uTexelOffset: { value: new THREE.Vector2() },
+    },
+    depthTest: false,
+    depthWrite: false,
+  });
+  const blurScene = new THREE.Scene();
+  blurScene.add(new THREE.Mesh(fullQuad, blurMat));
+
+  const blitMat = new THREE.ShaderMaterial({
+    vertexShader: FULLSCREEN_VERT,
+    fragmentShader: BLIT_FRAG,
+    uniforms: { uSource: { value: null } },
+    depthTest: false,
+    depthWrite: false,
+  });
+  const blitScene = new THREE.Scene();
+  blitScene.add(new THREE.Mesh(fullQuad, blitMat));
+
+  const glossMat = new THREE.ShaderMaterial({
+    vertexShader: FULLSCREEN_VERT,
+    fragmentShader: GLOSS_COMPOSITE_FRAG,
+    uniforms: {
+      uGloss: { value: null },
+      uWeight: { value: 0.28 },
+    },
+    transparent: true,
+    blending: THREE.AdditiveBlending,
+    depthTest: false,
+    depthWrite: false,
+  });
+  const glossScene = new THREE.Scene();
+  glossScene.add(new THREE.Mesh(fullQuad, glossMat));
+
+  // Shared single-compilation ShaderMaterial for all glass panes
+  const glassMat = new THREE.ShaderMaterial({
+    vertexShader: GLASS_VERT,
+    fragmentShader: GLASS_FRAG,
+    uniforms: {
+      uScene: { value: null },
+      uBlur0: { value: blurLevels[0].out.texture },
+      uBlur1: { value: blurLevels[1].out.texture },
+      uBlur2: { value: blurLevels[2].out.texture },
+      uBlur3: { value: blurLevels[3].out.texture },
+      uCyclesRefract: { value: null },
+      uStageSize: { value: stageSize },
+      uRect: { value: new THREE.Vector4() },
+      uPad: { value: 5.0 },
+      uRadius: { value: 20.0 },
+      uKind: { value: 0 },
+      uBevel: { value: 6 },
+      uBend: { value: 12 },
+      uBlurLevel: { value: 0 },
+      uMilk: { value: 0 },
+      uDisp: { value: 0 },
+      uShadow: { value: 0 },
+      uOpacity: { value: 1 },
+      uChecker: { value: 0 },
+    },
+    depthTest: false,
+    depthWrite: false,
+  });
+  const glassMesh = new THREE.Mesh(unitQuad, glassMat);
+  glassMesh.frustumCulled = false;
+  const glassScene = new THREE.Scene();
+  glassScene.add(glassMesh);
+
+  const panes = Array.from(sceneEl.querySelectorAll('[data-glass]'), (el) => {
+    const spec = MATERIALS[el.dataset.glass];
+    if (!spec) throw new Error(`Unknown glass material: ${el.dataset.glass}`);
+    return { el, spec, rect: new THREE.Vector4(), pad: 5, radius: 20 };
+  });
+
+  // Droplet shader mesh (reused sequentially so overlapping droplets composite cleanly)
+  const dropletMat = new THREE.ShaderMaterial({
+    vertexShader: GLASS_VERT,
+    fragmentShader: DROPLET_FRAG,
+    uniforms: {
+      uScene: { value: null },
+      uStageSize: { value: stageSize },
+      uRect: { value: new THREE.Vector4() },
+      uCenter: { value: new THREE.Vector2() },
+      uRadius: { value: 12 },
+      uMode: { value: 0 },
+    },
+    depthTest: false,
+    depthWrite: false,
+  });
+  const dropletMesh = new THREE.Mesh(unitQuad, dropletMat);
+  dropletMesh.frustumCulled = false;
+  const dropletScene = new THREE.Scene();
+  dropletScene.add(dropletMesh);
+
+  // Shared additive diffraction starburst flare shader
+  const flareMat = new THREE.ShaderMaterial({
+    vertexShader: GLASS_VERT,
+    fragmentShader: FLARE_FRAG,
+    uniforms: {
+      uStageSize: { value: stageSize },

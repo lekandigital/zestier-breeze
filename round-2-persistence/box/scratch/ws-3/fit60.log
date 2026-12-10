@@ -1,0 +1,47 @@
+sidebar: 60000 px, fit MAE 6.75
+account: 22497 px, fit MAE 6.46
+window: 90000 px, fit MAE 3.54
+sidebar: 37287 px, rms 13.51 (target rms 159.09)
+account: 12848 px, rms 18.89 (target rms 116.53)
+window: 53996 px, rms 15.04 (target rms 141.64)
+navActive: 8518 px, fit MAE 2.30
+cta: 11086 px, fit MAE 1.73
+acctAvatar: 2217 px, fit MAE 1.28
+search: 8746 px, fit MAE 1.99
+settings: 339 px, fit MAE 4.28
+compose: 60000 px, fit MAE 1.29
+feed: 60000 px, fit MAE 3.53
+trends: 90000 px, fit MAE 2.92
+who: 39005 px, fit MAE 4.32
+navActive: 8002 px, rms 5.81 (target rms 145.80)
+cta: 7944 px, rms 9.77 (target rms 141.18)
+acctAvatar: 2076 px, rms 6.63 (target rms 124.68)
+search: 10244 px, rms 3.68 (target rms 135.41)
+settings: 1574 px, rms 9.07 (target rms 136.09)
+compose: 28238 px, rms 4.21 (target rms 185.85)
+feed: 44716 px, rms 9.57 (target rms 179.12)
+trends: 40046 px, rms 6.94 (target rms 182.32)
+who: 13916 px, rms 10.06 (target rms 122.23)
+audience: 3283 px, fit MAE 1.02
+composePost: 2284 px, fit MAE 0.96
+avatar: 6602 px, fit MAE 2.02
+card: 21289 px, fit MAE 1.63
+showMore: 390 px, fit MAE 2.15
+audience: 3720 px, rms 1.77 (target rms 198.01)
+composePost: 2640 px, rms 3.25 (target rms 185.75)
+avatar: 6316 px, rms 4.71 (target rms 193.13)
+card: 11033 px, rms 3.82 (target rms 188.59)
+showMore: 1272 px, rms 3.63 (target rms 177.62)
+thumb: 9305 px, fit MAE 0.76
+thumb: 4792 px, rms 3.33 (target rms 182.86)
+  "console": [],
+  "pageErrors": [],
+  "blocked": [],
+  "failed": []
+{"mae": {"all": 4.78, "sidebar": 6.17, "account": 7.18, "window_top": 3.61, "compose": 1.64, "feed": 3.57, "trends": 2.72, "who": 4.8, "search": 3.11, "settings": 7.88, "navhome": 3.0, "postcta": 3.01, "audience": 1.86, "composepost": 1.54, "card": 1.56}}
+{"bias(shot-ref)": {"all": [-0.6, -0.4, -0.6], "sidebar": [0.5, -0.1, -0.2], "account": [-0.1, -0.1, -0.0], "window_top": [-0.0, -0.1, -0.3], "compose": [-0.4, -0.3, -0.1], "feed": [-0.2, -0.1, -0.2], "trends": [-0.6, -0.3, -0.2], "who": [-0.1, -0.1, -0.1], "search": [-0.1, -0.0, -0.3], "settings": [1.0, 0.3, -0.1], "navhome": [0.0, -0.2, -0.2], "postcta": [0.4, 0.1, 0.1], "audience": [-1.3, -1.0, -0.3], "composepost": [-0.1, -0.1, -0.1], "card": [-0.0, -0.0, -0.0]}}
+pill mae 2.53 bias [0.3, -0.0, -0.2]
+
+real	1m12.367s
+user	6m16.774s
+sys	10m41.504s

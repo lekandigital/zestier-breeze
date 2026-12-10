@@ -1,0 +1,51 @@
+Command exited with code 0.
+
+Command output:
+=== 1. ALL 11 NAV ICONS + BRAND + COMPOSE + PROF + GEAR ===
+  brand     : d=( +0.9, -0.1) w=37vs41 h=32vs31 c=43vs77
+  n0_home   : d=( +1.5, -2.2) w=21vs35 h=22vs32 c=115vs89
+  n1_srch   : d=( -1.4, -0.2) w=22vs23 h=22vs24 c=134vs128
+  n2_bell   : d=( -0.4, +0.2) w=18vs23 h=22vs24 c=110vs130
+  n3_mail   : d=( -0.5, +0.4) w=22vs23 h=18vs21 c=119vs120
+  n4_grok   : d=( -1.0, -0.6) w=20vs22 h=20vs23 c=90vs96
+  n5_bkmk   : d=( +0.5, +0.3) w=18vs19 h=22vs24 c=100vs93
+  n6_list   : d=( -0.6, +0.4) w=20vs21 h=22vs24 c=87vs74
+  n7_peop   : d=( -0.9, -0.5) w=22vs24 h=17vs19 c=74vs81
+  n8_x      : d=( -1.0, -0.4) w=20vs23 h=21vs22 c=65vs82
+  n9_user   : d=( -0.6, -1.5) w=18vs19 h=21vs23 c=52vs68
+  n10_more  : d=( +2.6, -6.1) w=37vs29 h=32vs33 c=99vs93
+  compose   : d=( +0.3, +1.8) w=20vs21 h=23vs17 c=125vs135
+  prof_dot  : d=( +0.7, +0.3) w=19vs25 h=3vs5 c=141vs146
+
+=== 2. FEED AVATARS 1,2,3 (exact outer circle bounds) ===
+  av1: REF x=420..483(w=63) y=292..355(h=63) | REP x=418..484(w=66) y=292..356(h=64)
+  av2: REF x=419..483(w=64) y=425..489(h=64) | REP x=419..483(w=64) y=429..494(h=65)
+  av3: REF x=419..483(w=64) y=595..659(h=64) | REP x=418..483(w=65) y=598..663(h=65)
+
+=== 3. FEED ROW2/ROW3 ACTIONS & SIDE ROW DOTS ===
+  r1_act1   : d=( -0.1, -0.1) ref_y=371..388 rep_y=370..386 ref_x=496..514 rep_x=497..514 c=134vs139
+  r1_act3   : d=( +0.0, +0.0) ref_y=371..387 rep_y=371..387 ref_x=756..774 rep_x=756..775 c=132vs138
+  r2_act1   : d=( -0.1, -1.7) ref_y=541..559 rep_y=539..555 ref_x=496..514 rep_x=497..514 c=137vs140
+  r2_act3   : d=( +0.5, -1.6) ref_y=542..557 rep_y=540..556 ref_x=755..774 rep_x=756..775 c=138vs133
+  r3_act1   : d=( -0.1, -1.8) ref_y=754..772 rep_y=752..768 ref_x=496..514 rep_x=497..514 c=139vs128
+  r3_act3   : d=( +0.3, -2.1) ref_y=755..771 rep_y=753..769 ref_x=756..774 rep_x=756..775 c=139vs130
+  side_d1   : r=None p=None
+  side_d2   : r=None p=None
+  side_d3   : r=None p=None
+  side_d4   : r=None p=(1429.6, 733.5, 1412, 1441, 727, 737, 17.3)
+  row4_dot  : d=( +0.4, +1.6) ref_y=818..820 rep_y=819..822 ref_x=1045..1062 rep_x=1046..1061 c=129vs140
+
+=== 4. PROFILE SUB-REGIONS MAE (iter-20) ===
+  prof_top_rim    : MAE=26.46 signed=[-1.3  3.8 -2.4]
+  prof_bot_rim    : MAE=28.56 signed=[ 3.6 -1.9  4. ]
+  prof_left_rim   : MAE=25.58 signed=[ 7.8  1.9 10.6]
+  prof_right_rim  : MAE=31.21 signed=[ -8.6  -6.6 -20.7]
+  prof_interior   : MAE=12.06 signed=[13.7  4.2 12.5]
+  prof_avatar     : MAE=13.77 signed=[7.7 7.  6.1]
+  prof_dots       : MAE=18.23 signed=[-2.2 -1.3 -2.3]
+
+=== 5. NAV TOP DOME & BODY REGIONS MAE (iter-20) ===
+  nav_tl          : MAE=27.56 signed=[39.3 20.2 10.3]
+  nav_tr          : MAE=21.47 signed=[30.3 12.   1.5]
+  nav_top_mid     : MAE=18.46 signed=[26.7 12.9  6. ]
+  nav_compose     : MAE=13.91 signed=[-1.4 -7.1  1.1]

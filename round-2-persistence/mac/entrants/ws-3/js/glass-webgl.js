@@ -13,11 +13,13 @@
 import * as THREE from '../vendor/three-0.180.0/build/three.module.min.js';
 import { materialFor } from './materials.js';
 import { LIGHTS, LIGHT_TINT } from './lights.js';
+import { GRADE } from './grade.js';
 
 const STAGE_W = 1535;
 const QUERY = new URLSearchParams(location.search);
 const RAW_LEVEL = Number(QUERY.get('raw') || 0);       // debug: show raw see-through for one level
 const NO_LIGHTS = QUERY.get('lights') === '0';
+const NO_GRADE = QUERY.get('grade') === '0';                // debug: the wallpaper without its colour grade
 
 let blankGrid = null;
 const uniformSteps = (n) => Array.from({ length: n }, (_, i) => (n > 1 ? i / (n - 1) : 0));
@@ -37,6 +39,17 @@ function gridTexture(grid) {
   tex.needsUpdate = true;
   return tex;
 }
+// the wallpaper's colour grade (js/grade.js) as a small linear-filtered texture
+function gradeTexture() {
+  const { nx, ny, g } = GRADE;
+  const d = new Uint16Array(nx * ny * 4), h = THREE.DataUtils.toHalfFloat;
+  for (let k = 0; k < nx * ny; k++) d.set([h(g[3 * k]), h(g[3 * k + 1]), h(g[3 * k + 2]), h(1)], k * 4);
+  const tex = new THREE.DataTexture(d, nx, ny, THREE.RGBAFormat, THREE.HalfFloatType);   // half floats filter everywhere
+  tex.minFilter = tex.magFilter = THREE.LinearFilter;
+  tex.generateMipmaps = false;
+  tex.needsUpdate = true;
+  return tex;
+}
 const STAGE_H = 1024;
 
 // ---------------------------------------------------------------- shaders
@@ -50,6 +63,8 @@ varying vec2 vUv;
 uniform sampler2D tImg;
 uniform vec2 uImg;      // image size (px)
 uniform vec2 uView;     // viewport (CSS px)
+uniform sampler2D tGrade;   // colour grade: RGB gain per grid point (js/grade.js), bilinear
+uniform vec3 uGrade;        // grid nx, ny, on/off
 void main() {
   // "cover" fit, top-left origin
   vec2 p = vec2(vUv.x, 1.0 - vUv.y) * uView;
@@ -57,7 +72,12 @@ void main() {
   vec2 size = uImg * s;
   vec2 o = (uView - size) * 0.5;
   vec2 t = (p - o) / size;
-  gl_FragColor = vec4(texture2D(tImg, vec2(t.x, 1.0 - t.y)).rgb, 1.0);
+  vec3 c = texture2D(tImg, vec2(t.x, 1.0 - t.y)).rgb;
+  if (uGrade.z > 0.5) {
+    vec2 g = (clamp(t, 0.0, 1.0) * (uGrade.xy - 1.0) + 0.5) / uGrade.xy;
+    c *= texture2D(tGrade, g).rgb;
+  }
+  gl_FragColor = vec4(c, 1.0);
 }`;
 
 const COPY_FS = /* glsl */`
@@ -70,6 +90,25 @@ void main() {
   vec3 c = texture2D(tSrc, vUv).rgb;
   c += (hash(gl_FragCoord.xy) - 0.5) / 255.0 * uDither;
   gl_FragColor = vec4(c, 1.0);
+}`;
+
+// the uncovered wallpaper below the horizon is slightly out of focus (depth of field), like the mockup's
+// foreground grass; the glass still refracts the sharp image. Mixes the sharp level with the blur pyramid.
+const DOF_FS = /* glsl */`
+precision highp float;
+varying vec2 vUv;
+uniform sampler2D tSrc, tB1, tB2;
+uniform vec2 uImg, uView;
+uniform vec3 uHz;       // horizon in image px: y = x0 + x1 * x + x2 * x^2
+uniform float uDof;     // blur level at full depth (1 ~ 2 px, 2 ~ 6 px)
+void main() {
+  vec2 p = vec2(vUv.x, 1.0 - vUv.y) * uView;
+  float s = max(uView.x / uImg.x, uView.y / uImg.y);
+  vec2 q = (p - (uView - uImg * s) * 0.5) / s;          // image px ("cover" fit, as the backdrop)
+  float hz = uHz.x + (uHz.y + uHz.z * q.x) * q.x;
+  float lvl = uDof * smoothstep(hz - 20.0, hz + 40.0, q.y);
+  vec3 c0 = texture2D(tSrc, vUv).rgb, c1 = texture2D(tB1, vUv).rgb, c2 = texture2D(tB2, vUv).rgb;
+  gl_FragColor = vec4(lvl <= 1.0 ? mix(c0, c1, lvl) : mix(c1, c2, lvl - 1.0), 1.0);
 }`;
 
 // exact 2x2 box downsample (bilinear tap in the middle of each 2x2 block)
@@ -119,7 +158,9 @@ uniform float uS;       // CSS px per stage px
 uniform float uDpr;
 uniform vec4 uRect;     // surface box, CSS px
 uniform float uR;       // corner radius, CSS px
-uniform int uShape;     // 0 rounded box, 1 sphere
+uniform int uShape;     // 0 rounded box, 1 sphere (bubble), 2 solid orb
+uniform vec4 uOrb[6];   // orb look: top rgb + gradient start, bottom rgb + end, crescent (r, w, angle, k),
+                        // inner line (r, w, top, bottom), its rgb + outline start, outline rgb + strength
 
 uniform float uBlur, uBevel, uRefr, uRefrPow, uLens, uChroma, uSat, uBright;
 uniform vec3 uTint;
@@ -135,6 +176,8 @@ uniform vec4 uSpots[4]; uniform vec3 uSpotColor;
 uniform sampler2D tRim;      // rim profiles: texel (k, side * M + m) = (B.rgb, A) at t = t0 + k   (js/rims.js)
 uniform vec4 uRimLUT;        // x: profiles per side (0 = off), y: texels per profile, z: t0, w: tmax (where the body takes over)
 uniform float uHover;
+uniform sampler2D tBub;      // bubble look (js/bubbles.js): texel (angle, radius) = (B.rgb, A), linear, wraps in angle
+uniform vec4 uBub;           // radial texels, angular texels, outer radius (x R), on
 uniform float uRaw;          // 1 = show only what the glass sees (used to fit body fields)
 uniform vec3 uT;             // transmission (multiplies what is seen through)
 uniform vec2 uGridN;         // body light field: nx, ny control points (0 = none), at most 32 x 32
@@ -228,12 +271,20 @@ vec4 sphere(vec2 p, vec2 hb) {
   float rr = length(q);
   float pw = 1.0 / (R * uDpr);
   float cover = clamp((1.0 - rr) / pw + 0.5, 0.0, 1.0);
-  if (cover <= 0.0) return vec4(0.0);
+  bool lut = uBub.w > 0.5;
+  if (lut ? rr >= uBub.z : cover <= 0.0) return lut ? vec4(0.0, 0.0, 0.0, 1.0) : vec4(0.0);
   float z = sqrt(max(1.0 - rr * rr, 0.0));
   // refraction through a ball: strong pull toward the centre near the rim (magnified, inverted edge)
   vec2 off = -q * R * uRefr * (1.0 - z);
   vec3 col = sampleLevel(vP + off, uBlur);
-  if (uRaw > 0.5) return vec4(col, 1.0) * cover;
+  if (uRaw > 0.5) return lut ? vec4(col * cover, 1.0 - cover) : vec4(col, 1.0) * cover;
+  if (lut) {
+    // fitted look: A * (what the ball shows) + B, polar texture; beyond the edge it acts on the backdrop
+    // (blend: result = src.rgb + src.a * dst)
+    vec2 uv = vec2(atan(q.y, q.x) / 6.2831853 + 0.5, (rr / uBub.z * (uBub.x - 1.0) + 0.5) / uBub.x);
+    vec4 ab = texture2D(tBub, uv);
+    return vec4(ab.rgb + cover * ab.a * col, (1.0 - cover) * ab.a);
+  }
   col *= uTint;
   // solid body for the blue orb
   vec3 fill = mix(uFillTop.rgb, uFillBot.rgb, smoothstep(-0.95, 0.05, q.y));
@@ -243,9 +294,12 @@ vec4 sphere(vec2 p, vec2 hb) {
   // milky Fresnel sheen: the film reflects the bright sky more toward the rim (and on the upper half)
   float fr = pow(smoothstep(0.15, 0.97, rr), max(uEdgeGlow.z, 0.1)) * (1.0 + uEdgeGlow.w * (-q.y));
   col = mix(col, uRimColor, clamp(uEdgeGlow.y * fr, 0.0, 1.0));
-  // thin soap-film edge: a darker blue line right at the rim (stronger on the sides)
-  float edge = smoothstep(0.84, 0.97, rr) * (1.0 - 0.5 * smoothstep(0.97, 1.0, rr));
+  // thin soap-film edge: a darker blue line right at the rim (stronger on the sides); rimO.w scales its width
+  float e1 = 1.0 - 0.03 * uRimO.w;
+  float edge = smoothstep(1.0 - 0.16 * uRimO.w, e1, rr) * (1.0 - 0.5 * smoothstep(e1, 1.0, rr));
   col = mix(col, uOutlineColor, clamp(edge * uRimO.y * (1.0 - uRimO.z * abs(q.y)), 0.0, 1.0));
+  // light line just inside the edge: rimI = strength (top, bottom, sides), radius; rimIW = width (x R)
+  col = mix(col, uRimColor, clamp(exp(-pow((rr - uRimI.w) / max(uRimIW, 1e-3), 2.0)) * sideMix(uRimI.xyz, q / max(rr, 1e-4)), 0.0, 1.0));
   // light caustic crescent inside the lower rim
   float caustic = exp(-pow((rr - 0.80) / 0.08, 2.0)) * smoothstep(-0.3, 0.7, q.y - 0.3 * q.x);
   col = mix(col, uRimColor, clamp(caustic * uRimO.x, 0.0, 1.0));
@@ -262,11 +316,30 @@ vec4 sphere(vec2 p, vec2 hb) {
   return vec4(col, 1.0) * cover;
 }
 
+// solid glossy orb (the blue ball by the bell): vertical gradient, top crescent, a light line inside the edge
+// and a dark outline. The numbers were fitted to the mockup (materials.js).
+vec4 orb(vec2 p, vec2 hb) {
+  float R = hb.x;
+  vec2 q = p / R;
+  float rr = length(q);
+  float cover = clamp((1.0 - rr) * R * uDpr + 0.5, 0.0, 1.0);
+  if (cover <= 0.0) return vec4(0.0);
+  vec3 col = mix(uOrb[0].rgb, uOrb[1].rgb, smoothstep(uOrb[0].w, uOrb[1].w, q.y));
+  float a = atan(q.y, q.x) + 1.5707963;
+  float c = exp(-pow((rr - uOrb[2].x) / uOrb[2].y, 2.0)) * exp(-pow(a / uOrb[2].z, 2.0));
+  col = mix(col, vec3(1.0), clamp(uOrb[2].w * c, 0.0, 1.0));
+  float l = exp(-pow((rr - uOrb[3].x) / uOrb[3].y, 2.0)) * mix(uOrb[3].z, uOrb[3].w, q.y * 0.5 + 0.5);
+  col = mix(col, uOrb[4].rgb, clamp(l, 0.0, 1.0));
+  col = mix(col, uOrb[5].rgb, clamp(uOrb[5].w * smoothstep(uOrb[4].w, 1.0, rr), 0.0, 1.0));
+  return vec4(col, 1.0) * cover;
+}
+
 void main() {
   vec2 hb = uRect.zw * 0.5;
   vec2 c = uRect.xy + hb;
   vec2 p = vP - c;
   if (uShape == 1) { gl_FragColor = sphere(p, hb); return; }
+  if (uShape == 2) { gl_FragColor = orb(p, hb); return; }
 
   float K = uS;                    // CSS px per stage px
   float pw = 1.0 / (uS * uDpr);    // one device pixel, in stage px
@@ -278,11 +351,13 @@ void main() {
   bool lut = uRimLUT.x > 0.5;
   vec2 rel = clamp((vP - uRect.xy) / uRect.zw, 0.0, 1.0);
 
-  // ---- fitted rim profile: outside the edge it tints the frame underneath
+  // ---- fitted rim profile: outside the edge it tints whatever is already there (a sibling's tint
+  // included), blended as  out = src.rgb + dst * src.a,  i.e.  A * dst + B, faded in over the reach's first 3 px
   if (lut && t < 0.0) {
-    if (t < uRimLUT.z || uRaw > 0.5) { gl_FragColor = vec4(0.0); return; }
+    if (t < uRimLUT.z || uRaw > 0.5) { gl_FragColor = vec4(0.0, 0.0, 0.0, 1.0); return; }
     vec4 rb = rimProfile(t, g, rel);
-    gl_FragColor = vec4(rb.a * sampleLevel(vP, 0.0) + rb.rgb, 1.0);
+    float a = clamp((t - uRimLUT.z) / 3.0, 0.0, 1.0);
+    gl_FragColor = vec4(rb.rgb * a, rb.a * a + 1.0 - a);
     return;
   }
 
@@ -318,7 +393,7 @@ void main() {
   // ---- body
   float yRel = clamp((vP.y - uRect.y) / uRect.w, 0.0, 1.0);
   float xRel = clamp((vP.x - uRect.x) / uRect.z, 0.0, 1.0);
-  if (uRaw > 0.5) { gl_FragColor = lut ? vec4(col, 1.0) : vec4(col, 1.0) * cover; return; }
+  if (uRaw > 0.5) { gl_FragColor = lut ? vec4(col, 0.0) : vec4(col, 1.0) * cover; return; }
   if (uGridN.x > 0.0) col = col * uT + bodyField(vec2(xRel, yRel));
   if (lut) {
     // rim lines, clear band and bevel light come from the fitted profile; the body takes over inside
@@ -327,7 +402,7 @@ void main() {
       col = mix(rb.a * seen + rb.rgb, col, smoothstep(uRimLUT.w - 2.0, uRimLUT.w, t));
     }
     col += uHover * 0.06 * (1.0 - u);
-    gl_FragColor = vec4(col, 1.0);
+    gl_FragColor = vec4(col, 0.0);   // replaces (see the blending of fitted surfaces)
     return;
   }
   float lum = dot(col, vec3(0.299, 0.587, 0.114));
@@ -383,7 +458,7 @@ void main() {
 // Light pass: sun glints, rays, sparkles and the edges of two huge off-screen
 // bubbles, added on top of the finished glass. Each primitive is two vec4s:
 //   A = (x, y, angle deg, length)   B = (width, intensity, mode, angle2 deg)
-// modes: 0 glow, 1 core, 2 ray, 3 beam, 4 arc, 5 disc, 6 sparkle  (see js/lights.js)
+// modes: 0 glow, 1 core, 2 ray, 3 beam, 4 arc, 5 disc, 6 sparkle, 7 oval  (see js/lights.js)
 const MAX_LIGHTS = 64;
 const LIGHT_FS = /* glsl */`
 precision highp float;
@@ -428,6 +503,11 @@ void main() {
       float m = angMask(ang, A.z, B.w);
       if (mode == 4) v = exp(-pow((r - A.w) / B.x, 2.0)) * m;
       else v = clamp((A.w - r) / 3.0 + 0.5, 0.0, 1.0) * exp(-max(A.w - r, 0.0) / B.x) * m;
+    } else if (mode == 7) {
+      float t = radians(A.z);
+      float a = (d.x * cos(t) + d.y * sin(t)) / A.w;
+      float b = (-d.x * sin(t) + d.y * cos(t)) / B.x;
+      v = exp(-0.5 * (a * a + b * b));
     } else {
       float w = B.x;
       float star = exp(-abs(d.y) / (w * 0.15)) * exp(-abs(d.x) / w) + exp(-abs(d.x) / (w * 0.15)) * exp(-abs(d.y) / w);
@@ -458,6 +538,22 @@ function rimTexture(rim) {
   }
   const tex = new THREE.DataTexture(new Float32Array(rim.d), rim.n, 4 * (rim.m || 1), THREE.RGBAFormat, THREE.FloatType);
   tex.minFilter = tex.magFilter = THREE.NearestFilter;
+  tex.generateMipmaps = false;
+  tex.needsUpdate = true;
+  return tex;
+}
+
+let blankBub = null;
+function bubTexture(b) {
+  if (!b) {
+    blankBub ??= Object.assign(new THREE.DataTexture(new Uint16Array(4), 1, 1, THREE.RGBAFormat, THREE.HalfFloatType), { needsUpdate: true });
+    return blankBub;
+  }
+  const d = new Uint16Array(b.d.length);
+  for (let i = 0; i < d.length; i++) d[i] = THREE.DataUtils.toHalfFloat(b.d[i]);
+  const tex = new THREE.DataTexture(d, b.nth, b.nr, THREE.RGBAFormat, THREE.HalfFloatType);
+  tex.minFilter = tex.magFilter = THREE.LinearFilter;
+  tex.wrapS = THREE.RepeatWrapping;
   tex.generateMipmaps = false;
   tex.needsUpdate = true;
   return tex;
@@ -502,11 +598,14 @@ export async function createGlass({ canvas, stage, bgUrl }) {
     scene.add(new THREE.Mesh(quadGeo, mat));
     return { mat, scene, u: uniforms };
   }
-  const backdropPass = pass(BACKDROP_FS, { tImg: { value: null }, uImg: { value: new THREE.Vector2() }, uView: { value: new THREE.Vector2() } });
+  const backdropPass = pass(BACKDROP_FS, { tImg: { value: null }, uImg: { value: new THREE.Vector2() }, uView: { value: new THREE.Vector2() },
+    tGrade: { value: gradeTexture() }, uGrade: { value: new THREE.Vector3(GRADE.nx, GRADE.ny, 0) } });
   const copyPass = pass(COPY_FS, { tSrc: { value: null }, uDither: { value: 0 } });
+  const dofPass = pass(DOF_FS, { tSrc: { value: null }, tB1: { value: null }, tB2: { value: null }, uImg: { value: new THREE.Vector2() },
+    uView: { value: new THREE.Vector2() }, uHz: { value: new THREE.Vector3(643.4, 0.4393, -2.656e-4) }, uDof: { value: 0 } });
   const downPass = pass(DOWN_FS, { tSrc: { value: null } });
   const blurPass = pass(BLUR_FS, { tSrc: { value: null }, uStep: { value: new THREE.Vector2() }, uSigma: { value: 1 } });
-  const MODES = { glow: 0, core: 1, ray: 2, beam: 3, arc: 4, disc: 5, spark: 6 };
+  const MODES = { glow: 0, core: 1, ray: 2, beam: 3, arc: 4, disc: 5, spark: 6, oval: 7 };
   const lightPass = pass(LIGHT_FS, {
     uView: { value: new THREE.Vector2() }, uStage: { value: new THREE.Vector2() }, uS: { value: 1 },
     uLA: { value: Array.from({ length: MAX_LIGHTS }, (_, i) => { const l = LIGHTS[i]; return l ? new THREE.Vector4(l.x, l.y, l.a || 0, l.L || 10) : new THREE.Vector4(); }) },
@@ -532,7 +631,7 @@ export async function createGlass({ canvas, stage, bgUrl }) {
     const m = materialFor(name);
     let depth = 0;
     for (let a = el.parentElement; a && a !== stage; a = a.parentElement) if (a.hasAttribute('data-glass')) depth++;
-    const level = m.shape === 1 ? 99 : depth + 1;
+    const level = m.shape >= 1 ? 99 : depth + 1;
     const spots = Array.from({ length: 4 }, (_, i) => vec4(m.spots[i] || [0, 0, 1, 0]));
     const uniforms = {
       tSrc: { value: null }, tB1: { value: null }, tB2: { value: null }, tB3: { value: null }, tB4: { value: null },
@@ -551,19 +650,24 @@ export async function createGlass({ canvas, stage, bgUrl }) {
       uOutline: { value: vec4(m.outline) }, uOutlineColor: { value: vec3(m.outlineColor) }, uGlowColor: { value: vec3(m.glowColor) },
       uSpec: { value: vec4(m.spec) }, uSpots: { value: spots }, uSpotColor: { value: vec3(m.spotColor) },
       uHover: { value: 0 },
-      uRaw: { value: RAW_LEVEL === depth + 1 && m.shape !== 1 ? 1 : 0 },
+      uOrb: { value: Array.from({ length: 6 }, (_, i) => new THREE.Vector4(...(m.orb ? m.orb.slice(4 * i, 4 * i + 4) : [0, 0, 0, 0]))) },
+      tBub: { value: bubTexture(m.bub) },
+      uBub: { value: m.bub ? new THREE.Vector4(m.bub.nr, m.bub.nth, m.bub.rmax, 1) : new THREE.Vector4(2, 1, 1, 0) },
+      uRaw: { value: RAW_LEVEL === level ? 1 : 0 },   // raw=99 shows what the bubbles see
       uT: { value: vec3(m.T) },
       uGridN: { value: new THREE.Vector2(m.grid ? m.grid.nx : 0, m.grid ? m.grid.ny : 0) },
       tGrid: { value: gridTexture(m.grid) },
       tRim: { value: rimTexture(m.rim) },
       uRimLUT: { value: m.rim ? new THREE.Vector4(m.rim.m || 1, m.rim.n, m.rim.t0, m.rim.tmax) : new THREE.Vector4(0, 2, 0, 0) },
     };
+    // surfaces with fitted rims write  src.rgb + dst * src.a  (alpha 0 replaces, 1 keeps; see GLASS_FS);
+    // the others are premultiplied 'over'
     const mat = new THREE.ShaderMaterial({
       vertexShader: GLASS_VS, fragmentShader: GLASS_FS, uniforms,
       depthTest: false, depthWrite: false, transparent: true,
       blending: THREE.CustomBlending, blendEquation: THREE.AddEquation,
-      blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor,
-      blendSrcAlpha: THREE.OneFactor, blendDstAlpha: THREE.OneMinusSrcAlphaFactor,
+      blendSrc: THREE.OneFactor, blendDst: m.rim || m.bub ? THREE.SrcAlphaFactor : THREE.OneMinusSrcAlphaFactor,
+      blendSrcAlpha: m.rim || m.bub ? THREE.ZeroFactor : THREE.OneFactor, blendDstAlpha: m.rim || m.bub ? THREE.OneFactor : THREE.OneMinusSrcAlphaFactor,
     });
     const mesh = new THREE.Mesh(unitGeo, mat);
     mesh.frustumCulled = false;
@@ -617,6 +721,13 @@ export async function createGlass({ canvas, stage, bgUrl }) {
   }
 
   let bgTex = await loadTexture(bgUrl);
+  // the grade belongs to the wallpaper; the checkerboard is shown as is
+  const gradeFor = (url) => {
+    const wall = !NO_GRADE && /wallpaper/.test(url);
+    backdropPass.u.uGrade.value.z = wall ? 1 : 0;
+    dofPass.u.uDof.value = wall ? 1.25 : 0;
+  };
+  gradeFor(bgUrl);
   let stageRect = { x: 0, y: 0, s: 1 };
 
   function layout() {
@@ -645,6 +756,7 @@ export async function createGlass({ canvas, stage, bgUrl }) {
       s.u.uDpr.value = dpr;
     }
     backdropPass.u.uView.value.set(w, h);
+    dofPass.u.uView.value.set(w, h);
     lightPass.u.uView.value.set(w, h);
     lightPass.u.uStage.value.set(stageRect.x, stageRect.y);
     lightPass.u.uS.value = stageRect.s;
@@ -658,9 +770,15 @@ export async function createGlass({ canvas, stage, bgUrl }) {
     let src = rtA, dst = rtB;
     for (const l of levels) {
       const blurs = blurChain(src);
-      copyPass.u.tSrc.value = src.texture;
-      copyPass.u.uDither.value = 0;
-      run(copyPass, dst);
+      if (l === levels[0] && dofPass.u.uDof.value > 0) {
+        dofPass.u.tSrc.value = src.texture; dofPass.u.tB1.value = blurs[0].texture; dofPass.u.tB2.value = blurs[1].texture;
+        dofPass.u.uImg.value.copy(backdropPass.u.uImg.value);
+        run(dofPass, dst);
+      } else {
+        copyPass.u.tSrc.value = src.texture;
+        copyPass.u.uDither.value = 0;
+        run(copyPass, dst);
+      }
       for (const s of surfaces) {
         if (s.level !== l) continue;
         s.u.tSrc.value = src.texture;
@@ -694,6 +812,7 @@ export async function createGlass({ canvas, stage, bgUrl }) {
     const t = await loadTexture(url);
     bgTex.dispose();
     bgTex = t;
+    gradeFor(url);
     invalidate();
   }
 

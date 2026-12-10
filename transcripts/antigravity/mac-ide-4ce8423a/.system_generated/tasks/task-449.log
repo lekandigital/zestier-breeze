@@ -1,0 +1,7 @@
+Chromium 149.0.7827.55 at 1535 × 1024, DPR 1
+/home/o/aero-glass-repro-box/captures/iter-09/capture.json
+Full-frame RGB MAE 13.24/255
+Search pill RGB MAE 11.94/255
+Comparisons and metrics saved to /home/o/aero-glass-repro-box/captures/iter-09-cmp
+checkerboard-pill.png                           0%    0     0.0KB/s   --:-- ETAcheckerboard-pill.png                         100%  105KB   2.9MB/s   00:00    
+zsh:7: no matches found: box:~/aero-glass-repro-box/captures/iter-09-cmp/*

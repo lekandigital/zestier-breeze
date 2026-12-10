@@ -1,0 +1,39 @@
+Command exited with code 0.
+
+Command output:
+00:09:26 | INFO: Extracting primitive: Sphere.006
+00:09:26 | INFO: Primitives created: 1
+00:09:26 | INFO: Extracting primitive: Sphere.007
+00:09:26 | INFO: Primitives created: 1
+00:09:26 | INFO: Extracting primitive: Sphere.008
+00:09:26 | INFO: Primitives created: 1
+00:09:26 | INFO: Extracting primitive: Sphere.009
+00:09:26 | INFO: Primitives created: 1
+00:09:26 | INFO: Extracting primitive: Sphere.010
+00:09:26 | INFO: Primitives created: 1
+00:09:26 | INFO: Extracting primitive: Sphere.011
+00:09:26 | INFO: Primitives created: 1
+00:09:26 | INFO: Extracting primitive: Sphere.012
+00:09:26 | INFO: Primitives created: 1
+00:09:26 | INFO: Extracting primitive: Sphere.013
+00:09:26 | INFO: Primitives created: 1
+00:09:26 | INFO: Extracting primitive: Plane
+00:09:26 | INFO: Primitives created: 1
+00:09:26 | INFO: Finished glTF 2.0 export in 0.11179256439208984 s
+Blender 5.1.2 (hash ec6e62d40fa9 built 2026-05-19 02:18:37)
+00:02.185  render           | Saved: '/tmp/aero_blender_bake/refract32.exr'
+/home/o/aero-glass-repro-box/blender/build_aero_glass.py:378: DeprecationWarning: 'World.use_nodes' is expected to be removed in Blender 6.0
+  world.use_nodes = True
+/home/o/aero-glass-repro-box/blender/build_aero_glass.py:242: DeprecationWarning: 'Material.use_nodes' is expected to be removed in Blender 6.0
+  mat.use_nodes = True
+00:06.874  render           | Saved: '/home/o/aero-glass-repro-box/assets/aero-cycles-gloss.png'
+
+Blender Cycles OPTIX renders complete: /home/o/aero-glass-repro-box/assets/aero-refract.png /home/o/aero-glass-repro-box/assets/aero-cycles-gloss.png
+
+Blender quit
+total 10664
+-rw-r--r--@ 1 lekan  staff   1.7M Jun 16 01:46 aero-bg.png
+-rw-rw-r--@ 1 lekan  staff   2.3M Dec 10 00:09 aero-cycles-gloss.png
+-rw-rw-r--@ 1 lekan  staff   1.0M Dec 10 00:09 aero-glass.glb
+-rw-rw-r--@ 1 lekan  staff   122K Dec 10 00:09 aero-refract.png
+-rw-r--r--@ 1 lekan  staff   5.5K Dec  9 22:03 checkerboard.png

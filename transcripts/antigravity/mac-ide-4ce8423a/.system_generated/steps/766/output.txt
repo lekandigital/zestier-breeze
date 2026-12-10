@@ -1,0 +1,195 @@
+Command exited with code 0.
+
+Command output:
+  6:   min-width: 0;
+  7:   min-height: 100%;
+ 40:   width: 0;
+ 41:   height: 0;
+ 47:   width: 100%;
+ 48:   height: 100%;
+ 56:   width: calc(1535 * var(--u));
+ 57:   min-height: calc(1024 * var(--u));
+ 70:   width: 100%;
+ 71:   height: 100%;
+ 82:   left: calc(var(--x) * var(--u));
+ 83:   top: calc(var(--y) * var(--u));
+ 84:   width: calc(var(--w) * var(--u));
+ 85:   height: calc(var(--h) * var(--u));
+106: .shell {
+118: .nav {
+129: .brand {
+131:   left: calc(35.5 * var(--u));
+132:   top: calc(28 * var(--u));
+133:   width: calc(51 * var(--u));
+134:   height: calc(42 * var(--u));
+139: .nav-active-pill {
+141:   left: calc(25 * var(--u));
+142:   top: calc(92 * var(--u));
+143:   width: calc(287 * var(--u));
+144:   height: calc(50 * var(--u));
+150: html:not([data-renderer="webgl"]) .nav-active-pill {
+162:   left: calc(47 * var(--u));
+163:   width: calc(245 * var(--u));
+164:   height: calc(36 * var(--u));
+167:   padding: 0;
+175:   width: calc(27 * var(--u));
+176:   height: calc(27 * var(--u));
+179:   stroke-width: 1.95;
+185:   width: calc(28 * var(--u));
+186:   height: calc(28 * var(--u));
+187:   margin-left: calc(1 * var(--u));
+190: .compose-pill {
+192:   left: calc(25 * var(--u));
+193:   top: calc(714 * var(--u));
+194:   width: calc(279 * var(--u));
+195:   height: calc(58 * var(--u));
+199:   padding: 0;
+208: html:not([data-renderer="webgl"]) .compose-pill {
+213: .compose-pill svg {
+214:   width: calc(35 * var(--u));
+215:   height: calc(35 * var(--u));
+221: .profile {
+230:   padding: 0;
+236: .profile-avatar {
+238:   left: calc(24 * var(--u));
+239:   top: calc(19.5 * var(--u));
+240:   width: calc(65 * var(--u));
+241:   height: calc(65 * var(--u));
+245: html:not([data-renderer="webgl"]) .profile-avatar {
+250: .profile-dots {
+252:   left: calc(274.5 * var(--u));
+253:   top: calc(38.5 * var(--u));
+254:   width: calc(28 * var(--u));
+255:   height: calc(26 * var(--u));
+267:   left: calc(1046 * var(--u));
+268:   top: calc(42 * var(--u));
+269:   width: calc(349 * var(--u));
+270:   height: calc(42 * var(--u));
+274:   padding: 0 calc(14 * var(--u)) 0 calc(20 * var(--u));
+275:   gap: calc(8 * var(--u));
+287:   height: calc(30 * var(--u));
+290:   padding: 0;
+298:   width: calc(25.4 * var(--u));
+299:   height: calc(25.4 * var(--u));
+303:   stroke-width: 1.68;
+309:   min-width: 0;
+310:   width: 100%;
+317:   padding: 0;
+329:   top: calc(100% + 8px);
+335:   padding: 10px 14px;
+350:   padding: calc(10 * var(--u));
+359:   stroke-width: 1.8;
+367:   top: calc(94 * var(--u));
+372:   padding: 10px 14px;
+374:   gap: 8px;
+383:   gap: 8px;
+388: .composer {
+399: .composer textarea {
+401:   left: calc(24 * var(--u));
+402:   top: calc(16 * var(--u));
+403:   width: calc(648 * var(--u));
+404:   height: calc(76 * var(--u));
+413: .composer-bar {
+415:   left: calc(110 * var(--u));
+417:   bottom: calc(21 * var(--u));
+418:   height: calc(44 * var(--u));
+426:   gap: calc(25 * var(--u));
+431:   width: calc(25 * var(--u));
+432:   height: calc(25 * var(--u));
+433:   padding: 0;
+442:   stroke-width: 1.85;
+462:   margin-left: calc(52 * var(--u));
+463:   width: calc(136 * var(--u));
+464:   height: calc(42 * var(--u));
+468:   padding: 0 calc(15 * var(--u)) 0 calc(16 * var(--u));
+482:   width: calc(20 * var(--u));
+483:   height: calc(20 * var(--u));
+486:   stroke-width: 1.75;
+490:   width: calc(13 * var(--u));
+491:   height: calc(13 * var(--u));
+494:   stroke-width: 2;
+499: .post-pill {
+500:   margin-left: auto;
+501:   width: calc(90 * var(--u));
+502:   height: calc(43 * var(--u));
+509: html:not([data-renderer="webgl"]) .post-pill {
+515: .feed {
+526: .post-row {
+528:   left: 0;
+530:   border-bottom: 1px solid rgba(112, 152, 198, 0.34);
+533: .post-row:last-child {
+534:   border-bottom: 0;
+537: .post-avatar {
+539:   left: calc(22 * var(--u));
+540:   top: calc(21 * var(--u));
+541:   width: calc(64 * var(--u));
+542:   height: calc(64 * var(--u));
+546: html:not([data-renderer="webgl"]) .post-avatar {
+551: .row-more {
+554:   top: calc(23.5 * var(--u));
+555:   width: calc(24 * var(--u));
+556:   height: calc(22 * var(--u));
+557:   padding: 0;
+563: .post-actions {
+565:   left: 0;
+567:   bottom: calc(11.5 * var(--u));
+568:   height: calc(24 * var(--u));
+571: .post-actions button {
+573:   top: calc(1 * var(--u));
+574:   width: calc(22 * var(--u));
+575:   height: calc(22 * var(--u));
+576:   padding: 0;
+582: .post-actions button:nth-child(1) { left: calc(97 * var(--u)); }
+583: .post-actions button:nth-child(2) { left: calc(227 * var(--u)); }
+584: .post-actions button:nth-child(3) { left: calc(356.5 * var(--u)); }
+585: .post-actions button:nth-child(4) { left: calc(490 * var(--u)); }
+586: .post-actions button:nth-child(5) { left: calc(633 * var(--u)); }
+588: .post-actions svg {
+591:   stroke-width: 1.75;
+596: .post-actions button[aria-pressed="true"] {
+601: .sidebar {
+612: .feature-card {
+614:   left: calc(20 * var(--u));
+615:   top: calc(76 * var(--u));
+616:   width: calc(317 * var(--u));
+617:   height: calc(133 * var(--u));
+622: html:not([data-renderer="webgl"]) .feature-card {
+627: .feature-thumb {
+629:   left: calc(12 * var(--u));
+630:   top: calc(12 * var(--u));
+631:   width: calc(106 * var(--u));
+632:   height: calc(108 * var(--u));
+637: html:not([data-renderer="webgl"]) .feature-thumb {
+642: .side-rows {
+647: .side-row {
+649:   left: calc(20 * var(--u));
+651:   border-bottom: 1px solid rgba(128, 165, 208, 0.34);
+654: .side-row:last-child {
+655:   border-bottom: 0;
+658: .side-row button {
+661:   top: calc(13 * var(--u));
+662:   width: calc(18 * var(--u));
+663:   height: calc(22 * var(--u));
+664:   padding: 0;
+670: .show-more {
+673:   bottom: calc(19 * var(--u));
+674:   width: calc(42 * var(--u));
+675:   height: calc(42 * var(--u));
+678:   padding: calc(11 * var(--u));
+684: .aside-footer {
+697: @media (max-width: 720px) {
+699:     width: 100vw;
+700:     min-height: 100svh;
+705:     left: auto;
+707:     top: max(12px, calc(32 * var(--u)));
+708:     width: min(74vw, 340px);
+709:     height: 40px;
+711:     padding: 0 12px 0 14px;
+716:     height: 28px;
+720:     width: 19px;
+721:     height: 19px;
+726:     left: auto;
+728:     top: max(12px, calc(32 * var(--u)));
+729:     width: 40px;
+730:     height: 40px;
+731:     padding: 8px;

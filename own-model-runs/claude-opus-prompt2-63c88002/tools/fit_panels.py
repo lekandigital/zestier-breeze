@@ -29,7 +29,8 @@ H, W = F.REF.shape[:2]
 
 
 def _blur(sigma):
-    im = Image.open(ROOT / "assets/wallpaper.png").convert("RGB")
+    # blur levels are made from the renderer's plate (wallpaper + depth of field), as in renderBackground()
+    im = Image.fromarray(np.clip(F.WALL * 255 + 0.5, 0, 255).astype(np.uint8))
     return np.asarray(im.filter(ImageFilter.GaussianBlur(sigma))).astype(np.float64) / 255
 
 
@@ -120,22 +121,75 @@ ELEMENTS = {
     "avatar": (13, "avatar", []),
     "avatar-ring": (8, "avatar-ring", []),
     "chevron": (19, "orb-light", []),
+    "gear": (1, "orb", []),
     "frame": (2, "frame", [0, 1, 9, 10, 11, 12, 16, 17, 19, 20]),
-    "b3": ("b3", "drop", []),
+    "b3": ("b3", "drop-bead", []),
+    "b1": ("b1", "drop-b1", []),
+    "b9": ("b9", "drop-b9", []),
+    "b10": ("b10", "drop", []),
     "b11": ("b11", "drop-grass", []),
     "b8": ("b8", "drop-faint", []),
     "bokeh": ("bokeh", "bokeh", []),
     "note": (6, "bubble-blue", []),
 }
 # per-element options: child margin (px) and extra boxes to mask (decorations modelled separately)
+# clear drops (soap bubbles): transparent, no outlier trimming, four specular spots seeded from b10
+DROP_SPOTS = (-0.40, -0.70, 0.08, 0.5, 0.33, -0.86, 0.16, 0.5, -0.43, 0.60, 0.10, 0.45, 0.365, 0.60, 0.08, 0.35)
 OPTIONS = {
-    "frame": dict(child_margin=4, step=2, boxes=[(1440, 85, 1535, 212), (1448, 8, 1496, 52), (912, 0, 960, 44)]),
+    # b1, b9: each clear drop looks different in the reference, so each has its own material (b9's highlight just
+    # outside its ring is a glint, masked here)
+    "b1": dict(trim=False, gmin=0.3, spots=DROP_SPOTS, step=1, geo=1.0,
+               free=["g", "gu", "gv", "b", "bu", "bv", "haze", "glow2", "glow", "line2", "inner", "outer", "oglow",
+                     "spotCol"]),
+    "b9": dict(trim=False, gmin=0.3, spots=DROP_SPOTS, step=1, geo=1.0, boxes=[(1508, 204, 1521, 215)],
+               free=["g", "gu", "gv", "b", "bu", "bv", "haze", "glow2", "glow", "line2", "inner", "outer", "oglow",
+                     "spotCol"]),
+    # b3, the sidebar's water bead: saturated blue edge, so the body gets a bias and gradients too
+    "b3": dict(trim=False, gmin=0.3, spots=DROP_SPOTS, step=1, geo=1.0,
+               free=["g", "gu", "gv", "b", "bu", "bv", "haze", "glow2", "glow", "line2", "inner", "outer", "oglow",
+                     "spotCol"]),
+    "b10": dict(trim=False, gmin=0.85, spots=DROP_SPOTS, step=1, geo=1.0,
+                free=["g", "glow2", "glow", "line2", "inner", "outer", "oglow", "spotCol"]),
+    # the gear sits under the corner light; its top-right corner is under the bloom (modelled separately)
+    # (the reference's second ring is strong on the top diagonals and faint at the top centre and left: beyond the
+    #  angular terms; seeding it did not survive the fit, so it stays approximate)
+    # 2026-12-10: the inner ring sits 2-2.5 px in at the bottom, 3-3.5 on the upper diagonals, ~4.5 at the top:
+    # line2 carries it, with line2PosY (depth term in ny) free
+    "gear": dict(set=dict(light2=1.0, line2Amp=0.5, line2Pos=3.2, line2PosY=-1.1, line2Sigma=0.5, line2Ang=(0, 0, 0, 0)),
+                 keys_add=["line2PosY", "innerPosY"], boxes=[(1449, 8, 1496, 56)], trim=False),
+    # the account card has a white sheen over its top-left (ref +25 levels at u -0.8, v -1): seed the haze lobe there
+    "account": dict(set=dict(lobe=(-0.75, -1.0, 50.0, 0.3))),
+    # the sidebar's rim is crisp: outer line, then thin lines ~3 and ~6.5 px in (strong at the bottom, weak at the sides);
+    # the previous fit had blurred them into a broad glow (innerSigma 4)
+    "sidebar": dict(set=dict(line2Pos=6.9, line2Sigma=0.6, line2Amp=0.45, line2Ang=(0.0, 0.0, 0.0, 0.0)),
+                    # the reference's left rim: outer line, a thin line ~7 px in, then a broad bright band fading
+                    # inward; this material's glows run from the top/bottom only (glowVert), so the broad 'inner'
+                    # term carries the side band and line2 is the thin line (the bottom's 3.2 px line is dropped)
+                    bounds={"line2Pos": (6.0, 7.6), "line2Sigma": (0.35, 0.8)}),
+    # the home button's right cap: the reference's outer line is at the CSS edge (r 23-24 from the cap centre); a
+    # loose fit had pulled the right edge in by 2 px (the geometry bound), so the geometry is held to +-0.6 px
+    # (and its haze is held near the earlier physical solution: free, the haze weight rose to 0.5 and a magenta haze
+    #  cancelled a -267 red bias - same picture in WebGL, a purple button in the CSS fallback)
+    "home": dict(geo=0.6, set=dict(hazeA=0.275, hazeAx=0.0, hazeAy=0.0, lobe=(0, -1, 20.0, 0.0), lobe2=(0, 1, 20.0, 0.0)),
+                 bounds={"hazeA": (0.2, 0.35), "hazeAx": (-0.05, 0.05), "hazeAy": (-0.05, 0.05), "lobe[3]": (-0.02, 0.02),
+                         "lobe2[3]": (-0.02, 0.02)}),
+    # frame rim (measured on the reference): lines at s 0.5 / 2.7 / 5.7 on the top and bottom edges (strongest at
+    # the top-left), one at 3.5 on the right, none on the left; the previous fit merged line2 into the outer line.
+    # Tried 2026-12-10 (--only inner,line2 with these bounds): every line parameter went to a bound, frame-header
+    # 8.72 -> 9.08, lines vanished at the top-left: reverted. The set/bounds below are that experiment.
+    # child_margin 2 (was 4): the gaps between the panels (composer/feed 13 px, composer/right column) are frame
+    # glass too, and with 4 px masked off each side the fit hardly saw them (mid-gap was 25-30 levels too dark)
+    "frame": dict(child_margin=2, step=6 if "--rimonly" in sys.argv else 2,
+                  boxes=[(1440, 85, 1535, 212), (1448, 8, 1496, 52), (912, 0, 960, 44)],
+                  # the frame's body is linear in u, v; the reference's gaps between the panels (composer/feed at
+                  # y ~265) are brighter than that plane allows, so a broad haze lobe is seeded there
+                  set=dict(lobe2=(-0.3, -0.5, 300.0, 0.08))),
 }
 
 PANEL_KEYS = F.RIM_KEYS + ["bandK", "bandEnd", "bandSoft", "blur", "hazeA", "hazeAx", "hazeAy", "lobe[0]", "lobe[1]", "lobe[2]", "lobe[3]",
                            "lobe2[0]", "lobe2[1]", "lobe2[2]", "lobe2[3]"]
 PANEL_BOUNDS = dict(F.BOUNDS)
-PANEL_BOUNDS.update({"innerPos": (1.0, 14.0), "innerSigma": (0.3, 4.0), "line2Pos": (0.5, 8.0), "line2Sigma": (0.3, 3.0),
+PANEL_BOUNDS.update({"innerPosX": (-3.0, 2.5), "innerPos": (1.0, 14.0), "innerSigma": (0.3, 4.0), "line2Pos": (0.5, 8.0), "line2Sigma": (0.3, 3.0),
                      "glow2Decay": (1, 90), "glowDecay": (0.5, 60), "glow2Offset": (0, 20), "glowOffset": (0, 20),
                      "blur": (0.0, 2.0), "hazeA": (-1, 2), "hazeAx": (-2, 2), "hazeAy": (-2, 2), "bevel": (2, 40),
                      "bandK": (0.0, 1.2), "bandEnd": (0.0, 14.0), "bandSoft": (0.1, 3.0)})
@@ -154,13 +208,38 @@ NAN_SEEN = []
 GMIN = 0.15      # every glass element lets at least 15% of the background through
 
 
+# design column -> material field (and its scale: colours are 0-255 in the material, 0-1 here)
+COLMAP = {"g": ("gain", 1.0), "gu": ("gainU", 1.0), "gv": ("gainV", 1.0), "b": ("bias", 255.0), "bu": ("biasU", 255.0),
+          "bv": ("biasV", 255.0), "haze": ("haze", 255.0), "glow2": ("glow2", 255.0), "glow": ("glow", 255.0),
+          "line2": ("line2", 255.0), "inner": ("inner", 255.0), "outer": ("outer", 255.0), "oglow": ("oglow", 255.0),
+          "spotCol": ("spotCol", 255.0)}
+
+
+# js/materials.js BASE colours: apply_fit.py writes only the solved colours, so an unsolved one is drawn with these
+JS_BASE_COLOURS = {"gain": [1, 1, 1], "gainU": [0, 0, 0], "gainV": [0, 0, 0], "bias": [0, 0, 0], "biasU": [0, 0, 0],
+                   "biasV": [0, 0, 0], "haze": [255, 255, 255], "glow2": [255, 255, 255], "glow": [255, 255, 255],
+                   "line2": [0, 0, 0], "inner": [255, 255, 255], "outer": [255, 255, 255], "spotCol": [255, 255, 255]}
+
+
+def fixed_part(M, cols, free, c):
+    """What the columns that are NOT solved contribute: the renderer draws them with js BASE values (e.g. a drop's
+    white haze), so the fit must too (they used to count as zero: the haze weight then only scaled the body down,
+    where the renderer brightens it). An unsolved oglow is dropped by apply_fit (oglowAmp 0), so it adds nothing."""
+    out = 0.0
+    for k, (field, scale) in COLMAP.items():
+        if k in free or k not in cols or field not in JS_BASE_COLOURS:
+            continue
+        out = out + cols[k] * (JS_BASE_COLOURS[field][c] / scale)
+    return out
+
+
 def solve_ridge(M, g, bg, dst, ref, wts, free):
     theta, err = [], 0.0
     sw = np.sqrt(wts)
     tot = np.sum(wts)
     for c in range(3):
         cols, const = F.design(M, g, bg, dst, c)
-        y = ref[:, c] - const
+        y = ref[:, c] - const - fixed_part(M, cols, free, c)
         A = np.stack([cols[k] for k in free], 1)
         rows, tgt = [], []
         for k, lam in RIDGE.items():
@@ -180,13 +259,24 @@ def solve_ridge(M, g, bg, dst, ref, wts, free):
                                          "glowDecay", "glow2Decay", "lobe", "lobe2", "hazeA")}, flush=True)
             return 1e9, np.zeros((len(free), 3))
         co, *_ = np.linalg.lstsq(Aw, yw, rcond=None)
-        if "g" in free and co[free.index("g")] < GMIN:
-            # transmission floor (active set): hold g at GMIN and re-solve the rest
-            j = free.index("g")
-            keep = [i for i in range(len(free)) if i != j]
-            yf = yw - Aw[:, j] * GMIN
+        # active set: the transmission floor (g >= GMIN), and the outer glow is light the shader ADDS (a negative
+        # one cannot be drawn: WebGL clamps the fragment colour at 0), so oglow >= 0; darkening outside is 'dark'
+        held = {}
+        for _ in range(2):
+            if "g" in free and "g" not in held and co[free.index("g")] < GMIN:
+                held["g"] = GMIN
+            if "oglow" in free and "oglow" not in held and co[free.index("oglow")] < 0:
+                held["oglow"] = 0.0
+            if not held:
+                break
+            js = [free.index(k) for k in held]
+            keep = [i for i in range(len(free)) if i not in js]
+            yf = yw - sum(Aw[:, free.index(k)] * v for k, v in held.items())
             co2, *_ = np.linalg.lstsq(Aw[:, keep], yf, rcond=None)
-            co = np.insert(co2, j, GMIN)
+            co = np.zeros(len(free))
+            co[keep] = co2
+            for k, v in held.items():
+                co[free.index(k)] = v
         r = A @ co - y
         err += np.sum(wts * r * r) / tot
         theta.append(co)
@@ -260,6 +350,8 @@ def fit_element(key, rounds=24):
     m = sd0 < 4.0
     # subsample the interior; keep the rim band dense
     opt = OPTIONS.get(key, {})
+    global GMIN
+    GMIN = opt.get("gmin", 0.15)
     step = 1 if "--dense" in sys.argv else opt.get("step", 4 if w * h > 60000 else 2 if w * h > 6000 else 1)
     sub = (-sd0 < 16) | ((xs % step == 0) & (ys % step == 0))
     m &= sub
@@ -281,10 +373,23 @@ def fit_element(key, rounds=24):
     px, py, xs, ys, wsub = px[m], py[m], xs[m], ys[m], wsub[m]
     ref = F.REF[ys, xs]
     M0 = start_material(name, rect)
+    M0.update(opt.get("set", {}))
     keys = list(PANEL_KEYS)
+    if opt.get("spots"):
+        if "--fresh" in sys.argv or not any(M0.get("spots", (0,) * 16)[3::4]):
+            M0["spots"] = tuple(opt["spots"])
+        keys += [f"spots[{i}]" for i in range(16)]
+    keys += [k for k in opt.get("keys_add", []) if k not in keys]
     if "--rimonly" in sys.argv:
         keys = [k for k in keys if k not in ("blur", "hazeA", "hazeAx", "hazeAy") and not k.startswith("lobe")]
+    if "--only" in sys.argv:          # --only inner,line2 : descend only on keys with these prefixes (colours still solved)
+        pre = tuple(sys.argv[sys.argv.index("--only") + 1].split(","))
+        keys = [k for k in keys if k.startswith(pre)]
     free = ["g", "gu", "gv", "b", "bu", "bv", "haze", "glow2", "glow", "line2", "inner", "outer", "oglow"]
+    if opt.get("spots"):
+        free.append("spotCol")
+    if opt.get("free"):
+        free = list(opt["free"])
     fixed = {}
     geo_keys = ("rx0", "rx1", "ry0", "ry1", "dr")
     cache = {}
@@ -313,7 +418,9 @@ def fit_element(key, rounds=24):
     def loss(P):
         *_, e, theta, _ = run(P, sel)
         pen = 0.0
-        for k in ("glow2", "glow", "inner", "outer", "line2", "haze"):
+        for k in ("glow2", "glow", "inner", "outer", "line2", "haze", "spotCol"):
+            if k not in free:
+                continue
             t = theta[free.index(k)]
             pen += np.sum(np.maximum(t - 1, 0) ** 2 + np.maximum(-t, 0) ** 2)
         t = theta[free.index("g")]
@@ -327,18 +434,31 @@ def fit_element(key, rounds=24):
         out = np.zeros_like(ref)
         for c in range(3):
             cols, const = F.design(M, g, bg, dst, c)
-            out[:, c] = const + sum(cols[k] * theta[free.index(k)][c] for k in free)
+            out[:, c] = const + fixed_part(M, cols, free, c) + sum(cols[k] * theta[free.index(k)][c] for k in free)
         return out
 
     P0 = {**F.flat_params(M0, keys), **{k: 0.0 for k in geo_keys if not (r < 0 and k == "dr")}}
+    if "--only" in sys.argv:           # geometry kept as last fitted, not descended
+        fj = ROOT / f"tools/fit-{name}.json"
+        if fj.exists():
+            P0.update({k: v for k, v in json.loads(fj.read_text()).get("geometry", {}).items() if k in P0})
     steps = {k: PANEL_STEPS.get(k.split("[")[0], 0.05) for k in P0}
+    if "--only" in sys.argv:
+        steps = {k: v for k, v in steps.items() if k not in geo_keys}
     steps.update({k: 6.0 for k in P0 if k.startswith(("blob", "lobe")) and k.endswith("[2]")})
     steps.update({k: 0.2 for k in P0 if k.startswith("lobe") and k[-2] in "01"})
     bounds = {k: PANEL_BOUNDS[k] for k in P0 if k in PANEL_BOUNDS}
     bounds.update({k: (2.0, 600.0) for k in P0 if k.startswith(("blob", "lobe")) and k.endswith("[2]")})
     bounds.update({k: (-1.0, 1.0) for k in P0 if k.startswith("lobe") and k.endswith("[3]")})
-    bounds.update({k: (-2.0, 2.0) for k in geo_keys})
+    bounds.update({k: (-opt.get("geo", 2.0), opt.get("geo", 2.0)) for k in geo_keys})
     bounds["dr"] = (-8.0, 8.0)
+    bounds.update(opt.get("bounds", {}))
+    for i in range(4):
+        if f"spots[{4 * i}]" in P0:
+            bounds.update({f"spots[{4 * i}]": (-1, 1), f"spots[{4 * i + 1}]": (-1, 1), f"spots[{4 * i + 2}]": (0.03, 0.6),
+                           f"spots[{4 * i + 3}]": (0.0, 1.5)})
+            steps.update({f"spots[{4 * i}]": 0.04, f"spots[{4 * i + 1}]": 0.04, f"spots[{4 * i + 2}]": 0.02,
+                          f"spots[{4 * i + 3}]": 0.08})
     fresh = "--fresh" in sys.argv or not (ROOT / f"tools/fit-{name}.json").exists()
     if fresh and M0.get("shape", 0) < 1.5:
         g0, _, _ = geo(P0)
@@ -356,9 +476,45 @@ def fit_element(key, rounds=24):
             trials.sort(key=lambda t: t[0])
             P0 = trials[0][2]
             print(f"{key}: rim peaks outer {pk['outer']:.2f} inner {pk['inner']} gap {pk['gap']}; start innerPos {trials[0][1]}", flush=True)
+    def finish(P):
+        M, g, dst, bg, e, theta, rc = run(P, sel)
+        model = model_of(M, g, dst, bg, theta)
+        err = np.abs(model - ref).mean(1) * 255
+        zones = {"outside": g["s"] < 0, "rim0-3": (g["s"] >= 0) & (g["s"] < 3), "rim3-12": (g["s"] >= 3) & (g["s"] < 12),
+                 "body": g["s"] >= 12}
+        zmae = {k: round(float(err[z & sel].mean()), 2) for k, z in zones.items() if np.any(z & sel)}
+        print(f"{key}: zone MAE {zmae}; all {err[sel].mean():.2f} (incl. outliers {err.mean():.2f})")
+        # sheet: reference / model / residual x3 (zoom so the sheet stays readable)
+        bx0, by0, bx1, by1 = max(x0, 0), max(y0, 0), min(x1, W), min(y1, H)
+        z = max(1, min(3, int(900 // max(bx1 - bx0, 1))))
+        full = F.REF[by0:by1, bx0:bx1].copy()
+        mimg = full.copy()
+        rimg = np.full_like(full, 0.5)
+        mimg[ys - by0, xs - bx0] = model
+        rimg[ys - by0, xs - bx0] = np.clip(0.5 + (ref - model) * 3, 0, 1)
+        rimg[ys[~sel] - by0, xs[~sel] - bx0] = (1, 0, 1)
+        ims = [Image.fromarray((np.clip(a, 0, 1) * 255).astype(np.uint8)).resize(((bx1 - bx0) * z, (by1 - by0) * z), Image.NEAREST)
+               for a in (full, mimg, rimg)]
+        sheet = Image.new("RGB", (ims[0].width, ims[0].height * 3 + 8), (255, 0, 255))
+        for i, im in enumerate(ims):
+            sheet.paste(im, (0, i * (ims[0].height + 4)))
+        sheet.save(ROOT / f"loop/measure/fit-{name}.png")
+        geo = {k: float(P[k]) for k in geo_keys if k in P}
+        out = F.report(M, theta, free, fixed, {"rmse_w": float(np.sqrt(e) * 255), "zone_mae": zmae, "geometry": geo,
+                                              "element": key, "rect": list(rc)})
+        out["material"]["blur"] = float(M.get("blur", 0))
+        (ROOT / f"tools/fit-{name}.json").write_text(json.dumps(out, indent=1))
+        print(f"{key}: rmse_w {out['rmse_w']:.2f} geometry {({k: round(v, 2) for k, v in geo.items()})}")
+        print({k: [round(v, 1) for v in vv] for k, vv in out["linear_0_255"].items()})
+        return out
+
     # pass 1: short descent, then drop outliers (sparkles, glints, unmodelled bits)
     P, _ = F.descend(P0, steps, loss, rounds=max(rounds // 3, 4), bounds=bounds)
     M, g, dst, bg, e, theta, rc = run(P)
+    if opt.get("trim", True) is False:
+        print(f"{key}: pass-1 rmse {np.sqrt(e) * 255:.2f}; no outlier trimming", flush=True)
+        P, best = F.descend(P, steps, loss, rounds=rounds, bounds=bounds)
+        return finish(P)
     err = np.abs(model_of(M, g, dst, bg, theta) - ref).mean(1)
     med = np.median(err)
     thr = max(0.045, med + 5 * np.median(np.abs(err - med)) * 1.4826)
@@ -371,36 +527,7 @@ def fit_element(key, rounds=24):
     sel[:] = ~dil[ys, xs]
     print(f"{key}: pass-1 rmse {np.sqrt(e) * 255:.2f}; outliers {np.mean(~sel) * 100:.1f}% (thr {thr * 255:.1f})", flush=True)
     P, best = F.descend(P, steps, loss, rounds=rounds, bounds=bounds)
-    M, g, dst, bg, e, theta, rc = run(P, sel)
-    model = model_of(M, g, dst, bg, theta)
-    err = np.abs(model - ref).mean(1) * 255
-    zones = {"outside": g["s"] < 0, "rim0-3": (g["s"] >= 0) & (g["s"] < 3), "rim3-12": (g["s"] >= 3) & (g["s"] < 12),
-             "body": g["s"] >= 12}
-    zmae = {k: round(float(err[z & sel].mean()), 2) for k, z in zones.items() if np.any(z & sel)}
-    print(f"{key}: zone MAE {zmae}; all {err[sel].mean():.2f} (incl. outliers {err.mean():.2f})")
-    # sheet: reference / model / residual x3 (zoom so the sheet stays readable)
-    bx0, by0, bx1, by1 = max(x0, 0), max(y0, 0), min(x1, W), min(y1, H)
-    z = max(1, min(3, int(900 // max(bx1 - bx0, 1))))
-    full = F.REF[by0:by1, bx0:bx1].copy()
-    mimg = full.copy()
-    rimg = np.full_like(full, 0.5)
-    mimg[ys - by0, xs - bx0] = model
-    rimg[ys - by0, xs - bx0] = np.clip(0.5 + (ref - model) * 3, 0, 1)
-    rimg[ys[~sel] - by0, xs[~sel] - bx0] = (1, 0, 1)
-    ims = [Image.fromarray((np.clip(a, 0, 1) * 255).astype(np.uint8)).resize(((bx1 - bx0) * z, (by1 - by0) * z), Image.NEAREST)
-           for a in (full, mimg, rimg)]
-    sheet = Image.new("RGB", (ims[0].width, ims[0].height * 3 + 8), (255, 0, 255))
-    for i, im in enumerate(ims):
-        sheet.paste(im, (0, i * (ims[0].height + 4)))
-    sheet.save(ROOT / f"loop/measure/fit-{name}.png")
-    geo = {k: float(P[k]) for k in geo_keys if k in P}
-    out = F.report(M, theta, free, fixed, {"rmse_w": float(np.sqrt(e) * 255), "zone_mae": zmae, "geometry": geo,
-                                          "element": key, "rect": list(rc)})
-    out["material"]["blur"] = float(M.get("blur", 0))
-    (ROOT / f"tools/fit-{name}.json").write_text(json.dumps(out, indent=1))
-    print(f"{key}: rmse_w {out['rmse_w']:.2f} geometry {({k: round(v, 2) for k, v in geo.items()})}")
-    print({k: [round(v, 1) for v in vv] for k, vv in out["linear_0_255"].items()})
-    return out
+    return finish(P)
 
 
 if __name__ == "__main__":

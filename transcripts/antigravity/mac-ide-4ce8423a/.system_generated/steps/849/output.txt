@@ -1,0 +1,34 @@
+Command exited with code 0.
+
+Command output:
+      uDisp: { value: 0 },
+      uShadow: { value: 0 },
+      uOpacity: { value: 1 },
+      uChecker: { value: 0 },
+    },
+    depthTest: false,
+    depthWrite: false,
+  });
+  const glassMesh = new THREE.Mesh(unitQuad, glassMat);
+  glassMesh.frustumCulled = false;
+  const glassScene = new THREE.Scene();
+  glassScene.add(glassMesh);
+
+  const panes = Array.from(sceneEl.querySelectorAll('[data-glass]'), (el) => {
+    const spec = MATERIALS[el.dataset.glass];
+    if (!spec) throw new Error(`Unknown glass material: ${el.dataset.glass}`);
+    return { el, spec, rect: new THREE.Vector4(), pad: 5, radius: 20 };
+  });
+
+  // Droplet shader mesh (reused sequentially so overlapping droplets composite cleanly)
+  const dropletMat = new THREE.ShaderMaterial({
+    vertexShader: GLASS_VERT,
+    fragmentShader: DROPLET_FRAG,
+    uniforms: {
+      uScene: { value: null },
+      uStageSize: { value: stageSize },
+      uRect: { value: new THREE.Vector4() },
+      uCenter: { value: new THREE.Vector2() },
+      uRadius: { value: 12 },
+      uMode: { value: 0 },
+    },

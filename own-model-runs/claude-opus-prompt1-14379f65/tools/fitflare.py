@@ -1,4 +1,4 @@
-"""fitflare.py noflares.png x0 y0 x1 y1 cx cy ang1,ang2,... [--excl x0,y0,x1,y1 ...] [--circ cx,cy,r ...] [--ring cx,cy,r0,r1 ...] [--keep cx,cy,r ...] [--panel x,y,w,h,r ...] [--fixang] [--rgb] [--colour] [--init0 coreS,coreA,haloX,haloY,haloA]
+"""fitflare.py noflares.png x0 y0 x1 y1 cx cy ang1,ang2,... [--excl x0,y0,x1,y1 ...] [--circ cx,cy,r ...] [--ring cx,cy,r0,r1 ...] [--keep cx,cy,r ...] [--panel x,y,w,h,r ...] [--fixang] [--rgb] [--colour] [--init0 coreS,coreA,haloX,haloY,haloA] [--wmax px] [--lmax px]
 Fit one white flare (the page model: core Gaussian + elliptical halo + free rays, each ray
 A*exp(-along/len)*exp(-perp^2/(2 w^2)) for along > 0) to the reference's white alpha over a flare-free shot.
 alpha* = sum_c (ref - base)(255 - base) / sum_c (255 - base)^2 per pixel; Huber loss; boxes/circles excluded.
@@ -69,7 +69,9 @@ p = [CX, CY] + ([float(v) for v in a[a.index('--init0') + 1].split(',')] if '--i
 for g in angs: p += [g, 20, 1.5, .3]
 step = [.5, .5, .5, .1, 2, 2, .05] + [4, 4, .3, .05] * len(angs)
 lo = [CX - 6, CY - 6, .5, 0, 1, 1, 0] + [-400, 1, .3, 0] * len(angs)
-hi = [CX + 6, CY + 6, 15, 1, 60, 60, 1] + [400, 120, 8, 1] * len(angs)
+WMAX = float(a[a.index('--wmax') + 1]) if '--wmax' in a else 8    # widest ray (px)
+LMAX = float(a[a.index('--lmax') + 1]) if '--lmax' in a else 120  # longest ray decay length (px)
+hi = [CX + 6, CY + 6, 15, 1, 60, 60, 1] + [400, LMAX, WMAX, 1] * len(angs)
 if COL: p += [255, 220, 240]; step += [8, 8, 8]; lo += [0, 0, 0]; hi += [255, 255, 255]
 if '--fixang' in a:   # angles may move at most 12 degrees
     for k, g in enumerate(angs): lo[7 + 4 * k] = g - 12; hi[7 + 4 * k] = g + 12

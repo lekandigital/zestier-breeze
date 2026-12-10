@@ -1,0 +1,89 @@
+Command exited with code 0.
+
+Command output:
+/home/o/aero-glass-repro-box
+/home/o/aero-glass-repro-box/glass-engine.js
+/home/o/aero-glass-repro-box/assets
+/home/o/aero-glass-repro-box/assets/aero-glass.glb
+/home/o/aero-glass-repro-box/assets/aero-bg.png
+/home/o/aero-glass-repro-box/assets/aero-cycles-gloss.png
+/home/o/aero-glass-repro-box/assets/checkerboard.png
+/home/o/aero-glass-repro-box/assets/aero-refract.png
+/home/o/aero-glass-repro-box/build_aero_glass.py
+/home/o/aero-glass-repro-box/vendor
+/home/o/aero-glass-repro-box/vendor/three
+/home/o/aero-glass-repro-box/vendor/three/three.module.js
+/home/o/aero-glass-repro-box/vendor/three/LICENSE
+/home/o/aero-glass-repro-box/vendor/three/three.core.js
+/home/o/aero-glass-repro-box/index.html
+/home/o/aero-glass-repro-box/blender
+/home/o/aero-glass-repro-box/blender/build_aero_glass.py
+/home/o/aero-glass-repro-box/captures
+/home/o/aero-glass-repro-box/captures/iter-07-cmp
+/home/o/aero-glass-repro-box/captures/iter-07-cmp/full-comparison.png
+/home/o/aero-glass-repro-box/captures/iter-07-cmp/metrics.json
+/home/o/aero-glass-repro-box/captures/iter-07-cmp/pill-comparison.png
+/home/o/aero-glass-repro-box/captures/iter-07-cmp/pill-diff.png
+/home/o/aero-glass-repro-box/captures/iter-07-cmp/full-diff.png
+/home/o/aero-glass-repro-box/captures/iter-08
+/home/o/aero-glass-repro-box/captures/iter-08/css-fallback-pill.png
+/home/o/aero-glass-repro-box/captures/iter-08/wallpaper.png
+/home/o/aero-glass-repro-box/captures/iter-08/checkerboard-pill.png
+/home/o/aero-glass-repro-box/captures/iter-08/wallpaper-pill.png
+/home/o/aero-glass-repro-box/captures/iter-08/capture.json
+/home/o/aero-glass-repro-box/captures/iter-08/css-fallback.png
+/home/o/aero-glass-repro-box/captures/iter-08/checkerboard.png
+/home/o/aero-glass-repro-box/captures/iter-06
+/home/o/aero-glass-repro-box/captures/iter-06/css-fallback-pill.png
+/home/o/aero-glass-repro-box/captures/iter-06/wallpaper.png
+/home/o/aero-glass-repro-box/captures/iter-06/checkerboard-pill.png
+/home/o/aero-glass-repro-box/captures/iter-06/wallpaper-pill.png
+/home/o/aero-glass-repro-box/captures/iter-06/capture.json
+/home/o/aero-glass-repro-box/captures/iter-06/css-fallback.png
+/home/o/aero-glass-repro-box/captures/iter-06/checkerboard.png
+/home/o/aero-glass-repro-box/captures/iter-08-cmp
+/home/o/aero-glass-repro-box/captures/iter-08-cmp/full-comparison.png
+/home/o/aero-glass-repro-box/captures/iter-08-cmp/metrics.json
+/home/o/aero-glass-repro-box/captures/iter-08-cmp/pill-comparison.png
+/home/o/aero-glass-repro-box/captures/iter-08-cmp/pill-diff.png
+/home/o/aero-glass-repro-box/captures/iter-08-cmp/full-diff.png
+/home/o/aero-glass-repro-box/captures/iter-06-cmp
+/home/o/aero-glass-repro-box/captures/iter-06-cmp/full-comparison.png
+/home/o/aero-glass-repro-box/captures/iter-06-cmp/metrics.json
+/home/o/aero-glass-repro-box/captures/iter-06-cmp/pill-comparison.png
+/home/o/aero-glass-repro-box/captures/iter-06-cmp/pill-diff.png
+/home/o/aero-glass-repro-box/captures/iter-06-cmp/full-diff.png
+/home/o/aero-glass-repro-box/captures/iter-07
+/home/o/aero-glass-repro-box/captures/iter-07/css-fallback-pill.png
+/home/o/aero-glass-repro-box/captures/iter-07/wallpaper.png
+/home/o/aero-glass-repro-box/captures/iter-07/checkerboard-pill.png
+/home/o/aero-glass-repro-box/captures/iter-07/wallpaper-pill.png
+/home/o/aero-glass-repro-box/captures/iter-07/capture.json
+/home/o/aero-glass-repro-box/captures/iter-07/css-fallback.png
+/home/o/aero-glass-repro-box/captures/iter-07/checkerboard.png
+/home/o/aero-glass-repro-box/app.js
+/home/o/aero-glass-repro-box/styles.css
+poly 0: center=(292.87, 904.51, 9.94) geom_norm=(-0.07, -0.003, -0.998)
+poly 1: center=(292.79, 905.51, 9.94) geom_norm=(-0.07, -0.008, -0.998)
+poly 2: center=(292.63, 906.51, 9.94) geom_norm=(-0.069, -0.014, -0.998)
+poly 3: center=(292.4, 907.5, 9.94) geom_norm=(-0.068, -0.019, -0.998)
+poly 4: center=(292.08, 908.46, 9.94) geom_norm=(-0.066, -0.024, -0.998)
+poly 5: center=(291.7, 909.39, 9.94) geom_norm=(-0.064, -0.029, -0.998)
+poly 6: center=(291.24, 910.29, 9.94) geom_norm=(-0.061, -0.034, -0.998)
+poly 7: center=(290.71, 911.16, 9.94) geom_norm=(-0.058, -0.039, -0.998)
+poly 8: center=(290.11, 911.97, 9.94) geom_norm=(-0.055, -0.044, -0.998)
+poly 9: center=(289.46, 912.74, 9.94) geom_norm=(-0.052, -0.048, -0.998)
+poly 10: center=(288.74, 913.46, 9.94) geom_norm=(-0.048, -0.052, -0.998)
+poly 11: center=(287.97, 914.11, 9.94) geom_norm=(-0.044, -0.055, -0.998)
+poly 12: center=(287.16, 914.71, 9.94) geom_norm=(-0.039, -0.058, -0.998)
+poly 13: center=(286.29, 915.24, 9.94) geom_norm=(-0.034, -0.061, -0.998)
+poly 14: center=(285.39, 915.7, 9.94) geom_norm=(-0.029, -0.064, -0.998)
+poly 15: center=(284.46, 916.08, 9.94) geom_norm=(-0.024, -0.066, -0.998)
+poly 16: center=(283.5, 916.4, 9.94) geom_norm=(-0.019, -0.068, -0.998)
+poly 17: center=(282.51, 916.63, 9.94) geom_norm=(-0.014, -0.069, -0.998)
+poly 18: center=(281.51, 916.79, 9.94) geom_norm=(-0.008, -0.07, -0.998)
+poly 19: center=(280.51, 916.87, 9.94) geom_norm=(-0.003, -0.07, -0.998)
+top_cap geom_norm: <Vector (0.0000, 0.0000, 1.0000)> bot_cap geom_norm: <Vector (0.0000, 0.0000, -1.0000)>
+Blender 5.1.2 (hash ec6e62d40fa9 built 2026-05-19 02:18:37)
+
+Blender quit

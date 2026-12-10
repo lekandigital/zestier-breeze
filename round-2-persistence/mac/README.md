@@ -1,5 +1,7 @@
 # Aero glass benchmark, round 2: the persistence line
 
+**Status, 2026-12-10 10:49Z: paused by the owner.** ws-1 and ws-2 are complete. ws-3 is partway through its first attempt: 3 h 37 min of work so far, and it was stopped twice by the harness, not by itself. To pick up, read [RESUME.md](RESUME.md).
+
 Round 1 is in `~/Dev/aero-glass-benchmark-2026-12-09`. This round reruns the same three-way test, at the owner's request on 2026-12-10, with one addition to the brief: a "keep going until it looks exactly like the reference" block. It is written the way persist-until-done agent prompts are usually written: OpenAI's `<persistence>` block, Anthropic's "don't stop early" guidance, and the owner's own Codex goal wording.
 
 ## What changed from round 1

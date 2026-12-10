@@ -1,0 +1,8 @@
+Command exited with code 0.
+
+Command output:
+00:00.593  cycles           | WARNING HIPEW initialization failed: Error opening HIP dynamic library
+[('NVIDIA GeForce RTX 3090 Ti', 'CUDA', True), ('Intel Xeon W-3245 CPU @ 3.20GHz', 'CPU', False), ('NVIDIA GeForce RTX 3090 Ti', 'OPTIX', True)]
+Blender 5.1.2 (hash ec6e62d40fa9 built 2026-05-19 02:18:37)
+
+Blender quit

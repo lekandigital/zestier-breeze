@@ -1,0 +1,90 @@
+Command exited with code 0.
+
+Command output:
+import { createServer } from 'node:http';
+import { createReadStream } from 'node:fs';
+import { mkdir, realpath, stat, writeFile } from 'node:fs/promises';
+import { dirname, extname, isAbsolute, join, relative, resolve } from 'node:path';
+import { parseArgs } from 'node:util';
+import { chromium } from 'playwright';
+import { PNG } from 'pngjs';
+
+const viewport = { width: 1535, height: 1024 };
+const pillSize = { width: 1024, height: 162 };
+const referencePill = { x: 1034.5, y: 34.4, width: 372.5, height: 59.1 };
+const deviceScaleFactor = 1;
+const launchArgs = ['--force-color-profile=srgb', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'];
+const screenshotOptions = { animations: 'disabled', timeout: 20000 };
+const variants = {
+  wallpaper: {},
+  checkerboard: { background: 'checkerboard' },
+  'css-fallback': { renderer: 'css' },
+};
+const contentTypes = {
+  '.html': 'text/html; charset=utf-8',
+  '.css': 'text/css; charset=utf-8',
+  '.js': 'text/javascript; charset=utf-8',
+  '.mjs': 'text/javascript; charset=utf-8',
+  '.json': 'application/json; charset=utf-8',
+  '.png': 'image/png',
+  '.jpg': 'image/jpeg',
+  '.jpeg': 'image/jpeg',
+  '.webp': 'image/webp',
+  '.avif': 'image/avif',
+  '.svg': 'image/svg+xml',
+  '.woff': 'font/woff',
+  '.woff2': 'font/woff2',
+};
+
+const help = `Usage
+  node capture.mjs [--pill-selector SELECTOR] DEMO_DIRECTORY_OR_URL OUTPUT_DIRECTORY
+  node capture.mjs --image [--path '/?background=checkerboard'] DEMO_DIRECTORY_OR_URL OUTPUT.png
+
+The first form saves wallpaper, checkerboard and forced CSS screenshots, plus a
+1024 × 162 pill crop from each full frame and capture.json with diagnostic checks.
+The second form saves one 1535 × 1024 preview with the same browser settings.
+Supply an HTTP(S) URL, or a directory with index.html to start a temporary local
+server. All pill crops use the matching area in the full reference frame. The
+metadata includes the demo's form bounds, found by form[role=search] by default.
+Off-origin requests are blocked so each demo uses its own standalone files.
+
+Setup
+  npm ci
+  npm run install-browser
+`;
+
+async function serveDirectory(directory) {
+  const root = await realpath(directory);
+  const server = createServer(async (request, response) => {
+    try {
+      const pathname = decodeURIComponent(new URL(request.url, 'http://localhost').pathname);
+      let path = await realpath(resolve(root, `.${pathname}`));
+      if ((await stat(path)).isDirectory()) path = await realpath(join(path, 'index.html'));
+      const fromRoot = relative(root, path);
+      if (fromRoot === '..' || fromRoot.startsWith('../') || isAbsolute(fromRoot)) {
+        response.writeHead(403).end();
+        return;
+      }
+      response.writeHead(200, {
+/home/o/aero-glass-benchmark-persist-2026-12-09:
+entrants
+harness
+results
+scratch
+
+/home/o/aero-glass-repro/node_modules/playwright-core:
+bin
+browsers.json
+cli.js
+index.d.ts
+index.js
+index.mjs
+lib
+LICENSE
+NOTICE
+package.json
+README.md
+ThirdPartyNotices.txt
+types
+/home/o/.nvm/versions/node/v22.23.1/bin/playwright
+/home/o/.nvm/versions/node/v22.23.1/lib/node_modules/playwright

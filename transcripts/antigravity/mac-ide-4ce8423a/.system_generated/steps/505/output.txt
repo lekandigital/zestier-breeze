@@ -1,0 +1,31 @@
+Command exited with code 0.
+
+Command output:
+aero-refract.png                                0%    0     0.0KB/s   --:-- ETAaero-refract.png                              100%  146KB   3.3MB/s   00:00    
+aero-cycles-gloss.png                           0%    0     0.0KB/s   --:-- ETAaero-cycles-gloss.png                         100%  899KB   4.1MB/s   00:00    
+aero-glass.glb                                  0%    0     0.0KB/s   --:-- ETAaero-glass.glb                                100%  975KB   6.5MB/s   00:00    
+full-comparison.png                             0%    0     0.0KB/s   --:-- ETAfull-comparison.png                           100% 2454KB   9.5MB/s   00:00    
+full-diff.png                                   0%    0     0.0KB/s   --:-- ETAfull-diff.png                                 100% 1398KB   9.8MB/s   00:00    
+metrics.json                                    0%    0     0.0KB/s   --:-- ETAmetrics.json                                  100% 6764   549.5KB/s   00:00    
+pill-comparison.png                             0%    0     0.0KB/s   --:-- ETApill-comparison.png                           100%  169KB   6.6MB/s   00:00    
+pill-diff.png                                   0%    0     0.0KB/s   --:-- ETApill-diff.png                                 100%   96KB   5.2MB/s   00:00    
+FULL MAE: 13.8538
+  left wallpaper edge   : 11.601
+  right wallpaper edge  : 10.578
+  navigation            : 15.824
+  profile               : 44.948
+  top frame             : 23.452
+  search pill           : 15.165
+  composer              :  7.602
+  feed                  :  9.238
+  lower feed            : 12.236
+  right panel           : 10.612
+  right panel card      :  9.885
+  right footer          : 17.862
+PILL MAE: 15.0981
+  upper rim             : 18.941
+  lower rim             : 15.516
+  left cap              : 16.470
+  right cap             : 24.077
+  face                  : 12.027
+  magnifier             : 16.797

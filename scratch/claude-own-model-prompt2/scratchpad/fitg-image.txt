@@ -1,0 +1,5 @@
+image loss: current 1552.7  start 1171.5  fitted 66.2   full ink 136.1 (bg 235, stroke lum 99)
+<rect x="3.11" y="2.45" width="17.93" height="18.82" rx="1.72" fill="none" stroke="currentColor" stroke-width="1.9"/>
+<circle cx="8.9" cy="8.1" r="1.9" fill="currentColor"/>
+<path d="M3.6 19 8.99 13.25 14.54 19.75" fill="none" stroke="currentColor" stroke-width="1.91" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M10.67 16.1 15.7 10.7 21.2 15.6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>

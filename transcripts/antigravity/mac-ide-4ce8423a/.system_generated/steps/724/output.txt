@@ -1,0 +1,125 @@
+Command exited with code 0.
+
+Command output:
+{
+  "browser": "Chromium 149.0.7827.55",
+  "viewport": {
+    "width": 1535,
+    "height": 1024
+  },
+  "deviceScaleFactor": 1,
+  "launchArgs": [
+    "--force-color-profile=srgb",
+    "--use-angle=swiftshader",
+    "--enable-unsafe-swiftshader"
+  ],
+  "pillSize": {
+    "width": 1024,
+    "height": 162
+  },
+  "crop": {
+    "x": 1034.5,
+    "y": 34.4,
+    "width": 372.5,
+    "height": 59.1
+  },
+  "cropSource": "matching area in the reference frame",
+  "variants": {
+    "wallpaper": {
+      "error": "locator.boundingBox: Timeout 4000ms exceeded.\nCall log:\n  - waiting for locator('form[role=\"search\"], form:has(input[type=\"search\"])').first()\n    - locator resolved to visible <form role=\"search\" data-glass=\"search\" aria-label=\"Search\" class=\"search glass\">…</form>\n"
+    },
+    "checkerboard": {
+      "viewport": {
+        "width": 1535,
+        "height": 1024
+      },
+      "deviceScaleFactor": 1,
+      "renderer": "webgl",
+      "background": "checkerboard",
+      "visibleCanvases": 1,
+      "parameters": {
+        "background": "checkerboard"
+      },
+      "fullFile": "checkerboard.png",
+---
+}
+
+async function capture(browser, url, destination, selector) {
+  await mkdir(destination, { recursive: true });
+  const metadata = {
+    browser: `Chromium ${browser.version()}`, viewport, deviceScaleFactor, launchArgs,
+    pillSize, crop: referencePill, cropSource: 'matching area in the reference frame', variants: {},
+  };
+  let baseline;
+  for (const [name, parameters] of Object.entries(variants)) {
+    const variantUrl = new URL(url);
+    variantUrl.searchParams.delete('background');
+    variantUrl.searchParams.delete('renderer');
+    for (const [key, value] of Object.entries(parameters)) variantUrl.searchParams.set(key, value);
+    let session;
+    try {
+      session = await openPage(browser, variantUrl);
+      const { page, errors, failedResponses, blockedRequests, networkSettled } = session;
+      const pill = page.locator(selector).first();
+      const pillBounds = await pill.count() ? await pill.boundingBox() : null;
+      const state = await pageState(page);
+      const fullFile = `${name}.png`;
+      const pillFile = `${name}-pill.png`;
+      const fullFrame = await page.screenshot({ path: join(destination, fullFile), ...screenshotOptions });
+      const image = PNG.sync.read(fullFrame);
+      await writeFile(join(destination, pillFile), enlargePill(image, referencePill));
+      const entry = {
+        ...state, parameters, fullFile, pillFile, pillBounds,
+        networkSettled, errors, failedResponses, blockedRequests,
+      };
+      if (baseline) entry.changedPixelFraction = difference(baseline, image);
+      else if (name === 'wallpaper') baseline = image;
+      metadata.variants[name] = entry;
+      if (name === 'wallpaper' || name === 'css-fallback') {
+        try {
+          entry.keyboard = await keyboardCheck(page);
+        } catch (error) {
+          entry.keyboard = { error: error.message };
+        }
+      }
+      if (name === 'wallpaper') {
+        try {
+          await page.goto(variantUrl.href);
+          entry.resize = await resizeCheck(page);
+        } catch (error) {
+          entry.resize = { error: error.message };
+        }
+      }
+    } catch (error) {
+      metadata.variants[name] ??= {};
+      metadata.variants[name].error = error.message;
+    } finally {
+      await session?.context.close();
+    }
+  }
+  let withoutWebGL;
+  try {
+    const fallbackUrl = new URL(url);
+    fallbackUrl.searchParams.delete('background');
+    fallbackUrl.searchParams.delete('renderer');
+    withoutWebGL = await openPage(browser, fallbackUrl, { disableWebGL: true });
+    const { page, errors } = withoutWebGL;
+    metadata.withoutWebGL = { ...await pageState(page), searchInputVisible: await searchInput(page).isVisible(), errors };
+  } catch (error) {
+    metadata.withoutWebGL = { error: error.message };
+  } finally {
+    await withoutWebGL?.context.close();
+  }
+  await writeFile(join(destination, 'capture.json'), `${JSON.stringify(metadata, null, 2)}\n`);
+  console.log(`${metadata.browser} at ${viewport.width} × ${viewport.height}, DPR ${deviceScaleFactor}`);
+  console.log(join(destination, 'capture.json'));
+  if (Object.values(metadata.variants).some(entry => entry.error)) process.exitCode = 1;
+}
+
+async function main() {
+  const { values, positionals } = parseArgs({
+    options: {
+      help: { type: 'boolean', short: 'h' }, image: { type: 'boolean' },
+      path: { type: 'string' }, 'pill-selector': { type: 'string' },
+    },
+    allowPositionals: true,

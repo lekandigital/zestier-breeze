@@ -1,0 +1,5 @@
+smile loss: current 293.6  start 293.6  fitted 98.9   full ink 134.0 (bg 237, stroke lum 103)
+<circle cx="12.1" cy="11.89" r="9.68" fill="none" stroke="currentColor" stroke-width="1.95"/>
+<circle cx="8.6" cy="9.6" r="1.45" fill="currentColor"/>
+<circle cx="15.47" cy="9.6" r="1.55" fill="currentColor"/>
+<path d="M8.4 14.5 9.72 16.2 12.4 16.6 14.65 15.8 15.6 14.6" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"/>

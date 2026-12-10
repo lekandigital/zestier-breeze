@@ -13,3 +13,21 @@ time,out,weighted,pill,gear,flare,frame-header,sidebar-top,sidebar-mid,sidebar-b
 23:09:33,iter-11,13.643,6.69,29.23,11.06,8.99,32.01,15.16,26.75,43.72,21.27,17.39,8.63,14.07,30.02,9.58,24.62,16.92,15.47,"full layout, starter materials"
 23:43:33,iter-12,21.014,6.69,27.16,22.29,8.69,10.98,11.76,11.84,15.62,101.25,78.56,33.24,82.24,42.02,37.35,23.74,27.84,12.07,sidebar+account fitted with rim band; gear icon; decorations; generated CSS fallback
 23:58:40,q13,8.904,6.69,27.16,8.69,8.51,9.0,10.4,11.7,15.11,9.18,8.12,4.75,7.26,7.81,7.86,12.51,12.86,12.32,"panels fitted (band+glowVert), radii, icons"
+00:05:21,iter-13,7.927,6.19,23.66,7.43,8.73,9.03,10.34,11.2,14.92,6.02,4.99,3.28,5.65,6.55,6.87,10.04,10.82,12.42,all elements fitted (band+glowVert); radii; icons redrawn in page px; two-layer icon shadow; corner bloom mix mode
+00:09:28,iter-14,7.949,6.19,23.66,7.43,8.73,9.03,10.34,11.2,14.97,6.02,5.05,3.39,6.15,6.55,6.87,10.15,10.82,12.42,"texture detail term (feed, card-grass, account); data-z stacking in CSS fallback"
+00:16:35,iter-15,7.951,6.18,23.66,7.43,8.72,9.01,10.34,11.28,15.03,6.03,5.08,3.38,6.16,6.59,6.9,10.27,10.67,12.33,"drops: two-pass compositing (decor refracts the composite), specular spots, b10-fitted bubble; faint/grass variants"
+00:50:53,iter-16,7.347,6.18,12.43,7.43,8.72,9.01,10.34,11.28,15.03,6.03,5.08,3.38,6.16,6.37,6.9,10.27,9.18,12.33,"corner light + ray-set bloom; gear refit on the gear (corner light, no trim); gear teeth as round petals"
+00:56:39,iter-17,7.341,6.18,12.43,7.43,8.72,9.01,10.34,11.28,15.03,6.03,5.08,3.38,6.16,6.25,6.9,10.27,9.05,12.33,card-clear glare spots (4 fitted Gaussians); frame side-rim override tried and reverted
+01:17:46,iter-18,7.251,6.18,12.43,7.43,8.72,8.96,10.0,11.09,15.03,4.58,4.77,3.11,6.16,6.25,6.9,10.27,9.05,12.33,"icons fitted to the reference ink: toolbar, feed actions (per-row offsets), sidebar"
+01:21:59,iter-19,7.239,6.18,12.43,7.43,8.72,8.83,10.0,11.07,14.96,4.53,4.76,3.1,6.14,6.25,6.88,10.26,9.03,12.33,remaining glyphs registered/fitted; bird shading
+01:26:08,iter-20,7.182,6.18,12.43,7.43,8.72,8.83,10.0,10.97,13.91,4.53,4.76,3.09,5.85,6.25,6.89,9.78,9.03,11.68,"wallpaper depth of field (sigma 0.0037*(y-520), measured by gradient energy)"
+01:34:13,iter-21,7.156,6.19,12.43,7.37,8.72,8.83,10.0,10.97,12.79,4.53,4.76,3.09,5.85,6.25,6.89,9.78,9.02,11.68,"account card glints (corner glow, bottom sparkle); DoF mirrored in the fitters"
+01:55:53,iter-22,7.08,6.19,12.43,7.37,8.72,8.53,9.72,11.12,10.33,4.53,4.76,3.09,5.85,6.25,6.89,9.78,9.0,11.91,account refit (sheen lobe) + glints refit; sidebar thin line (line2) + side band; home cap geometry; b3 bead material; feather; b9 highlight
+01:59:26,iter-23,7.072,6.19,12.43,7.37,8.72,8.49,9.72,10.92,10.33,4.53,4.76,3.09,5.85,6.26,6.89,9.79,8.94,11.78,"drops: b1/b3/b9 own materials; fitter: oglow >= 0, unsolved colours at BASE (render now matches fit); b10 refit"
+02:55:48,iter-24,7.047,6.19,12.43,6.72,8.62,8.58,9.72,10.92,10.33,4.53,4.76,3.09,5.85,6.26,6.89,9.79,8.94,11.78,"flare star refitted (no upward ray, streak down) + edge sparkle; Esc focus; ring depth terms (unused)"
+05:14:11,iter-25,6.757,6.21,12.62,6.28,7.79,8.64,9.62,10.75,10.37,3.13,3.48,2.94,5.71,5.59,3.8,8.86,7.6,11.75,unverified batch a1dc4b7..2c01abc
+05:25:41,iter-26,6.684,6.18,12.33,6.27,7.78,8.64,9.62,10.75,10.37,3.12,3.48,2.92,5.7,4.67,3.62,8.86,7.5,11.75,frame blur back to 2; card tint box-shadow
+05:30:06,iter-27,5.973,5.18,10.26,6.27,5.78,8.64,9.62,10.75,10.37,3.13,3.48,2.92,5.65,4.5,3.62,8.7,7.27,11.75,frame tints (4 signed colour blobs)
+05:35:53,iter-28,5.52,4.53,8.82,5.67,5.46,8.64,9.62,10.75,10.37,3.12,3.48,2.92,5.64,4.35,3.62,8.58,7.16,11.75,frame tints 5-8 (pill crop weighted)
+05:39:10,iter-29,5.484,4.46,8.82,5.67,5.46,8.64,9.62,10.75,10.37,3.12,3.48,2.92,5.64,4.35,3.62,8.58,7.16,11.75,"pill rim blobs (inner corners, top-rim dip and peak)"
+05:43:14,iter-30,5.478,4.45,8.82,5.66,5.46,8.64,9.62,10.75,10.37,3.12,3.48,2.92,5.64,4.35,3.62,8.58,7.16,11.75,"pill left cap: inner-line blobs with depth, darkL"

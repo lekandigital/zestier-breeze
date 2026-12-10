@@ -1,0 +1,11 @@
+Duration: 31s
+Command exited with code 2.
+
+Command output:
+glass-engine.js                                 0%    0     0.0KB/s   --:-- ETAglass-engine.js                               100%   43KB   1.2MB/s   00:00    
+Chromium 149.0.7827.55 at 1535 × 1024, DPR 1
+/home/o/aero-glass-repro-box/captures/iter-19/capture.json
+usage: compare.py [-h] [--reference REFERENCE]
+                  [--pill-reference PILL_REFERENCE]
+                  capture_dir output_dir
+compare.py: error: [Errno 2] No such file or directory: '/home/o/aero-glass-repro-box/captures/iter-19/wallpaper.png'

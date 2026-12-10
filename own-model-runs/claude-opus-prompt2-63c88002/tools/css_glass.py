@@ -26,9 +26,14 @@ from PIL import Image
 ROOT = Path(__file__).resolve().parent.parent
 WALL = np.asarray(Image.open(ROOT / "assets/wallpaper.png").convert("RGB")).astype(np.float64)
 BOXES = json.loads((ROOT / "tools/boxes.json").read_text())
-MATS = json.loads(subprocess.run(
-    ["node", "-e", "import('./js/materials.js').then(m => process.stdout.write(JSON.stringify(m.MATERIALS)))"],
+_JS = json.loads(subprocess.run(
+    ["node", "-e", "import('./js/materials.js').then(m => process.stdout.write(JSON.stringify("
+                   "{light: m.MATERIALS, dark: m.MATERIALS_DARK, grade: m.BG_GRADE_DARK})))"],
     cwd=ROOT, capture_output=True, text=True, check=True).stdout)
+MATS = _JS["light"]
+WALL_LIGHT = WALL
+# the dark theme's plate: the wallpaper graded as the renderer's background pass does (mul, add)
+WALL_DARK = np.clip(WALL * np.array(_JS["grade"]["mul"]) + 255 * np.array(_JS["grade"]["add"]), 0, 255)
 
 
 def n(v, d=3):
@@ -58,27 +63,35 @@ def bg_mean(els, v0, v1):
 
 
 def body(m, els):
-    g = np.array(m["gain"], float)
+    """Per end (top and bottom quarters): target T = bg*(gain + gainV*v) + bias + biasV*v. CSS gives
+    k*(1-a_e)*bg + a_e*C_e, one brightness k for the element and a gradient layer whose colour AND alpha change
+    from top to bottom, so the transmission can follow gainV (a frosted feed showing more grass at its foot)."""
+    g0 = np.array(m["gain"], float)
+    gV = np.array(m.get("gainV", [0, 0, 0]), float)
     bias = lambda v: np.array(m["bias"]) + np.array(m["biasV"]) * v
     ends = []
     for v0, v1, v in ((-1, -0.5, -0.75), (0.5, 1, 0.75)):
         bg = bg_mean(els, v0, v1)
-        ends.append((bg, bg * g + bias(v)))
-    # effective transmission: as close to the mean gain as non-negative colours allow
-    # (channels with little background light, e.g. red in the blue sky, cannot bound it reliably:
-    #  they only get their colour clamped at 0)
-    t = float(np.mean(g))
-    for bg, T in ends:
+        gv = g0 + gV * v
+        T = bg * gv + bias(v)
+        # effective transmission: as close to the mean gain as non-negative colours allow
+        # (channels with little background light, e.g. red in the blue sky, cannot bound it reliably:
+        #  they only get their colour clamped at 0)
+        t = float(np.mean(np.maximum(gv, 0)))
         ok = bg > 40
         if ok.any():
             t = min(t, float(np.min(np.maximum(T[ok], 0) / bg[ok])))
-    t = max(t, 0.0)
-    need = max(float(np.max(T - bg * t)) for bg, T in ends)
-    a = min(max(need / 255, 0.02), 0.97, 1 - t / 1.2)   # keep brightness() <= 1.2 (no clipped backdrop)
-    a = max(a, 0.02)
-    k = t / (1 - a)
-    cols = [np.maximum((T - bg * t) / a, 0) for bg, T in ends]
-    layer = f"linear-gradient(180deg, {rgba(cols[0], a)}, {rgba(cols[1], a)})"
+        t = max(t, 0.0)
+        need = float(np.max(T - bg * t))
+        ends.append((bg, T, t, need))
+    k = max(t / (1 - min(max(need / 255, 0.02), 0.97)) for bg, T, t, need in ends)
+    k = min(max(k, 1e-3), 1.2)          # keep brightness() <= 1.2 (no clipped backdrop)
+    stops = []
+    for bg, T, t, need in ends:
+        a = min(max(1 - t / k, need / 255, 0.02), 0.97)
+        te = k * (1 - a)
+        stops.append(rgba(np.clip((T - bg * te) / a, 0, 255), a))
+    layer = f"linear-gradient(180deg, {stops[0]}, {stops[1]})"
     return [layer], k
 
 
@@ -128,17 +141,37 @@ def ring(sel, pos, sigma, color, amp, radius_for):
 
 
 def main():
+    global WALL
     out = ["/* <css-glass:generated> by tools/css_glass.py from js/materials.js: do not edit by hand */"]
     used = []
     for g in BOXES["glass"]:
         if g["glass"] not in used:
             used.append(g["glass"])
+    for theme, mats, prefix, wall in (("light", _JS["light"], "html", WALL_LIGHT), ("dark", _JS["dark"], "html.theme-dark", WALL_DARK)):
+        WALL = wall
+        out.append(f"/* {theme} */")
+        emit(out, used, mats, prefix)
+    out.append("/* </css-glass:generated> */")
+    p = ROOT / "css/aero.css"
+    css = p.read_text()
+    block = "\n".join(out)
+    pat = re.compile(r"/\* <css-glass:generated>.*?</css-glass:generated> \*/", re.S)
+    if pat.search(css):
+        css = pat.sub(lambda _: block, css)
+    else:
+        anchor = "html.webgl-glass .glass {"
+        css = css.replace(anchor, block + "\n" + anchor, 1)
+    p.write_text(css)
+    print(f"css-glass: {len(used)} materials x 2 themes -> css/aero.css")
+
+
+def emit(out, used, mats, prefix):
     for name in used:
-        m = MATS.get(name)
+        m = mats.get(name)
         if not m:
             continue
         els = [g for g in BOXES["glass"] if g["glass"] == name]
-        sel = f'html:not(.webgl-glass) [data-glass="{name}"]'
+        sel = f'{prefix}:not(.webgl-glass) [data-glass="{name}"]'
         layers, k = body(m, els)
         blur = 0 if m["blur"] <= 0 else 2.5 * m["blur"] if m["blur"] <= 1 else 2.5 + 7.5 * min(m["blur"] - 1, 1)
         filt = f"blur({n(blur, 1)}px) brightness({n(k)})" + (f" saturate({n(m['sat'])})" if m["sat"] != 1 else "")
@@ -158,18 +191,6 @@ def main():
             out.append(ring(f"{sel}::before", m["innerPos"], m["innerSigma"], m["inner"], m["innerAmp"], radius_for))
         if m["line2Amp"] > 0.04:
             out.append(ring(f"{sel}::after", m["line2Pos"], m["line2Sigma"], m["line2"], m["line2Amp"], radius_for))
-    out.append("/* </css-glass:generated> */")
-    p = ROOT / "css/aero.css"
-    css = p.read_text()
-    block = "\n".join(out)
-    pat = re.compile(r"/\* <css-glass:generated>.*?</css-glass:generated> \*/", re.S)
-    if pat.search(css):
-        css = pat.sub(lambda _: block, css)
-    else:
-        anchor = "html.webgl-glass .glass {"
-        css = css.replace(anchor, block + "\n" + anchor, 1)
-    p.write_text(css)
-    print(f"css-glass: {len(used)} materials -> css/aero.css")
 
 
 if __name__ == "__main__":

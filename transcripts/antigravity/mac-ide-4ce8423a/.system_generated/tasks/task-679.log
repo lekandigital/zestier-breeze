@@ -1,0 +1,118 @@
+styles.css                                      0%    0     0.0KB/s   --:-- ETAstyles.css                                    100%   16KB   1.1MB/s   00:00    
+app.js                                          0%    0     0.0KB/s   --:-- ETAapp.js                                        100% 8066   600.3KB/s   00:00    
+glass-engine.js                                 0%    0     0.0KB/s   --:-- ETAglass-engine.js                               100%   43KB   2.8MB/s   00:00    
+build_aero_glass.py                             0%    0     0.0KB/s   --:-- ETAbuild_aero_glass.py                           100%   19KB   1.5MB/s   00:00    
+00:01.224  cycles           | WARNING HIPEW initialization failed: Error opening HIP dynamic library
+/home/o/aero-glass-repro-box/blender/build_aero_glass.py:207: DeprecationWarning: 'Material.use_nodes' is expected to be removed in Blender 6.0
+  mat.use_nodes = True
+/home/o/aero-glass-repro-box/blender/build_aero_glass.py:233: DeprecationWarning: 'Material.use_nodes' is expected to be removed in Blender 6.0
+  mat.use_nodes = True
+INFO Draco mesh compression is available, use library at /home/o/posepuppet-tools/blender-versions/blender-5.1.2-linux-x64/5.1/scripts/addons_core/io_scene_gltf2/libextern_draco.so
+00:40:48 | INFO: Starting glTF 2.0 export
+00:40:48 | INFO: Extracting primitive: shell
+00:40:48 | INFO: Primitives created: 1
+00:40:48 | INFO: Extracting primitive: nav
+00:40:48 | INFO: Primitives created: 1
+00:40:48 | INFO: Extracting primitive: profile
+00:40:48 | INFO: Primitives created: 1
+00:40:48 | INFO: Extracting primitive: search
+00:40:48 | INFO: Primitives created: 1
+00:40:48 | INFO: Extracting primitive: gear
+00:40:48 | INFO: Primitives created: 1
+00:40:48 | INFO: Extracting primitive: composer
+00:40:48 | INFO: Primitives created: 1
+00:40:48 | INFO: Extracting primitive: feed
+00:40:48 | INFO: Primitives created: 1
+00:40:48 | INFO: Extracting primitive: sidebar
+00:40:48 | INFO: Primitives created: 1
+00:40:48 | INFO: Extracting primitive: footer
+00:40:48 | INFO: Primitives created: 1
+00:40:48 | INFO: Extracting primitive: featureCard
+00:40:48 | INFO: Primitives created: 1
+00:40:48 | INFO: Extracting primitive: featureThumb
+00:40:48 | INFO: Primitives created: 1
+00:40:48 | INFO: Extracting primitive: audienceBtn
+00:40:48 | INFO: Primitives created: 1
+00:40:48 | INFO: Extracting primitive: postBtn
+00:40:48 | INFO: Primitives created: 1
+00:40:48 | INFO: Extracting primitive: showMore
+00:40:48 | INFO: Primitives created: 1
+00:40:48 | INFO: Extracting primitive: gelHome
+00:40:48 | INFO: Primitives created: 1
+00:40:48 | INFO: Extracting primitive: gelCompose
+00:40:48 | INFO: Primitives created: 1
+00:40:48 | INFO: Extracting primitive: Sphere
+00:40:48 | INFO: Primitives created: 1
+00:40:48 | INFO: Extracting primitive: Sphere.001
+00:40:48 | INFO: Primitives created: 1
+00:40:48 | INFO: Extracting primitive: Sphere.002
+00:40:48 | INFO: Primitives created: 1
+00:40:48 | INFO: Extracting primitive: Sphere.003
+00:40:48 | INFO: Primitives created: 1
+00:40:48 | INFO: Extracting primitive: Sphere.004
+00:40:48 | INFO: Primitives created: 1
+00:40:48 | INFO: Extracting primitive: Sphere.005
+00:40:48 | INFO: Primitives created: 1
+00:40:48 | INFO: Extracting primitive: Sphere.006
+00:40:48 | INFO: Primitives created: 1
+00:40:48 | INFO: Extracting primitive: Sphere.007
+00:40:48 | INFO: Primitives created: 1
+00:40:48 | INFO: Extracting primitive: Sphere.008
+00:40:48 | INFO: Primitives created: 1
+00:40:48 | INFO: Extracting primitive: Sphere.009
+00:40:48 | INFO: Primitives created: 1
+00:40:48 | INFO: Extracting primitive: Sphere.010
+00:40:48 | INFO: Primitives created: 1
+00:40:48 | INFO: Extracting primitive: Sphere.011
+00:40:48 | INFO: Primitives created: 1
+00:40:48 | INFO: Extracting primitive: Sphere.012
+00:40:48 | INFO: Primitives created: 1
+00:40:48 | INFO: Extracting primitive: Sphere.013
+00:40:48 | INFO: Primitives created: 1
+00:40:48 | INFO: Extracting primitive: Plane
+00:40:48 | INFO: Primitives created: 1
+00:40:48 | INFO: Finished glTF 2.0 export in 0.1735551357269287 s
+Blender 5.1.2 (hash ec6e62d40fa9 built 2026-05-19 02:18:37)
+00:03.465  render           | Saved: '/tmp/aero_blender_bake/refract32.exr'
+/home/o/aero-glass-repro-box/blender/build_aero_glass.py:408: DeprecationWarning: 'World.use_nodes' is expected to be removed in Blender 6.0
+  world.use_nodes = True
+/home/o/aero-glass-repro-box/blender/build_aero_glass.py:255: DeprecationWarning: 'Material.use_nodes' is expected to be removed in Blender 6.0
+  mat.use_nodes = True
+00:10.594  render           | Saved: '/home/o/aero-glass-repro-box/assets/aero-cycles-gloss.png'
+
+Blender Cycles OPTIX renders complete: /home/o/aero-glass-repro-box/assets/aero-refract.png /home/o/aero-glass-repro-box/assets/aero-cycles-gloss.png
+
+Blender quit
+Chromium 149.0.7827.55 at 1535 × 1024, DPR 1
+/home/o/aero-glass-repro-box/captures/iter-17/capture.json
+Full-frame RGB MAE 11.61/255
+Search pill RGB MAE 9.03/255
+Comparisons and metrics saved to /home/o/aero-glass-repro-box/captures/iter-17-cmp
+aero-refract.png                                0%    0     0.0KB/s   --:-- ETAaero-refract.png                              100%  146KB   4.1MB/s   00:00    
+aero-cycles-gloss.png                           0%    0     0.0KB/s   --:-- ETAaero-cycles-gloss.png                         100%  901KB   5.4MB/s   00:00    
+aero-glass.glb                                  0%    0     0.0KB/s   --:-- ETAaero-glass.glb                                100%  975KB   6.6MB/s   00:00    
+full-comparison.png                             0%    0     0.0KB/s   --:-- ETAfull-comparison.png                           100% 2447KB   7.9MB/s   00:00    
+full-diff.png                                   0%    0     0.0KB/s   --:-- ETAfull-diff.png                                 100% 1436KB  10.0MB/s   00:00    
+metrics.json                                    0%    0     0.0KB/s   --:-- ETAmetrics.json                                  100% 6753   590.5KB/s   00:00    
+pill-comparison.png                             0%    0     0.0KB/s   --:-- ETApill-comparison.png                           100%  180KB   5.2MB/s   00:00    
+pill-diff.png                                   0%    0     0.0KB/s   --:-- ETApill-diff.png                                 100%  101KB   5.3MB/s   00:00    
+FULL MAE: 11.6086
+  left wallpaper edge   : 10.893
+  right wallpaper edge  : 10.432
+  navigation            : 14.960
+  profile               : 17.636
+  top frame             : 14.709
+  search pill           :  9.050
+  composer              :  7.342
+  feed                  :  8.236
+  lower feed            :  8.717
+  right panel           : 10.517
+  right panel card      :  9.885
+  right footer          : 11.616
+PILL MAE: 9.0278
+  upper rim             : 14.518
+  lower rim             : 10.058
+  left cap              :  7.745
+  right cap             : 13.861
+  face                  :  5.681
+  magnifier             :  9.858

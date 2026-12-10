@@ -1,0 +1,94 @@
+index.html                                      0%    0     0.0KB/s   --:-- ETAindex.html                                    100%   11KB   1.7MB/s   00:00    
+styles.css                                      0%    0     0.0KB/s   --:-- ETAstyles.css                                    100%   16KB 761.9KB/s   00:00    
+glass-engine.js                                 0%    0     0.0KB/s   --:-- ETAglass-engine.js                               100%   41KB   3.7MB/s   00:00    
+app.js                                          0%    0     0.0KB/s   --:-- ETAapp.js                                        100% 8152   377.3KB/s   00:00    
+build_aero_glass.py                             0%    0     0.0KB/s   --:-- ETAbuild_aero_glass.py                           100%   19KB 859.4KB/s   00:00    
+00:00.603  cycles           | WARNING HIPEW initialization failed: Error opening HIP dynamic library
+/home/o/aero-glass-repro-box/blender/build_aero_glass.py:207: DeprecationWarning: 'Material.use_nodes' is expected to be removed in Blender 6.0
+  mat.use_nodes = True
+/home/o/aero-glass-repro-box/blender/build_aero_glass.py:233: DeprecationWarning: 'Material.use_nodes' is expected to be removed in Blender 6.0
+  mat.use_nodes = True
+INFO Draco mesh compression is available, use library at /home/o/posepuppet-tools/blender-versions/blender-5.1.2-linux-x64/5.1/scripts/addons_core/io_scene_gltf2/libextern_draco.so
+00:23:14 | INFO: Starting glTF 2.0 export
+00:23:14 | INFO: Extracting primitive: shell
+00:23:14 | INFO: Primitives created: 1
+00:23:14 | INFO: Extracting primitive: nav
+00:23:14 | INFO: Primitives created: 1
+00:23:14 | INFO: Extracting primitive: profile
+00:23:14 | INFO: Primitives created: 1
+00:23:14 | INFO: Extracting primitive: search
+00:23:14 | INFO: Primitives created: 1
+00:23:14 | INFO: Extracting primitive: gear
+00:23:14 | INFO: Primitives created: 1
+00:23:14 | INFO: Extracting primitive: composer
+00:23:14 | INFO: Primitives created: 1
+00:23:14 | INFO: Extracting primitive: feed
+00:23:14 | INFO: Primitives created: 1
+00:23:14 | INFO: Extracting primitive: sidebar
+00:23:14 | INFO: Primitives created: 1
+00:23:14 | INFO: Extracting primitive: footer
+00:23:14 | INFO: Primitives created: 1
+00:23:14 | INFO: Extracting primitive: featureCard
+00:23:14 | INFO: Primitives created: 1
+00:23:14 | INFO: Extracting primitive: featureThumb
+00:23:14 | INFO: Primitives created: 1
+00:23:14 | INFO: Extracting primitive: audienceBtn
+00:23:14 | INFO: Primitives created: 1
+00:23:14 | INFO: Extracting primitive: postBtn
+00:23:14 | INFO: Primitives created: 1
+00:23:14 | INFO: Extracting primitive: showMore
+00:23:14 | INFO: Primitives created: 1
+00:23:14 | INFO: Extracting primitive: gelHome
+00:23:14 | INFO: Primitives created: 1
+00:23:14 | INFO: Extracting primitive: gelCompose
+00:23:14 | INFO: Primitives created: 1
+00:23:14 | INFO: Extracting primitive: Sphere
+00:23:14 | INFO: Primitives created: 1
+00:23:14 | INFO: Extracting primitive: Sphere.001
+00:23:14 | INFO: Primitives created: 1
+00:23:14 | INFO: Extracting primitive: Sphere.002
+00:23:14 | INFO: Primitives created: 1
+00:23:14 | INFO: Extracting primitive: Sphere.003
+00:23:14 | INFO: Primitives created: 1
+00:23:14 | INFO: Extracting primitive: Sphere.004
+00:23:14 | INFO: Primitives created: 1
+00:23:14 | INFO: Extracting primitive: Sphere.005
+00:23:14 | INFO: Primitives created: 1
+00:23:14 | INFO: Extracting primitive: Sphere.006
+00:23:14 | INFO: Primitives created: 1
+00:23:14 | INFO: Extracting primitive: Sphere.007
+00:23:14 | INFO: Primitives created: 1
+00:23:14 | INFO: Extracting primitive: Sphere.008
+00:23:14 | INFO: Primitives created: 1
+00:23:14 | INFO: Extracting primitive: Sphere.009
+00:23:14 | INFO: Primitives created: 1
+00:23:14 | INFO: Extracting primitive: Sphere.010
+00:23:14 | INFO: Primitives created: 1
+00:23:14 | INFO: Extracting primitive: Sphere.011
+00:23:14 | INFO: Primitives created: 1
+00:23:14 | INFO: Extracting primitive: Sphere.012
+00:23:14 | INFO: Primitives created: 1
+00:23:14 | INFO: Extracting primitive: Sphere.013
+00:23:14 | INFO: Primitives created: 1
+00:23:14 | INFO: Extracting primitive: Plane
+00:23:14 | INFO: Primitives created: 1
+00:23:14 | INFO: Finished glTF 2.0 export in 0.11138653755187988 s
+Blender 5.1.2 (hash ec6e62d40fa9 built 2026-05-19 02:18:37)
+00:02.169  render           | Saved: '/tmp/aero_blender_bake/refract32.exr'
+/home/o/aero-glass-repro-box/blender/build_aero_glass.py:408: DeprecationWarning: 'World.use_nodes' is expected to be removed in Blender 6.0
+  world.use_nodes = True
+/home/o/aero-glass-repro-box/blender/build_aero_glass.py:255: DeprecationWarning: 'Material.use_nodes' is expected to be removed in Blender 6.0
+  mat.use_nodes = True
+00:06.155  render           | Saved: '/home/o/aero-glass-repro-box/assets/aero-cycles-gloss.png'
+
+Blender Cycles OPTIX renders complete: /home/o/aero-glass-repro-box/assets/aero-refract.png /home/o/aero-glass-repro-box/assets/aero-cycles-gloss.png
+
+Blender quit
+Chromium 149.0.7827.55 at 1535 × 1024, DPR 1
+/home/o/aero-glass-repro-box/captures/iter-10/capture.json
+Full-frame RGB MAE 13.85/255
+Search pill RGB MAE 15.10/255
+Comparisons and metrics saved to /home/o/aero-glass-repro-box/captures/iter-10-cmp
+aero-refract.png                                0%    0     0.0KB/s   --:-- ETAaero-refract.png                              100%  146KB   1.6MB/s   00:00    
+aero-cycles-gloss.png                           0%    0     0.0KB/s   --:-- ETAaero-cycles-gloss.png                         100%  899KB   4.3MB/s   00:00    
+aero-glass.glb                                  0%    0     0.0KB/s   --:-- ETAaero-glass.glb                                100%  975KB   4.1MB/s   00:00    

@@ -1,0 +1,12 @@
+Command exited with code 1.
+
+Command output:
+browserType.launch: Executable doesn't exist at /home/o/.cache/ms-playwright/chromium-1194/chrome-linux/chrome
+╔═════════════════════════════════════════════════════════════════════════╗
+║ Looks like Playwright Test or Playwright was just installed or updated. ║
+║ Please run the following command to download new browsers:              ║
+║                                                                         ║
+║     npx playwright install                                              ║
+║                                                                         ║
+║ <3 Playwright Team                                                      ║
+╚═════════════════════════════════════════════════════════════════════════╝

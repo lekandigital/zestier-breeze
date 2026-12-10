@@ -1,0 +1,13 @@
+{
+  "url": "http://127.0.0.1:56811/index.html?norim=feed",
+  "viewport": "1535x1024@1x",
+  "webgl": true,
+  "chromium": "159.0.8154.6",
+  "benchReady": true,
+  "ms": 806,
+  "out": "/private/tmp/claude-501/s/481909270267/scratchpad/norim-feed.png",
+  "console": [],
+  "pageErrors": [],
+  "blocked": [],
+  "failed": []
+}

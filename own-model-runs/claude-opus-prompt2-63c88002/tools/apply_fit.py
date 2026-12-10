@@ -26,8 +26,10 @@ def fmt(v):
     return repr(v)
 
 
-def col(v):
-    return [int(round(min(255.0, max(0.0, x)))) for x in v]
+def col(v, lo=-1e9):
+    # not clamped to 0..255: the shader mixes in float, and a fitted haze brighter than white before its weight
+    # (e.g. the right column's red, 287) is how the fit reaches the reference; clamping it here cost 15 levels
+    return [int(round(max(lo, x))) for x in v]
 
 
 def main():
@@ -44,7 +46,7 @@ def main():
             fields[k] = v
     fields.pop("oglowAmp", None)
     names = {"b": "bias", "bu": "biasU", "bv": "biasV", "glow2": "glow2", "glow": "glow", "line2": "line2",
-             "inner": "inner", "outer": "outer", "haze": "haze"}
+             "inner": "inner", "outer": "outer", "haze": "haze", "spotCol": "spotCol"}
     for k, target in names.items():
         if k in lin:
             v = lin[k]
@@ -53,7 +55,7 @@ def main():
         if k in lin:
             fields[target] = [round(x / 255, 4) for x in lin[k]]
     if "oglow" in lin:
-        fields["oglow"] = col(lin["oglow"])
+        fields["oglow"] = col(lin["oglow"], 0.0)   # added light: WebGL cannot draw a negative one
         fields["oglowAmp"] = 1
     geo = d.get("geometry", {})
     if abs(geo.get("dr", 0)) >= 0.5:

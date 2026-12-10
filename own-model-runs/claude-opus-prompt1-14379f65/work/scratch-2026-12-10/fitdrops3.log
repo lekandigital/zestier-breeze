@@ -1,0 +1,25 @@
+A default: final rms 7.74 (pixels within R + 5) | final rms 7.74 (pixels within R + 5)
+rms within 1.15 R: model 8.0  no-drop 41.2   prev: final rms 9.11 (pixels within R + 5) | final rms 9.11 (pixels within R + 5)
+rms within 1.15 R: model 9.7  no-drop 41.2
+B default: final rms 14.04 (pixels within R + 5) | final rms 14.04 (pixels within R + 5)
+rms within 1.15 R: model 12.2  no-drop 62.4   prev: final rms 13.73 (pixels within R + 5) | final rms 13.73 (pixels within R + 5)
+rms within 1.15 R: model 11.5  no-drop 62.3
+C default: final rms 10.78 (pixels within R + 5) | final rms 10.78 (pixels within R + 5)
+rms within 1.15 R: model 9.2  no-drop 45.0   prev: final rms 10.51 (pixels within R + 5) | final rms 10.51 (pixels within R + 5)
+rms within 1.15 R: model 8.9  no-drop 44.9
+D default: final rms 11.69 (pixels within R + 5) | final rms 11.69 (pixels within R + 5)
+rms within 1.15 R: model 10.4  no-drop 48.3   prev: final rms 13.06 (pixels within R + 5) | final rms 13.06 (pixels within R + 5)
+rms within 1.15 R: model 11.5  no-drop 48.3
+E default: final rms 6.86 (pixels within R + 5) | final rms 6.86 (pixels within R + 5)
+rms within 1.15 R: model 6.7  no-drop 29.9   prev: final rms 7.37 (pixels within R + 5) | final rms 7.37 (pixels within R + 5)
+rms within 1.15 R: model 7.4  no-drop 30.0
+F default: final rms 3.41 (pixels within R + 5) | final rms 3.41 (pixels within R + 5)
+rms within 1.15 R: model 3.7  no-drop 21.7   prev: final rms 3.48 (pixels within R + 5) | final rms 3.48 (pixels within R + 5)
+rms within 1.15 R: model 3.8  no-drop 21.7
+G default: final rms 4.26 (pixels within R + 5) | final rms 4.26 (pixels within R + 5)
+rms within 1.15 R: model 5.3  no-drop 46.8   prev: final rms 5.25 (pixels within R + 5) | final rms 5.25 (pixels within R + 5)
+rms within 1.15 R: model 6.6  no-drop 46.5
+H default: final rms 4.56 (pixels within R + 5) | final rms 4.56 (pixels within R + 5)
+rms within 1.15 R: model 4.8  no-drop 41.6   prev: final rms 4.69 (pixels within R + 5) | final rms 4.69 (pixels within R + 5)
+rms within 1.15 R: model 5.2  no-drop 41.7
+done

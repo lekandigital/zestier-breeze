@@ -1,0 +1,111 @@
+Command exited with code 0.
+
+Command output:
+import { createServer } from 'node:http';
+import { createReadStream } from 'node:fs';
+import { mkdir, realpath, stat, writeFile } from 'node:fs/promises';
+import { dirname, extname, isAbsolute, join, relative, resolve } from 'node:path';
+import { parseArgs } from 'node:util';
+import { chromium } from 'playwright';
+import { PNG } from 'pngjs';
+
+const viewport = { width: 1535, height: 1024 };
+const pillSize = { width: 1024, height: 162 };
+const referencePill = { x: 1034.5, y: 34.4, width: 372.5, height: 59.1 };
+const deviceScaleFactor = 1;
+const launchArgs = ['--force-color-profile=srgb', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'];
+const screenshotOptions = { animations: 'disabled', timeout: 20000 };
+const variants = {
+  wallpaper: {},
+  checkerboard: { background: 'checkerboard' },
+  'css-fallback': { renderer: 'css' },
+};
+const contentTypes = {
+  '.html': 'text/html; charset=utf-8',
+  '.css': 'text/css; charset=utf-8',
+  '.js': 'text/javascript; charset=utf-8',
+  '.mjs': 'text/javascript; charset=utf-8',
+  '.json': 'application/json; charset=utf-8',
+  '.png': 'image/png',
+  '.jpg': 'image/jpeg',
+  '.jpeg': 'image/jpeg',
+  '.webp': 'image/webp',
+  '.avif': 'image/avif',
+  '.svg': 'image/svg+xml',
+  '.woff': 'font/woff',
+  '.woff2': 'font/woff2',
+};
+
+const help = `Usage
+  node capture.mjs [--pill-selector SELECTOR] DEMO_DIRECTORY_OR_URL OUTPUT_DIRECTORY
+  node capture.mjs --image [--path '/?background=checkerboard'] DEMO_DIRECTORY_OR_URL OUTPUT.png
+
+The first form saves wallpaper, checkerboard and forced CSS screenshots, plus a
+---
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("capture_dir", type=Path, help="Directory produced by capture.mjs")
+    parser.add_argument("output_dir", type=Path, help="Destination for comparisons and metrics")
+    parser.add_argument("--reference", type=Path, default=REFERENCES / "reference.png")
+    parser.add_argument("--pill-reference", type=Path, default=REFERENCES / "e7-glass-pill-search-bar.png")
+    args = parser.parse_args()
+
+    try:
+        args.output_dir.mkdir(parents=True, exist_ok=True)
+        full = compare(args.reference, args.capture_dir / "wallpaper.png", (1535, 1024),
+                       FULL_REGIONS, args.output_dir, "full")
+        pill = compare(args.pill_reference, args.capture_dir / "wallpaper-pill.png", (1024, 162),
+                       PILL_REGIONS, args.output_dir, "pill")
+        metrics = {"heatmap_rgb_by_max_error": HEATMAP_COLORS, "full": full, "pill": pill}
+        metrics_path = args.output_dir / "metrics.json"
+        metrics_path.write_text(json.dumps(metrics, indent=2) + "\n", encoding="utf-8")
+    except (OSError, ValueError) as error:
+        parser.error(str(error))
+
+    print(f"Full-frame RGB MAE {full['mean_absolute_rgb_error']:.2f}/255")
+    print(f"Search pill RGB MAE {pill['mean_absolute_rgb_error']:.2f}/255")
+    print(f"Comparisons and metrics saved to {args.output_dir}")
+
+
+if __name__ == "__main__":
+    main()
+    for region, bounds in regions.items():
+        left, top, right, bottom = bounds
+        pixels = np.s_[top:bottom, left:right]
+        regional_metrics[region] = {"bounds": bounds, **measure(delta[pixels], max_delta[pixels])}
+
+    return {
+        "reference": str(reference_path.resolve()),
+        "capture": str(capture_path.resolve()),
+        "size": dimensions,
+        **measure(delta, max_delta),
+        "regions": regional_metrics,
+    }
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("capture_dir", type=Path, help="Directory produced by capture.mjs")
+    parser.add_argument("output_dir", type=Path, help="Destination for comparisons and metrics")
+    parser.add_argument("--reference", type=Path, default=REFERENCES / "reference.png")
+    parser.add_argument("--pill-reference", type=Path, default=REFERENCES / "e7-glass-pill-search-bar.png")
+    args = parser.parse_args()
+
+    try:
+        args.output_dir.mkdir(parents=True, exist_ok=True)
+        full = compare(args.reference, args.capture_dir / "wallpaper.png", (1535, 1024),
+                       FULL_REGIONS, args.output_dir, "full")
+        pill = compare(args.pill_reference, args.capture_dir / "wallpaper-pill.png", (1024, 162),
+                       PILL_REGIONS, args.output_dir, "pill")
+        metrics = {"heatmap_rgb_by_max_error": HEATMAP_COLORS, "full": full, "pill": pill}
+        metrics_path = args.output_dir / "metrics.json"
+        metrics_path.write_text(json.dumps(metrics, indent=2) + "\n", encoding="utf-8")
+    except (OSError, ValueError) as error:
+        parser.error(str(error))
+
+    print(f"Full-frame RGB MAE {full['mean_absolute_rgb_error']:.2f}/255")
+    print(f"Search pill RGB MAE {pill['mean_absolute_rgb_error']:.2f}/255")
+    print(f"Comparisons and metrics saved to {args.output_dir}")
+
+
+if __name__ == "__main__":
+    main()

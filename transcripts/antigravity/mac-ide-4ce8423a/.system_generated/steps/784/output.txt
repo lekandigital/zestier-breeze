@@ -1,0 +1,154 @@
+Command exited with code 0.
+
+Command output:
+  uniform float uMode; // 0 = clear droplet, 1 = blue glossy dot, 2 = faint bubble
+  varying vec2 vLocalUv;
+
+  vec3 sampleScene(vec2 stagePt) {
+    vec2 uv = clamp(stagePt / uStageSize, vec2(0.0005), vec2(0.9995));
+    return texture2D(uScene, vec2(uv.x, 1.0 - uv.y)).rgb;
+  }
+
+  void main() {
+    vec2 p = vLocalUv * 2.0 - 1.0; // [-1, 1] inside padded quad (radius occupies ~0.72)
+    float rNorm = length(p) / 0.72;
+    vec2 stagePt = uCenter + p * (uRadius / 0.72);
+    vec3 bg = sampleScene(stagePt);
+
+    if (rNorm > 1.04) {
+      // Soft drop shadow beneath droplet
+      float shDist = length(p - vec2(0.06, 0.09)) / 0.72;
+      float sh = exp(-pow(max(shDist - 0.85, 0.0) / 0.28, 2.0)) * 0.20 * step(shDist, 1.45);
+      gl_FragColor = vec4(bg * (1.0 - sh), 1.0);
+      return;
+    }
+
+    float coverage = 1.0 - smoothstep(0.95, 1.03, rNorm);
+    vec2 n2 = length(p) > 0.0001 ? normalize(p) : vec2(0.0);
+    float z = sqrt(max(1.0 - rNorm * rNorm, 0.0));
+    vec3 N = normalize(vec3(n2 * rNorm, z));
+
+    if (uMode > 0.5 && uMode < 1.5) {
+      // Mode 1: Glossy cobalt-blue dot in navigation panel
+      vec3 base = mix(vec3(0.06, 0.36, 0.86), vec3(0.22, 0.62, 0.98), clamp(0.5 - p.y * 0.6, 0.0, 1.0));
+      float rim = pow(clamp(rNorm, 0.0, 1.0), 4.0);
+      float spec = exp(-dot(p - vec2(-0.24, -0.26), p - vec2(-0.24, -0.26)) / 0.045);
+      float botGlow = exp(-pow(rNorm - 0.88, 2.0) / 0.015) * clamp(dot(n2, vec2(0.5, 0.8)), 0.0, 1.0);
+      vec3 col = base;
+      col *= 1.0 - 0.28 * rim * clamp(-dot(n2, vec2(-0.6, -0.7)), 0.0, 1.0);
+      col = mix(col, vec3(0.75, 0.92, 1.0), 0.45 * spec + 0.55 * botGlow);
+      gl_FragColor = vec4(mix(bg, col, coverage), 1.0);
+      return;
+    }
+
+    // Spherical refraction (magnifies & bends background)
+    vec2 refrPt = uCenter - p * uRadius * (0.62 + 0.55 * pow(rNorm, 2.0));
+    vec3 refr = sampleScene(refrPt);
+
+    // Internal dark upper-left rim + bright bottom-right caustic crescent + crisp specular highlight
+    float fresnel = pow(1.0 - z, 2.2);
+    float topDark = clamp(dot(n2, vec2(-0.55, -0.80)), 0.0, 1.0) * fresnel;
+    float botCaustic = clamp(dot(n2, vec2(0.55, 0.80)), 0.0, 1.0) * exp(-pow(rNorm - 0.72, 2.0) / 0.08);
+    float specPin = exp(-dot(p - vec2(-0.26, -0.28), p - vec2(-0.26, -0.28)) / 0.016);
+    float rimLine = exp(-pow(rNorm - 0.96, 2.0) / 0.005);
+
+    vec3 col = refr;
+    col *= 1.0 - 0.42 * topDark;
+    col = mix(col, vec3(0.88, 0.97, 1.0), 0.52 * botCaustic + 0.36 * rimLine);
+    col = mix(col, vec3(1.0), 0.88 * specPin);
+
+    float alpha = (uMode > 1.5) ? 0.42 * coverage : coverage;
+    gl_FragColor = vec4(mix(bg, col, alpha), 1.0);
+  }
+`;
+
+const FLARE_FRAG = /* glsl */ `
+  precision highp float;
+  uniform vec2 uCenter;
+  uniform float uRadius;
+  uniform float uIntensity;
+  uniform float uAngle;
+  varying vec2 vLocalUv;
+
+  void main() {
+    vec2 d = (vLocalUv * 2.0 - 1.0) * uRadius;
+    float c = cos(uAngle);
+    float s = sin(uAngle);
+    vec2 r = vec2(c * d.x - s * d.y, s * d.x + c * d.y);
+
+    float dist = length(d);
+    float core = exp(-dist * dist / (uRadius * uRadius * 0.020));
+    float halo = exp(-dist * dist / (uRadius * uRadius * 0.22)) * 0.34;
+    // Attenuate upward bloom slightly above the rim center so flare cascades downward over glass
+    halo *= mix(1.0, exp(-max(-d.y, 0.0) / (uRadius * 0.22)), step(d.y, 0.0));
+
+    // 4-point diffraction spikes (horizontal + vertical + subtle diagonals)
+    float spikeH = exp(-abs(r.y) / (uRadius * 0.032)) * exp(-abs(r.x) / (uRadius * 0.55));
+    float spikeV = exp(-abs(r.x) / (uRadius * 0.032)) * exp(-abs(r.y) / (uRadius * 0.45));
+    vec2 d45 = vec2(r.x + r.y, r.y - r.x) * 0.7071;
+    float spikeD1 = exp(-abs(d45.y) / (uRadius * 0.025)) * exp(-abs(d45.x) / (uRadius * 0.28)) * 0.45;
+    float spikeD2 = exp(-abs(d45.x) / (uRadius * 0.025)) * exp(-abs(d45.y) / (uRadius * 0.28)) * 0.45;
+
+    float glow = (core + halo + 0.85 * (spikeH + spikeV) + spikeD1 + spikeD2) * uIntensity;
+    glow *= 1.0 - smoothstep(uRadius * 0.75, uRadius, dist);
+    vec3 flareColor = mix(vec3(0.68, 0.90, 1.0), vec3(1.0), clamp(core + 0.35, 0.0, 1.0));
+    gl_FragColor = vec4(flareColor * glow, clamp(glow, 0.0, 1.0));
+  }
+`;
+
+export function createGlassEngine(sceneEl) {
+  const canvas = sceneEl.querySelector('canvas.glass-canvas');
+  const gl = canvas.getContext('webgl2', { alpha: true, antialias: false, preserveDrawingBuffer: true });
+  if (!gl) throw new Error('WebGL 2 unavailable');
+
+  const renderer = new THREE.WebGLRenderer({ canvas, context: gl, alpha: true, antialias: false });
+  renderer.outputColorSpace = THREE.LinearSRGBColorSpace;
+  renderer.toneMapping = THREE.NoToneMapping;
+  renderer.autoClear = false;
+  renderer.setClearColor(0x000000, 0);
+
+  const unitQuad = new THREE.PlaneGeometry(1, 1);
+  const fullQuad = new THREE.PlaneGeometry(2, 2);
+  const orthoCam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
+
+  const textureLoader = new THREE.TextureLoader();
+  const bgTextures = new Map();
+
+  function loadAssetTexture(path) {
+    if (bgTextures.has(path)) return Promise.resolve(bgTextures.get(path));
+    return new Promise((resolve, reject) => {
+      textureLoader.load(
+        path,
+        (tex) => {
+          tex.colorSpace = THREE.NoColorSpace;
+          tex.minFilter = THREE.LinearFilter;
+          tex.magFilter = THREE.LinearFilter;
+          tex.wrapS = THREE.ClampToEdgeWrapping;
+          tex.wrapT = THREE.ClampToEdgeWrapping;
+          bgTextures.set(path, tex);
+          resolve(tex);
+        },
+        undefined,
+        () => reject(new Error(`Failed to load ${path}`))
+      );
+    });
+  }
+
+  function loadTexture(key) {
+    const path = key === 'checkerboard' ? 'assets/checkerboard.png' : 'assets/aero-bg.png';
+    return loadAssetTexture(path);
+  }
+
+  function makeRT(w, h) {
+    return new THREE.WebGLRenderTarget(w, h, {
+      minFilter: THREE.LinearFilter,
+      magFilter: THREE.LinearFilter,
+      format: THREE.RGBAFormat,
+      type: THREE.UnsignedByteType,
+      depthBuffer: false,
+      stencilBuffer: false,
+    });
+  }
+
+  // Render targets sized to stage & pyramid mips
+  let rtWidth = BASE_W;

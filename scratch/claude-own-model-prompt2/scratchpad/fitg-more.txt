@@ -1,0 +1,5 @@
+more loss: current 281.2  start 281.2  fitted 69.2   full ink 68.0 (bg 181, glyph lum 249)
+<circle cx="12.15" cy="11.84" r="10.25" fill="none" stroke="currentColor" stroke-width="1.71"/>
+<circle cx="7.6" cy="11.71" r="1.04" fill="currentColor"/>
+<circle cx="12.15" cy="11.7" r="1.05" fill="currentColor"/>
+<circle cx="16.62" cy="11.78" r="1.12" fill="currentColor"/>

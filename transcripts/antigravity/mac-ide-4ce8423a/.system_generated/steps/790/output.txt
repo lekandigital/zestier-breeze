@@ -1,0 +1,437 @@
+Command exited with code 0.
+
+Command output:
+  --y: 27;
+  --w: 336;
+  --h: 805;
+  --radius: calc(34 * var(--u));
+  --css-blur: 2px;
+  --css-fill: linear-gradient(180deg, rgba(220, 245, 255, 0.62), rgba(8, 128, 212, 0.28) 18%, rgba(112, 212, 255, 0.16) 78%, rgba(190, 238, 255, 0.22));
+  z-index: 2;
+}
+
+.brand {
+  position: absolute;
+  left: calc(35.5 * var(--u));
+  top: calc(28 * var(--u));
+  width: calc(51 * var(--u));
+  height: calc(42 * var(--u));
+  color: #ffffff;
+  filter: drop-shadow(0 calc(2 * var(--u)) calc(4 * var(--u)) rgba(0, 44, 102, 0.36));
+}
+
+.nav-active-pill {
+  position: absolute;
+  left: calc(25 * var(--u));
+  top: calc(92 * var(--u));
+  width: calc(287 * var(--u));
+  height: calc(50 * var(--u));
+  --radius: calc(25 * var(--u));
+  border-radius: var(--radius);
+  pointer-events: none;
+}
+
+html:not([data-renderer="webgl"]) .nav-active-pill {
+  background: linear-gradient(180deg, #4dbdff 0%, #0d7cf7 49%, #0644c9 53%, #1759ea 100%);
+  box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.85), 0 3px 10px rgba(0, 45, 130, 0.4);
+}
+
+.nav-links {
+  position: relative;
+  z-index: 2;
+}
+
+.nav-links button {
+  position: absolute;
+  left: calc(47 * var(--u));
+  width: calc(245 * var(--u));
+  height: calc(36 * var(--u));
+  display: flex;
+  align-items: center;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: #ffffff;
+  filter: drop-shadow(0 calc(1.5 * var(--u)) calc(2.5 * var(--u)) rgba(0, 42, 98, 0.32));
+}
+
+.nav-links button svg {
+  width: calc(27 * var(--u));
+  height: calc(27 * var(--u));
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.95;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.nav-links button[aria-current="page"] svg {
+  width: calc(28 * var(--u));
+  height: calc(28 * var(--u));
+  margin-left: calc(1 * var(--u));
+}
+
+.compose-pill {
+  position: absolute;
+  left: calc(25 * var(--u));
+  top: calc(714 * var(--u));
+  width: calc(279 * var(--u));
+  height: calc(58 * var(--u));
+  --radius: calc(29 * var(--u));
+  border-radius: var(--radius);
+  border: 0;
+  padding: 0;
+  background: transparent;
+  color: #ffffff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 2;
+}
+
+html:not([data-renderer="webgl"]) .compose-pill {
+  background: linear-gradient(180deg, #35c2ff 0%, #0988e8 52%, #0468ca 100%);
+  box-shadow: inset 0 1px 1px rgba(235, 252, 255, 0.88), 0 4px 12px rgba(0, 62, 135, 0.36);
+}
+
+.compose-pill svg {
+  width: calc(35 * var(--u));
+  height: calc(35 * var(--u));
+  transform: translateX(calc(-36 * var(--u)));
+  filter: drop-shadow(0 calc(1.5 * var(--u)) calc(2.5 * var(--u)) rgba(0, 48, 110, 0.34));
+}
+
+/* Bottom-left Profile Pill */
+.profile {
+  --x: 29;
+  --y: 885;
+  --w: 334;
+  --h: 104;
+  --radius: calc(34 * var(--u));
+  --css-blur: 2px;
+  --css-fill: linear-gradient(180deg, rgba(230, 250, 238, 0.25), rgba(145, 215, 165, 0.14));
+  border: 0;
+  padding: 0;
+  background: transparent;
+  color: #ffffff;
+  z-index: 2;
+}
+
+.profile-avatar {
+  position: absolute;
+  left: calc(24 * var(--u));
+  top: calc(19.5 * var(--u));
+  width: calc(65 * var(--u));
+  height: calc(65 * var(--u));
+  border-radius: 50%;
+}
+
+html:not([data-renderer="webgl"]) .profile-avatar {
+  border: 1px solid rgba(255, 255, 255, 0.72);
+  background: rgba(255, 255, 255, 0.1);
+}
+
+.profile-dots {
+  position: absolute;
+  left: calc(274.5 * var(--u));
+  top: calc(38.5 * var(--u));
+  width: calc(28 * var(--u));
+  height: calc(26 * var(--u));
+  filter: drop-shadow(0 1px 2px rgba(0, 48, 22, 0.32));
+}
+
+/* Search Pill */
+.search {
+  align-items: center;
+  justify-content: center;
+  order: -1;
+}
+
+.magnifier-svg {
+  width: calc(25.4 * var(--u));
+  height: calc(25.4 * var(--u));
+  transform: translate(calc(3.05 * var(--u)), calc(0.20 * var(--u)));
+  fill: none;
+  stroke: #ffffff;
+  stroke-width: 1.68;
+  stroke-linecap: round;
+  filter: drop-shadow(0 1px 1.2px rgba(2, 54, 108, 0.30));
+}
+
+.search input {
+  min-width: 0;
+  width: 100%;
+  color: inherit;
+  text-shadow: 0 1px 3px rgba(0, 42, 92, 0.56);
+  outline: none;
+  border: 0;
+  background: transparent;
+.feed {
+  --x: 397;
+  --y: 271;
+  --w: 697;
+  --h: 728;
+  --radius: calc(22 * var(--u));
+  --css-blur: 13px;
+  --css-fill: linear-gradient(180deg, rgba(242, 248, 255, 0.84) 0%, rgba(235, 246, 255, 0.78) 68%, rgba(220, 242, 228, 0.56) 100%);
+  z-index: 2;
+}
+
+.post-row {
+  position: absolute;
+  left: 0;
+  right: 0;
+  border-bottom: 1px solid rgba(112, 152, 198, 0.34);
+}
+
+.post-row:last-child {
+  border-bottom: 0;
+}
+
+.post-avatar {
+  position: absolute;
+  left: calc(22 * var(--u));
+  top: calc(21 * var(--u));
+  width: calc(64 * var(--u));
+  height: calc(64 * var(--u));
+  border-radius: 50%;
+}
+
+html:not([data-renderer="webgl"]) .post-avatar {
+  border: 1px solid rgba(145, 182, 224, 0.65);
+  background: rgba(220, 236, 252, 0.25);
+}
+
+.row-more {
+  position: absolute;
+  right: calc(28 * var(--u));
+  top: calc(23.5 * var(--u));
+  width: calc(24 * var(--u));
+  height: calc(22 * var(--u));
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: #4b6891;
+}
+
+.post-actions {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: calc(11.5 * var(--u));
+  height: calc(24 * var(--u));
+}
+
+.post-actions button {
+  position: absolute;
+  top: calc(1 * var(--u));
+  width: calc(22 * var(--u));
+  height: calc(22 * var(--u));
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: #46668f;
+}
+
+.post-actions button:nth-child(1) { left: calc(97 * var(--u)); }
+.post-actions button:nth-child(2) { left: calc(227 * var(--u)); }
+.post-actions button:nth-child(3) { left: calc(356.5 * var(--u)); }
+.post-actions button:nth-child(4) { left: calc(490 * var(--u)); }
+.post-actions button:nth-child(5) { left: calc(633 * var(--u)); }
+
+.post-actions svg {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.75;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.post-actions button[aria-pressed="true"] {
+  color: #0b63d6;
+}
+
+/* Right Explore Sidebar */
+.sidebar {
+  --x: 1108;
+  --y: 101;
+  --w: 358;
+  --h: 732;
+  --radius: calc(24 * var(--u));
+  --css-blur: 14px;
+  --css-fill: linear-gradient(180deg, rgba(235, 246, 255, 0.80) 0%, rgba(228, 242, 254, 0.72) 70%, rgba(220, 242, 234, 0.56) 100%);
+  z-index: 2;
+}
+
+.feature-card {
+  position: absolute;
+  left: calc(20 * var(--u));
+  top: calc(76 * var(--u));
+  width: calc(317 * var(--u));
+  height: calc(133 * var(--u));
+  --radius: calc(21 * var(--u));
+  border-radius: var(--radius);
+}
+
+html:not([data-renderer="webgl"]) .feature-card {
+  background: linear-gradient(135deg, rgba(214, 238, 255, 0.72), rgba(145, 204, 250, 0.56));
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.85);
+}
+
+.feature-thumb {
+  position: absolute;
+  left: calc(12 * var(--u));
+  top: calc(12 * var(--u));
+  width: calc(106 * var(--u));
+  height: calc(108 * var(--u));
+  --radius: calc(16 * var(--u));
+  border-radius: var(--radius);
+}
+
+html:not([data-renderer="webgl"]) .feature-thumb {
+  background: rgba(208, 232, 252, 0.45);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.75);
+}
+
+.side-rows {
+  position: absolute;
+  inset: calc(222 * var(--u)) 0 calc(72 * var(--u));
+}
+
+.side-row {
+  position: absolute;
+  left: calc(20 * var(--u));
+  right: calc(20 * var(--u));
+  border-bottom: 1px solid rgba(128, 165, 208, 0.34);
+}
+
+.side-row:last-child {
+  border-bottom: 0;
+}
+
+.side-row button {
+  position: absolute;
+  right: calc(11 * var(--u));
+  top: calc(13 * var(--u));
+  width: calc(18 * var(--u));
+  height: calc(22 * var(--u));
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: #4b6891;
+}
+
+.show-more {
+  position: absolute;
+  right: calc(25 * var(--u));
+  bottom: calc(19 * var(--u));
+  width: calc(42 * var(--u));
+  height: calc(42 * var(--u));
+  --radius: 50%;
+  border: 0;
+  padding: calc(11 * var(--u));
+  background: transparent;
+  color: #365a86;
+}
+
+/* Bottom-right Footer Card */
+.aside-footer {
+  --x: 1108;
+  --y: 847;
+  --w: 358;
+  --h: 132;
+  --radius: calc(24 * var(--u));
+  --css-blur: 5px;
+  --css-fill: linear-gradient(180deg, rgba(226, 245, 235, 0.30), rgba(160, 218, 178, 0.16));
+  pointer-events: none;
+  z-index: 2;
+}
+
+=== APP.JS ===
+
+const NAV_ITEMS = [
+  { id: 'i-home', label: 'Home', top: 98 },
+  { id: 'i-search', label: 'Search', top: 156 },
+  { id: 'i-bell', label: 'Notifications', top: 212 },
+  { id: 'i-mail', label: 'Messages', top: 268 },
+  { id: 'i-grok', label: 'Explore', top: 323.5 },
+  { id: 'i-bookmark', label: 'Bookmarks', top: 381 },
+  { id: 'i-list', label: 'Lists', top: 436.5 },
+  { id: 'i-people', label: 'Communities', top: 491.5 },
+  { id: 'i-x', label: 'Premium', top: 547 },
+  { id: 'i-user', label: 'Profile', top: 601.5 },
+  { id: 'i-more', label: 'More', top: 656.5 },
+];
+
+const navLinks = scene.querySelector('.nav-links');
+const activePill = scene.querySelector('.nav-active-pill');
+navLinks.innerHTML = NAV_ITEMS.map(
+  (item, idx) =>
+    `<button type="button" data-idx="${idx}" aria-label="${item.label}" style="top: calc(${item.top} * var(--u))">
+       <svg aria-hidden="true"><use href="#${item.id}"/></svg>
+     </button>`
+).join('');
+navLinks.firstElementChild.setAttribute('aria-current', 'page');
+
+navLinks.addEventListener('click', (event) => {
+  const btn = event.target.closest('button');
+  if (!btn) return;
+  if (btn.getAttribute('aria-label') === 'Search') {
+    field.focus();
+    return;
+
+// Feed rows sized to exact measured divider positions in reference.png:
+// Feed top = 271. Dividers at 404, 574, 787. Feed height = 730.
+const FEED_ROWS = [
+  { top: 0, height: 133 },
+  { top: 133, height: 170 },
+  { top: 303, height: 213 },
+  { top: 516, height: 214, compact: true },
+];
+const POST_ACTIONS = [
+  { id: 'f-reply', label: 'Reply' },
+  { id: 'f-repost', label: 'Repost', toggle: true },
+  { id: 'f-heart', label: 'Like', toggle: true },
+  { id: 'f-bars', label: 'Views' },
+  { id: 'f-share', label: 'Share' },
+];
+scene.querySelector('.feed').innerHTML = FEED_ROWS.map(
+  (row, idx) => `
+  <article class="post-row" aria-label="Post ${idx + 1}" style="top: calc(${row.top} * var(--u)); height: calc(${row.height} * var(--u))">
+    ${row.compact ? '' : `<span class="post-avatar" data-glass="avatarRing" aria-hidden="true"></span>`}
+    <button class="row-more" type="button" aria-label="More options for post ${idx + 1}">
+      <svg aria-hidden="true"><use href="#dots"/></svg>
+    </button>
+    ${
+      row.compact
+        ? ''
+        : `<div class="post-actions">${POST_ACTIONS.map(
+            (a) =>
+              `<button type="button" aria-label="${a.label}" ${a.toggle ? 'aria-pressed="false"' : ''}>
+                 <svg aria-hidden="true"><use href="#${a.id}"/></svg>
+               </button>`
+          ).join('')}</div>`
+    }
+  </article>`
+).join('');
+
+// Sidebar rows sized to exact measured divider & dot positions in reference.png:
+const SIDE_ROWS = [
+  { top: 1, height: 101.5 },
+  { top: 102.5, height: 106.5 },
+  { top: 209, height: 105 },
+  { top: 314, height: 107 },
+];
+scene.querySelector('.side-rows').innerHTML = SIDE_ROWS.map(
+  (row, idx) => `
+  <div class="side-row" style="top: calc(${row.top} * var(--u)); height: calc(${row.height} * var(--u))">
+    <button type="button" aria-label="More options for explore item ${idx + 1}">
+      <svg aria-hidden="true"><use href="#dots"/></svg>
+    </button>
+  </div>`
+).join('');
+
+scene.querySelectorAll('.post-actions button[aria-pressed]').forEach((btn) => {
+  btn.addEventListener('click', () => {
+    btn.setAttribute('aria-pressed', String(btn.getAttribute('aria-pressed') !== 'true'));
+  });

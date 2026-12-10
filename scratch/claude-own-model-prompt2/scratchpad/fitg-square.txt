@@ -1,0 +1,2 @@
+square loss: current 137.5  start 137.5  fitted 59.5   full ink 148.2 (bg 236, stroke lum 88)
+<rect x="2.6" y="2.55" width="18.8" height="18.7" rx="1.25" fill="none" stroke="currentColor" stroke-width="1.75"/>

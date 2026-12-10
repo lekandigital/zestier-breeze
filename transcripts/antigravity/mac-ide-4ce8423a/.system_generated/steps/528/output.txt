@@ -1,0 +1,37 @@
+Duration: 15s
+Command exited with code 0.
+
+Command output:
+index.html                                      0%    0     0.0KB/s   --:-- ETAindex.html                                    100%   11KB   1.5MB/s   00:00    
+styles.css                                      0%    0     0.0KB/s   --:-- ETAstyles.css                                    100%   16KB   1.1MB/s   00:00    
+glass-engine.js                                 0%    0     0.0KB/s   --:-- ETAglass-engine.js                               100%   41KB   4.0MB/s   00:00    
+Chromium 149.0.7827.55 at 1535 × 1024, DPR 1
+/home/o/aero-glass-repro-box/captures/iter-11/capture.json
+Full-frame RGB MAE 12.41/255
+Search pill RGB MAE 11.48/255
+Comparisons and metrics saved to /home/o/aero-glass-repro-box/captures/iter-11-cmp
+full-comparison.png                             0%    0     0.0KB/s   --:-- ETAfull-comparison.png                           100% 2450KB   2.5MB/s   00:00    
+full-diff.png                                   0%    0     0.0KB/s   --:-- ETAfull-diff.png                                 100% 1426KB   6.7MB/s   00:00    
+metrics.json                                    0%    0     0.0KB/s   --:-- ETAmetrics.json                                  100% 6759    86.7KB/s   00:00    
+pill-comparison.png                             0%    0     0.0KB/s   --:-- ETApill-comparison.png                           100%  179KB   5.3MB/s   00:00    
+pill-diff.png                                   0%    0     0.0KB/s   --:-- ETApill-diff.png                                 100%  102KB   5.0MB/s   00:00    
+FULL MAE: 12.409
+  left wallpaper edge   : 11.665
+  right wallpaper edge  : 10.568
+  navigation            : 15.167
+  profile               : 21.694
+  top frame             : 15.490
+  search pill           : 12.920
+  composer              :  7.588
+  feed                  :  8.328
+  lower feed            :  8.509
+  right panel           : 10.613
+  right panel card      :  9.885
+  right footer          : 13.810
+PILL MAE: 11.4767
+  upper rim             : 18.982
+  lower rim             : 15.724
+  left cap              : 18.311
+  right cap             : 15.082
+  face                  :  8.093
+  magnifier             : 24.880
