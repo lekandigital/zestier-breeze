@@ -13,6 +13,7 @@ const D = (o) => o; // tiny helper so presets read as plain objects
 
 export const BASE = D({
   shape: 0,            // 0 rounded rect / capsule (radius from CSS), 2 sphere (bubble)
+  inset: [0, 0, 0, 0], // sub-pixel shape nudge from the element box: left, top, right, bottom (CSS px)
   bevel: 10,           // B: bevel width (px)
   refract: 6,          // A: sample shift at the rim (px)
   ior: 1.5,
@@ -27,7 +28,7 @@ export const BASE = D({
   flare: 1,            // multiplier of the global flare light inside the frame
   outer: [255, 255, 255], outerAmp: 0.7, outerA: 0, outerB: 1.1, outerBx: 0, // width += outerBx * nx^2
   outerAng: [0, 0, 0, 0], outerFlare: 0, outerU: 0, outerUN: 0, // along-edge: + outerU*u + outerUN*u*ny
-  inner: [255, 255, 255], innerAmp: 0.08, innerPos: 4.5, innerSigma: 1.5,
+  inner: [255, 255, 255], innerAmp: 0.08, innerPos: 4.5, innerSigma: 1.5, innerPosX: 0, // pos += innerPosX * nx^2
   innerAng: [0, 0, 0, 0], innerFlare: 0, innerU: 0, innerUN: 0,
   // second line (e.g. the dark gap between the outer and inner lines)
   line2: [0, 0, 0], line2Amp: 0, line2Pos: 2, line2Sigma: 0.7, line2Ang: [0, 0, 0, 0], line2Flare: 0,
@@ -51,16 +52,21 @@ export const BASE = D({
 });
 
 export const MATERIALS = {
-  // The search pill: clear blue centre, thin double rim, flare-lit left end.
+  // <fit:pill> fitted by tools/fit.py pill
   pill: { ...BASE,
-    bevel: 12, refract: 9,
-    bias: [8, 21, 13],
-    outer: [228, 244, 255], outerAmp: 0.72, outerA: 0, outerB: 1.1,
-    outerAng: [0.04, -0.02, 0.0, 0.0], outerFlare: 0.5,
-    inner: [200, 232, 255], innerAmp: 0.1, innerPos: 4.5, innerSigma: 1.4,
-    glow: [190, 230, 255], glowAmp: 0.45, glowOffset: 1.8, glowDecay: 3.5, glowPower: 2,
-    dark: 0.08, darkW: 1.6,
+    refract: 15, flare: 0.95, lobe: [1, 1.375, 58.5, 0.3], outerAmp: 0.4, outerB: 0.95, outerBx: 0.3,
+    outerAng: [0.525, 0.075, -0.35, -0.375], outerFlare: 2.95, outerU: -0.075, outerUN: 0.525, innerU: 0.425,
+    innerUN: -0.525, glowU: 0.275, innerPosX: 2, line2Amp: 0.375, line2Pos: 1.45, line2Sigma: 0.3,
+    line2Ang: [-0.15, 0.15, 0.2, 0], line2Flare: -1.6, innerAmp: -0.075, innerPos: 2.4, innerSigma: 0.9,
+    innerAng: [-0.175, 0.2, 0.025, 0.15], innerFlare: 0.8, glowAmp: 0.34, glowOffset: 2.1, glowDecay: 7.9,
+    glowPower: 0.5, glowShape: 1.2, glowRise: 2.1, glowFlare: 0.1, glow2Amp: 0.1, glow2Offset: 4.75,
+    glow2Decay: 5.5, glow2Power: 1, glow2Shape: 0.9, glow2Flare: 0.8, glow2U: 0.12, dark: 0.095,
+    darkStart: 0.3, darkW: 1.4, oglowDecay: 0.4, bias: [-1.3, 12.6, 8.8], biasU: [-18.5, -34, -27.1],
+    biasV: [-6.7, -11.6, -10.9], glow2: [255, 246, 255], glow: [196, 251, 255], line2: [72, 136, 183],
+    inner: [247, 255, 255], outer: [225, 247, 255], haze: [180, 206, 243], gain: [1, 1, 1],
+    oglow: [80, 60, 36], oglowAmp: 1, inset: [0.25, 0, -0.75, 0],
   },
+  // </fit:pill>
   // Round gear / chevron buttons: same glass as the pill.
   orb: { ...BASE,
     bevel: 9, refract: 7,
@@ -70,25 +76,27 @@ export const MATERIALS = {
     glow: [190, 230, 255], glowAmp: 0.35, glowDecay: 3,
     dark: 0.08, darkW: 1.6,
   },
-  // The big outer frame: clear glass with a top sheen that fades to the right; the flare
-  // light (LIGHT) does the rest. Fitted over the header strip (tools/fit.py frame).
+  // The big outer frame: clear glass with a cyan haze that fades out to the right and a top
+  // sheen; the flare light (LIGHT) does the rest. Fitted over the header strip (tools/fit.py frame --haze).
   frame: { ...BASE,
     bevel: 10, refract: 8,
-    bias: [7.0, 28.9, 17.0], biasU: [-11.8, -24.2, -4.6],
-    glow2: [103, 187, 252], glow2Amp: 0.672, glow2U: -0.484,
-    glow2Offset: 0.5, glow2Decay: 6.88, glow2Shape: 1.075, glow2Power: 2,
+    bias: [-7.3, -0.3, 4.7],
+    haze: [19, 130, 211], hazeA: 0.625, hazeAx: -1.038,
+    glow2: [103, 190, 255], glow2Amp: 0.7, glow2U: -0.25,
+    glow2Offset: 0.0, glow2Decay: 6.5, glow2Shape: 1.3, glow2Power: 2,
     outer: [235, 248, 255], outerAmp: 0.65, outerB: 1.2,
     inner: [215, 238, 255], innerAmp: 0.18, innerPos: 4.5, innerSigma: 1.5,
     dark: 0.05, darkW: 2,
   },
+
 };
 
 export const LIGHT = {
   // Global flare ("sun") on the frame's top rim; lights every glass surface inside the frame.
   // Fitted (tools/fit.py frame): elliptical falloff exp(-|d/L|^gamma) plus one soft ray.
-  flare: { x: 906.6, y: 16.2, amp: 0.872, lx: 200.0, ly: 75.0, gamma: 3.325 },
+  flare: { x: 908.5, y: 15.0, amp: 0.85, lx: 200.0, ly: 75.0, gamma: 3.7 },
   flareColor: [231, 251, 255],
-  ray: { angle: 69.2, width: 49.2, length: 158.8, amp: 0.191 },
+  ray: { angle: 70.0, width: 45.0, length: 130.0, amp: 0.225 },
 };
 
 // Dark theme (explicit ?theme=dark only). Filled in during the dark-theme phase.
@@ -111,7 +119,7 @@ export function packMaterial(m) {
     [m.outerA, m.outerB, m.outerFlare, m.outerBx],          // 8
     m.outerAng,                                             // 9
     [...c(m.inner), m.innerAmp],                            // 10
-    [m.innerPos, m.innerSigma, m.innerFlare, 0],            // 11
+    [m.innerPos, m.innerSigma, m.innerFlare, m.innerPosX],  // 11
     m.innerAng,                                             // 12
     [...c(m.glow), m.glowAmp],                              // 13
     [m.glowOffset, m.glowDecay, m.glowPower, m.glowShape],  // 14

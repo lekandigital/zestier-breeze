@@ -1,0 +1,24 @@
+{
+ "pill": {
+  "mae": 7.38,
+  "wall_vs_ref": 34.12,
+  "weight": 40
+ },
+ "gear": {
+  "mae": 29.11,
+  "wall_vs_ref": 37.7,
+  "weight": 4
+ },
+ "flare": {
+  "mae": 20.94,
+  "wall_vs_ref": 89.1,
+  "weight": 3
+ },
+ "frame-header": {
+  "mae": 9.48,
+  "wall_vs_ref": 68.83,
+  "weight": 3
+ },
+ "_weighted": 10.058,
+ "_note": "pill fit v1 (rims, along-edge terms)"
+}

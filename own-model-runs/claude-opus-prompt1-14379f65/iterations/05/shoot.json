@@ -1,10 +1,10 @@
 {
-  "url": "http://127.0.0.1:59938/index.html",
+  "url": "http://127.0.0.1:59976/index.html",
   "viewport": "1535x1024@1x",
   "webgl": true,
   "chromium": "159.0.8154.6",
   "benchReady": true,
-  "ms": 547,
+  "ms": 340,
   "out": "iterations/05/shot.png",
   "pill": {
     "element": {

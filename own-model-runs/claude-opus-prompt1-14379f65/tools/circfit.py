@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Fit circles to bright rings: circfit.py img cx cy r [--band 6] -> centre, radius of the outer ring,
+"""Fit circles to bright (or --dark) rings: circfit.py img cx cy r [--band 6] [--dark] -> centre, radius of the outer ring,
 plus any second ring inside it. Radial profiles every 5 degrees; the peak within r +- band."""
 import sys
 sys.path.insert(0, __file__.rsplit('/', 1)[0])
@@ -8,6 +8,7 @@ from imgmath import load
 a = sys.argv[1:]
 img = load(a[0]).mean(-1); cx, cy, r = (float(v) for v in a[1:4])
 band = float(a[a.index('--band') + 1]) if '--band' in a else 6.0
+dark = '--dark' in a
 def at(x, y):
     x -= 0.5; y -= 0.5; x0, y0 = int(np.floor(x)), int(np.floor(y)); fx, fy = x - x0, y - y0
     return img[y0, x0] * (1 - fx) * (1 - fy) + img[y0, x0 + 1] * fx * (1 - fy) + img[y0 + 1, x0] * (1 - fx) * fy + img[y0 + 1, x0 + 1] * fx * fy
@@ -16,7 +17,7 @@ def ring(cx, cy, r0, r1):
     for ang in range(0, 360, 5):
         t = np.radians(ang); rs = np.arange(r0, r1, 0.25)
         prof = np.array([at(cx + q * np.cos(t), cy + q * np.sin(t)) for q in rs])
-        i = int(np.argmax(prof)); pts.append((cx + rs[i] * np.cos(t), cy + rs[i] * np.sin(t), prof[i]))
+        i = int(np.argmin(prof) if dark else np.argmax(prof)); pts.append((cx + rs[i] * np.cos(t), cy + rs[i] * np.sin(t), prof[i]))
     P = np.array(pts)
     # algebraic circle fit, then drop outliers and refit
     for _ in range(3):

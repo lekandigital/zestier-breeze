@@ -1,0 +1,13 @@
+{
+  "url": "http://127.0.0.1:62123/pill.html?glass=css",
+  "viewport": "1535x1024@1x",
+  "webgl": true,
+  "chromium": "159.0.8154.6",
+  "benchReady": true,
+  "ms": 498,
+  "out": "shots/pill-css.png",
+  "console": [],
+  "pageErrors": [],
+  "blocked": [],
+  "failed": []
+}

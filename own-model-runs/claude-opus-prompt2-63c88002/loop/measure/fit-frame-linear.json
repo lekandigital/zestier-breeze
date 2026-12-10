@@ -1,0 +1,115 @@
+{
+ "material": {
+  "shape": 0,
+  "bevel": 10,
+  "refract": 8,
+  "ior": 1.5,
+  "dispersion": 0.03,
+  "flare": 1.0,
+  "hazeA": 0.0,
+  "hazeAx": 0.0,
+  "hazeAy": 0.0,
+  "lobe": [
+   0,
+   0,
+   1,
+   0
+  ],
+  "lobe2": [
+   0,
+   0,
+   1,
+   0
+  ],
+  "outerAmp": 0,
+  "outerA": 0.0,
+  "outerB": 1.1,
+  "outerAng": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "outerFlare": 0.0,
+  "blob1": [
+   0,
+   0,
+   1,
+   0
+  ],
+  "blob2": [
+   0,
+   0,
+   1,
+   0
+  ],
+  "innerAmp": 0,
+  "innerPos": 4.5,
+  "innerSigma": 1.5,
+  "innerAng": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "innerFlare": 0.0,
+  "glowAmp": 0.0,
+  "glowOffset": 1.5,
+  "glowDecay": 4.0,
+  "glowPower": 2.0,
+  "glowShape": 1.0,
+  "glowRise": 0.0,
+  "glowDir": 90.0,
+  "glowFlare": 0.0,
+  "glow2Amp": 0.671875,
+  "glow2Offset": 0.5,
+  "glow2Decay": 6.875,
+  "glow2Power": 2,
+  "glow2Shape": 1.0750000000000006,
+  "glow2Rise": 0.0,
+  "glow2Dir": -90.0,
+  "glow2Flare": 0.0,
+  "glow2U": -0.4843749999999999,
+  "dark": 0,
+  "darkStart": 0.0,
+  "darkW": 2.0,
+  "oglowAmp": 0.0,
+  "oglowDecay": 6.0
+ },
+ "linear_0_255": {
+  "b": [
+   7.0210850379389305,
+   28.887758173313276,
+   17.023621984036883
+  ],
+  "bu": [
+   -11.805374686777279,
+   -24.157372121673085,
+   -4.557165406512665
+  ],
+  "glow2": [
+   102.59278099091543,
+   186.67778317468634,
+   251.67339288929685
+  ],
+  "g": [
+   255.0,
+   255.0,
+   255.0
+  ]
+ },
+ "rmse": 13.714356744274925,
+ "light": {
+  "fx": 906.625,
+  "fy": 16.25,
+  "lx": 200.0,
+  "ly": 75.0,
+  "gamma": 3.325,
+  "amp": 0.871875,
+  "rang": 69.25,
+  "rw": 49.25,
+  "rl": 158.75,
+  "ramp": 0.19062500000000002
+ },
+ "variant": "global"
+}

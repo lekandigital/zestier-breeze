@@ -1,0 +1,13 @@
+{
+  "url": "http://127.0.0.1:62117/pill.html?bg=checker",
+  "viewport": "1535x1024@1x",
+  "webgl": true,
+  "chromium": "159.0.8154.6",
+  "benchReady": true,
+  "ms": 307,
+  "out": "shots/pill-checker.png",
+  "console": [],
+  "pageErrors": [],
+  "blocked": [],
+  "failed": []
+}

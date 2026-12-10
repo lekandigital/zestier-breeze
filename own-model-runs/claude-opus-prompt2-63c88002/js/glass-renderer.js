@@ -78,7 +78,8 @@ float sdRR(vec2 p, vec2 c, vec2 hs, float r, out vec2 n) {
   vec2 qm = max(q, 0.0);
   float l = length(qm);
   if (q.x > 0.0 && q.y > 0.0) n = sg * (qm / max(l, 1e-4));
-  else n = sg * (q.x > q.y ? vec2(1.0, 0.0) : vec2(0.0, 1.0));
+  // built explicitly so the zero component is +0.0 (atan(y, -0.0) differs on some GPUs)
+  else n = q.x > q.y ? vec2(sg.x, 0.0) : vec2(0.0, sg.y);
   return l + min(max(q.x, q.y), 0.0) - r;
 }
 
@@ -179,7 +180,7 @@ void main() {
            + uM[35].x * u.x + uM[35].y * u.x * n.y;
   float wo = clamp(Io * bandf(sPx, uM[8].x * uDpr, (uM[8].y + uM[8].w * n.x * n.x) * uDpr), 0.0, 1.0);
   float Ii = uM[10].w + ang(uM[12], th) + uM[11].z * F + uM[35].z * u.x + uM[35].w * u.x * n.y;
-  float di = (s - uM[11].x) / max(uM[11].y, 1e-3);
+  float di = (s - uM[11].x - uM[11].w * n.x * n.x) / max(uM[11].y, 1e-3);   // line sits deeper at the caps
   float wi = clamp(Ii * exp(-0.5 * di * di), 0.0, 1.0);
   float I2 = uM[32].w + ang(uM[34], th) + uM[33].z * F;
   float d2 = (s - uM[33].x) / max(uM[33].y, 1e-3);
@@ -346,7 +347,8 @@ export async function createGlassRenderer({ canvas, gl, html, onFail }) {
     if (!packed.has(key)) {
       const base = mats[name] || mats.frame;
       const over = el.dataset.glassParams ? JSON.parse(el.dataset.glassParams) : {};
-      packed.set(key, packMaterial({ ...base, ...over }));
+      const mat = { ...base, ...over };
+      packed.set(key, { slots: packMaterial(mat), inset: mat.inset || [0, 0, 0, 0] });
     }
     return packed.get(key);
   };
@@ -421,9 +423,11 @@ export async function createGlassRenderer({ canvas, gl, html, onFail }) {
     items.forEach((it, k) => {
       const m = glassPool[k];
       const u = m.material.uniforms;
-      const x0 = Math.round(it.r.left * dpr), y0 = Math.round(it.r.top * dpr);
-      const x1 = Math.round(it.r.right * dpr), y1 = Math.round(it.r.bottom * dpr);
-      const slots = packFor(it.el.dataset.glass, it.el);
+      // Exact device-px edges (no snapping): at DPR 1 with whole-px layout this is pixel-exact.
+      // A material may nudge its shape by a sub-pixel inset (CSS px; negative = outward).
+      const { slots, inset } = packFor(it.el.dataset.glass, it.el);
+      const x0 = (it.r.left + inset[0]) * dpr, y0 = (it.r.top + inset[1]) * dpr;
+      const x1 = (it.r.right - inset[2]) * dpr, y1 = (it.r.bottom - inset[3]) * dpr;
       slots.forEach((v, j) => u.uM.value[j].set(v[0], v[1], v[2], v[3]));
       const rad = radiusPx(it.cs, it.r.width, it.r.height) * dpr;
       u.uM.value[0].x = rad;
@@ -432,7 +436,8 @@ export async function createGlassRenderer({ canvas, gl, html, onFail }) {
       const mat = slots;
       const glowR = mat[15][3] * 5 * dpr, shR = (Math.abs(mat[20][1]) + mat[20][2] * 2) * dpr;
       const M = Math.ceil(Math.max(4 * dpr, mat[15][1] * dpr + 2, mat[15][2] > 0 ? glowR : 0, mat[20][0] > 0 ? shR : 0)) + 2;
-      u.uQuad.value.set(x0 - M, y0 - M, x1 - x0 + 2 * M, y1 - y0 + 2 * M);
+      const qx = Math.floor(x0) - M, qy = Math.floor(y0) - M;
+      u.uQuad.value.set(qx, qy, Math.ceil(x1) + M - qx, Math.ceil(y1) + M - qy);
       m.renderOrder = k;
     });
     // glints

@@ -7,7 +7,7 @@ HOME = os.path.expanduser("~")
 SESS = f"{HOME}/.codex/sessions/2026/12/09"
 FILES = [glob.glob(f"{SESS}/rollout-2026-12-09T{t}-*.jsonl")[0] for t in ("18-56-01", "18-56-36", "18-56-50", "18-56-56", "18-57-00")]
 STARTER = f"{HOME}/Dev/misccomputerthings/aero-glass-benchmark/starter"
-OUT = sys.argv[1]
+OUT = sys.argv[1] if len(sys.argv) > 1 else None
 CUTOFF = os.environ.get("CUTOFF", "2026-12-10T00:14:00")  # 7:13 PM revision end; 00:08:00 = first attempt (7:07 PM)
 PAGE = re.compile(r"(?:^|[\s'\"/])(index\.html|styles\.css|glass\.js|app\.js)\b")
 
@@ -36,7 +36,7 @@ def collect():
                 elif m.group(2) is not None: kind, body = "patch", dq(m.group(2))
                 elif m.group(3) is not None: kind, body = "cmd", tl(m.group(3))
                 else: kind, body = "cmd", dq(m.group(4))
-                steps.append(dict(ts=d["timestamp"], src=os.path.basename(f)[20:28], kind=kind, body=body,
+                steps.append(dict(ts=d["timestamp"], src=os.path.basename(f)[19:27], kind=kind, body=body,
                                   out=outs.get(p.get("call_id"), "")))
     steps.sort(key=lambda s: s["ts"])
     return steps
@@ -60,6 +60,10 @@ def seek(lines, pat, start, eof=False):
     return -1
 
 
+KEEP = lambda p: True
+MAP = lambda p: p
+
+
 def apply_patch(text, root, log):
     L = text.split("\n"); i = 0
     while i < len(L) and not L[i].startswith("*** Begin Patch"): i += 1
@@ -67,16 +71,25 @@ def apply_patch(text, root, log):
     while i < len(L):
         l = L[i]
         if l.startswith("*** End Patch"): return True
+        if l.startswith("*** Add File: ") and not KEEP(l[14:].strip()):
+            log.append(f"  (not page) add {l[14:].strip()}"); i += 1
+            while i < len(L) and not L[i].startswith("*** "): i += 1
+            continue
         if l.startswith("*** Add File: "):
-            path = os.path.join(root, l[14:].strip()); i += 1; body = []
+            path = os.path.join(root, MAP(l[14:].strip())); i += 1; body = []
             while i < len(L) and not L[i].startswith("*** "):
                 body.append(L[i][1:] if L[i].startswith("+") else L[i]); i += 1
             os.makedirs(os.path.dirname(path), exist_ok=True)
             open(path, "w").write("\n".join(body) + "\n"); log.append(f"  add {l[14:].strip()}"); continue
         if l.startswith("*** Delete File: "):
-            os.remove(os.path.join(root, l[17:].strip())); i += 1; continue
+            if KEEP(l[17:].strip()): os.remove(os.path.join(root, MAP(l[17:].strip())))
+            i += 1; continue
+        if l.startswith("*** Update File: ") and not KEEP(l[17:].strip()):
+            log.append(f"  (not page) {l[17:].strip()}"); i += 1
+            while i < len(L) and not (L[i].startswith("*** ") and L[i] != "*** End of File"): i += 1
+            continue
         if l.startswith("*** Update File: "):
-            rel = l[17:].strip(); path = os.path.join(root, rel); i += 1
+            rel = MAP(l[17:].strip()); path = os.path.join(root, rel); i += 1
             if i < len(L) and L[i].startswith("*** Move to: "): i += 1  # not used here
             chunks, cur = [], None
             while i < len(L) and not (L[i].startswith("*** ") and L[i] != "*** End of File"):
@@ -141,4 +154,4 @@ def main():
     print("\n".join(log))
 
 
-main()
+if __name__ == '__main__': main()

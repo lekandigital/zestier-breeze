@@ -1,3 +1,8 @@
 time,out,weighted,pill,gear,flare,frame-header,sidebar-top,sidebar-mid,sidebar-bot,account,composer,feed-row1,feed-mid,feed-bottom,right-top,right-list,right-bottom,right-edge,left-edge,note
 22:19:40,iter-00,19.135,17.74,26.78,26.37,20.3,,,,,,,,,,,,,,first pill render
 22:25:38,iter-01,14.078,12.66,25.72,21.21,10.33,,,,,,,,,,,,,,frame+flare fit applied
+22:43:55,iter-02,10.058,7.38,29.11,20.94,9.48,,,,,,,,,,,,,,"pill fit v1 (rims, along-edge terms)"
+22:44:38,iter-03,9.977,7.28,29.11,20.93,9.48,,,,,,,,,,,,,,fix -0.0 normal seam
+22:45:47,iter-04,9.977,7.28,29.11,20.93,9.48,,,,,,,,,,,,,,pill fit v2 applied
+22:49:56,iter-05,9.705,6.94,29.11,20.92,9.48,,,,,,,,,,,,,,"thin inner line, cap weighting, lobe<=0.3"
+22:53:00,iter-06,9.724,6.89,28.93,22.05,9.58,,,,,,,,,,,,,,frame haze fit; pill refit

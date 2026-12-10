@@ -33,7 +33,7 @@ BASE = dict(
     shape=0, bevel=10, refract=6, ior=1.5, dispersion=0.03, flare=1.0,
     hazeA=0.0, hazeAx=0.0, hazeAy=0.0, lobe=(0, 0, 1, 0), lobe2=(0, 0, 1, 0),
     outerAmp=0.7, outerA=0.0, outerB=1.1, outerBx=0.0, outerAng=(0, 0, 0, 0), outerFlare=0.0, outerU=0.0, outerUN=0.0,
-    innerU=0.0, innerUN=0.0, glowU=0.0,
+    innerU=0.0, innerUN=0.0, glowU=0.0, innerPosX=0.0,
     line2Amp=0.0, line2Pos=2.0, line2Sigma=0.7, line2Ang=(0, 0, 0, 0), line2Flare=0.0,
     blob1=(0, 0, 1, 0), blob2=(0, 0, 1, 0),
     innerAmp=0.08, innerPos=4.5, innerSigma=1.5, innerAng=(0, 0, 0, 0), innerFlare=0.0,
@@ -143,7 +143,7 @@ def weights(M, g):
     d2 = (s - M["line2Pos"]) / max(M["line2Sigma"], 1e-3)
     wl2 = np.clip(I2 * np.exp(-0.5 * d2 * d2), 0, 1)
     Ii = M["innerAmp"] + ang(M["innerAng"], th) + M["innerFlare"] * F + M["innerU"] * u + M["innerUN"] * u * ny
-    di = (s - M["innerPos"]) / max(M["innerSigma"], 1e-3)
+    di = (s - M["innerPos"] - M["innerPosX"] * nx * nx) / max(M["innerSigma"], 1e-3)
     wi = np.clip(Ii * np.exp(-0.5 * di * di), 0, 1)
     gb = glow_profile(s, M["glowOffset"], M["glowDecay"], M["glowShape"], M["glowRise"]) * dir_w(nx, ny, M["glowDir"], M["glowPower"])
     wg = np.clip((M["glowAmp"] + M["glowFlare"] * F + M["glowU"] * u) * gb, 0, 1)
@@ -286,13 +286,15 @@ def fit_frame(variant="global"):
     px, py, xs, ys = px[m], py[m], xs[m], ys[m]
     ref = REF[ys, xs]
     M0 = dict(BASE, bevel=10, refract=8, outerAmp=0, innerAmp=0, dark=0,
-              glow2Amp=0.2, glow2U=-0.1, glow2Offset=0, glow2Decay=10, glow2Shape=1.5, glow2Power=2)
+              glow2Amp=0.2, glow2U=-0.1, glow2Offset=0, glow2Decay=10, glow2Shape=1.5, glow2Power=2,
+              hazeA=0.0, hazeAx=-0.3)
     L0 = dict(LIGHT)
-    keys_m = ["glow2Amp", "glow2U", "glow2Offset", "glow2Decay", "glow2Shape"]
+    keys_m = ["glow2Amp", "glow2U", "glow2Offset", "glow2Decay", "glow2Shape", "hazeA", "hazeAx"]
     keys_l = ["fx", "fy", "lx", "ly", "gamma", "amp", "rang", "rw", "rl", "ramp"]
-    free = ["b", "bu", "glow2"]
+    free = ["b", "haze", "glow2"] if "--haze" in sys.argv else ["b", "bu", "glow2"]
     fixed = {"g": np.ones(3)}
-    wts = np.ones(len(px))
+    # the pill's surroundings are part of the pill crop (40% of the brief): weight them up
+    wts = np.where((px > 1000) & (px < 1440), 4.0, 1.0)
 
     def evalp(P):
         global LIGHT
@@ -307,11 +309,15 @@ def fit_frame(variant="global"):
     def loss(P):
         M, L, g, bg = evalp(P)
         e, th = solve(M, g, bg, ref, ref, wts, free, fixed)
-        t = th[free.index("glow2")]
-        return e + 1e-3 * np.sum(np.maximum(t - 1, 0) ** 2 + np.maximum(-t, 0) ** 2)
+        pen = 0.0
+        for k in ("glow2", "haze"):
+            if k in free:
+                t = th[free.index(k)]
+                pen += np.sum(np.maximum(t - 1, 0) ** 2 + np.maximum(-t, 0) ** 2)
+        return e + 1e-2 * pen
 
     P0 = {**flat_params(M0, keys_m), **{k: L0[k] for k in keys_l}}
-    steps = {"glow2Amp": 0.05, "glow2U": 0.05, "glow2Offset": 1, "glow2Decay": 2, "glow2Shape": 0.2,
+    steps = {"hazeA": 0.05, "hazeAx": 0.05, "glow2Amp": 0.05, "glow2U": 0.05, "glow2Offset": 1, "glow2Decay": 2, "glow2Shape": 0.2,
              "fx": 6, "fy": 4, "lx": 20, "ly": 15, "gamma": 0.3, "amp": 0.05, "rang": 6, "rw": 4, "rl": 20, "ramp": 0.05}
     bounds = {"lx": (40, 600), "ly": (20, 400), "gamma": (0.8, 6.0), "rw": (2, 80), "rl": (10, 400), "fy": (0, 40),
               "amp": (0.05, 1.0), "ramp": (0.0, 1.0), "glow2Amp": (-1, 1.5), "glow2Offset": (0, 10),
@@ -345,13 +351,13 @@ RIM_KEYS = ["flare", "bevel", "refract",
             "outerAmp", "outerB", "outerBx", "outerFlare", "outerAng[0]", "outerAng[1]", "outerAng[2]", "outerAng[3]",
             "outerU", "outerUN", "innerU", "innerUN", "glowU",
             "blob1[0]", "blob1[1]", "blob1[2]", "blob1[3]", "blob2[0]", "blob2[1]", "blob2[2]", "blob2[3]",
-            "innerAmp", "innerPos", "innerSigma", "innerFlare", "innerAng[0]", "innerAng[1]", "innerAng[2]", "innerAng[3]",
+            "innerAmp", "innerPos", "innerPosX", "innerSigma", "innerFlare", "innerAng[0]", "innerAng[1]", "innerAng[2]", "innerAng[3]",
             "line2Amp", "line2Pos", "line2Sigma", "line2Flare", "line2Ang[0]", "line2Ang[1]", "line2Ang[2]",
             "glowAmp", "glowOffset", "glowDecay", "glowPower", "glowShape", "glowRise", "glowFlare",
             "glow2Amp", "glow2Offset", "glow2Decay", "glow2Power", "glow2Shape", "glow2Flare", "glow2U",
             "dark", "darkStart", "darkW", "oglowDecay"]
 STEPS = {"flare": 0.1, "bevel": 2, "refract": 2, "outerAmp": 0.08, "outerB": 0.15, "outerBx": 0.2, "outerFlare": 0.1,
-         "innerAmp": 0.05, "innerPos": 0.4, "innerSigma": 0.2, "innerFlare": 0.1,
+         "innerAmp": 0.05, "innerPos": 0.4, "innerPosX": 0.3, "innerSigma": 0.2, "innerFlare": 0.1,
          "line2Amp": 0.05, "line2Pos": 0.3, "line2Sigma": 0.2, "line2Flare": 0.1,
          "glowAmp": 0.08, "glowOffset": 0.4, "glowDecay": 0.6, "glowPower": 0.4, "glowShape": 0.2, "glowRise": 0.3,
          "glowFlare": 0.1, "glow2Amp": 0.05, "glow2Offset": 0.5, "glow2Decay": 1.0, "glow2Power": 0.4,
@@ -359,8 +365,8 @@ STEPS = {"flare": 0.1, "bevel": 2, "refract": 2, "outerAmp": 0.08, "outerB": 0.1
          "oglowDecay": 0.2, "outerU": 0.05, "outerUN": 0.05, "innerU": 0.05, "innerUN": 0.05, "glowU": 0.05,
          "blob1": 0.05, "blob2": 0.05, "rx0": 0.25, "rx1": 0.25, "ry0": 0.25, "ry1": 0.25}
 BOUNDS = {"flare": (0, 3), "bevel": (3, 30), "refract": (-15, 15), "outerAmp": (0, 2), "outerB": (0.5, 2.5),
-          "outerBx": (-1, 2), "innerAmp": (-0.5, 1.5), "innerPos": (1.5, 8), "innerSigma": (0.3, 3),
-          "line2Amp": (0, 1), "line2Pos": (0.8, 5), "line2Sigma": (0.3, 2),
+          "outerBx": (-1, 2), "innerAmp": (-0.5, 1.5), "innerPos": (2.0, 3.8), "innerPosX": (-1, 2.5), "innerSigma": (0.35, 0.9),
+          "line2Amp": (0, 1), "line2Pos": (1.0, 2.4), "line2Sigma": (0.3, 0.9),
           "glowAmp": (0, 1.5), "glowOffset": (0, 6), "glowDecay": (0.5, 15), "glowPower": (0.5, 8), "glowShape": (0.5, 3),
           "glowRise": (0, 3), "glow2Amp": (-0.5, 1.5), "glow2Offset": (0, 6), "glow2Decay": (1, 25), "glow2Power": (0.5, 8),
           "glow2Shape": (0.5, 3), "dark": (0, 0.6), "darkStart": (0, 2), "darkW": (0.3, 5), "oglowDecay": (0.2, 3)}
@@ -393,14 +399,14 @@ def fit_rimmed(name, rect, M0, mask_boxes, box, keys, geo_keys=(), rounds=30, fr
         g, dst = geo(P)
         M = apply_params(M0, {k: v for k, v in P.items() if k not in ("rx0", "rx1", "ry0", "ry1")})
         bg = refracted(px, py, g["s"], g["nx"], g["ny"], M)
-        wts = 1 + 3 * np.exp(-np.abs(g["s"]) / 3)
+        wts = (1 + 3 * np.exp(-np.abs(g["s"]) / 3)) * (1 + 2 * g["nx"] ** 2)   # rims, and the caps most
         e, theta = solve(M, g, bg, dst, ref, wts, free, fixed)
         return M, g, dst, bg, e, theta
 
     def loss(P):
         *_, e, theta = run(P)
         pen = 0.0
-        for k in ("glow2", "glow", "inner", "outer", "line2"):
+        for k in ("glow2", "glow", "inner", "outer", "line2", "haze"):
             if k in free:
                 t = theta[free.index(k)]
                 pen += np.sum(np.maximum(t - 1, 0) ** 2 + np.maximum(-t, 0) ** 2)
@@ -411,6 +417,7 @@ def fit_rimmed(name, rect, M0, mask_boxes, box, keys, geo_keys=(), rounds=30, fr
     steps.update({k: 3.0 for k in P0 if k.startswith(("blob", "lobe")) and k.endswith("[2]")})
     bounds = {k: BOUNDS[k] for k in P0 if k in BOUNDS}
     bounds.update({k: (2.0, 300.0) for k in P0 if k.startswith(("blob", "lobe")) and k.endswith("[2]")})
+    bounds.update({k: (0.0, 0.3) for k in P0 if k.startswith("lobe") and k.endswith("[3]")})
     bounds.update({k: (-1.5, 1.5) for k in geo_keys})
     P, best = descend(P0, steps, loss, rounds=rounds, bounds=bounds, verbose=False)
     M, g, dst, bg, e, theta = run(P)
@@ -463,8 +470,15 @@ def pill_start():
 
 def fit_pill():
     x0, y0, w, h, _ = PILL
-    fit_rimmed("pill", PILL, pill_start(), [ICON], (x0 - 5, y0 - 5, x0 + w + 5, y0 + h + 5), RIM_KEYS,
-               geo_keys=("rx0", "rx1"))
+    M0 = pill_start()
+    if "--reinner" in sys.argv:   # restart the inner/second lines as thin lines
+        M0.update(innerAmp=0.3, innerPos=3.0, innerSigma=0.6, innerAng=(0, 0, 0.2, 0), innerFlare=0.0, innerU=0.0,
+                  innerUN=0.0, line2Amp=0.2, line2Pos=1.7, line2Sigma=0.5, line2Ang=(0, 0, 0, 0), line2Flare=0.0,
+                  lobe=(0.95, 0.0, 12.0, 0.1), innerPosX=0.8)
+    keys = RIM_KEYS + ["lobe[0]", "lobe[1]", "lobe[2]", "lobe[3]"]
+    free = ["b", "bu", "bv", "haze", "glow2", "glow", "line2", "inner", "outer", "oglow"]
+    fit_rimmed("pill", PILL, M0, [ICON], (x0 - 5, y0 - 5, x0 + w + 5, y0 + h + 5), keys,
+               geo_keys=("rx0", "rx1"), free=free)
 
 
 if __name__ == "__main__":
