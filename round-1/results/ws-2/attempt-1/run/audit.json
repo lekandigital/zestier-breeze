@@ -1,0 +1,19 @@
+{
+  "ws": "ws-2",
+  "attempt": 1,
+  "tool_calls": {
+    "run_command": 28,
+    "read_file": 32,
+    "write_file": 5,
+    "edit_file": 14
+  },
+  "usage": {
+    "input_tokens": 265949,
+    "output_tokens": 133435,
+    "thinking_tokens": 57099,
+    "cache_read_tokens": 6096381,
+    "total_tokens": 399384
+  },
+  "flags_for_review": [],
+  "flag_count": 0
+}

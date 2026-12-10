@@ -1,0 +1,1 @@
+agy --model gemini-4-hydrogen-xhigh --effort xhigh --dangerously-skip-permissions --output-format stream-json --log-file /home/o/aero-glass-benchmark-persist-2026-12-09/results/ws-2/attempt-1/run/agy.log -p "$(cat BRIEF.md)"

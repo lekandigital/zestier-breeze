@@ -1,0 +1,23 @@
+Command exited with code 0.
+
+Command output:
+Composer horizontal at y=150: x=380..410 & x=1080..1125
+  left peaks: [381, 382, 383, 384, 396, 398, 402]
+  right peaks: [1088, 1093, 1094, 1107, 1108, 1109, 1110, 1115]
+Composer vertical at x=700: y=90..115 & y=250..280
+  top peaks: [95, 97, 101]
+  bottom-to-feed peaks: [254, 257, 258, 270]
+Feed bottom at x=700: y=985..1010
+  peaks: [996, 999, 1000, 1001]
+Right Sidebar vertical at x=1280: y=95..120 & y=815..860
+  top peaks: [101, 102, 110]
+  gap-to-bottom-right peaks: [824, 831, 833, 846, 847, 848, 850, 851]
+Right Sidebar horizontal at y=500: x=1100..1125 & x=1450..1490
+  left peaks: [1108, 1109, 1115]
+  right peaks: [1457, 1458, 1464, 1465, 1482, 1483, 1484, 1485]
+Feed dividers at x=700:
+  y=408: [177. 204. 229.]
+  y=409: [210. 228. 245.]
+  y=577: [204. 221. 237.]
+  y=578: [221. 235. 248.]
+  y=790: [187. 210. 224.]

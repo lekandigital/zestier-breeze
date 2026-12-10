@@ -1,0 +1,17 @@
+Command exited with code 0.
+
+Command output:
+LeftSidebar: L=33, T=33, R=361, B=832, W=328, H=799
+BottomLeftCard: L=31, T=886, R=355, B=988, W=324, H=102
+MainShell: L=383, T=25, R=1484, B=986, W=1101, H=961
+   TL corner meets left edge at dy=23 (approx radius ~23)
+ComposeCard: L=403, T=102, R=1087, B=254, W=684, H=152
+   TL corner meets left edge at dy=1 (approx radius ~1)
+FeedCard: L=397, T=280, R=1088, B=996, W=691, H=716
+   TL corner meets left edge at dy=6 (approx radius ~6)
+RightSidebarCard: L=1109, T=102, R=1457, B=824, W=348, H=722
+   TL corner meets left edge at dy=21 (approx radius ~21)
+BottomRightCard: L=1109, T=847, R=1465, B=977, W=356, H=130
+   TL corner meets left edge at dy=15 (approx radius ~15)
+SearchPill: L=1046, T=42, R=1394, B=83, W=348, H=41
+   TL corner meets left edge at dy=43 (approx radius ~43)

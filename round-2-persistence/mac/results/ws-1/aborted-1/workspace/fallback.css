@@ -1,0 +1,292 @@
+.css-glass .glass {
+  --css-core-inset: 4px;
+  --css-radius: 999px;
+  --css-blur: 4px;
+  --css-edge: rgb(158 213 244 / 27%);
+  --css-fill: rgb(139 200 232 / 14%);
+  --css-rim: linear-gradient(152deg, #e7fbff 0%, #b7e5ff 21%, #d4f1ff85 51%, #edfff4 92%);
+  --css-inner-light: rgb(238 252 255 / 58%);
+  --css-inner-dark: rgb(207 240 250 / 57%);
+  --css-drop: 0 1px 3px rgb(9 51 91 / 25%);
+
+  isolation: isolate;
+  background: var(--css-edge);
+  backdrop-filter: blur(var(--css-blur));
+  box-shadow: var(--css-drop);
+}
+
+.css-glass .glass::before,
+.css-glass .glass::after {
+  position: absolute;
+  z-index: -1;
+  content: "";
+  pointer-events: none;
+}
+
+.css-glass .glass::before {
+  inset: var(--css-core-inset);
+  border-radius: max(0px, calc(var(--css-radius) - var(--css-core-inset)));
+  background: var(--css-fill);
+  box-shadow:
+    inset 0.65px 0.75px 0 var(--css-inner-light),
+    inset -0.65px -0.75px 0 var(--css-inner-dark);
+}
+
+.css-glass .glass::after {
+  inset: 0;
+  border: 1px solid rgb(237 250 255 / 69%);
+  border-radius: inherit;
+}
+
+@supports (mask-composite: exclude) {
+  .css-glass .glass::after {
+    padding: 1px;
+    border: 0;
+    background: var(--css-rim);
+    mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+    mask-composite: exclude;
+  }
+}
+
+.css-glass [data-glass="search"] {
+  --css-core-inset: 2px;
+  --css-blur: 1.1px;
+  --css-edge: rgb(96 161 225 / 5%);
+  --css-fill:
+    radial-gradient(ellipse 104px 37px at 0 -2px, rgb(216 240 255 / 62%), transparent),
+    radial-gradient(ellipse 28px 24px at 0 9px, rgb(214 241 255 / 33%), transparent),
+    radial-gradient(ellipse 89px 19px at 100% -4px, rgb(201 230 255 / 71%), transparent),
+    radial-gradient(ellipse 176px 30px at calc(100% + 27px) calc(100% + 2px), rgb(198 244 255 / 54%), transparent),
+    linear-gradient(180deg, rgb(76 166 242 / 34%), rgb(15 128 215 / 29%) 23%, rgb(0 114 212 / 26%) 55%, rgb(0 109 197 / 20%) 70%, rgb(42 139 204 / 31%) 87%, rgb(157 219 247 / 46%));
+  --css-rim:
+    linear-gradient(90deg, #e7f6ffe5, #f1fbff 24%, #c8eaffda 46%, #8fc0ff4d 71%, #cce8ff99 89%, #dceeffed 97%, #deefffd0) top / 100% 51% no-repeat,
+    linear-gradient(90deg, #e7f6ffe5, #dbf9ffab 18%, #d5f6ffaf 47%, #defbfff2 74%, #dbfaffdc 93%, #deefffd0) bottom / 100% 50% no-repeat;
+  --css-inner-light: rgb(228 245 255 / 21%);
+  --css-inner-dark: rgb(225 250 255 / 30%);
+  --css-drop: 0 1px 1px rgb(4 43 94 / 31%), inset 0 0 4px rgb(40 83 152 / 32%);
+}
+
+.css-glass [data-glass="search"]::after {
+  inset-block: 0.4px;
+}
+
+.css-glass [data-glass="shell"] {
+  --css-core-inset: 4px;
+  --css-radius: 35px;
+  --css-blur: 1.4px;
+  --css-edge: rgb(103 189 251 / 7%);
+  --css-fill:
+    radial-gradient(ellipse 232px 63px at 50% 4px, rgb(249 253 255 / 99%) 21%, rgb(194 227 251 / 71%) 50%, transparent),
+    radial-gradient(ellipse 85px 79px at calc(100% + 3px) 0, rgb(232 226 255 / 71%), transparent),
+    radial-gradient(ellipse 175px 42px at 93% 30px, rgb(0 64 161 / 28%), transparent),
+    radial-gradient(ellipse 232px 24px at 63% 0, rgb(37 167 238 / 49%), transparent),
+    radial-gradient(ellipse 500px 63px at 69% 86px, rgb(75 173 228 / 49%) 14%, transparent),
+    radial-gradient(ellipse 138px 72px at 38% 12px, rgb(166 220 251 / 62%), transparent),
+    radial-gradient(ellipse 462px 95px at 23% 55px, rgb(38 180 240 / 51%) 10%, transparent),
+    radial-gradient(ellipse 295px 85px at 18% 12px, rgb(64 190 247 / 27%), transparent),
+    radial-gradient(ellipse 48px 292px at 65% 36%, rgb(153 220 247 / 44%), transparent),
+    linear-gradient(90deg, rgb(116 199 251 / 19%), transparent 8%, transparent 94%, rgb(200 236 247 / 16%)),
+    linear-gradient(180deg, transparent 60%, rgb(167 238 168 / 11%));
+  --css-rim:
+    linear-gradient(147deg, #eaf9ff 0%, #c9e0ff 19%, #6fbdffb8 43%, #f5eeff 54%, #c4edeccc 74%, #d2f0c5bc);
+  --css-inner-light: rgb(191 229 255 / 70%);
+  --css-inner-dark: rgb(190 235 204 / 62%);
+}
+
+.css-glass [data-glass="sidebar"] {
+  --css-core-inset: 6px;
+  --css-radius: 37px;
+  --css-blur: 2px;
+  --css-edge: rgb(86 183 224 / 14%);
+  --css-fill:
+    radial-gradient(ellipse 223px 94px at 48% 3px, rgb(201 239 251 / 80%) 6%, rgb(186 231 248 / 56%) 54%, transparent),
+    radial-gradient(ellipse 63px 43px at 96% 12px, rgb(246 250 255 / 74%), transparent),
+    radial-gradient(ellipse 91px 109px at 0 7%, rgb(196 235 252 / 41%), transparent),
+    radial-gradient(ellipse 83px 388px at 0 50%, rgb(166 231 254 / 29%), transparent),
+    radial-gradient(ellipse 86px 390px at 100% 56%, rgb(191 237 252 / 38%), transparent),
+    radial-gradient(ellipse 95px 52px at 0 100%, rgb(146 218 149 / 48%), transparent),
+    radial-gradient(ellipse 59px 88px at 100% 96%, rgb(174 229 152 / 48%), transparent),
+    linear-gradient(180deg, rgb(0 143 218 / 29%), rgb(0 136 222 / 33%) 27%, rgb(0 166 228 / 28%) 77%, rgb(62 149 51 / 24%) 87%, rgb(83 165 63 / 26%));
+  --css-rim: linear-gradient(155deg, #f2fcff, #bde7ff 24%, #e8faffda 67%, #f2fff2);
+  --css-inner-light: rgb(241 252 255 / 83%);
+  --css-inner-dark: rgb(231 255 236 / 77%);
+}
+
+.css-glass [data-glass="profile"],
+.css-glass [data-glass="tray"] {
+  --css-core-inset: 5px;
+  --css-radius: 28px;
+  --css-blur: 2.1px;
+  --css-edge: rgb(179 235 175 / 22%);
+  --css-fill:
+    radial-gradient(ellipse 111px 56px at 0 0, rgb(218 246 222 / 59%), transparent),
+    radial-gradient(ellipse 115px 51px at 100% 2%, rgb(224 246 230 / 41%), transparent),
+    radial-gradient(ellipse 127px 45px at 100% 100%, rgb(167 228 163 / 27%), transparent),
+    linear-gradient(180deg, rgb(95 183 113 / 22%), rgb(99 192 137 / 31%));
+  --css-rim: linear-gradient(161deg, #eaffed, #e6fcdce0 29%, #c5efbcbf 69%, #e8fff3);
+  --css-inner-light: rgb(227 251 224 / 60%);
+  --css-inner-dark: rgb(228 255 218 / 66%);
+  --css-drop: 0 2px 4px rgb(28 80 28 / 30%);
+}
+
+.css-glass [data-glass="tray"] {
+  --css-core-inset: 4px;
+  --css-radius: 21px;
+  --css-edge: rgb(211 238 162 / 13%);
+  --css-fill:
+    radial-gradient(ellipse 112px 62px at 0 0, rgb(235 249 215 / 61%), transparent),
+    radial-gradient(ellipse 91px 42px at 96% 0, rgb(202 232 177 / 36%), transparent),
+    radial-gradient(ellipse 120px 52px at 100% 100%, rgb(189 227 172 / 31%), transparent),
+    radial-gradient(ellipse 130px 71px at 0 100%, rgb(194 232 161 / 30%), transparent),
+    linear-gradient(180deg, rgb(124 179 69 / 17%), rgb(111 184 104 / 21%));
+}
+
+.css-glass [data-glass="composer"],
+.css-glass [data-glass="feed"],
+.css-glass [data-glass="trends"] {
+  --css-radius: 23px;
+  --css-blur: 7px;
+  --css-edge: rgb(174 220 251 / 39%);
+  --css-rim: linear-gradient(153deg, #f5fbff, #e6f7ff 37%, #d7efffed 73%, #d4f4e5);
+  --css-inner-light: #f7fcff;
+  --css-inner-dark: rgb(241 250 255 / 75%);
+  --css-drop: 0 1px 4px rgb(30 108 158 / 18%);
+}
+
+.css-glass [data-glass="composer"] {
+  --css-core-inset: 6px;
+  --css-fill:
+    radial-gradient(ellipse 293px 128px at 75% -5%, rgb(250 251 255 / 69%), transparent),
+    radial-gradient(ellipse 200px 165px at 100% 100%, rgb(133 194 240 / 26%), transparent),
+    linear-gradient(170deg, rgb(241 248 255 / 89%), rgb(236 248 255 / 90%) 67%, rgb(222 242 253 / 86%));
+}
+
+.css-glass [data-glass="feed"] {
+  --css-core-inset: 4px;
+  --css-blur: 2px;
+  --css-fill:
+    radial-gradient(ellipse 278px 245px at 99% 18%, rgb(149 210 245 / 28%), transparent),
+    radial-gradient(ellipse 340px 239px at 0 0, rgb(251 253 255 / 71%), transparent),
+    radial-gradient(ellipse 223px 241px at 94% 58%, rgb(205 234 250 / 38%), transparent),
+    linear-gradient(180deg, rgb(243 249 254 / 93%), rgb(241 248 251 / 85%) 45%, rgb(235 244 250 / 76%) 72%, rgb(214 237 232 / 75%) 91%, rgb(157 215 205 / 65%));
+}
+
+.css-glass [data-glass="trends"] {
+  --css-core-inset: 8px;
+  --css-radius: 25px;
+  --css-fill:
+    radial-gradient(ellipse 124px 154px at 1% 0, rgb(244 249 255 / 66%), transparent),
+    radial-gradient(ellipse 97px 183px at 0 43%, rgb(244 250 254 / 73%), transparent),
+    radial-gradient(ellipse 174px 245px at 2% 78%, rgb(238 248 252 / 70%), transparent),
+    radial-gradient(ellipse 157px 123px at 3% 94%, rgb(239 247 251 / 55%), transparent),
+    radial-gradient(ellipse 167px 240px at 100% 49%, rgb(219 245 255 / 47%), transparent),
+    linear-gradient(180deg, rgb(218 237 251 / 83%), rgb(190 224 249 / 75%) 32%, rgb(223 239 249 / 76%) 81%, rgb(213 233 227 / 71%));
+}
+
+.css-glass [data-glass="preview"] {
+  --css-core-inset: 2px;
+  --css-radius: 22px;
+  --css-blur: 2.5px;
+  --css-edge: rgb(193 232 252 / 15%);
+  --css-fill:
+    radial-gradient(ellipse 144px 78px at 0 0, rgb(247 253 255 / 75%), transparent),
+    radial-gradient(ellipse 39px 25px at 96% 7%, rgb(245 253 255 / 56%), transparent),
+    radial-gradient(ellipse 111px 62px at 100% 100%, rgb(190 231 251 / 31%), transparent),
+    linear-gradient(180deg, rgb(198 232 248 / 93%), rgb(150 212 238 / 79%) 62%, rgb(131 204 238 / 76%));
+  --css-rim: linear-gradient(156deg, #f6fcff, #e0f6ffd9 40%, #d7f2ffc9 71%, #eefaff);
+  --css-inner-light: rgb(239 249 255 / 29%);
+  --css-inner-dark: rgb(225 246 255 / 47%);
+  --css-drop: 0 3px 9px rgb(43 122 169 / 20%);
+}
+
+.css-glass [data-glass="preview-tile"] {
+  --css-core-inset: 1px;
+  --css-radius: 16px;
+  --css-blur: 1px;
+  --css-edge: transparent;
+  --css-fill: linear-gradient(145deg, rgb(239 249 255 / 33%), rgb(148 204 237 / 25%));
+  --css-rim: linear-gradient(160deg, #f3faff, #e8f6ffe0 44%, #b5ddfab3 63%, #d5efffd9);
+  --css-inner-light: rgb(241 249 255 / 10%);
+  --css-inner-dark: rgb(168 216 248 / 31%);
+  --css-drop: 0 2px 4px rgb(69 130 189 / 19%);
+}
+
+.css-glass [data-glass="selected"],
+.css-glass [data-glass="compose"] {
+  --css-core-inset: 2px;
+  --css-edge: rgb(7 132 228 / 90%);
+  --css-rim: linear-gradient(174deg, #ebffff, #e1f7ff 47%, #62b7f2 77%, #64e9ff);
+  --css-inner-light: rgb(185 235 255 / 79%);
+  --css-inner-dark: rgb(57 206 255 / 57%);
+  --css-drop: 0 2px 5px rgb(13 72 132 / 28%);
+}
+
+.css-glass [data-glass="selected"] {
+  --css-fill:
+    radial-gradient(ellipse 152px 37px at 8% -4%, rgb(208 241 253 / 63%), transparent),
+    radial-gradient(ellipse 41px 49px at 100% 32%, rgb(118 92 250 / 57%), transparent),
+    linear-gradient(180deg, #60b7fd, #0871e9 34%, #0259e2 56%, #0875ed 77%, #15aef7);
+}
+
+.css-glass [data-glass="compose"] {
+  --css-fill:
+    radial-gradient(ellipse 146px 43px at 8% -3%, rgb(183 234 255 / 68%), transparent),
+    radial-gradient(ellipse 80px 41px at 100% -5%, rgb(183 247 255 / 54%), transparent),
+    linear-gradient(180deg, #28c7fc, #02aff0 28%, #0488e2 56%, #0076d9 80%, #019eea);
+  --css-edge: rgb(0 156 214 / 91%);
+}
+
+.css-glass [data-glass="gear"],
+.css-glass [data-glass="down"],
+.css-glass [data-glass="globe"],
+.css-glass [data-glass="submit"],
+.css-glass [data-glass="badge"],
+.css-glass [data-glass="profile-avatar"],
+.css-glass [data-glass="avatar"] {
+  --css-core-inset: 1px;
+  --css-blur: 1.5px;
+  --css-edge: rgb(221 242 250 / 15%);
+  --css-fill: linear-gradient(160deg, rgb(249 253 255 / 65%), rgb(168 212 242 / 18%) 51%, rgb(198 240 249 / 45%));
+  --css-rim: linear-gradient(166deg, #fff, #e1f4ffde 53%, #bbdbeda3 65%, #e9fafad4);
+  --css-inner-light: rgb(247 253 255 / 33%);
+  --css-inner-dark: rgb(243 251 255 / 32%);
+  --css-drop: 0 1px 4px rgb(24 84 132 / 22%);
+}
+
+.css-glass [data-glass="gear"] {
+  --css-core-inset: 2.5px;
+  --css-fill:
+    radial-gradient(ellipse 27px 19px at 10% 1%, rgb(239 251 255 / 62%), transparent),
+    radial-gradient(ellipse 22px 16px at 100% 95%, rgb(224 249 255 / 43%), transparent),
+    linear-gradient(160deg, rgb(41 115 187 / 64%), rgb(34 104 188 / 64%) 52%, rgb(81 164 214 / 48%));
+}
+
+.css-glass [data-glass="badge"],
+.css-glass [data-glass="submit"] {
+  --css-fill: linear-gradient(180deg, rgb(176 222 255 / 87%), rgb(59 132 233 / 52%) 57%, rgb(106 174 247 / 66%));
+  --css-rim: linear-gradient(155deg, #e3f6ff, #afdaff 44%, #739fe6b3, #abd5ffd6);
+}
+
+.css-glass [data-glass="badge"] {
+  --css-fill: linear-gradient(180deg, rgb(137 205 255 / 91%), rgb(15 120 240 / 85%) 39%, rgb(28 138 243 / 83%));
+  --css-rim: linear-gradient(180deg, #dcf5ff, #91bfff 29%, #3867bbd9, #82c1ffe0);
+}
+
+.css-glass [data-glass="globe"] {
+  --css-fill: linear-gradient(180deg, rgb(252 254 255 / 78%), rgb(226 238 253 / 88%) 57%, rgb(221 235 254 / 81%));
+}
+
+.css-glass [data-glass="profile-avatar"] {
+  --css-edge: transparent;
+  --css-fill: linear-gradient(148deg, rgb(248 254 255 / 21%), rgb(184 225 211 / 16%));
+  --css-rim: linear-gradient(154deg, #ffffffdb, #edf9ffbe 40%, #ccf1f98c 69%, #e4f8ffb8);
+  --css-inner-light: transparent;
+  --css-inner-dark: transparent;
+  --css-drop: 0 1px 3px rgb(29 90 120 / 16%);
+}
+
+.css-glass [data-glass="avatar"] {
+  --css-fill: linear-gradient(139deg, rgb(161 208 239 / 47%), rgb(192 227 244 / 32%));
+  --css-rim: linear-gradient(155deg, #84bcf5ba, #a7cbe1a3 49%, #81bafb9e);
+  --css-drop: none;
+}

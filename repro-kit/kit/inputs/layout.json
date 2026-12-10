@@ -1,0 +1,714 @@
+{
+ "version": 1,
+ "canvas": {
+  "width": 1535,
+  "height": 1024
+ },
+ "units": "Reference pixels. Origin top-left, x right, y down. Rect edges are the OUTER rim lines measured on reference.png (accuracy about \u00b11 px; radii about \u00b12 px).",
+ "materials": {
+  "clear": "Clear nav glass. The sky shows through lightly frosted. Bright thin double rim (outer line plus an inner line about 6 px inside).",
+  "shell-clear": "The big outer shell. Almost clear, a faint white veil, thin bright rim, flares sit on its top rim.",
+  "milky": "Milky content glass. A strong white/ice-blue fill over a heavily blurred backdrop.",
+  "milky-fade": "Like milky, but the fill fades toward the bottom, so the blurred grass shows through in the lower third.",
+  "milky-inner": "A nested milky card inside a milky pane: a slightly brighter fill, its own rim, and a corner glint at top right.",
+  "inner-tile": "A rounded square tile inside the inner card, a faint outline on near-white.",
+  "clear-over-grass": "Clear glass over the grass. Green shows through softly blurred, with a bright rim."
+ },
+ "panes": [
+  {
+   "id": "sidebar",
+   "x": 27,
+   "y": 27,
+   "w": 335,
+   "h": 805,
+   "r": 32,
+   "material": "clear",
+   "inner_rim_inset": 6
+  },
+  {
+   "id": "profile",
+   "x": 31,
+   "y": 886,
+   "w": 331,
+   "h": 102,
+   "r": 26,
+   "material": "clear",
+   "inner_rim_inset": 6
+  },
+  {
+   "id": "main",
+   "x": 383,
+   "y": 25,
+   "w": 1101,
+   "h": 976,
+   "r": 31,
+   "material": "shell-clear"
+  },
+  {
+   "id": "composer",
+   "x": 397,
+   "y": 96,
+   "w": 696,
+   "h": 161,
+   "r": 24,
+   "material": "milky",
+   "parent": "main"
+  },
+  {
+   "id": "feed",
+   "x": 397,
+   "y": 271,
+   "w": 696,
+   "h": 730,
+   "r": 21,
+   "material": "milky-fade",
+   "parent": "main"
+  },
+  {
+   "id": "right",
+   "x": 1109,
+   "y": 102,
+   "w": 356,
+   "h": 731,
+   "r": 22,
+   "material": "milky",
+   "parent": "main"
+  },
+  {
+   "id": "right-top-card",
+   "x": 1131,
+   "y": 178,
+   "w": 311,
+   "h": 130,
+   "r": 20,
+   "material": "milky-inner",
+   "parent": "right"
+  },
+  {
+   "id": "right-thumb",
+   "x": 1141,
+   "y": 190,
+   "w": 104,
+   "h": 107,
+   "r": 15,
+   "material": "inner-tile",
+   "parent": "right-top-card"
+  },
+  {
+   "id": "right-bottom",
+   "x": 1109,
+   "y": 847,
+   "w": 356,
+   "h": 130,
+   "r": 22,
+   "material": "clear-over-grass",
+   "parent": "main"
+  }
+ ],
+ "pills": [
+  {
+   "id": "search",
+   "x": 1046,
+   "y": 42,
+   "w": 348,
+   "h": 41,
+   "r": 20.5,
+   "style": "clear-blue-glass",
+   "parent": "main",
+   "note": "Clear blue centre, thin double rim, white magnifier on the left."
+  },
+  {
+   "id": "home",
+   "x": 55,
+   "y": 122,
+   "w": 282,
+   "h": 47,
+   "r": 23.5,
+   "style": "glossy-blue",
+   "parent": "sidebar",
+   "note": "The active nav item. A saturated glossy blue capsule: light top band, deep blue base, bright rim, white home icon."
+  },
+  {
+   "id": "compose",
+   "x": 55,
+   "y": 741,
+   "w": 276,
+   "h": 57,
+   "r": 28.5,
+   "style": "glossy-blue",
+   "parent": "sidebar",
+   "note": "A glossy blue capsule (a little more cyan at the top), with a white feather icon in the middle."
+  },
+  {
+   "id": "audience",
+   "x": 836,
+   "y": 195,
+   "w": 132,
+   "h": 39,
+   "r": 19.5,
+   "style": "white-glass",
+   "parent": "composer",
+   "note": "A white glass pill with a blue globe on the left and a small chevron on the right."
+  },
+  {
+   "id": "post",
+   "x": 982,
+   "y": 195,
+   "w": 90,
+   "h": 41,
+   "r": 20.5,
+   "style": "light-blue-glossy",
+   "parent": "composer",
+   "note": "A light periwinkle-blue glossy pill with no label."
+  }
+ ],
+ "circles": [
+  {
+   "id": "gear-button",
+   "cx": 1434.5,
+   "cy": 62.5,
+   "r": 22,
+   "style": "clear-glass-button",
+   "parent": "main"
+  },
+  {
+   "id": "more-chevron-button",
+   "cx": 1420.5,
+   "cy": 793,
+   "r": 17,
+   "style": "white-glass-button",
+   "parent": "right"
+  },
+  {
+   "id": "avatar-1",
+   "cx": 451.5,
+   "cy": 324,
+   "r": 32,
+   "style": "faint-glass-disc",
+   "parent": "feed"
+  },
+  {
+   "id": "avatar-2",
+   "cx": 451.5,
+   "cy": 457,
+   "r": 32,
+   "style": "faint-glass-disc",
+   "parent": "feed"
+  },
+  {
+   "id": "avatar-3",
+   "cx": 451.5,
+   "cy": 627.5,
+   "r": 32,
+   "style": "faint-glass-disc",
+   "parent": "feed"
+  },
+  {
+   "id": "profile-avatar",
+   "cx": 86.5,
+   "cy": 935.5,
+   "r": 30.5,
+   "style": "faint-glass-disc",
+   "parent": "profile"
+  }
+ ],
+ "dividers": [
+  {
+   "x1": 402,
+   "x2": 1081,
+   "y": 408,
+   "parent": "feed"
+  },
+  {
+   "x1": 402,
+   "x2": 1081,
+   "y": 577,
+   "parent": "feed"
+  },
+  {
+   "x1": 402,
+   "x2": 1081,
+   "y": 790,
+   "parent": "feed"
+  },
+  {
+   "x1": 1136,
+   "x2": 1438,
+   "y": 323,
+   "parent": "right"
+  },
+  {
+   "x1": 1136,
+   "x2": 1438,
+   "y": 423,
+   "parent": "right"
+  },
+  {
+   "x1": 1136,
+   "x2": 1438,
+   "y": 531,
+   "parent": "right"
+  },
+  {
+   "x1": 1136,
+   "x2": 1438,
+   "y": 635,
+   "parent": "right"
+  },
+  {
+   "x1": 1136,
+   "x2": 1438,
+   "y": 765,
+   "parent": "right"
+  }
+ ],
+ "icon_colors": {
+  "nav": "#fcfcfd (white, slight glow)",
+  "composer": "#1763e1",
+  "feed_actions": "#4a72a7",
+  "dots": "#3e6ea0"
+ },
+ "icons": [
+  {
+   "id": "logo-bird",
+   "cx": 87,
+   "cy": 75,
+   "w": 41,
+   "h": 28,
+   "color": "nav",
+   "note": "White bird logo"
+  },
+  {
+   "id": "nav-home",
+   "cx": 88,
+   "cy": 145,
+   "size": 24,
+   "color": "nav"
+  },
+  {
+   "id": "nav-search",
+   "cx": 88,
+   "cy": 201,
+   "size": 24,
+   "color": "nav"
+  },
+  {
+   "id": "nav-notifications",
+   "cx": 88,
+   "cy": 257,
+   "size": 24,
+   "color": "nav"
+  },
+  {
+   "id": "nav-messages",
+   "cx": 88,
+   "cy": 313,
+   "size": 24,
+   "color": "nav"
+  },
+  {
+   "id": "nav-explore",
+   "cx": 88,
+   "cy": 369,
+   "size": 24,
+   "color": "nav"
+  },
+  {
+   "id": "nav-bookmarks",
+   "cx": 88,
+   "cy": 427,
+   "size": 24,
+   "color": "nav"
+  },
+  {
+   "id": "nav-lists",
+   "cx": 88,
+   "cy": 481,
+   "size": 24,
+   "color": "nav"
+  },
+  {
+   "id": "nav-communities",
+   "cx": 88,
+   "cy": 537,
+   "size": 24,
+   "color": "nav"
+  },
+  {
+   "id": "nav-x-logo",
+   "cx": 88,
+   "cy": 592,
+   "size": 24,
+   "color": "nav"
+  },
+  {
+   "id": "nav-profile",
+   "cx": 88,
+   "cy": 647,
+   "size": 24,
+   "color": "nav"
+  },
+  {
+   "id": "nav-more",
+   "cx": 88,
+   "cy": 701,
+   "size": 24,
+   "color": "nav"
+  },
+  {
+   "id": "composer-image",
+   "cx": 519,
+   "cy": 214,
+   "size": 22,
+   "color": "composer"
+  },
+  {
+   "id": "composer-gif",
+   "cx": 569,
+   "cy": 214,
+   "size": 22,
+   "color": "composer"
+  },
+  {
+   "id": "composer-poll",
+   "cx": 619,
+   "cy": 214,
+   "size": 22,
+   "color": "composer"
+  },
+  {
+   "id": "composer-emoji",
+   "cx": 669,
+   "cy": 214,
+   "size": 22,
+   "color": "composer"
+  },
+  {
+   "id": "composer-schedule",
+   "cx": 719,
+   "cy": 214,
+   "size": 22,
+   "color": "composer"
+  },
+  {
+   "id": "composer-location",
+   "cx": 767,
+   "cy": 214,
+   "size": 22,
+   "color": "composer"
+  },
+  {
+   "id": "audience-globe",
+   "cx": 860,
+   "cy": 214,
+   "size": 17,
+   "color": "composer"
+  },
+  {
+   "id": "audience-chevron",
+   "cx": 951,
+   "cy": 215,
+   "size": 9,
+   "color": "composer"
+  },
+  {
+   "id": "feed1-reply",
+   "cx": 505,
+   "cy": 379,
+   "size": 19,
+   "color": "feed_actions"
+  },
+  {
+   "id": "feed1-repost",
+   "cx": 636,
+   "cy": 379,
+   "size": 19,
+   "color": "feed_actions"
+  },
+  {
+   "id": "feed1-like",
+   "cx": 765,
+   "cy": 379,
+   "size": 19,
+   "color": "feed_actions"
+  },
+  {
+   "id": "feed1-views",
+   "cx": 897,
+   "cy": 379,
+   "size": 19,
+   "color": "feed_actions"
+  },
+  {
+   "id": "feed1-share",
+   "cx": 1042,
+   "cy": 379,
+   "size": 19,
+   "color": "feed_actions"
+  },
+  {
+   "id": "feed2-reply",
+   "cx": 505,
+   "cy": 550,
+   "size": 19,
+   "color": "feed_actions"
+  },
+  {
+   "id": "feed2-repost",
+   "cx": 636,
+   "cy": 550,
+   "size": 19,
+   "color": "feed_actions"
+  },
+  {
+   "id": "feed2-like",
+   "cx": 765,
+   "cy": 550,
+   "size": 19,
+   "color": "feed_actions"
+  },
+  {
+   "id": "feed2-views",
+   "cx": 897,
+   "cy": 550,
+   "size": 19,
+   "color": "feed_actions"
+  },
+  {
+   "id": "feed2-share",
+   "cx": 1042,
+   "cy": 550,
+   "size": 19,
+   "color": "feed_actions"
+  },
+  {
+   "id": "feed3-reply",
+   "cx": 505,
+   "cy": 763,
+   "size": 19,
+   "color": "feed_actions"
+  },
+  {
+   "id": "feed3-repost",
+   "cx": 636,
+   "cy": 763,
+   "size": 19,
+   "color": "feed_actions"
+  },
+  {
+   "id": "feed3-like",
+   "cx": 765,
+   "cy": 763,
+   "size": 19,
+   "color": "feed_actions"
+  },
+  {
+   "id": "feed3-views",
+   "cx": 897,
+   "cy": 763,
+   "size": 19,
+   "color": "feed_actions"
+  },
+  {
+   "id": "feed3-share",
+   "cx": 1042,
+   "cy": 763,
+   "size": 19,
+   "color": "feed_actions"
+  },
+  {
+   "id": "feed-more-1",
+   "cx": 1054,
+   "cy": 306,
+   "w": 18,
+   "h": 4,
+   "color": "dots"
+  },
+  {
+   "id": "feed-more-2",
+   "cx": 1054,
+   "cy": 438,
+   "w": 18,
+   "h": 4,
+   "color": "dots"
+  },
+  {
+   "id": "feed-more-3",
+   "cx": 1054,
+   "cy": 608,
+   "w": 18,
+   "h": 4,
+   "color": "dots"
+  },
+  {
+   "id": "feed-more-4",
+   "cx": 1054,
+   "cy": 819,
+   "w": 18,
+   "h": 4,
+   "color": "dots"
+  },
+  {
+   "id": "right-more-1",
+   "cx": 1423,
+   "cy": 348,
+   "w": 17,
+   "h": 4,
+   "color": "dots"
+  },
+  {
+   "id": "right-more-2",
+   "cx": 1423,
+   "cy": 450,
+   "w": 17,
+   "h": 4,
+   "color": "dots"
+  },
+  {
+   "id": "right-more-3",
+   "cx": 1423,
+   "cy": 556,
+   "w": 17,
+   "h": 4,
+   "color": "dots"
+  },
+  {
+   "id": "right-more-4",
+   "cx": 1423,
+   "cy": 660,
+   "w": 17,
+   "h": 4,
+   "color": "dots"
+  },
+  {
+   "id": "right-chevron",
+   "cx": 1421,
+   "cy": 794,
+   "size": 13,
+   "color": "composer"
+  },
+  {
+   "id": "search-magnifier",
+   "cx": 1080,
+   "cy": 62,
+   "size": 19,
+   "color": "nav"
+  },
+  {
+   "id": "gear",
+   "cx": 1434.5,
+   "cy": 62.5,
+   "size": 22,
+   "color": "nav"
+  },
+  {
+   "id": "compose-feather",
+   "cx": 156,
+   "cy": 769,
+   "size": 26,
+   "color": "nav"
+  },
+  {
+   "id": "profile-more",
+   "cx": 317,
+   "cy": 936,
+   "w": 25,
+   "h": 5,
+   "color": "nav"
+  }
+ ],
+ "bubbles": [
+  {
+   "cx": 19,
+   "cy": 29,
+   "r": 7,
+   "style": "clear"
+  },
+  {
+   "cx": 309,
+   "cy": 257.5,
+   "r": 13,
+   "style": "glossy-blue-ball",
+   "note": "Opaque glossy blue sphere (like a notification badge) on the sidebar's right edge."
+  },
+  {
+   "cx": 279,
+   "cy": 640,
+   "r": 15,
+   "style": "clear"
+  },
+  {
+   "cx": 323,
+   "cy": 603,
+   "r": 8,
+   "style": "clear"
+  },
+  {
+   "cx": 142,
+   "cy": 848,
+   "r": 13,
+   "style": "clear"
+  },
+  {
+   "cx": 236,
+   "cy": 863,
+   "r": 12,
+   "style": "clear"
+  },
+  {
+   "cx": 1430,
+   "cy": 139,
+   "r": 7,
+   "style": "clear-faint",
+   "note": "Faint, seen through the right pane"
+  },
+  {
+   "cx": 1447,
+   "cy": 163,
+   "r": 8,
+   "style": "clear-faint",
+   "note": "Faint, seen through the right pane"
+  },
+  {
+   "cx": 1511,
+   "cy": 217,
+   "r": 9,
+   "style": "clear"
+  },
+  {
+   "cx": 1510,
+   "cy": 369,
+   "r": 16.5,
+   "style": "clear"
+  },
+  {
+   "cx": 1500,
+   "cy": 448,
+   "r": 4,
+   "style": "clear"
+  },
+  {
+   "cx": 1513,
+   "cy": 866,
+   "r": 15,
+   "style": "clear"
+  }
+ ],
+ "flares": [
+  {
+   "cx": 937,
+   "cy": 26,
+   "size": 70,
+   "style": "sun-starburst",
+   "note": "Bright white starburst sitting on the main shell's top rim; soft vertical glow down into the shell."
+  },
+  {
+   "cx": 1471,
+   "cy": 29,
+   "size": 90,
+   "style": "corner-star",
+   "note": "Star flare on the main shell's top-right corner with long diagonal streaks; a large faint halo arc sweeps from about (1457,107) to (1535,154)."
+  }
+ ],
+ "sparkles_note": "Small 4-point glints and bokeh specks, mostly on the grass (e.g. near (140,811), (300,982), (1476,987)) and a few on rims and in the sky at the right edge."
+}

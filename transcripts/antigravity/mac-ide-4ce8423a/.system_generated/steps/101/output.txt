@@ -1,0 +1,39 @@
+Command exited with code 0.
+
+Command output:
+=== Nav Icons (x=50..130) ===
+Nav  0: cx= 87.5, cy= 75.5, size=42x32 (y=60..92)
+Nav  1: cx= 89.5, cy=139.5, size=70x36 (y=122..159)
+Nav  2: cx= 87.5, cy=201.5, size=24x24 (y=190..214)
+Nav  3: cx= 87.5, cy=254.5, size=24x20 (y=245..265)
+Nav  4: cx= 87.5, cy=312.5, size=24x22 (y=302..324)
+Nav  5: cx= 88.0, cy=369.0, size=23x23 (y=358..381)
+Nav  6: cx= 87.5, cy=426.0, size=20x25 (y=414..439)
+Nav  7: cx= 87.5, cy=481.0, size=22x25 (y=469..494)
+Nav  8: cx= 87.0, cy=530.5, size=19x8 (y=527..535)
+Nav  9: cx= 88.0, cy=592.0, size=25x23 (y=581..604)
+Nav 10: cx= 78.5, cy=674.0, size=48x79 (y=635..714)
+
+Feather: cx=169.5, cy=760.5, size=100x40
+
+=== Composer 6 Toolbar Icons (dark on light) ===
+Composer icons: [(np.float64(519.0), np.float64(214.0), 21, 21), (np.float64(569.5), np.float64(214.0), 22, 21), (np.float64(612.0), np.float64(214.0), 7, 19), (np.float64(623.5), np.float64(214.0), 12, 15), (np.float64(669.5), np.float64(214.5), 22, 22), (np.float64(718.5), np.float64(213.5), 22, 22), (np.float64(767.5), np.float64(214.0), 18, 21)]
+
+=== Feed Action Icons ===
+Row 0: [(np.float64(505.5), np.float64(379.0), 18, 19), (np.float64(635.5), np.float64(379.0), 22, 15), (np.float64(765.0), np.float64(379.0), 19, 17), (np.float64(1041.5), np.float64(379.0), 18, 17)]
+Row 1: [(np.float64(505.0), np.float64(550.0), 19, 19), (np.float64(635.5), np.float64(549.5), 22, 16), (np.float64(765.0), np.float64(550.0), 19, 17), (np.float64(1041.5), np.float64(550.0), 18, 17)]
+Row 2: [(np.float64(505.5), np.float64(763.0), 18, 19), (np.float64(635.5), np.float64(763.0), 22, 15), (np.float64(765.0), np.float64(763.0), 19, 17), (np.float64(1041.5), np.float64(763.0), 18, 17)]
+
+=== Feed Avatars (x=415..485) ===
+Avatar 0: x=420..483 (cx=451.5, w=64), y=293..355 (cy=324.0, h=63)
+Avatar 1: x=420..484 (cx=452.0, w=65), y=426..489 (cy=457.5, h=64)
+Avatar 2: x=420..484 (cx=452.0, w=65), y=596..659 (cy=627.5, h=64)
+
+=== Top Starburst Flares (y=0..60) ===
+Flare cluster x=44..52: peak=(49.0, 38.0) max=254.0
+Flare cluster x=350..361: peak=(355.0, 38.3) max=255.0
+Flare cluster x=445..452: peak=(448.5, 25.0) max=255.0
+Flare cluster x=922..947: peak=(932.0, 25.0) max=255.0
+Flare cluster x=1056..1142: peak=(1079.5, 55.1) max=255.0
+Flare cluster x=1428..1442: peak=(1431.3, 56.0) max=255.0
+Flare cluster x=1458..1481: peak=(1470.3, 32.3) max=254.7

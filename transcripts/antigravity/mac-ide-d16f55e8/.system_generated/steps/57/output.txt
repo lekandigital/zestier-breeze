@@ -1,0 +1,23 @@
+Command exited with code 0.
+
+Command output:
+total 0
+drwxr-xr-x@   5 lekan  staff   160 Dec  9 21:43 .
+drwxr-xr-x@ 215 lekan  staff  6880 Dec  9 21:44 ..
+drwxr-xr-x@   4 lekan  staff   128 Dec  9 21:43 assets
+drwxr-xr-x@   4 lekan  staff   128 Dec  9 21:43 references
+drwxr-xr-x@   3 lekan  staff    96 Dec  9 21:43 vendor
+/Users/lekan/Dev/misccomputerthings/aero-glass-demo/assets:
+total 3504
+drwxr-xr-x@ 4 lekan  staff      128 Dec  9 21:43 .
+drwxr-xr-x@ 5 lekan  staff      160 Dec  9 21:43 ..
+-rw-r--r--@ 1 lekan  staff  1785521 Dec  9 21:43 aero-bg.png
+-rw-r--r--@ 1 lekan  staff     5660 Dec  9 21:43 checkerboard.png
+
+/Users/lekan/Dev/misccomputerthings/aero-glass-demo/vendor/three:
+total 3936
+drwxr-xr-x@ 5 lekan  staff      160 Dec  9 21:43 .
+drwxr-xr-x@ 3 lekan  staff       96 Dec  9 21:43 ..
+-rw-r--r--@ 1 lekan  staff     1081 Dec  9 21:43 LICENSE
+-rw-r--r--@ 1 lekan  staff  1403455 Dec  9 21:43 three.core.js
+-rw-r--r--@ 1 lekan  staff   603113 Dec  9 21:43 three.module.js

@@ -1,0 +1,45 @@
+Command exited with code 0.
+
+Command output:
+total 16
+drwxr-xr-x@  9 lekan  staff   288 Dec  9 19:02 .
+drwxr-xr-x@  6 lekan  staff   192 Dec  9 19:03 ..
+drwxr-xr-x@ 12 lekan  staff   384 Dec  9 19:02 .git
+-rw-r--r--@  1 lekan  staff    37 Dec  9 19:02 .gitignore
+-rw-r--r--@  1 lekan  staff  2648 Dec  9 19:01 BRIEF.md
+drwxr-xr-x@  4 lekan  staff   128 Dec  9 18:55 assets
+drwxr-xr-x@  4 lekan  staff   128 Dec  9 18:54 reference
+drwxr-xr-x@  7 lekan  staff   224 Dec  9 18:58 tools
+drwxr-xr-x@  3 lekan  staff    96 Dec  9 18:54 vendor
+assets:
+total 3512
+drwxr-xr-x@ 4 lekan  staff      128 Dec  9 18:55 .
+drwxr-xr-x@ 9 lekan  staff      288 Dec  9 19:02 ..
+-rw-r--r--@ 1 lekan  staff     8573 Dec  9 18:55 checkerboard.png
+-rw-r--r--@ 1 lekan  staff  1785521 Dec  9 18:54 wallpaper.png
+
+reference:
+total 3064
+drwxr-xr-x@ 4 lekan  staff      128 Dec  9 18:54 .
+drwxr-xr-x@ 9 lekan  staff      288 Dec  9 19:02 ..
+-rw-r--r--@ 1 lekan  staff  1546416 Dec  9 18:54 reference-full.png
+-rw-r--r--@ 1 lekan  staff    18303 Dec  9 18:54 reference-pill.png
+
+tools:
+total 40
+drwxr-xr-x@ 7 lekan  staff   224 Dec  9 18:58 .
+drwxr-xr-x@ 9 lekan  staff   288 Dec  9 19:02 ..
+-rw-r--r--@ 1 lekan  staff  1348 Dec  9 18:58 README.md
+drwxr-xr-x@ 5 lekan  staff   160 Dec  9 18:56 node_modules
+-rw-r--r--@ 1 lekan  staff   640 Dec  9 18:56 package-lock.json
+-rw-r--r--@ 1 lekan  staff   197 Dec  9 18:56 package.json
+-rw-r--r--@ 1 lekan  staff  7923 Dec  9 18:56 shoot.mjs
+
+vendor/three-0.180.0:
+total 24
+drwxr-xr-x@  6 lekan  staff   192 Dec  9 18:54 .
+drwxr-xr-x@  3 lekan  staff    96 Dec  9 18:54 ..
+-rw-r--r--@  1 lekan  staff  1081 Dec  9 18:54 LICENSE
+drwxr-xr-x@ 13 lekan  staff   416 Dec  9 18:54 build
+drwxr-xr-x@  3 lekan  staff    96 Dec  9 18:54 examples
+-rw-r--r--@  1 lekan  staff  4635 Dec  9 18:54 package.json

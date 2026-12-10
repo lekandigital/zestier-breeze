@@ -1,0 +1,19 @@
+{
+ "id": "2026-12-10-baseline-three-smoke-A-2",
+ "model": "baseline",
+ "effort": "three-smoke",
+ "arm": "A",
+ "n": 2,
+ "cli": null,
+ "created_utc": "2026-12-10T01:03:05Z",
+ "kit_commit": "fdcaaf1",
+ "budget": 8,
+ "checks_used": 1,
+ "tokens": null,
+ "notes": "",
+ "last_check": {
+  "iter": "final",
+  "utc": "2026-12-10T01:04:12Z"
+ },
+ "finished_utc": "2026-12-10T01:04:12Z"
+}

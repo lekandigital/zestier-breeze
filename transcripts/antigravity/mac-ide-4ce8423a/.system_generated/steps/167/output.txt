@@ -1,0 +1,19 @@
+Command exited with code 0.
+
+Command output:
+Ref feather: x=130..219 (cx=174.5, w=90), y=740..781 (cy=760.5, h=42)
+Cap feather: x=130..219 (cx=174.5, w=90), y=740..780 (cy=760.0, h=41)
+
+=== Nav icon vertical centers (Ref vs Cap) ===
+Bird      : Ref=(cx= 87.5,cy= 75.5(42x32)) | Cap=(cx= 86.0,cy= 74.5(35x30))
+Home      : Ref=(cx= 89.5,cy=143.0(50x31)) | Cap=(cx= 89.5,cy=143.5(50x32))
+Search    : Ref=(cx= 88.0,cy=201.0(25x25)) | Cap=(cx= 85.5,cy=205.5(22x22))
+Bell      : Ref=(cx= 87.5,cy=257.0(24x25)) | Cap=(cx= 85.5,cy=260.5(20x22))
+Mail      : Ref=(cx= 87.5,cy=313.0(24x23)) | Cap=(cx= 85.5,cy=317.5(22x18))
+Grok      : Ref=(cx= 87.5,cy=368.5(24x24)) | Cap=(cx= 85.5,cy=372.5(22x22))
+Bookmark  : Ref=(cx= 87.5,cy=426.0(20x25)) | Cap=(cx= 85.5,cy=429.5(18x22))
+List      : Ref=(cx= 87.5,cy=481.5(22x24)) | Cap=(cx= 85.5,cy=484.5(20x22))
+People    : Ref=(cx= 88.0,cy=536.5(25x20)) | Cap=(cx= 85.5,cy=541.5(22x18))
+X         : Ref=(cx= 87.5,cy=592.0(24x23)) | Cap=(cx= 85.5,cy=595.5(20x20))
+User      : Ref=(cx= 87.5,cy=646.5(20x24)) | Cap=(cx= 85.5,cy=652.0(16x19))
+More      : Ref=(cx= 88.0,cy=701.5(23x24)) | Cap=(cx= 85.5,cy=703.5(22x22))

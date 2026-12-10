@@ -1,0 +1,9 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><style>
+body{background:#234b89;color:white}form{position:absolute;left:min(67.4%,calc(100% - 380px));top:34px;width:min(372px,95%);height:59px}canvas{position:absolute;top:0;left:0;z-index:-1}
+</style><body><canvas></canvas><form role="search"><input aria-label="Search" type="search"><button>Go</button></form><p role="status"></p><script>
+const params=new URLSearchParams(location.search); const canvas=document.querySelector('canvas');const gl=params.get('renderer')==='css'?null:canvas.getContext('webgl2');
+document.documentElement.dataset.renderer=gl?'webgl':'css';document.documentElement.dataset.background=params.get('background')??'wallpaper';
+if(gl){gl.clearColor(.1,.25,.5,1);gl.clear(gl.COLOR_BUFFER_BIT)}else{canvas.hidden=true;document.body.style.backgroundColor='#305c9f'}
+if(params.has('background'))document.body.style.background='conic-gradient(#fff 25%,#444 0 50%,#fff 0 75%,#444 0) 0 0/40px 40px';
+document.querySelector('form').addEventListener('submit',event=>{event.preventDefault();document.querySelector('[role=status]').textContent='Searched for '+document.querySelector('input').value});
+</script></body></html>

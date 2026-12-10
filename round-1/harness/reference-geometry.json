@@ -1,0 +1,28 @@
+{
+  "frame": {
+    "w": 1535,
+    "h": 1024
+  },
+  "pill_reference_size": {
+    "w": 1024,
+    "h": 162
+  },
+  "pill_crop_in_full_frame": {
+    "x": 1034.45,
+    "y": 34.4,
+    "w": 372.63464337700253,
+    "h": 59.10251732944196
+  },
+  "pill_crop_scale": {
+    "x": 2.7479999999999922,
+    "y": 2.740999999999993
+  },
+  "fit_rmse_0_255": 3.090189416505534,
+  "pill_rim_in_reference_crop": {
+    "left": 33,
+    "right": 988,
+    "top": 22,
+    "bottom": 134
+  },
+  "notes": "pill_crop_in_full_frame is the box in reference-full.png that, enlarged to 1024x162, matches reference-pill.png. pill_rim_in_reference_crop is the outer rim of the pill in reference-pill.png pixels, measured on its middle row/column."
+}

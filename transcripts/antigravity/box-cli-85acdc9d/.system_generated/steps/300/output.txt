@@ -1,0 +1,7 @@
+Duration: 13s
+Command exited with code 0.
+
+Command output:
+max diff: 5 pct > 8: 0.0
+nonzero diff pixels: 5923
+sample diff coords: [(139, 30), (139, 32), (140, 32), (105, 46), (1450, 47), (133, 51), (134, 51), (107, 57), (108, 58), (1445, 61)]

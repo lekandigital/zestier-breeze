@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>plate-only baseline</title>
+<!--
+  Known-good plumbing for the reproduction. It shows, and nothing more:
+    - the import map for the vendored three.js (WebGLRenderer only)
+    - the plate loaded from ./background.png at runtime and drawn 1:1 (sRGB in, sRGB out, no tone mapping)
+    - a pixel-space orthographic camera (1 unit = 1 reference pixel, y down)
+    - ONE example pane with a rounded-rect SDF, a flat tint and a 1 px rim (placeholder look)
+    - one inline SVG icon in the DOM layer above the canvas
+    - the ?still=1 / data-ready contract the scorer relies on
+  Replace the placeholder look with the real glass. Keep the plumbing rules.
+-->
+<style>
+  html, body { margin: 0; width: 1535px; height: 1024px; overflow: hidden; background: #000; }
+  #gl { position: absolute; left: 0; top: 0; width: 1535px; height: 1024px; display: block; }
+  #ui { position: absolute; left: 0; top: 0; width: 1535px; height: 1024px; pointer-events: none; }
+  #ui svg { position: absolute; overflow: visible; }
+</style>
+<script type="importmap">
+{ "imports": {
+    "three": "./vendor/three/build/three.module.js",
+    "three/addons/": "./vendor/three/examples/jsm/"
+} }
+</script>
+</head>
+<body>
+<canvas id="gl"></canvas>
+<div id="ui">
+</div>
+<script type="module">
+import * as THREE from 'three';
+
+const W = 1535, H = 1024;
+const STILL = new URLSearchParams(location.search).has('still');
+
+const renderer = new THREE.WebGLRenderer({
+  canvas: document.getElementById('gl'),
+  antialias: false,
+  alpha: false,
+  preserveDrawingBuffer: true,
+});
+renderer.setPixelRatio(1);                    // the scorer captures at DPR 1: 1 canvas px = 1 reference px
+renderer.setSize(W, H, false);
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+renderer.toneMapping = THREE.NoToneMapping;   // any tone mapping changes the plate's pixels
+
+// Pixel-space camera: x 0..W left to right, y 0..H top to bottom (world y = -pixel y).
+const camera = new THREE.OrthographicCamera(0, W, 0, -H, -100, 100);
+const scene = new THREE.Scene();
+
+// The plate MUST come from ./background.png at runtime: the scorer swaps that file to check the glass is live.
+const plate = await new THREE.TextureLoader().loadAsync('./background.png');
+plate.colorSpace = THREE.SRGBColorSpace;      // textures default to NoColorSpace; without this the sky shifts
+plate.generateMipmaps = false;
+plate.minFilter = THREE.LinearFilter;
+plate.magFilter = THREE.LinearFilter;
+
+function quad(x, y, w, h, material) {
+  const mesh = new THREE.Mesh(new THREE.PlaneGeometry(w, h), material);
+  mesh.position.set(x + w / 2, -(y + h / 2), 0);
+  scene.add(mesh);
+  return mesh;
+}
+
+// 1) Backdrop, drawn 1:1.
+quad(0, 0, W, H, new THREE.MeshBasicMaterial({ map: plate }));
+
+// 3) Render, wait for the frame to reach the screen, then tell the scorer it is final.
+renderer.render(scene, camera);
+await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+document.documentElement.dataset.ready = '1';
+
+// Optional animation for live viewing. ?still=1 must NOT animate (the scorer compares two screenshots).
+if (!STILL) {
+  renderer.setAnimationLoop(() => renderer.render(scene, camera));
+}
+</script>
+</body>
+</html>

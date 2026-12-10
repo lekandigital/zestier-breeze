@@ -1,0 +1,63 @@
+Command exited with code 0.
+
+Command output:
+{
+  "url": "http://127.0.0.1:38841/index.html",
+  "viewport": "1535x1024@1x",
+  "webgl": true,
+  "chromium": "159.0.8154.6",
+  "benchReady": true,
+  "ms": 2250,
+  "out": "shots/step1.png",
+  "pill": {
+    "element": {
+      "x": 1047,
+      "y": 43,
+      "w": 348,
+      "h": 41
+    },
+    "crop": {
+      "x": 1034.9748691099476,
+      "y": 35.07696335078534,
+      "w": 373.1434554973822,
+      "h": 59.0324607329843
+    },
+    "out": "shots/step1-pill.png"
+  },
+  "console": [
+    "warning: WebGL AeroGlassRenderer failed, falling back to CSS glass: TypeError: Cannot read properties of undefined (reading 'outputColorSpaceConfig')\n    at Object._getDrawingBufferColorSpace (http://127.0.0.1:38841/vendor/three-0.180.0/build/three.core.js:6422:37)\n    at set outputColorSpace (http://127.0.0.1:38841/vendor/three-0.180.0/build/three.module.js:18244:48)\n    at new AeroGlassRenderer (http://127.0.0.1:38841/glass-renderer.js:309:36)\n    at init (http://127.0.0.1:38841/app.js:105:18)\n    at http://127.0.0.1:38841/app.js:166:1"
+  ],
+  "pageErrors": [],
+  "blocked": [],
+  "failed": []
+}
+{
+  "url": "http://127.0.0.1:39243/index.html?bg=checker",
+  "viewport": "1535x1024@1x",
+  "webgl": true,
+  "chromium": "159.0.8154.6",
+  "benchReady": true,
+  "ms": 1924,
+  "out": "shots/step1-checker.png",
+  "pill": {
+    "element": {
+      "x": 1047,
+      "y": 43,
+      "w": 348,
+      "h": 41
+    },
+    "crop": {
+      "x": 1034.9748691099476,
+      "y": 35.07696335078534,
+      "w": 373.1434554973822,
+      "h": 59.0324607329843
+    },
+    "out": "shots/step1-checker-pill.png"
+  },
+  "console": [
+    "warning: WebGL AeroGlassRenderer failed, falling back to CSS glass: TypeError: Cannot read properties of undefined (reading 'outputColorSpaceConfig')\n    at Object._getDrawingBufferColorSpace (http://127.0.0.1:39243/vendor/three-0.180.0/build/three.core.js:6422:37)\n    at set outputColorSpace (http://127.0.0.1:39243/vendor/three-0.180.0/build/three.module.js:18244:48)\n    at new AeroGlassRenderer (http://127.0.0.1:39243/glass-renderer.js:309:36)\n    at init (http://127.0.0.1:39243/app.js:105:18)\n    at http://127.0.0.1:39243/app.js:166:1"
+  ],
+  "pageErrors": [],
+  "blocked": [],
+  "failed": []
+}

@@ -1,0 +1,51 @@
+{
+  "combined CSS checkerboard": {
+    "width": 1535,
+    "height": 1024,
+    "scrollWidth": 1535,
+    "webglCanvases": []
+  },
+  "keyboard focus and local search feedback": {
+    "changedPixels": 7278,
+    "feedback": "Search submitted for “aero refraction”."
+  },
+  "live options and resize": {
+    "bounds": {
+      "x": 64,
+      "y": 24,
+      "width": 236,
+      "height": 46
+    },
+    "width": 390,
+    "height": 844,
+    "scrollWidth": 390,
+    "webglCanvases": [
+      [
+        390,
+        844
+      ]
+    ]
+  },
+  "local standalone file modes": [
+    {
+      "query": "(default)",
+      "background": "wallpaper",
+      "renderer": "css"
+    },
+    {
+      "query": "?background=checkerboard",
+      "background": "checkerboard",
+      "renderer": "css"
+    },
+    {
+      "query": "?renderer=css",
+      "background": "wallpaper",
+      "renderer": "css"
+    },
+    {
+      "query": "?background=checkerboard&renderer=css",
+      "background": "checkerboard",
+      "renderer": "css"
+    }
+  ]
+}

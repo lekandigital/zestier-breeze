@@ -1,0 +1,21 @@
+Duration: 20s
+Command exited with code 0.
+
+Command output:
+Mac
+three-0.180.0.tgz
+Assets and Three.js ready!
+/Users/lekan/Dev/misccomputerthings/aero-glass-repro/assets:
+total 3504
+drwxr-xr-x@ 4 lekan  staff      128 Dec  9 22:03 .
+drwxr-xr-x@ 4 lekan  staff      128 Dec  9 21:44 ..
+-rw-r--r--@ 1 lekan  staff  1785521 Jun 16 01:46 aero-bg.png
+-rw-r--r--@ 1 lekan  staff     5660 Dec  9 22:03 checkerboard.png
+
+/Users/lekan/Dev/misccomputerthings/aero-glass-repro/vendor/three:
+total 3936
+drwxr-xr-x@ 5 lekan  staff      160 Dec  9 21:44 .
+drwxr-xr-x@ 3 lekan  staff       96 Dec  9 21:44 ..
+-rw-r--r--@ 1 lekan  staff     1081 Dec  9 22:03 LICENSE
+-rw-r--r--@ 1 lekan  staff  1403455 Dec  9 22:03 three.core.js
+-rw-r--r--@ 1 lekan  staff   603113 Dec  9 22:03 three.module.js

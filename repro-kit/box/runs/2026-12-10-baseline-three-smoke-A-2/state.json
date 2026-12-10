@@ -1,0 +1,19 @@
+{
+ "checks_used": 1,
+ "frozen": true,
+ "history": [
+  {
+   "iter": "iter-1",
+   "utc": "2026-12-10T01:03:33Z",
+   "seconds": 27.0,
+   "overall": 1.1
+  },
+  {
+   "iter": "final",
+   "utc": "2026-12-10T01:04:10Z",
+   "seconds": 36.0,
+   "overall": 1.1
+  }
+ ],
+ "budget": 8
+}

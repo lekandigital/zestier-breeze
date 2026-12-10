@@ -1,0 +1,8 @@
+Command exited with code 0.
+
+Command output:
+In reference-pill.png (1024x162):
+  search icon x=103..152, y=51..100
+  center=(127.5, 75.5), size=(50, 50)
+  scaled size in full: (18.3, 18.3)
+  offset from left rim (x=33): 25.6 px

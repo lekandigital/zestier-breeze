@@ -1,0 +1,77 @@
+{
+  "browser": "Chromium 141.0.7390.37",
+  "viewport": {
+    "width": 1535,
+    "height": 1024
+  },
+  "deviceScaleFactor": 1,
+  "launchArgs": [
+    "--force-color-profile=srgb",
+    "--use-angle=swiftshader",
+    "--enable-unsafe-swiftshader"
+  ],
+  "pillSize": {
+    "width": 1024,
+    "height": 162
+  },
+  "crop": {
+    "x": 1034.5,
+    "y": 34.4,
+    "width": 372.5,
+    "height": 59.1
+  },
+  "cropSource": "matching area in the reference frame",
+  "variants": {
+    "wallpaper": {
+      "error": "page.screenshot: Timeout 4000ms exceeded.\nCall log:\n\u001b[2m  - taking page screenshot\u001b[22m\n\u001b[2m    - disabled all CSS animations\u001b[22m\n\u001b[2m  - waiting for fonts to load...\u001b[22m\n\u001b[2m  - fonts loaded\u001b[22m\n"
+    },
+    "checkerboard": {
+      "error": "page.screenshot: Timeout 4000ms exceeded.\nCall log:\n\u001b[2m  - taking page screenshot\u001b[22m\n\u001b[2m    - disabled all CSS animations\u001b[22m\n\u001b[2m  - waiting for fonts to load...\u001b[22m\n\u001b[2m  - fonts loaded\u001b[22m\n"
+    },
+    "css-fallback": {
+      "viewport": {
+        "width": 1535,
+        "height": 1024
+      },
+      "deviceScaleFactor": 1,
+      "renderer": "css",
+      "background": "wallpaper",
+      "visibleCanvases": 0,
+      "parameters": {
+        "renderer": "css"
+      },
+      "fullFile": "css-fallback.png",
+      "pillFile": "css-fallback-pill.png",
+      "pillBounds": {
+        "x": 1046,
+        "y": 42,
+        "width": 349,
+        "height": 42
+      },
+      "networkSettled": true,
+      "errors": [],
+      "failedResponses": [],
+      "blockedRequests": [],
+      "keyboard": {
+        "htmlInputFound": true,
+        "tabReached": true,
+        "acceptsTyping": true,
+        "formSubmitObserved": true,
+        "urlChanged": false,
+        "pageTextChanged": true
+      }
+    }
+  },
+  "withoutWebGL": {
+    "viewport": {
+      "width": 1535,
+      "height": 1024
+    },
+    "deviceScaleFactor": 1,
+    "renderer": "css",
+    "background": "wallpaper",
+    "visibleCanvases": 0,
+    "searchInputVisible": true,
+    "errors": []
+  }
+}

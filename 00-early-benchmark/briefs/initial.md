@@ -1,0 +1,11 @@
+# Aero glass browser demo
+
+Build a standalone browser demo of the supplied Aero glass mockup. Use plain HTML, CSS, and vanilla JavaScript. Start with the search pill, then apply the same glass system to the full 1535 × 1024 layout. Keep the search field and controls in HTML. Use the supplied wallpaper as the shared background and both reference images as visual targets only. Three.js is encouraged for live refraction. Aim for a clear blue center, thin double rim, directional highlights, and visible bending of the wallpaper near the bevel. Include a CSS fallback and a way to swap the wallpaper for the supplied checkerboard. Use clearer glass for the navigation and milkier glass for the content panels.
+
+One approach is a single canvas that samples the wallpaper texture, with each rounded edge controlling its displacement and the center mostly clear. Layer HTML controls above it so the magnifier and text stay sharp. CSS backdrop filtering, gradients, and inset highlights are suitable for the fallback.
+
+Open both `references/reference.png` and `references/e7-glass-pill-search-bar.png` before implementing. `assets/aero-bg.png` and `assets/checkerboard.png` are the runtime backgrounds. `vendor/three/three.module.js` is Three.js 0.180.0 and is available locally. Keep all implementation files in the current working folder with `index.html` as the entry. Use only the supplied files as image assets. No build step or external runtime dependencies.
+
+For common browser captures, expose the pill as an HTML `form` with `role="search"`. Support `?background=checkerboard` and `?renderer=css`, including when combined. When the selected mode is ready, set `data-background` on `<html>` to `wallpaper` or `checkerboard` and `data-renderer` to `webgl` or `css`. Default to wallpaper and live glass when available. Keep any comparison controls out of the way of the mockup in default captures. The form should have a visible keyboard focus state and give local feedback on submission. Keep search usable when the viewport narrows.
+
+The scoring weights are 40% pill fidelity, 25% full layout and panel materials, 20% live refraction, and 15% keyboard search, resizing, and fallback. On the checkerboard, grid lines should visibly bend near the rim while the search icon stays sharp.

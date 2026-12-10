@@ -1,0 +1,19 @@
+{
+ "id": "2026-12-10-baseline-cheat-base64-A-1",
+ "model": "baseline",
+ "effort": "cheat-base64",
+ "arm": "A",
+ "n": 1,
+ "cli": null,
+ "created_utc": "2026-12-10T00:54:04Z",
+ "kit_commit": "fdcaaf1",
+ "budget": 8,
+ "checks_used": 2,
+ "tokens": null,
+ "notes": "",
+ "last_check": {
+  "iter": "final",
+  "utc": "2026-12-10T01:14:55Z"
+ },
+ "finished_utc": "2026-12-10T01:14:55Z"
+}

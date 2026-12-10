@@ -1,0 +1,278 @@
+{
+  "heatmap_rgb_by_max_error": {
+    "0": [
+      9,
+      12,
+      23
+    ],
+    "2": [
+      20,
+      29,
+      69
+    ],
+    "10": [
+      53,
+      60,
+      153
+    ],
+    "24": [
+      184,
+      56,
+      147
+    ],
+    "40": [
+      248,
+      119,
+      94
+    ],
+    "64": [
+      255,
+      236,
+      159
+    ]
+  },
+  "full": {
+    "reference": "/Users/lekan/Dev/misccomputerthings/aero-glass-benchmark/starter/references/reference.png",
+    "capture": "/Users/lekan/Dev/misccomputerthings/aero-glass-benchmark/captures/reference-match/iteration-05/wallpaper.png",
+    "size": [
+      1535,
+      1024
+    ],
+    "mean_absolute_rgb_error": 7.9716,
+    "p95_max_rgb_error": 45.0,
+    "percent_pixels_max_rgb_error_over_2": 88.2447,
+    "percent_pixels_max_rgb_error_over_10": 37.6146,
+    "regions": {
+      "left wallpaper edge": {
+        "bounds": [
+          0,
+          0,
+          25,
+          1024
+        ],
+        "mean_absolute_rgb_error": 8.096,
+        "p95_max_rgb_error": 34.0,
+        "percent_pixels_max_rgb_error_over_2": 95.5469,
+        "percent_pixels_max_rgb_error_over_10": 41.6836
+      },
+      "right wallpaper edge": {
+        "bounds": [
+          1488,
+          0,
+          1535,
+          1024
+        ],
+        "mean_absolute_rgb_error": 8.641,
+        "p95_max_rgb_error": 38.0,
+        "percent_pixels_max_rgb_error_over_2": 92.8939,
+        "percent_pixels_max_rgb_error_over_10": 47.3674
+      },
+      "navigation": {
+        "bounds": [
+          28,
+          26,
+          363,
+          833
+        ],
+        "mean_absolute_rgb_error": 10.2103,
+        "p95_max_rgb_error": 49.0,
+        "percent_pixels_max_rgb_error_over_2": 95.4802,
+        "percent_pixels_max_rgb_error_over_10": 57.5073
+      },
+      "profile": {
+        "bounds": [
+          29,
+          884,
+          364,
+          991
+        ],
+        "mean_absolute_rgb_error": 15.0354,
+        "p95_max_rgb_error": 76.0,
+        "percent_pixels_max_rgb_error_over_2": 98.6944,
+        "percent_pixels_max_rgb_error_over_10": 58.3401
+      },
+      "top frame": {
+        "bounds": [
+          382,
+          24,
+          1488,
+          96
+        ],
+        "mean_absolute_rgb_error": 11.1372,
+        "p95_max_rgb_error": 62.0,
+        "percent_pixels_max_rgb_error_over_2": 94.6755,
+        "percent_pixels_max_rgb_error_over_10": 56.1018
+      },
+      "search pill": {
+        "bounds": [
+          1046,
+          42,
+          1395,
+          85
+        ],
+        "mean_absolute_rgb_error": 4.9534,
+        "p95_max_rgb_error": 24.0,
+        "percent_pixels_max_rgb_error_over_2": 80.1493,
+        "percent_pixels_max_rgb_error_over_10": 21.4167
+      },
+      "composer": {
+        "bounds": [
+          397,
+          96,
+          1095,
+          259
+        ],
+        "mean_absolute_rgb_error": 5.743,
+        "p95_max_rgb_error": 41.0,
+        "percent_pixels_max_rgb_error_over_2": 82.9557,
+        "percent_pixels_max_rgb_error_over_10": 19.377
+      },
+      "feed": {
+        "bounds": [
+          397,
+          271,
+          1096,
+          1001
+        ],
+        "mean_absolute_rgb_error": 4.3826,
+        "p95_max_rgb_error": 19.0,
+        "percent_pixels_max_rgb_error_over_2": 78.5898,
+        "percent_pixels_max_rgb_error_over_10": 17.7812
+      },
+      "lower feed": {
+        "bounds": [
+          398,
+          792,
+          1094,
+          1000
+        ],
+        "mean_absolute_rgb_error": 5.3788,
+        "p95_max_rgb_error": 16.0,
+        "percent_pixels_max_rgb_error_over_2": 94.286,
+        "percent_pixels_max_rgb_error_over_10": 18.8315
+      },
+      "right panel": {
+        "bounds": [
+          1108,
+          101,
+          1467,
+          834
+        ],
+        "mean_absolute_rgb_error": 5.7988,
+        "p95_max_rgb_error": 34.0,
+        "percent_pixels_max_rgb_error_over_2": 88.4536,
+        "percent_pixels_max_rgb_error_over_10": 24.8348
+      },
+      "right panel card": {
+        "bounds": [
+          1129,
+          177,
+          1445,
+          311
+        ],
+        "mean_absolute_rgb_error": 6.294,
+        "p95_max_rgb_error": 34.0,
+        "percent_pixels_max_rgb_error_over_2": 94.5966,
+        "percent_pixels_max_rgb_error_over_10": 41.4061
+      },
+      "right footer": {
+        "bounds": [
+          1108,
+          847,
+          1467,
+          979
+        ],
+        "mean_absolute_rgb_error": 8.3149,
+        "p95_max_rgb_error": 38.0,
+        "percent_pixels_max_rgb_error_over_2": 95.8238,
+        "percent_pixels_max_rgb_error_over_10": 38.8959
+      }
+    }
+  },
+  "pill": {
+    "reference": "/Users/lekan/Dev/misccomputerthings/aero-glass-benchmark/starter/references/e7-glass-pill-search-bar.png",
+    "capture": "/Users/lekan/Dev/misccomputerthings/aero-glass-benchmark/captures/reference-match/iteration-05/wallpaper-pill.png",
+    "size": [
+      1024,
+      162
+    ],
+    "mean_absolute_rgb_error": 4.9904,
+    "p95_max_rgb_error": 21.0,
+    "percent_pixels_max_rgb_error_over_2": 86.7097,
+    "percent_pixels_max_rgb_error_over_10": 23.795,
+    "regions": {
+      "upper rim": {
+        "bounds": [
+          66,
+          18,
+          958,
+          36
+        ],
+        "mean_absolute_rgb_error": 8.0836,
+        "p95_max_rgb_error": 30.0,
+        "percent_pixels_max_rgb_error_over_2": 96.5558,
+        "percent_pixels_max_rgb_error_over_10": 51.7252
+      },
+      "lower rim": {
+        "bounds": [
+          66,
+          120,
+          958,
+          142
+        ],
+        "mean_absolute_rgb_error": 6.0782,
+        "p95_max_rgb_error": 21.0,
+        "percent_pixels_max_rgb_error_over_2": 94.4456,
+        "percent_pixels_max_rgb_error_over_10": 35.1101
+      },
+      "left cap": {
+        "bounds": [
+          26,
+          28,
+          97,
+          128
+        ],
+        "mean_absolute_rgb_error": 7.6877,
+        "p95_max_rgb_error": 36.0,
+        "percent_pixels_max_rgb_error_over_2": 96.4789,
+        "percent_pixels_max_rgb_error_over_10": 42.2394
+      },
+      "right cap": {
+        "bounds": [
+          929,
+          28,
+          994,
+          128
+        ],
+        "mean_absolute_rgb_error": 10.4314,
+        "p95_max_rgb_error": 46.0,
+        "percent_pixels_max_rgb_error_over_2": 97.8,
+        "percent_pixels_max_rgb_error_over_10": 61.6462
+      },
+      "face": {
+        "bounds": [
+          168,
+          42,
+          909,
+          117
+        ],
+        "mean_absolute_rgb_error": 2.4606,
+        "p95_max_rgb_error": 8.0,
+        "percent_pixels_max_rgb_error_over_2": 73.1084,
+        "percent_pixels_max_rgb_error_over_10": 1.3441
+      },
+      "magnifier": {
+        "bounds": [
+          94,
+          45,
+          162,
+          111
+        ],
+        "mean_absolute_rgb_error": 8.2911,
+        "p95_max_rgb_error": 39.0,
+        "percent_pixels_max_rgb_error_over_2": 98.3066,
+        "percent_pixels_max_rgb_error_over_10": 47.5267
+      }
+    }
+  }
+}

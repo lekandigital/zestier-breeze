@@ -1,0 +1,23 @@
+Command exited with code 0.
+
+Command output:
+=== PILL PROFILE AT DIFFERENT X POSITIONS (TOP & BOTTOM RIM) ===
+x= 60: topPeak y=29 rgb=[206 233 254], inner y+8 rgb=[165 200 238] | botPeak y=126 rgb=[155 216 255], inner y-6 rgb=[124 185 240]
+x=120: topPeak y=22 rgb=[220 242 255], inner y+8 rgb=[154 202 250] | botPeak y=134 rgb=[162 211 251], inner y-6 rgb=[ 89 171 229]
+x=250: topPeak y=22 rgb=[207 241 255], inner y+8 rgb=[ 68 149 228] | botPeak y=134 rgb=[131 199 246], inner y-6 rgb=[ 65 158 227]
+x=512: topPeak y=22 rgb=[129 191 250], inner y+8 rgb=[ 23 121 210] | botPeak y=134 rgb=[152 206 250], inner y-6 rgb=[ 81 156 223]
+x=780: topPeak y=22 rgb=[124 187 238], inner y+8 rgb=[ 40 126 209] | botPeak y=134 rgb=[201 237 255], inner y-6 rgb=[ 96 173 229]
+x=920: topPeak y=27 rgb=[171 202 246], inner y+8 rgb=[ 69 143 214] | botPeak y=134 rgb=[189 235 255], inner y-6 rgb=[122 186 230]
+x=960: topPeak y=29 rgb=[130 175 230], inner y+8 rgb=[129 179 230] | botPeak y=126 rgb=[190 232 254], inner y-6 rgb=[198 227 241]
+
+=== FULL TOP-LEFT CORNER PROFILE (x=30..100, y=18..60) ===
+angle= 180 deg (cx=89): peak at r=56 (mean=211), profile r=44..60: [162, 163, 163, 164, 164, 162, 158, 157, 167, 179, 191, 200, 211, 195, 167, 140, 136]
+angle= 150 deg (cx=89): peak at r=55 (mean=228), profile r=44..60: [183, 183, 181, 184, 186, 186, 191, 197, 201, 203, 214, 228, 228, 219, 193, 168, 158]
+angle= 135 deg (cx=89): peak at r=56 (mean=231), profile r=44..60: [196, 196, 195, 195, 194, 195, 195, 195, 197, 197, 208, 230, 231, 231, 203, 169, 169]
+angle= 120 deg (cx=89): peak at r=56 (mean=241), profile r=44..60: [197, 208, 225, 231, 227, 227, 217, 208, 199, 203, 224, 236, 241, 234, 208, 190, 169]
+angle=  90 deg (cx=89): peak at r=56 (mean=237), profile r=44..60: [195, 197, 201, 210, 215, 213, 210, 206, 197, 191, 195, 216, 237, 231, 203, 182, 171]
+angle=  45 deg (cx=932): peak at r=56 (mean=186), profile r=44..60: [146, 157, 170, 170, 168, 157, 157, 140, 139, 139, 158, 184, 186, 186, 148, 107, 107]
+angle=   0 deg (cx=932): peak at r=56 (mean=174), profile r=44..60: [140, 147, 152, 152, 152, 148, 139, 127, 132, 147, 165, 169, 174, 174, 144, 117, 97]
+angle= -45 deg (cx=932): peak at r=49 (mean=220), profile r=44..60: [169, 176, 193, 193, 210, 220, 220, 203, 181, 181, 190, 208, 194, 194, 154, 118, 118]
+angle= -90 deg (cx=89): peak at r=56 (mean=206), profile r=44..60: [141, 142, 145, 147, 150, 154, 159, 157, 155, 147, 162, 187, 206, 185, 154, 125, 123]
+angle=-135 deg (cx=89): peak at r=55 (mean=200), profile r=44..60: [153, 156, 159, 159, 170, 177, 177, 170, 162, 162, 174, 200, 196, 196, 161, 126, 126]

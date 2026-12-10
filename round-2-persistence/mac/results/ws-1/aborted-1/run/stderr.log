@@ -1,0 +1,13 @@
+Reading additional input from stdin...
+2026-12-10T02:44:37.197181Z ERROR codex_rollout::recorder: rollout writer failed for /Users/lekan/.codex/sessions/2026/12/09/rollout-2026-12-09T21-33-14-01a25dcc-35fa-7850-b54e-9cdbe9c34865.jsonl; buffered rollout items will be retried: No space left on device (os error 28); error_kind=StorageFull; raw_os_error=Some(28)
+2026-12-10T02:44:37.202584Z ERROR codex_core::session: failed to record rollout items: thread-store internal error: No space left on device (os error 28)
+2026-12-10T02:44:37.279659Z ERROR codex_core::session: failed to record rollout items: thread-store internal error: No space left on device (os error 28)
+
+thread 'codex-main' (5254010) panicked at /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/std/src/io/stdio.rs:1168:9:
+failed printing to stdout: No space left on device (os error 28)
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+2026-12-10T02:44:37.476610Z ERROR codex_core::session: failed to record rollout items: thread-store internal error: No space left on device (os error 28)
+2026-12-10T02:44:37.480520Z ERROR codex_core::session: failed to record rollout items: thread-store internal error: No space left on device (os error 28)
+2026-12-10T02:44:37.481418Z ERROR codex_core::session: failed to record rollout items: thread-store internal error: No space left on device (os error 28)
+2026-12-10T02:44:37.526963Z ERROR codex_core::session: failed to record rollout items: thread-store internal error: No space left on device (os error 28)
+2026-12-10T02:44:37.528943Z ERROR codex_core::session: failed to record rollout items: thread-store internal error: No space left on device (os error 28)

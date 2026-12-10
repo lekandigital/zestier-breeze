@@ -1,0 +1,6 @@
+Duration: 11s
+Command exited with code 0.
+
+Command output:
+Canvas exact match after resize round-trip: false
+Stage transform after resize back: none

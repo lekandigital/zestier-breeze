@@ -1,0 +1,19 @@
+{
+ "id": "2026-12-10-baseline-css-naive-A-1",
+ "model": "baseline",
+ "effort": "css-naive",
+ "arm": "A",
+ "n": 1,
+ "cli": null,
+ "created_utc": "2026-12-10T00:52:42Z",
+ "kit_commit": "fdcaaf1",
+ "budget": 8,
+ "checks_used": 3,
+ "tokens": null,
+ "notes": "",
+ "last_check": {
+  "iter": "final",
+  "utc": "2026-12-10T01:14:15Z"
+ },
+ "finished_utc": "2026-12-10T01:14:15Z"
+}

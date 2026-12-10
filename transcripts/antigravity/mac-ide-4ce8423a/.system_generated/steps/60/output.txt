@@ -1,0 +1,9 @@
+Command exited with code 0.
+
+Command output:
+Margin pixels: 92948
+Ref mean: [ 48.73 127.01 161.23] Bg mean: [ 45.85 127.7  166.13]
+Abs diff mean: [ 9.27  9.38 10.74]
+R: slope=0.971, intercept=4.23, post-fit margin MAE=10.41
+G: slope=1.001, intercept=-0.87, post-fit margin MAE=9.23
+B: slope=0.951, intercept=3.21, post-fit margin MAE=9.69

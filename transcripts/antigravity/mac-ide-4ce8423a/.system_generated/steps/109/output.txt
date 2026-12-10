@@ -1,0 +1,12 @@
+Command exited with code 0.
+
+Command output:
+=== Exact Panel Bounding Boxes ===
+shell     : x=383..1484 (w=1101), y=25..1001 (h=976)
+nav       : x=33..361 (w=328), y=27..832 (h=805)
+profile   : x=31..360 (w=329), y=886..988 (h=102)
+composer  : x=398..1093 (w=695), y=96..257 (h=161)
+feed      : x=398..1093 (w=695), y=271..1001 (h=730)
+sidebar   : x=1109..1465 (w=356), y=102..832 (h=730)
+footer    : x=1109..1465 (w=356), y=847..977 (h=130)
+Saved droplets_check.png

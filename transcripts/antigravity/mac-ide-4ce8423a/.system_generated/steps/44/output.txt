@@ -1,0 +1,28 @@
+Command exited with code 0.
+
+Command output:
+total 88
+drwxr-xr-x@ 16 lekan  staff    512 Jul  6 14:37 .
+drwxr-xr-x@ 18 lekan  staff    576 Jul 27 03:01 ..
+-rw-r--r--@  1 lekan  staff   8196 Jul  2 20:07 .DS_Store
+-rw-r--r--@  1 lekan  staff   2099 Aug 28 03:51 RenderVariantContext.tsx
+drwxr-xr-x@  5 lekan  staff    160 Jun 18 20:39 chatgpt-5.5
+drwxr-xr-x@  5 lekan  staff    160 Jun 18 20:39 composer-2-max
+-rw-r--r--@  1 lekan  staff  12269 Aug 28 03:51 injectVariantStyles.ts
+-rw-r--r--@  1 lekan  staff   2945 Aug 28 03:51 manifest.ts
+drwxr-xr-x@  5 lekan  staff    160 Jun 18 20:39 mix-opus-composer
+drwxr-xr-x@  5 lekan  staff    160 Jun 18 20:39 opus-4.8-high
+drwxr-xr-x@  5 lekan  staff    160 Jun 18 20:39 opus-4.8-max
+drwxr-xr-x@  5 lekan  staff    160 Jun 18 20:39 opus-4.8-max-mistake
+drwxr-xr-x@  5 lekan  staff    160 Jun 18 20:39 opus-4.8-max-two
+-rw-r--r--@  1 lekan  staff   1674 Jul  6 14:11 registry.ts
+-rw-r--r--@  1 lekan  staff   2218 Aug 28 03:51 scopeVariantCss.ts
+-rw-r--r--@  1 lekan  staff   1627 Aug 28 03:51 types.ts
+total 1928
+drwxr-xr-x@  7 lekan  staff     224 Jul  6 16:31 .
+drwxr-xr-x@ 11 lekan  staff     352 Jul 25 19:59 ..
+-rw-r--r--@  1 lekan  staff   18303 Jun 19 13:44 e7-glass-pill-search-bar.png
+-rw-r--r--@  1 lekan  staff   45153 Jul  6 16:31 narrower-white-tinted-overlap-translucent-pane.png
+-rw-r--r--@  1 lekan  staff  269078 Jul  6 01:19 narrower-white-tinted-translucent-pane.png
+-rw-r--r--@  1 lekan  staff  120759 Jul  6 01:19 shorter-white-tinted-translucent-pane.png
+-rw-r--r--@  1 lekan  staff  517716 Jul  3 16:13 white-tinted-translucent-pane.png

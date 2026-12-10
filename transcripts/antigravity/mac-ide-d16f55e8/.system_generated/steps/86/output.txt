@@ -1,0 +1,449 @@
+Duration: 28s
+Command exited with code 0.
+
+Command output:
+/Users/lekan/.gemini/antigravity/brain/d16f55e8-fff6-4aee-a2a1-abacd31d8ea2/scratch/pass1/isolated-pill-full.png
+/Users/lekan/.gemini/antigravity/brain/d16f55e8-fff6-4aee-a2a1-abacd31d8ea2/scratch/pass1/isolated-pill-checker-full.png
+Chromium 141.0.7390.37 at 1535 × 1024, DPR 1
+/Users/lekan/.gemini/antigravity/brain/d16f55e8-fff6-4aee-a2a1-abacd31d8ea2/scratch/pass1/capture.json
+Full-frame RGB MAE 187.07/255
+Search pill RGB MAE 126.82/255
+Comparisons and metrics saved to /Users/lekan/.gemini/antigravity/brain/d16f55e8-fff6-4aee-a2a1-abacd31d8ea2/scratch/pass1/compare
+Isolated pill MAE vs e7-glass-pill-search-bar.png: 126.82/255
+{
+  "browser": "Chromium 141.0.7390.37",
+  "viewport": {
+    "width": 1535,
+    "height": 1024
+  },
+  "deviceScaleFactor": 1,
+  "launchArgs": [
+    "--force-color-profile=srgb",
+    "--use-angle=swiftshader",
+    "--enable-unsafe-swiftshader"
+  ],
+  "pillSize": {
+    "width": 1024,
+    "height": 162
+  },
+  "crop": {
+    "x": 1034.5,
+    "y": 34.4,
+    "width": 372.5,
+    "height": 59.1
+  },
+  "cropSource": "matching area in the reference frame",
+  "variants": {
+    "wallpaper": {
+      "viewport": {
+        "width": 1535,
+        "height": 1024
+      },
+      "deviceScaleFactor": 1,
+      "renderer": "webgl",
+      "background": "wallpaper",
+      "visibleCanvases": 1,
+      "parameters": {},
+      "fullFile": "wallpaper.png",
+      "pillFile": "wallpaper-pill.png",
+      "pillBounds": {
+        "x": 1046,
+        "y": 42,
+        "width": 348,
+        "height": 42
+      },
+      "networkSettled": false,
+      "errors": [
+        "Cannot read properties of undefined (reading 'outputColorSpaceConfig')",
+        "Cannot read properties of undefined (reading 'outputColorSpaceConfig')"
+      ],
+      "failedResponses": [],
+      "blockedRequests": [],
+      "keyboard": {
+        "error": "page.evaluate: Execution context was destroyed, most likely because of a navigation."
+      },
+      "resize": [
+        {
+          "viewport": {
+            "width": 800,
+            "height": 900
+          },
+          "horizontalOverflow": false,
+          "inputInViewport": true,
+          "inputBounds": {
+            "x": 404,
+            "y": 34.5,
+            "width": 290,
+            "height": 42
+          }
+        },
+        {
+          "viewport": {
+            "width": 390,
+            "height": 844
+          },
+          "horizontalOverflow": false,
+          "inputInViewport": true,
+          "inputBounds": {
+            "x": 76,
+            "y": 22.5,
+            "width": 220,
+            "height": 42
+          }
+        }
+      ]
+    },
+    "checkerboard": {
+      "viewport": {
+        "width": 1535,
+        "height": 1024
+      },
+      "deviceScaleFactor": 1,
+      "renderer": "webgl",
+      "background": "checkerboard",
+      "visibleCanvases": 1,
+      "parameters": {
+        "background": "checkerboard"
+      },
+      "fullFile": "checkerboard.png",
+      "pillFile": "checkerboard-pill.png",
+      "pillBounds": {
+        "x": 1046,
+        "y": 42,
+        "width": 348,
+        "height": 42
+      },
+      "networkSettled": true,
+      "errors": [
+        "Cannot read properties of undefined (reading 'outputColorSpaceConfig')"
+      ],
+      "failedResponses": [],
+      "blockedRequests": [],
+      "changedPixelFraction": 0
+    },
+    "css-fallback": {
+      "viewport": {
+        "width": 1535,
+        "height": 1024
+      },
+      "deviceScaleFactor": 1,
+      "renderer": "css",
+      "background": "wallpaper",
+      "visibleCanvases": 0,
+      "parameters": {
+        "renderer": "css"
+      },
+      "fullFile": "css-fallback.png",
+      "pillFile": "css-fallback-pill.png",
+      "pillBounds": {
+        "x": 1047,
+        "y": 43,
+        "width": 348,
+        "height": 42
+      },
+      "networkSettled": true,
+      "errors": [],
+      "failedResponses": [],
+      "blockedRequests": [],
+      "changedPixelFraction": 0.9992429254885994,
+      "keyboard": {
+        "htmlInputFound": true,
+        "tabReached": true,
+        "acceptsTyping": true,
+        "formSubmitObserved": true,
+        "urlChanged": true,
+        "pageTextChanged": true
+      }
+    }
+  },
+  "withoutWebGL": {
+    "viewport": {
+      "width": 1535,
+      "height": 1024
+    },
+    "deviceScaleFactor": 1,
+    "renderer": "css",
+    "background": "wallpaper",
+    "visibleCanvases": 0,
+    "searchInputVisible": true,
+    "errors": []
+  }
+}
+{
+  "heatmap_rgb_by_max_error": {
+    "0": [
+      9,
+      12,
+      23
+    ],
+    "2": [
+      20,
+      29,
+      69
+    ],
+    "10": [
+      53,
+      60,
+      153
+    ],
+    "24": [
+      184,
+      56,
+      147
+    ],
+    "40": [
+      248,
+      119,
+      94
+    ],
+    "64": [
+      255,
+      236,
+      159
+    ]
+  },
+  "full": {
+    "reference": "/Users/lekan/Dev/misccomputerthings/aero-glass-benchmark/starter/references/reference.png",
+    "capture": "/Users/lekan/.gemini/antigravity/brain/d16f55e8-fff6-4aee-a2a1-abacd31d8ea2/scratch/pass1/wallpaper.png",
+    "size": [
+      1535,
+      1024
+    ],
+    "mean_absolute_rgb_error": 187.0729,
+    "p95_max_rgb_error": 251.0,
+    "percent_pixels_max_rgb_error_over_2": 99.9947,
+    "percent_pixels_max_rgb_error_over_10": 99.9768,
+    "regions": {
+      "left wallpaper edge": {
+        "bounds": [
+          0,
+          0,
+          25,
+          1024
+        ],
+        "mean_absolute_rgb_error": 130.0387,
+        "p95_max_rgb_error": 247.0,
+        "percent_pixels_max_rgb_error_over_2": 100.0,
+        "percent_pixels_max_rgb_error_over_10": 100.0
+      },
+      "right wallpaper edge": {
+        "bounds": [
+          1488,
+          0,
+          1535,
+          1024
+        ],
+        "mean_absolute_rgb_error": 124.923,
+        "p95_max_rgb_error": 244.0,
+        "percent_pixels_max_rgb_error_over_2": 100.0,
+        "percent_pixels_max_rgb_error_over_10": 100.0
+      },
+      "navigation": {
+        "bounds": [
+          28,
+          26,
+          363,
+          833
+        ],
+        "mean_absolute_rgb_error": 158.1279,
+        "p95_max_rgb_error": 247.0,
+        "percent_pixels_max_rgb_error_over_2": 99.9704,
+        "percent_pixels_max_rgb_error_over_10": 99.8687
+      },
+      "profile": {
+        "bounds": [
+          29,
+          884,
+          364,
+          991
+        ],
+        "mean_absolute_rgb_error": 117.3754,
+        "p95_max_rgb_error": 207.0,
+        "percent_pixels_max_rgb_error_over_2": 100.0,
+        "percent_pixels_max_rgb_error_over_10": 99.9916
+      },
+      "top frame": {
+        "bounds": [
+          382,
+          24,
+          1488,
+          96
+        ],
+        "mean_absolute_rgb_error": 147.4183,
+        "p95_max_rgb_error": 247.0,
+        "percent_pixels_max_rgb_error_over_2": 99.995,
+        "percent_pixels_max_rgb_error_over_10": 99.9937
+      },
+      "search pill": {
+        "bounds": [
+          1046,
+          42,
+          1395,
+          85
+        ],
+        "mean_absolute_rgb_error": 130.7743,
+        "p95_max_rgb_error": 241.0,
+        "percent_pixels_max_rgb_error_over_2": 100.0,
+        "percent_pixels_max_rgb_error_over_10": 100.0
+      },
+      "composer": {
+        "bounds": [
+          397,
+          96,
+          1095,
+          259
+        ],
+        "mean_absolute_rgb_error": 232.9932,
+        "p95_max_rgb_error": 252.0,
+        "percent_pixels_max_rgb_error_over_2": 100.0,
+        "percent_pixels_max_rgb_error_over_10": 99.9991
+      },
+      "feed": {
+        "bounds": [
+          397,
+          271,
+          1096,
+          1001
+        ],
+        "mean_absolute_rgb_error": 227.3983,
+        "p95_max_rgb_error": 252.0,
+        "percent_pixels_max_rgb_error_over_2": 100.0,
+        "percent_pixels_max_rgb_error_over_10": 99.9998
+      },
+      "lower feed": {
+        "bounds": [
+          398,
+          792,
+          1094,
+          1000
+        ],
+        "mean_absolute_rgb_error": 211.8004,
+        "p95_max_rgb_error": 246.0,
+        "percent_pixels_max_rgb_error_over_2": 100.0,
+        "percent_pixels_max_rgb_error_over_10": 100.0
+      },
+      "right panel": {
+        "bounds": [
+          1108,
+          101,
+          1467,
+          834
+        ],
+        "mean_absolute_rgb_error": 220.7639,
+        "p95_max_rgb_error": 252.0,
+        "percent_pixels_max_rgb_error_over_2": 100.0,
+        "percent_pixels_max_rgb_error_over_10": 100.0
+      },
+      "right panel card": {
+        "bounds": [
+          1129,
+          177,
+          1445,
+          311
+        ],
+        "mean_absolute_rgb_error": 212.9646,
+        "p95_max_rgb_error": 250.0,
+        "percent_pixels_max_rgb_error_over_2": 100.0,
+        "percent_pixels_max_rgb_error_over_10": 100.0
+      },
+      "right footer": {
+        "bounds": [
+          1108,
+          847,
+          1467,
+          979
+        ],
+        "mean_absolute_rgb_error": 119.3172,
+        "p95_max_rgb_error": 202.0,
+        "percent_pixels_max_rgb_error_over_2": 100.0,
+        "percent_pixels_max_rgb_error_over_10": 100.0
+      }
+    }
+  },
+  "pill": {
+    "reference": "/Users/lekan/Dev/misccomputerthings/aero-glass-benchmark/starter/references/e7-glass-pill-search-bar.png",
+    "capture": "/Users/lekan/.gemini/antigravity/brain/d16f55e8-fff6-4aee-a2a1-abacd31d8ea2/scratch/pass1/wallpaper-pill.png",
+    "size": [
+      1024,
+      162
+    ],
+    "mean_absolute_rgb_error": 126.8151,
+    "p95_max_rgb_error": 234.0,
+    "percent_pixels_max_rgb_error_over_2": 100.0,
+    "percent_pixels_max_rgb_error_over_10": 100.0,
+    "regions": {
+      "upper rim": {
+        "bounds": [
+          66,
+          18,
+          958,
+          36
+        ],
+        "mean_absolute_rgb_error": 150.0275,
+        "p95_max_rgb_error": 252.0,
+        "percent_pixels_max_rgb_error_over_2": 100.0,
+        "percent_pixels_max_rgb_error_over_10": 100.0
+      },
+      "lower rim": {
+        "bounds": [
+          66,
+          120,
+          958,
+          142
+        ],
+        "mean_absolute_rgb_error": 147.72,
+        "p95_max_rgb_error": 244.0,
+        "percent_pixels_max_rgb_error_over_2": 100.0,
+        "percent_pixels_max_rgb_error_over_10": 100.0
+      },
+      "left cap": {
+        "bounds": [
+          26,
+          28,
+          97,
+          128
+        ],
+        "mean_absolute_rgb_error": 165.0177,
+        "p95_max_rgb_error": 245.0,
+        "percent_pixels_max_rgb_error_over_2": 100.0,
+        "percent_pixels_max_rgb_error_over_10": 100.0
+      },
+      "right cap": {
+        "bounds": [
+          929,
+          28,
+          994,
+          128
+        ],
+        "mean_absolute_rgb_error": 141.1761,
+        "p95_max_rgb_error": 237.0,
+        "percent_pixels_max_rgb_error_over_2": 100.0,
+        "percent_pixels_max_rgb_error_over_10": 100.0
+      },
+      "face": {
+        "bounds": [
+          168,
+          42,
+          909,
+          117
+        ],
+        "mean_absolute_rgb_error": 112.266,
+        "p95_max_rgb_error": 214.0,
+        "percent_pixels_max_rgb_error_over_2": 100.0,
+        "percent_pixels_max_rgb_error_over_10": 100.0
+      },
+      "magnifier": {
+        "bounds": [
+          94,
+          45,
+          162,
+          111
+        ],
+        "mean_absolute_rgb_error": 143.3571,
+        "p95_max_rgb_error": 247.0,
+        "percent_pixels_max_rgb_error_over_2": 100.0,
+        "percent_pixels_max_rgb_error_over_10": 100.0
+      }
+    }
+  }
+}

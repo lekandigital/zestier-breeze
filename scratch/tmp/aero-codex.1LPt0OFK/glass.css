@@ -1,0 +1,309 @@
+:root {
+  color-scheme: light;
+  background: #075fae;
+}
+
+#wallpaper,
+#glass-canvas,
+.optical-accents {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+#wallpaper {
+  z-index: -2;
+  object-fit: cover;
+  object-position: center;
+}
+
+#glass-canvas {
+  z-index: -1;
+  visibility: hidden;
+}
+
+[data-renderer="webgl"] #glass-canvas {
+  visibility: visible;
+}
+
+[data-glass] {
+  isolation: isolate;
+  box-shadow: var(--glass-shadow, 0 1px 6px #125d9060);
+}
+
+[data-glass]::before,
+[data-glass]::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+}
+
+[data-glass]::before {
+  z-index: -1;
+  background: var(--glass-face, transparent);
+  box-shadow: var(--glass-inset, none);
+}
+
+[data-glass]::after {
+  padding: var(--rim-width, 1px);
+  background: var(--glass-rim, linear-gradient(145deg, #f4fcffe8, #8bd4f54d 40%, #fbffffc9));
+  mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  mask-composite: exclude;
+}
+
+html:not([data-renderer="webgl"]) [data-glass]::before {
+  -webkit-backdrop-filter: var(--glass-filter, blur(2px) saturate(115%));
+  backdrop-filter: var(--glass-filter, blur(2px) saturate(115%));
+}
+
+[data-glass="pill"] {
+  --glass-face:
+    radial-gradient(ellipse 47% 146% at 0% 0%, #e8f2ff9e, #b1c7f04d 41%, #9bc8fc00 100%),
+    radial-gradient(ellipse 33% 105% at 98% 115%, #b7edffb3, #61b7e75c 48%, #3189db00 98%),
+    linear-gradient(0deg, #ddf9ffd6 0%, #96cef879 5%, #58a9ed25 18%, #276ccf00 36%),
+    linear-gradient(180deg, #0a499f63 0%, #3289dc56 11%, #0757b400 51%),
+    linear-gradient(90deg, #147fe552, #126ece29 51%, #004faf12);
+  --glass-rim:
+    radial-gradient(ellipse 27% 160% at 14% 0%, #f8ffff, #e3f7ffd6 58%, #d8f1ff00),
+    radial-gradient(ellipse 39% 130% at 88% 170%, #eafeff, #c8f4ffc2 66%, #c8f4ff00),
+    linear-gradient(103deg, #d6effff2, #c3e7ff9e 32%, #caeeff5e 67%, #daeaffdc);
+  --glass-inset:
+    inset 0 0 0 2px #baebff33,
+    inset 0 2px 1px #f2fbff5c,
+    inset 2px 0 2px #bfe9ffab,
+    inset -2px 0 1px #c8e1f094,
+    inset 0 -2px 1px #e5fdff7a,
+    inset 0 -5px 10px #47b5fb45;
+  --glass-shadow: 0 1px 2px #1345848f, 0 0 4px #6dbdfa44;
+  --glass-filter: blur(3px) saturate(115%);
+}
+
+[data-glass="pill"]:focus-within {
+  outline: 2px solid #effcff;
+  outline-offset: 3px;
+  box-shadow: 0 0 14px #86e4ffb3;
+}
+
+[data-glass="pill"] .search-submit {
+  color: #f5fbff;
+  filter: drop-shadow(0 1px 1px #0755a2b3);
+}
+
+[data-glass="shell"] {
+  --glass-face:
+    radial-gradient(ellipse 34% 11% at 50% 0%, #fdfcffdf, #c0eafa9c 34%, #27b0ec20 76%, #27b0ec00),
+    radial-gradient(ellipse 6% 23% at 99.8% 2%, #e5f8ffd9, #74b9f952 40%, #3189db00),
+    radial-gradient(ellipse 38% 11% at 12% -2%, #1bc8fbb3, #10a2df4d 64%, #10a2df00),
+    radial-gradient(ellipse 36% 7.4% at 71% 0%, #1278df5c, #0179d42e 72%, #0179d400),
+    radial-gradient(ellipse 38% 16% at 95% 102%, #c5f7ae42, #a6d7b800),
+    linear-gradient(156deg, #0875ad44, #50ceff1a 45%, #2b96dc19 70%, #edfbd81f);
+  --glass-rim:
+    linear-gradient(151deg, #e8fcffed, #aacdfc66 15%, #baf4ff5e 46%, #f2ffffb8 61%, #dbf6f3ad 92%, #f5ffdfed);
+  --glass-inset:
+    inset 0 0 0 2px #53b4fa66,
+    inset 0 0 0 4px #d2f4ff42,
+    inset 0 0 13px #e4f7ff85;
+  --glass-shadow: 0 3px 12px #124c7e42;
+  --glass-filter: blur(2px) saturate(113%);
+}
+
+[data-glass="nav"] {
+  --glass-face:
+    radial-gradient(ellipse 86% 20% at 52% -3%, #d9f6ffeb, #a7ecff85 43%, #55d6f31a 77%, #55d6f300),
+    radial-gradient(ellipse 9% 22% at 100% 5%, #ffffffdb, #d1f0ff5e 53%, #bdeaf600),
+    radial-gradient(ellipse 101% 28% at 69% 76%, #09a1d443, #0092c515 64%, #0092c500),
+    linear-gradient(180deg, #147ace12, #0097ec42 23%, #018dd42b 56%, #13b8de12 78%, #d2edd452);
+  --glass-rim:
+    linear-gradient(142deg, #e6fbfff5, #e2f5ff8f 11%, #8be9ff5c 41%, #e8fffdd4 78%, #faffebf0);
+  --glass-inset:
+    inset 0 0 0 1px #e3fbff60,
+    inset 0 0 0 4px #66b6ed54,
+    inset 0 0 0 6px #e1f7ff47,
+    inset 0 2px 3px 3px #f7feffc9,
+    inset -4px 0 5px #bbf3ff8a,
+    inset 2px -5px 12px #c9f5e69e,
+    inset 0 0 23px #a8e2fa52;
+  --glass-shadow: 0 4px 12px #12508140;
+  --glass-filter: blur(3.5px) saturate(119%);
+}
+
+[data-glass="milk"] {
+  --glass-face:
+    radial-gradient(ellipse 71% 52% at 20% 14%, #f8fbff75, #f4faff25 69%, #ebf9ff00),
+    linear-gradient(165deg, #e8f3ffcc, #d9eeffb7 33%, #e5f5ffbf 67%, #ddf5f0a8);
+  --glass-rim: linear-gradient(135deg, #f5fdfffd, #fafcffdb 53%, #e5fff495);
+  --glass-inset:
+    inset 0 0 0 1px #fbffff91,
+    inset 0 0 0 4px #8fc8f477,
+    inset 0 0 0 5px #f4fcffc4,
+    inset 3px 3px 8px #e7f8ffd9,
+    inset -2px -4px 9px #d3f7f36e;
+  --glass-shadow: 0 2px 7px #488fbd49;
+  --glass-filter: blur(9px) saturate(96%);
+}
+
+.composer[data-glass="milk"] {
+  --glass-face:
+    radial-gradient(ellipse 60% 112% at 74% 0%, #ffffff80, #f9fbff30 63%, #f9fbff00),
+    linear-gradient(155deg, #e9f2ffed 3%, #e2effded 56%, #e4f3ffdc);
+}
+
+.timeline[data-glass="milk"] {
+  --glass-face:
+    radial-gradient(ellipse 83% 79% at 14% 17%, #f8fbff9e, #f6faff24 75%, #ebf9ff00),
+    radial-gradient(ellipse 66% 39% at 77% 55%, #f4fcff70, #e7f7ff00),
+    linear-gradient(180deg, #e4f3ffd4, #d8f1ffb8 37%, #e2f5ffb5 68%, #d2f1ea9f);
+}
+
+.discovery[data-glass="milk"] {
+  --glass-face:
+    radial-gradient(ellipse 99% 52% at 12% 0%, #fbfcffb8, #ecf5ff2b 59%, #eafaff00),
+    radial-gradient(ellipse 60% 80% at 0% 59%, #f3fcff9e, #effaff00),
+    radial-gradient(ellipse 67% 53% at 100% 80%, #f8feff75, #f1fbff13 65%, #f9fcff00),
+    linear-gradient(176deg, #d8edffbb, #b9e6fda1 34%, #d9f0ffb5 66%, #e9f9e8b8);
+  --glass-inset:
+    inset 0 0 0 1px #f9ffffa6,
+    inset 0 0 0 5px #85bce58c,
+    inset 0 0 0 7px #f5fcffe0,
+    inset 0 0 14px #ffffff9e;
+}
+
+[data-glass="feature"] {
+  --glass-face:
+    radial-gradient(ellipse 17% 33% at 92% 2%, #fdffffd6, #effbff48 46%, #eaf7ff00),
+    radial-gradient(ellipse 72% 79% at 12% -1%, #ffffffa6, #eefaff33 62%, #eefaff00),
+    linear-gradient(158deg, #e2f4ff71, #8dd1eda1 57%, #72c6eb80);
+  --glass-inset:
+    inset 0 0 0 2px #effaff6b,
+    inset 0 3px 8px #f9fdffd9,
+    inset 0 -6px 13px #d1f2ffad;
+  --glass-rim: linear-gradient(150deg, #f7fdffef, #d0ecfb61 59%, #f0ffffdb);
+  --glass-shadow: 0 3px 9px #398ac957;
+  --glass-filter: blur(7px) saturate(110%);
+}
+
+[data-glass="clear"] {
+  --glass-face:
+    radial-gradient(ellipse 99% 86% at 9% 0%, #f4fff17a, #e1f1d329 49%, #ebf8e800),
+    linear-gradient(153deg, #e6f1e12b, #4bbda32b 51%, #cce7ba47);
+  --glass-rim: linear-gradient(153deg, #f4fff1f0, #d7ffc166 45%, #d9ffd5de);
+  --glass-inset:
+    inset 0 0 0 2px #d5ffdb57,
+    inset 0 0 0 5px #f5fff047,
+    inset 1px 2px 8px #e9ffe5bd,
+    inset 0 -2px 8px #edffde85;
+  --glass-filter: blur(4px) saturate(114%);
+}
+
+[data-glass="selected"] {
+  --glass-face:
+    radial-gradient(ellipse 59% 89% at 2% -8%, #d5f6ffd6, #7cd0ff52 60%, #50b7ff00),
+    radial-gradient(ellipse 35% 113% at 100% 31%, #7762eead, #6243ff00),
+    radial-gradient(ellipse 68% 71% at 45% 115%, #00b9ffbd, #008eff00),
+    linear-gradient(177deg, #179cfa, #045be7 49%, #0057db 71%, #079df1);
+  --glass-inset:
+    inset 0 0 0 2px #bde4ff52,
+    inset 0 3px 2px #d7f4ffd4,
+    inset 0 1px 7px #9ad6ff8c;
+  --glass-rim: linear-gradient(159deg, #f0fafff5, #dceaffb5 31%, #90bbff70 70%, #79d5fdef);
+  --glass-shadow: 0 2px 5px #0050985c;
+}
+
+[data-glass="primary"] {
+  --glass-face:
+    radial-gradient(ellipse 78% 102% at 9% 0%, #bde6ffb3, #76d8ff3b 60%, #7bddff00),
+    linear-gradient(180deg, #18c9f9, #029ce5 38%, #0079cc 63%, #0089d3 87%, #15c3ed);
+  --glass-inset: inset 0 0 0 2px #acfcff63, inset 0 1px 4px #c9efffd1, inset 0 -4px 8px #17d2ea71;
+  --glass-rim: linear-gradient(162deg, #dcf6ffed, #63d7ff91 48%, #a0e8ffde);
+  --glass-shadow: 0 3px 7px #00669a4d;
+}
+
+[data-glass="control"] {
+  --glass-face: linear-gradient(173deg, #fbfcffe6, #e1edfae6 50%, #daeafdda);
+  --glass-rim: linear-gradient(171deg, #fffefcf5, #aacef55e 72%, #f1f9ffda);
+  --glass-inset: inset 0 0 0 1px #f0fbff6a;
+  --glass-shadow: 0 2px 5px #40638f40;
+}
+
+[data-glass="round"] {
+  --glass-face: radial-gradient(ellipse 92% 77% at 23% 8%, #f0fbffc2, #7bd8ff54 60%, #2395f600),
+    linear-gradient(160deg, #1585cc52, #bdefff62);
+  --glass-rim: linear-gradient(147deg, #eefffff5, #bfedff9c 63%, #e9ffffe0);
+  --glass-inset: inset 0 0 0 2px #daf4ff38, inset 0 0 8px #d9f8ffa8;
+  --glass-shadow: 0 2px 5px #124b8645;
+}
+
+[data-glass="avatar"] {
+  --glass-face: linear-gradient(140deg, #75bbe329, #c5eafe3b 90%);
+  --glass-rim: linear-gradient(138deg, #71b6ecb3, #a0d9fa9c 61%, #d9f6ffad);
+  --glass-shadow: inset 0 1px 3px #8cc8ef23;
+  --glass-filter: none;
+}
+
+[data-background="checkerboard"] [data-glass="shell"] {
+  --glass-face: linear-gradient(156deg, #c5eafa24, #3ea4df13 47%, #97ddff1f);
+}
+
+[data-background="checkerboard"] [data-glass="pill"] {
+  --glass-face:
+    radial-gradient(ellipse 35% 118% at 1% 0%, #d0edff59, #d0edff00),
+    radial-gradient(ellipse 34% 107% at 97% 115%, #d4f6ff68, #d4f6ff00),
+    linear-gradient(0deg, #bcf5ffab, #58a9ed1a 15%, #076ccc10 44%, #2186de24 93%);
+}
+
+.optical-accents {
+  z-index: 0;
+  overflow: hidden;
+}
+
+.optical-accents--light {
+  z-index: 2;
+}
+
+.optical-accents__plane {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: max(100%, 149.90234375vh);
+  height: max(100%, 66.71009772vw);
+  transform: translate(-50%, -50%);
+}
+
+.optical-accents i {
+  position: absolute;
+  left: var(--x);
+  top: var(--y);
+  width: var(--size);
+  aspect-ratio: 1;
+  transform: translate(-50%, -50%);
+  opacity: var(--strength, 1);
+}
+
+.optical-accents .bubble {
+  border-radius: 50%;
+  border: 1px solid #bdefff8c;
+  border-right-color: #0f69a497;
+  border-top-color: #f1faff87;
+  border-bottom-color: #d1ffffab;
+  background:
+    radial-gradient(ellipse 48% 22% at 39% 12%, #fcffffef, #c5eaff75 45%, #93dbff00),
+    radial-gradient(ellipse 51% 25% at 50% 93%, #ddffff9c, #a2e9ff00),
+    radial-gradient(circle at 50% 54%, #bdefff0a 36%, #9dd9f643 69%, #b5ecff8a 86%);
+  box-shadow: inset -1px 1px 3px #1266a9ae, inset 1px -1px 3px #d5f8ff9e, 0 0 2px #165e9f45;
+}
+
+.optical-accents .glint {
+  background:
+    radial-gradient(circle, #fff 0%, #f9ffffeb 4%, #dceeffa3 9%, #bef7ff47 18%, #bde0ff00 51%),
+    radial-gradient(ellipse 6% 52% at 50% 50%, #f7fcffcf, #f4f9ff00),
+    radial-gradient(ellipse 52% 6% at 50% 50%, #f7fcffcf, #f4f9ff00);
+  transform: translate(-50%, -50%) rotate(-15deg);
+}
+
+[data-background="checkerboard"] .optical-accents {
+  display: none;
+}

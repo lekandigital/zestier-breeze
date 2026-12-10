@@ -1,0 +1,9 @@
+Command exited with code 0.
+
+Command output:
+blender not found
+chromium not found
+google-chrome not found
+/opt/homebrew/bin/node
+/opt/homebrew/bin/python3
+drwxr-xr-x@  3 lekan  admin          96 Mar 16  2026 Blender.app

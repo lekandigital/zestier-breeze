@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>Aero Glass</title>
+  <link rel="stylesheet" href="style.css">
+  <script>
+    const initialOptions = new URLSearchParams(location.search);
+    if (initialOptions.get('bg') === 'checker') {
+      document.documentElement.dataset.background = 'checker';
+    }
+  </script>
+  <script type="module" src="app.js"></script>
+</head>
+<body>
+  <canvas id="glass-canvas" aria-hidden="true"></canvas>
+
+  <div class="desktop">
+    <div class="workspace-frame glass" data-glass="panel" data-glass-tone="clear" aria-hidden="true"></div>
+    <header class="top-bar">
+      <form class="search glass" data-glass="pill" data-bench="search-pill" role="search">
+        <input id="search" type="search" name="q" aria-label="Search the demo" autocomplete="off">
+        <button class="search-button icon-button" type="submit" aria-label="Search" tabindex="-1">
+          <svg aria-hidden="true"><use href="#icon-search"/></svg>
+        </button>
+      </form>
+      <button id="settings-button" class="settings-button glass icon-button" data-glass="button" data-glass-tone="pale" type="button" aria-label="Display settings" aria-haspopup="dialog" aria-controls="settings" aria-expanded="false">
+        <svg aria-hidden="true"><use href="#icon-settings"/></svg>
+      </button>
+      <div id="settings" class="popover settings-panel" role="dialog" aria-label="Display settings" hidden>
+        <strong>Display settings</strong>
+        <label><input type="checkbox" id="checker-option"> Checkerboard background</label>
+        <label><input type="checkbox" id="css-option"> Use CSS glass</label>
+      </div>
+      <output class="popover search-result" for="search" hidden></output>
+    </header>
+
+    <aside class="rail" aria-label="Navigation">
+      <nav class="navigation glass" data-glass="panel" data-glass-tone="clear" aria-label="Main">
+        <button class="brand icon-button" type="button" aria-label="Home" data-section="Home">
+          <svg aria-hidden="true"><use href="#icon-bird"/></svg>
+        </button>
+        <div class="nav-items">
+          <button class="nav-item" type="button" aria-label="Home" aria-current="page" data-section="Home">
+            <span class="nav-selection glass" data-glass="pill" data-glass-tone="deep-blue"></span>
+            <svg aria-hidden="true"><use href="#icon-home"/></svg>
+          </button>
+          <button class="nav-item" type="button" aria-label="Search" data-section="Search"><svg aria-hidden="true"><use href="#icon-search"/></svg></button>
+          <button class="nav-item" type="button" aria-label="Notifications" data-section="Notifications">
+            <svg aria-hidden="true"><use href="#icon-bell"/></svg>
+            <span class="nav-badge glass" data-glass="button" data-glass-tone="blue" aria-hidden="true"></span>
+          </button>
+          <button class="nav-item" type="button" aria-label="Messages" data-section="Messages"><svg aria-hidden="true"><use href="#icon-mail"/></svg></button>
+          <button class="nav-item" type="button" aria-label="Explore" data-section="Explore"><svg aria-hidden="true"><use href="#icon-compass"/></svg></button>
+          <button class="nav-item" type="button" aria-label="Bookmarks" data-section="Bookmarks"><svg aria-hidden="true"><use href="#icon-bookmark"/></svg></button>
+          <button class="nav-item" type="button" aria-label="Lists" data-section="Lists"><svg aria-hidden="true"><use href="#icon-list"/></svg></button>
+          <button class="nav-item" type="button" aria-label="Communities" data-section="Communities"><svg aria-hidden="true"><use href="#icon-people"/></svg></button>
+          <button class="nav-item" type="button" aria-label="About this demo" data-section="About"><svg aria-hidden="true"><use href="#icon-x-mark"/></svg></button>
+          <button class="nav-item" type="button" aria-label="Profile" data-section="Profile"><svg aria-hidden="true"><use href="#icon-person"/></svg></button>
+          <button class="nav-item" type="button" aria-label="More options" data-section="More"><svg aria-hidden="true"><use href="#icon-more-circle"/></svg></button>
+        </div>
+        <button class="new-post glass" type="button" data-glass="pill" data-glass-tone="blue" aria-label="Write a post">
+          <svg aria-hidden="true"><use href="#icon-feather"/></svg>
+        </button>
+      </nav>
+      <div class="profile glass" data-glass="dock" data-glass-tone="clear">
+        <span class="profile-avatar" aria-hidden="true"></span>
+        <button class="profile-menu icon-button" type="button" aria-label="Profile options" data-section="Profile">
+          <svg aria-hidden="true"><use href="#icon-more"/></svg>
+        </button>
+      </div>
+    </aside>
+
+    <main class="workspace" aria-label="Aero Glass demo">
+      <div class="workspace-grid">
+        <div class="timeline">
+          <form class="composer glass" data-glass="card" data-glass-tone="frost" aria-label="Compose a post">
+            <textarea id="draft" aria-label="Post text" maxlength="280"></textarea>
+            <div class="composer-toolbar">
+              <div class="composer-tools" aria-label="Post tools">
+                <button class="icon-button" type="button" data-tool="Image" aria-label="Attach an image"><svg aria-hidden="true"><use href="#icon-image"/></svg></button>
+                <button class="icon-button" type="button" data-tool="Media" aria-label="Add media"><svg aria-hidden="true"><use href="#icon-square"/></svg></button>
+                <button class="icon-button" type="button" data-tool="Poll" aria-label="Add a poll"><svg aria-hidden="true"><use href="#icon-poll"/></svg></button>
+                <button class="icon-button" type="button" data-tool="Emoji" aria-label="Add an emoji"><svg aria-hidden="true"><use href="#icon-smile"/></svg></button>
+                <button class="icon-button" type="button" data-tool="Schedule" aria-label="Choose a date"><svg aria-hidden="true"><use href="#icon-calendar"/></svg></button>
+                <button class="icon-button" type="button" data-tool="Location" aria-label="Add a location"><svg aria-hidden="true"><use href="#icon-pin"/></svg></button>
+              </div>
+              <div class="composer-options">
+                <label class="audience glass" data-glass="pill" data-glass-tone="audience">
+                  <svg class="audience-icon" aria-hidden="true"><use href="#icon-globe"/></svg>
+                  <select id="audience" aria-label="Post audience">
+                    <option value="everyone">Everyone</option>
+                    <option value="followers">Followers</option>
+                    <option value="only-me">Only me</option>
+                  </select>
+                  <svg class="audience-chevron" aria-hidden="true"><use href="#icon-chevron"/></svg>
+                </label>
+                <button class="publish glass" data-glass="pill" data-glass-tone="powder" type="submit" aria-label="Post" disabled></button>
+              </div>
+            </div>
+          </form>
+          <section class="feed glass" data-glass="card" data-glass-tone="feed" aria-label="Timeline"></section>
+        </div>
+
+        <aside class="right-column" aria-label="Discover">
+          <section class="discover glass" data-glass="card" data-glass-tone="side" aria-label="Highlights">
+            <div class="feature glass" data-glass="tile" data-glass-tone="cyan" aria-hidden="true">
+              <div class="feature-preview glass" data-glass="tile" data-glass-tone="thumb"></div>
+            </div>
+            <div class="discover-items"></div>
+            <button class="expand glass icon-button" type="button" data-glass="button" data-glass-tone="mint" aria-label="More highlights">
+              <svg aria-hidden="true"><use href="#icon-chevron"/></svg>
+            </button>
+          </section>
+          <div class="right-dock glass" data-glass="dock" data-glass-tone="clear" aria-hidden="true"></div>
+        </aside>
+      </div>
+    </main>
+  </div>
+
+  <div class="optical-details" aria-hidden="true">
+    <i class="lens-ghost" style="--left:298; --top:706; --size:47; --strength:.18"></i>
+    <i class="lens-ghost" style="--left:1430; --top:967; --size:104; --strength:.14"></i>
+    <i class="bubble" style="--left:19; --top:30; --size:15"></i>
+    <i class="bubble" style="--left:279; --top:640; --size:30"></i>
+    <i class="bubble" style="--left:323; --top:604; --size:16"></i>
+    <i class="bubble soft-bubble" style="--left:141; --top:849; --size:29"></i>
+    <i class="bubble soft-bubble" style="--left:236; --top:862; --size:26"></i>
+    <i class="bubble" style="--left:1511; --top:217; --size:21"></i>
+    <i class="bubble" style="--left:1510; --top:369; --size:34"></i>
+    <i class="bubble soft-bubble" style="--left:1514; --top:865; --size:32"></i>
+    <i class="bubble ghost-bubble" style="--left:1430; --top:141; --size:15"></i>
+    <i class="bubble ghost-bubble" style="--left:1449; --top:165; --size:17"></i>
+    <i class="spark" style="--left:449; --top:26; --size:21; --strength:.85"></i>
+    <i class="spark" style="--left:672; --top:26; --size:13; --strength:.65"></i>
+    <i class="spark beam" style="--left:935; --top:29; --size:111; --strength:1"></i>
+    <i class="spark" style="--left:1007; --top:25; --size:21; --strength:.65"></i>
+    <i class="spark" style="--left:1084; --top:26; --size:19; --strength:.9"></i>
+    <i class="spark beam beam-corner" style="--left:1473; --top:32; --size:107; --strength:1"></i>
+    <i class="spark" style="--left:353; --top:43; --size:34; --strength:.88"></i>
+    <i class="spark" style="--left:327; --top:490; --size:13; --strength:.85"></i>
+    <i class="spark warm-spark" style="--left:138; --top:814; --size:29; --strength:.95"></i>
+    <i class="spark warm-spark" style="--left:300; --top:983; --size:29; --strength:.9"></i>
+    <i class="spark warm-spark" style="--left:842; --top:988; --size:35; --strength:.95"></i>
+    <i class="spark streak" style="--left:1410; --top:193; --size:37; --strength:1"></i>
+    <i class="spark streak" style="--left:1430; --top:214; --size:24; --strength:.94"></i>
+    <i class="spark" style="--left:211; --top:734; --size:14; --strength:.63"></i>
+    <i class="spark warm-spark" style="--left:960; --top:858; --size:16; --strength:.94"></i>
+    <i class="spark warm-spark" style="--left:792; --top:910; --size:13; --strength:.55"></i>
+    <i class="spark warm-spark" style="--left:952; --top:941; --size:13; --strength:.66"></i>
+    <i class="spark warm-spark" style="--left:442; --top:952; --size:15; --strength:.66"></i>
+    <i class="spark warm-spark" style="--left:50; --top:882; --size:14; --strength:.65"></i>
+    <i class="spark" style="--left:1499; --top:283; --size:9; --strength:.77"></i>
+  </div>
+
+  <template id="post-template">
+    <article class="post">
+      <span class="post-avatar" aria-hidden="true"></span>
+      <p class="post-copy" hidden></p>
+      <button class="post-menu icon-button" type="button" aria-label="Post options"><svg aria-hidden="true"><use href="#icon-more"/></svg></button>
+      <div class="post-actions">
+        <button class="icon-button" type="button" aria-label="Reply"><svg aria-hidden="true"><use href="#icon-comment"/></svg></button>
+        <button class="icon-button" type="button" aria-label="Repost" aria-pressed="false"><svg aria-hidden="true"><use href="#icon-repost"/></svg></button>
+        <button class="icon-button" type="button" aria-label="Like" aria-pressed="false"><svg aria-hidden="true"><use href="#icon-heart"/></svg></button>
+        <button class="icon-button" type="button" aria-label="View activity"><svg aria-hidden="true"><use href="#icon-stats"/></svg></button>
+        <button class="icon-button" type="button" aria-label="Share"><svg aria-hidden="true"><use href="#icon-share"/></svg></button>
+      </div>
+    </article>
+  </template>
+  <template id="highlight-template">
+    <div class="highlight"><button class="icon-button" type="button" aria-label="Highlight options"><svg aria-hidden="true"><use href="#icon-more"/></svg></button></div>
+  </template>
+  <div id="notice" class="notice popover" role="status" hidden></div>
+</body>
+</html>

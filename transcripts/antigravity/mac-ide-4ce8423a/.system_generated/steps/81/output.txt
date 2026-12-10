@@ -1,0 +1,12 @@
+Command exited with code 1.
+
+Command output:
+three-0.180.0.tgz
+Traceback (most recent call last):
+  File "<string>", line 14, in <module>
+    (root / "vendor" / "three" / Path(rel).name).write_bytes(tar.extractfile(f"package/{rel}").read())
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/homebrew/Cellar/python@3.14/3.14.8/Frameworks/Python.framework/Versions/3.14/lib/python3.14/pathlib/__init__.py", line 797, in write_bytes
+    return f.write(view)
+           ~~~~~~~^^^^^^
+OSError: [Errno 28] No space left on device

@@ -1,0 +1,12 @@
+Command exited with code 0.
+
+Command output:
+total 72
+drwxr-xr-x@  8 lekan  staff    256 Dec  9 21:34 .
+drwxr-xr-x@ 16 lekan  staff    512 Dec  9 19:13 ..
+-rw-r--r--@  1 lekan  staff     14 Dec  9 18:46 .gitignore
+-rw-r--r--@  1 lekan  staff  14705 Dec  9 18:53 capture.mjs
+-rw-r--r--@  1 lekan  staff   5386 Dec  9 21:34 compare.py
+drwxr-xr-x@  7 lekan  staff    224 Dec  9 18:46 node_modules
+-rw-r--r--@  1 lekan  staff   2013 Dec  9 18:46 package-lock.json
+-rw-r--r--@  1 lekan  staff    271 Dec  9 18:49 package.json

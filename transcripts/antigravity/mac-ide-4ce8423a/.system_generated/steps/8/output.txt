@@ -1,0 +1,119 @@
+Command exited with code 0.
+
+Command output:
+/Users/lekan/Dev/misccomputerthings/aero-glass-benchmark
+/Users/lekan/Dev/misccomputerthings/aero-glass-benchmark/demo
+/Users/lekan/Dev/misccomputerthings/aero-glass-benchmark/demo/index.html
+/Users/lekan/Dev/misccomputerthings/aero-glass-benchmark/demo/references
+/Users/lekan/Dev/misccomputerthings/aero-glass-benchmark/demo/references/reference.png
+/Users/lekan/Dev/misccomputerthings/aero-glass-benchmark/demo/references/e7-glass-pill-search-bar.png
+/Users/lekan/Dev/misccomputerthings/aero-glass-benchmark/demo/demo.js
+/Users/lekan/Dev/misccomputerthings/aero-glass-benchmark/demo/glass.js
+/Users/lekan/Dev/misccomputerthings/aero-glass-benchmark/demo/style.css
+/Users/lekan/Dev/misccomputerthings/aero-glass-benchmark/demo/assets
+/Users/lekan/Dev/misccomputerthings/aero-glass-benchmark/demo/assets/aero-bg.png
+/Users/lekan/Dev/misccomputerthings/aero-glass-benchmark/demo/assets/checkerboard.png
+/Users/lekan/Dev/misccomputerthings/aero-glass-benchmark/demo/vendor
+/Users/lekan/Dev/misccomputerthings/aero-glass-benchmark/demo/vendor/three
+/Users/lekan/Dev/misccomputerthings/aero-glass-benchmark/captures
+/Users/lekan/Dev/misccomputerthings/aero-glass-benchmark/captures/reference-match
+/Users/lekan/Dev/misccomputerthings/aero-glass-benchmark/captures/reference-match/iteration-00
+/Users/lekan/Dev/misccomputerthings/aero-glass-benchmark/captures/pill-comparison.png
+/Users/lekan/Dev/misccomputerthings/aero-glass-benchmark/captures/first
+/Users/lekan/Dev/misccomputerthings/aero-glass-benchmark/captures/first/css-fallback-pill.png
+/Users/lekan/Dev/misccomputerthings/aero-glass-benchmark/captures/first/wallpaper.png
+/Users/lekan/Dev/misccomputerthings/aero-glass-benchmark/captures/first/capture.json
+/Users/lekan/Dev/misccomputerthings/aero-glass-benchmark/captures/first/checkerboard-pill.png
+/Users/lekan/Dev/misccomputerthings/aero-glass-benchmark/captures/first/css-fallback.png
+/Users/lekan/Dev/misccomputerthings/aero-glass-benchmark/captures/first/checkerboard.png
+/Users/lekan/Dev/misccomputerthings/aero-glass-benchmark/captures/first/wallpaper-pill.png
+/Users/lekan/Dev/misccomputerthings/aero-glass-benchmark/captures/revised
+/Users/lekan/Dev/misccomputerthings/aero-glass-benchmark/captures/revised/css-fallback-pill.png
+/Users/lekan/Dev/misccomputerthings/aero-glass-benchmark/captures/revised/wallpaper.png
+/Users/lekan/Dev/misccomputerthings/aero-glass-benchmark/captures/revised/capture.json
+/Users/lekan/Dev/misccomputerthings/aero-glass-benchmark/captures/revised/checkerboard-pill.png
+/Users/lekan/Dev/misccomputerthings/aero-glass-benchmark/captures/revised/css-fallback.png
+/Users/lekan/Dev/misccomputerthings/aero-glass-benchmark/captures/revised/checkerboard.png
+/Users/lekan/Dev/misccomputerthings/aero-glass-benchmark/captures/revised/wallpaper-pill.png
+/Users/lekan/Dev/misccomputerthings/aero-glass-benchmark/captures/pill-study.png
+/Users/lekan/Dev/misccomputerthings/aero-glass-benchmark/records
+/Users/lekan/Dev/misccomputerthings/aero-glass-benchmark/records/sol-ultra-revision.stderr
+/Users/lekan/Dev/misccomputerthings/aero-glass-benchmark/records/codex-initial.jsonl
+/Users/lekan/Dev/misccomputerthings/aero-glass-benchmark/records/gemini-initial.jsonl
+/Users/lekan/Dev/misccomputerthings/aero-glass-benchmark/records/sol-ultra-initial.stderr
+/Users/lekan/Dev/misccomputerthings/aero-glass-benchmark/records/claude-initial.jsonl
+/Users/lekan/Dev/misccomputerthings/aero-glass-benchmark/records/sol-ultra-revision.jsonl
+/Users/lekan/Dev/misccomputerthings/aero-glass-benchmark/records/claude-initial.stderr
+/Users/lekan/Dev/misccomputerthings/aero-glass-benchmark/records/gemini-initial.stderr
+/Users/lekan/Dev/misccomputerthings/aero-glass-benchmark/records/sol-ultra-initial.jsonl
+/Users/lekan/Dev/misccomputerthings/aero-glass-benchmark/records/initial-prompt.md
+/Users/lekan/Dev/misccomputerthings/aero-glass-benchmark/records/codex-initial.stderr
+/Users/lekan/Dev/misccomputerthings/aero-glass-benchmark/tools
+/Users/lekan/Dev/misccomputerthings/aero-glass-benchmark/tools/capture.mjs
+/Users/lekan/Dev/misccomputerthings/aero-glass-benchmark/tools/package-lock.json
+/Users/lekan/Dev/misccomputerthings/aero-glass-benchmark/tools/package.json
+/Users/lekan/Dev/misccomputerthings/aero-glass-benchmark/tools/compare.py
+/Users/lekan/Dev/misccomputerthings/aero-glass-benchmark/snapshots
+/Users/lekan/Dev/misccomputerthings/aero-glass-benchmark/snapshots/first
+/Users/lekan/Dev/misccomputerthings/aero-glass-benchmark/snapshots/first/index.html
+/Users/lekan/Dev/misccomputerthings/aero-glass-benchmark/snapshots/first/demo.js
+/Users/lekan/Dev/misccomputerthings/aero-glass-benchmark/snapshots/first/glass.js
+/Users/lekan/Dev/misccomputerthings/aero-glass-benchmark/snapshots/first/style.css
+/Users/lekan/Dev/misccomputerthings/aero-glass-benchmark/snapshots/first/assets
+/Users/lekan/Dev/misccomputerthings/aero-glass-benchmark/snapshots/first/vendor
+/Users/lekan/Dev/misccomputerthings/aero-glass-benchmark/sol-ultra-first
+/Users/lekan/Dev/misccomputerthings/aero-glass-benchmark/sol-ultra-first/css-fallback-pill.png
+/Users/lekan/Dev/misccomputerthings/aero-glass-benchmark/sol-ultra-first/wallpaper.png
+/Users/lekan/Dev/misccomputerthings/aero-glass-benchmark/sol-ultra-first/capture.json
+/Users/lekan/Dev/misccomputerthings/aero-glass-benchmark/sol-ultra-first/checkerboard-pill.png
+/Users/lekan/Dev/misccomputerthings/aero-glass-benchmark/sol-ultra-first/css-fallback.png
+/Users/lekan/Dev/misccomputerthings/aero-glass-benchmark/sol-ultra-first/checkerboard.png
+/Users/lekan/Dev/misccomputerthings/aero-glass-benchmark/sol-ultra-first/wallpaper-pill.png
+/Users/lekan/Dev/misccomputerthings/aero-glass-benchmark/sol-ultra-demo
+/Users/lekan/Dev/misccomputerthings/aero-glass-benchmark/sol-ultra-demo/index.html
+/Users/lekan/Dev/misccomputerthings/aero-glass-benchmark/sol-ultra-demo/styles.css
+/Users/lekan/Dev/misccomputerthings/aero-glass-benchmark/sol-ultra-demo/references
+/Users/lekan/Dev/misccomputerthings/aero-glass-benchmark/sol-ultra-demo/references/reference.png
+/Users/lekan/Dev/misccomputerthings/aero-glass-benchmark/sol-ultra-demo/references/e7-glass-pill-search-bar.png
+/Users/lekan/Dev/misccomputerthings/aero-glass-benchmark/sol-ultra-demo/glass.js
+/Users/lekan/Dev/misccomputerthings/aero-glass-benchmark/sol-ultra-demo/assets
+/Users/lekan/Dev/misccomputerthings/aero-glass-benchmark/sol-ultra-demo/assets/aero-bg.png
+/Users/lekan/Dev/misccomputerthings/aero-glass-benchmark/sol-ultra-demo/assets/checkerboard.png
+/Users/lekan/Dev/misccomputerthings/aero-glass-benchmark/sol-ultra-demo/app.js
+/Users/lekan/Dev/misccomputerthings/aero-glass-benchmark/sol-ultra-demo/vendor
+/Users/lekan/Dev/misccomputerthings/aero-glass-benchmark/sol-ultra-demo/vendor/three
+/Users/lekan/Dev/misccomputerthings/aero-glass-benchmark/README.md
+/Users/lekan/Dev/misccomputerthings/aero-glass-benchmark/starter-manifest.json
+/Users/lekan/Dev/misccomputerthings/aero-glass-benchmark/starter
+/Users/lekan/Dev/misccomputerthings/aero-glass-benchmark/starter/references
+/Users/lekan/Dev/misccomputerthings/aero-glass-benchmark/starter/references/reference.png
+/Users/lekan/Dev/misccomputerthings/aero-glass-benchmark/starter/references/e7-glass-pill-search-bar.png
+/Users/lekan/Dev/misccomputerthings/aero-glass-benchmark/starter/assets
+/Users/lekan/Dev/misccomputerthings/aero-glass-benchmark/starter/assets/aero-bg.png
+/Users/lekan/Dev/misccomputerthings/aero-glass-benchmark/starter/assets/checkerboard.png
+/Users/lekan/Dev/misccomputerthings/aero-glass-benchmark/starter/vendor
+/Users/lekan/Dev/misccomputerthings/aero-glass-benchmark/starter/vendor/three
+/Users/lekan/Dev/misccomputerthings/aero-glass-benchmark/sol-ultra-final
+/Users/lekan/Dev/misccomputerthings/aero-glass-benchmark/sol-ultra-final/css-fallback-pill.png
+/Users/lekan/Dev/misccomputerthings/aero-glass-benchmark/sol-ultra-final/wallpaper.png
+/Users/lekan/Dev/misccomputerthings/aero-glass-benchmark/sol-ultra-final/capture.json
+/Users/lekan/Dev/misccomputerthings/aero-glass-benchmark/sol-ultra-final/checkerboard-pill.png
+/Users/lekan/Dev/misccomputerthings/aero-glass-benchmark/sol-ultra-final/css-fallback.png
+/Users/lekan/Dev/misccomputerthings/aero-glass-benchmark/sol-ultra-final/checkerboard.png
+/Users/lekan/Dev/misccomputerthings/aero-glass-benchmark/sol-ultra-final/wallpaper-pill.png
+/Users/lekan/Dev/misccomputerthings/aero-glass-benchmark/prepare.py
+/Users/lekan/Dev/misccomputerthings/aero-glass-benchmark/briefs
+/Users/lekan/Dev/misccomputerthings/aero-glass-benchmark/briefs/revision.md
+/Users/lekan/Dev/misccomputerthings/aero-glass-benchmark/briefs/initial.md
+total 6576
+drwxr-xr-x@ 11 lekan  staff      352 Jul 25 19:59 .
+drwxr-xr-x@ 27 lekan  staff      864 Oct  3 04:29 ..
+-rw-r--r--@  1 lekan  staff    10244 Sep 24 03:30 .DS_Store
+-rw-r--r--@  1 lekan  staff  1785521 Jun 16 01:46 aero-bg.png
+-rw-r--r--@  1 lekan  staff     9522 Jun 14 21:06 favicon.svg
+-rw-r--r--@  1 lekan  staff     5031 Jun 14 21:06 icons.svg
+drwxr-xr-x@ 14 lekan  staff      448 Jun 16 03:31 raw-reference-lab
+drwxr-xr-x@  6 lekan  staff      192 Jun 16 03:31 reference-demos
+drwxr-xr-x@  7 lekan  staff      224 Jul  6 16:31 reference-images
+-rw-r--r--@  1 lekan  staff  1546416 Jun 15 09:37 reference.png
+drwxr-xr-x@  3 lekan  staff       96 Jul 25 19:59 vendor

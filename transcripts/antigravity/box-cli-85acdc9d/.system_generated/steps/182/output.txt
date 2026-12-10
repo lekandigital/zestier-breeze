@@ -1,0 +1,1 @@
+Made 1 replacement in /home/o/aero-glass-benchmark-persist-2026-12-09/entrants/ws-2/glass-renderer.js starting at line 603 (+22/-22 lines).

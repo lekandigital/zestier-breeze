@@ -1,0 +1,114 @@
+Duration: 30s
+Command exited with code 0.
+
+Command output:
+{
+  "url": "http://127.0.0.1:41549/index.html",
+  "viewport": "1535x1024@1x",
+  "webgl": true,
+  "chromium": "159.0.8154.6",
+  "benchReady": true,
+  "ms": 5434,
+  "out": "shots/rev-webgl.png",
+  "pill": {
+    "element": {
+      "x": 1046,
+      "y": 42,
+      "w": 348,
+      "h": 41
+    },
+    "crop": {
+      "x": 1033.9748691099476,
+      "y": 34.07696335078534,
+      "w": 373.1434554973822,
+      "h": 59.0324607329843
+    },
+    "out": "shots/rev-webgl-pill.png"
+  },
+  "console": [],
+  "pageErrors": [],
+  "blocked": [],
+  "failed": []
+}
+{
+  "url": "http://127.0.0.1:43955/index.html?bg=checker",
+  "viewport": "1535x1024@1x",
+  "webgl": true,
+  "chromium": "159.0.8154.6",
+  "benchReady": true,
+  "ms": 4833,
+  "out": "shots/rev-checker.png",
+  "pill": {
+    "element": {
+      "x": 1046,
+      "y": 42,
+      "w": 348,
+      "h": 41
+    },
+    "crop": {
+      "x": 1033.9748691099476,
+      "y": 34.07696335078534,
+      "w": 373.1434554973822,
+      "h": 59.0324607329843
+    },
+    "out": "shots/rev-checker-pill.png"
+  },
+  "console": [],
+  "pageErrors": [],
+  "blocked": [],
+  "failed": []
+}
+{
+  "url": "http://127.0.0.1:33595/index.html",
+  "viewport": "1535x1024@1x",
+  "webgl": false,
+  "chromium": "159.0.8154.6",
+  "benchReady": true,
+  "ms": 3358,
+  "out": "shots/rev-nowebgl.png",
+  "pill": {
+    "element": {
+      "x": 1046,
+      "y": 42,
+      "w": 348,
+      "h": 41
+    },
+    "crop": {
+      "x": 1033.9748691099476,
+      "y": 34.07696335078534,
+      "w": 373.1434554973822,
+      "h": 59.0324607329843
+    },
+    "out": "shots/rev-nowebgl-pill.png"
+  },
+  "console": [],
+  "pageErrors": [],
+  "blocked": [],
+  "failed": []
+}
+{
+  "url": "http://127.0.0.1:36743/index.html",
+  "viewport": "1180x820@1x",
+  "webgl": true,
+  "chromium": "159.0.8154.6",
+  "benchReady": true,
+  "ms": 4124,
+  "out": "shots/rev-1180x820.png",
+  "console": [],
+  "pageErrors": [],
+  "blocked": [],
+  "failed": []
+}
+{
+  "url": "http://127.0.0.1:46873/index.html",
+  "viewport": "1920x1080@1x",
+  "webgl": true,
+  "chromium": "159.0.8154.6",
+  "benchReady": true,
+  "ms": 6602,
+  "out": "shots/rev-1920x1080.png",
+  "console": [],
+  "pageErrors": [],
+  "blocked": [],
+  "failed": []
+}

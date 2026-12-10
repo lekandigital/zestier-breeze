@@ -1,0 +1,8 @@
+Command exited with code 0.
+
+Command output:
+6323:		 *  - outputColorSpaceConfig: { drawingBufferColorSpace: ColorSpace, toneMappingMode: 'extended' | 'standard' }
+6394:			return this.spaces[ colorSpace ].outputColorSpaceConfig.toneMappingMode || 'standard';
+6422:			return this.spaces[ colorSpace ].outputColorSpaceConfig.drawingBufferColorSpace;
+6470:			outputColorSpaceConfig: { drawingBufferColorSpace: SRGBColorSpace }
+6480:			outputColorSpaceConfig: { drawingBufferColorSpace: SRGBColorSpace }

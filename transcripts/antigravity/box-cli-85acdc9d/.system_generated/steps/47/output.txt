@@ -1,0 +1,96 @@
+Command exited with code 0.
+
+Command output:
+Pill top rim y median: 42.0 min/max: 42 43
+Pill bot rim y median: 83.0 min/max: 83 83
+y=56: left rim x=1047, right rim x=1392, width=345
+y=57: left rim x=1047, right rim x=1393, width=346
+y=58: left rim x=1047, right rim x=1393, width=346
+y=59: left rim x=1047, right rim x=1393, width=346
+y=60: left rim x=1046, right rim x=1393, width=347
+y=61: left rim x=1046, right rim x=1393, width=347
+y=62: left rim x=1046, right rim x=1394, width=348
+y=63: left rim x=1046, right rim x=1394, width=348
+y=64: left rim x=1046, right rim x=1393, width=347
+y=65: left rim x=1046, right rim x=1393, width=347
+y=66: left rim x=1046, right rim x=1393, width=347
+y=67: left rim x=1047, right rim x=1393, width=346
+y=68: left rim x=1047, right rim x=1393, width=346
+Crop from full: x=1033.97, y=34.08, w=373.14, h=59.03, k=0.3644
+Diff between reference-pill.png and upscaled crop of reference-full.png: 3.9797635
+Center RGB mean: pill= [ 10.  106.5 199.3] wall= [  0.5  85.4 187.1]
+Center diff (pill - wall): [ 9.5 21.  12.2]
+x=700, y=78: pill=[  5 100 194] vs wall=[  2  97 195] diff=[ 3  3 -1]
+x=740, y=78: pill=[  4 101 195] vs wall=[  1  97 198] diff=[ 3  4 -3]
+x=780, y=78: pill=[  1  98 193] vs wall=[  0  96 196] diff=[ 1  2 -3]
+x=820, y=78: pill=[  8 106 195] vs wall=[  0  96 195] diff=[ 8 10  0]
+x=860, y=78: pill=[ 17 112 196] vs wall=[  1 104 198] diff=[16  8 -2]
+x=900, y=78: pill=[ 29 121 198] vs wall=[ 22 118 204] diff=[ 7  3 -6]
+x=940, y=78: pill=[ 44 128 201] vs wall=[ 23 117 202] diff=[21 11 -1]
+
+Vertical profile at x=512 (pill vs wall_crop):
+y= 15: pill=(  4, 90,193) wall=(  0, 78,176) delta=(  +4, +12, +17)
+y= 17: pill=( 10, 96,195) wall=(  1, 78,176) delta=(  +9, +18, +19)
+y= 19: pill=( 35,112,192) wall=(  0, 78,177) delta=( +35, +34, +15)
+y= 21: pill=(118,180,239) wall=(  0, 79,178) delta=(+118,+101, +61)
+y= 23: pill=( 90,161,225) wall=(  0, 79,179) delta=( +90, +82, +46)
+y= 25: pill=( 21,117,204) wall=(  1, 78,179) delta=( +20, +39, +25)
+y= 27: pill=( 15,115,209) wall=(  0, 80,180) delta=( +15, +35, +29)
+y= 29: pill=( 23,121,210) wall=(  1, 80,180) delta=( +22, +41, +30)
+y= 31: pill=( 24,122,211) wall=(  2, 79,179) delta=( +22, +43, +32)
+y= 33: pill=( 29,119,207) wall=(  2, 80,179) delta=( +27, +39, +28)
+y= 35: pill=( 27,117,205) wall=(  1, 80,179) delta=( +26, +37, +26)
+y= 37: pill=( 27,115,204) wall=(  0, 80,180) delta=( +27, +35, +24)
+y= 39: pill=( 25,113,203) wall=(  1, 80,181) delta=( +24, +33, +22)
+y= 41: pill=( 23,112,202) wall=(  0, 80,181) delta=( +23, +32, +21)
+y= 43: pill=( 21,112,201) wall=(  0, 81,181) delta=( +21, +31, +20)
+y= 45: pill=( 17,111,199) wall=(  0, 81,182) delta=( +17, +30, +17)
+y= 47: pill=( 14,110,197) wall=(  0, 80,182) delta=( +14, +30, +15)
+y= 49: pill=( 15,109,199) wall=(  0, 81,183) delta=( +15, +28, +16)
+y= 51: pill=( 14,109,199) wall=(  1, 81,184) delta=( +13, +28, +15)
+y= 53: pill=( 12,107,197) wall=(  0, 81,184) delta=( +12, +26, +13)
+y= 55: pill=( 11,106,196) wall=(  1, 83,184) delta=( +10, +23, +12)
+y= 57: pill=( 10,105,197) wall=(  0, 81,183) delta=( +10, +24, +14)
+y= 59: pill=(  8,106,197) wall=(  0, 81,183) delta=(  +8, +25, +14)
+y= 61: pill=(  8,106,197) wall=(  0, 83,184) delta=(  +8, +23, +13)
+y= 63: pill=(  7,105,196) wall=(  0, 82,184) delta=(  +7, +23, +12)
+y= 65: pill=(  9,104,196) wall=(  0, 82,183) delta=(  +9, +22, +13)
+y= 67: pill=(  9,104,196) wall=(  0, 83,184) delta=(  +9, +21, +12)
+y= 69: pill=(  9,104,196) wall=(  0, 82,185) delta=(  +9, +22, +11)
+y= 71: pill=(  9,104,196) wall=(  0, 82,186) delta=(  +9, +22, +10)
+y= 73: pill=(  8,103,195) wall=(  0, 82,187) delta=(  +8, +21,  +8)
+y= 75: pill=(  8,103,195) wall=(  0, 83,187) delta=(  +8, +20,  +8)
+y= 77: pill=(  9,104,196) wall=(  0, 83,186) delta=(  +9, +21, +10)
+y= 79: pill=(  9,104,198) wall=(  0, 83,187) delta=(  +9, +21, +11)
+y= 81: pill=(  7,104,198) wall=(  0, 82,188) delta=(  +7, +22, +10)
+y= 83: pill=(  7,104,198) wall=(  0, 83,188) delta=(  +7, +21, +10)
+y= 85: pill=(  8,105,199) wall=(  0, 83,188) delta=(  +8, +22, +11)
+y= 87: pill=(  8,105,199) wall=(  0, 83,189) delta=(  +8, +22, +10)
+y= 89: pill=( 10,105,199) wall=(  0, 84,189) delta=( +10, +21, +10)
+y= 91: pill=( 11,106,200) wall=(  0, 84,190) delta=( +11, +22, +10)
+y= 93: pill=( 11,106,200) wall=(  1, 85,191) delta=( +10, +21,  +9)
+y= 95: pill=( 12,107,201) wall=(  1, 84,190) delta=( +11, +23, +11)
+y= 97: pill=( 12,107,199) wall=(  0, 84,188) delta=( +12, +23, +11)
+y= 99: pill=( 14,107,200) wall=(  0, 84,188) delta=( +14, +23, +12)
+y=101: pill=( 15,109,199) wall=(  0, 84,188) delta=( +15, +25, +11)
+y=103: pill=( 16,110,200) wall=(  0, 84,189) delta=( +16, +26, +11)
+y=105: pill=( 20,111,200) wall=(  0, 85,190) delta=( +20, +26, +10)
+y=107: pill=( 23,112,202) wall=(  1, 85,190) delta=( +22, +27, +12)
+y=109: pill=( 23,113,201) wall=(  1, 86,191) delta=( +22, +27, +10)
+y=111: pill=( 25,115,203) wall=(  0, 86,192) delta=( +25, +29, +11)
+y=113: pill=( 27,116,200) wall=(  0, 85,192) delta=( +27, +31,  +8)
+y=115: pill=( 30,119,203) wall=(  0, 85,192) delta=( +30, +34, +11)
+y=117: pill=( 31,120,204) wall=(  0, 86,191) delta=( +31, +34, +13)
+y=119: pill=( 39,125,208) wall=(  0, 87,191) delta=( +39, +38, +17)
+y=121: pill=( 46,129,209) wall=(  1, 87,192) delta=( +45, +42, +17)
+y=123: pill=( 54,136,212) wall=(  1, 87,193) delta=( +53, +49, +19)
+y=125: pill=( 67,145,219) wall=(  0, 87,193) delta=( +67, +58, +26)
+y=127: pill=( 76,153,223) wall=(  0, 88,193) delta=( +76, +65, +30)
+y=129: pill=( 79,154,219) wall=(  0, 88,193) delta=( +79, +66, +26)
+y=131: pill=( 72,148,208) wall=(  1, 89,192) delta=( +71, +59, +16)
+y=133: pill=(128,189,236) wall=(  0, 89,193) delta=(+128,+100, +43)
+y=135: pill=(127,185,233) wall=(  0, 90,194) delta=(+127, +95, +39)
+y=137: pill=( 39,121,194) wall=(  0, 90,193) delta=( +39, +31,  +1)
+y=139: pill=( 19,115,201) wall=(  0, 90,193) delta=( +19, +25,  +8)
+y=141: pill=( 19,115,199) wall=(  1, 91,193) delta=( +18, +24,  +6)
+y=143: pill=( 21,117,201) wall=(  0, 91,193) delta=( +21, +26,  +8)

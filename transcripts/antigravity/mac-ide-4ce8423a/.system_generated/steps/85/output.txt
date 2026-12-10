@@ -1,0 +1,30 @@
+Command exited with code 0.
+
+Command output:
+Filesystem                   Size    Used   Avail Capacity iused ifree %iused  Mounted on
+/dev/disk3s1s1              460Gi    16Gi    12Gi    59%    459k  121M    0%   /
+devfs                       209Ki   209Ki     0Bi   100%     723     0  100%   /dev
+/dev/disk3s6                460Gi    14Gi    12Gi    55%      14  121M    0%   /System/Volumes/VM
+/dev/disk3s2                460Gi    16Gi    12Gi    59%    1.7k  121M    0%   /System/Volumes/Preboot
+/dev/disk3s4                460Gi   1.1Gi    12Gi     9%     531  121M    0%   /System/Volumes/Update
+/dev/disk1s2                550Mi   6.0Mi   531Mi     2%       1  5.4M    0%   /System/Volumes/xarts
+/dev/disk1s1                550Mi   5.9Mi   531Mi     2%      47  5.4M    0%   /System/Volumes/iSCPreboot
+/dev/disk1s3                550Mi   2.2Mi   531Mi     1%     101  5.4M    0%   /System/Volumes/Hardware
+/dev/disk3s5                460Gi   398Gi    12Gi    98%    3.1M  121M    3%   /System/Volumes/Data
+map auto_home                 0Bi     0Bi     0Bi   100%       0     0     -   /System/Volumes/Data/home
+/dev/disk3s1                460Gi    16Gi    12Gi    59%    459k  121M    0%   /System/Volumes/Update/mnt1
+//o@192.168.86.209/Server   1.6Ti   1.6Ti    25Gi    99%    1.7G   26M   99%   /Volumes/Server
+/Users/lekan/Dev/misccomputerthings/aero-glass-repro/:
+total 0
+drwxr-xr-x@   4 lekan  staff   128 Dec  9 21:44 .
+drwxr-xr-x@ 215 lekan  staff  6880 Dec  9 21:44 ..
+drwxr-xr-x@   3 lekan  staff    96 Dec  9 21:44 assets
+drwxr-xr-x@   3 lekan  staff    96 Dec  9 21:44 vendor
+
+/Users/lekan/Dev/misccomputerthings/aero-glass-repro/vendor/three/:
+total 1192
+drwxr-xr-x@ 5 lekan  staff     160 Dec  9 21:44 .
+drwxr-xr-x@ 3 lekan  staff      96 Dec  9 21:44 ..
+-rw-r--r--@ 1 lekan  staff    1081 Dec  9 21:44 LICENSE
+-rw-r--r--@ 1 lekan  staff       0 Dec  9 21:44 three.core.js
+-rw-r--r--@ 1 lekan  staff  603113 Dec  9 21:44 three.module.js

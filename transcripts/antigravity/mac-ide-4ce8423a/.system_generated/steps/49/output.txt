@@ -1,0 +1,74 @@
+Command exited with code 0.
+
+Command output:
+/Users/lekan/Dev/aero-twitter-glass-lab/public/reference-demos:
+total 16
+drwxr-xr-x@  6 lekan  staff   192 Jun 16 03:31 .
+drwxr-xr-x@ 11 lekan  staff   352 Jul 25 19:59 ..
+-rw-r--r--@  1 lekan  staff  6148 Jun 16 03:31 .DS_Store
+drwxr-xr-x@ 31 lekan  staff   992 Jun 15 03:07 codepen
+drwxr-xr-x@ 19 lekan  staff   608 Jun 15 03:07 github-static
+drwxr-xr-x@  8 lekan  staff   256 Jun 15 03:07 web-archives
+
+/Users/lekan/Dev/aero-twitter-glass-lab/scripts:
+total 632
+drwxr-xr-x@ 27 lekan  staff    864 Sep 24 03:30 .
+drwxr-xr-x@ 27 lekan  staff    864 Oct  3 04:29 ..
+-rw-r--r--@  1 lekan  staff   6148 Sep 24 03:30 .DS_Store
+-rwxr-xr-x@  1 lekan  staff   4303 Jun 14 21:34 archive-all-references.sh
+-rw-r--r--@  1 lekan  staff  11355 Jul 26 22:03 audit-object-and-button-mission.mjs
+-rw-r--r--@  1 lekan  staff   5215 Jun 15 03:07 audit-package-runners.mjs
+-rw-r--r--@  1 lekan  staff  44786 Jun 15 18:42 audit-raw-reference-demos.mjs
+-rw-r--r--@  1 lekan  staff  10036 Jun 15 03:07 audit-raw-reference-links.mjs
+drwxr-xr-x@  3 lekan  staff     96 Jul  3 22:49 browser-tests
+-rw-r--r--@  1 lekan  staff  39224 Jun 15 03:07 build-raw-reference-lab.mjs
+-rw-r--r--@  1 lekan  staff  25711 Jun 15 03:07 build-reference-lab.mjs
+-rw-r--r--@  1 lekan  staff  17048 Jun 15 03:07 check-raw-reference-lab.mjs
+-rw-r--r--@  1 lekan  staff  10051 Jun 15 03:07 dev-raw-reference-lab.mjs
+-rw-r--r--@  1 lekan  staff  14954 Jun 15 18:48 discover-reference-runners.mjs
+-rw-r--r--@  1 lekan  staff   5489 Aug 28 03:51 experiment-set-one-saves-plugin.mjs
+-rw-r--r--@  1 lekan  staff  12900 Jul 26 22:10 generate-experiment-eleven-reference-saves.mjs
+-rw-r--r--@  1 lekan  staff   2951 Aug 28 03:51 generate-experiment-six-saves.mjs
+-rw-r--r--@  1 lekan  staff   9368 Jul 26 21:00 generate-rounded-rect-displacement-maps.mjs
+-rw-r--r--@  1 lekan  staff   9329 Jun 18 20:18 import-experiment-set-one-saves.mjs
+-rw-r--r--@  1 lekan  staff   4092 Jun 15 18:42 install-reference-runners.mjs
+drwxr-xr-x@  3 lekan  staff     96 Jun 15 03:07 lib
+-rw-r--r--@  1 lekan  staff  18409 Jun 15 18:48 start-reference-runners.mjs
+-rw-r--r--@  1 lekan  staff   1705 Jun 15 03:07 status-reference-runners.mjs
+-rw-r--r--@  1 lekan  staff   2147 Jun 15 03:07 stop-reference-runners.mjs
+-rw-r--r--@  1 lekan  staff  11039 Aug 28 03:51 sync-render-variants.mjs
+-rw-r--r--@  1 lekan  staff   3237 Jun 15 03:07 verify-raw-reference-click-targets.mjs
+-rw-r--r--@  1 lekan  staff   4968 Jun 15 03:07 verify-runnable-demos.mjs
+
+/Users/lekan/Dev/aero-twitter-glass-lab/src/routes:
+total 160
+drwxr-xr-x@ 17 lekan  staff    544 Jul 27 18:50 .
+drwxr-xr-x@ 18 lekan  staff    576 Jul 27 03:01 ..
+-rw-r--r--@  1 lekan  staff    554 Jun 22 02:39 ApproachAeroCssFallback.tsx
+-rw-r--r--@  1 lekan  staff    670 Jun 22 02:39 ApproachArchisvazeSvg.tsx
+-rw-r--r--@  1 lekan  staff    780 Jun 22 02:39 ApproachCssSvgOnly.tsx
+-rw-r--r--@  1 lekan  staff    465 Jun 22 02:39 ApproachDasherswVanilla.tsx
+-rw-r--r--@  1 lekan  staff    837 Jun 22 02:39 ApproachHybridFinal.tsx
+-rw-r--r--@  1 lekan  staff    537 Jun 22 02:39 ApproachLiquidGL.tsx
+-rw-r--r--@  1 lekan  staff   1368 Jun 15 21:16 ApproachOne.tsx
+-rw-r--r--@  1 lekan  staff    608 Jun 22 02:39 ApproachReactLiquidGlass.tsx
+-rw-r--r--@  1 lekan  staff   1696 Jun 15 03:46 ApproachTwo.tsx
+-rw-r--r--@  1 lekan  staff   1518 Jul 26 21:34 ExperimentOne.tsx
+-rw-r--r--@  1 lekan  staff  24410 Jul 26 01:54 GlassComponentShowcase.tsx
+-rw-r--r--@  1 lekan  staff   2350 Jun 15 03:07 ReferenceDemo.tsx
+-rw-r--r--@  1 lekan  staff   2539 Jun 15 03:07 ReferenceLab.tsx
+-rw-r--r--@  1 lekan  staff    742 Jun 22 02:39 ReferencesStatus.tsx
+-rw-r--r--@  1 lekan  staff   2146 Jul 26 20:52 SetupDashboard.tsx
+Blender 5.1.0
+	build date: 2026-03-17
+	build time: 01:48:20
+	build commit date: 2026-03-16
+	build commit time: 18:50
+	build hash: adfe2921d5f3
+	build branch: blender-v5.1-release
+	build platform: Darwin
+	build type: Release
+	build c flags:  -Wall -Werror=implicit-function-declaration -Werror=return-type -Wno-tautological-compare -Wno-unknown-pragmas -Wno-char-subscripts -Wstrict-prototypes -Wmissing-prototypes -Wunused-parameter -Wundef -Wundef-prefix -Werror=unguarded-availability-new  -mmacosx-version-min=11.2  -std=gnu11  -pipe -funsigned-char -fno-strict-aliasing -ffp-contract=off  
+	build c++ flags:  -Wall -Wno-tautological-compare -Wno-unknown-pragmas -Wno-char-subscripts -Wno-overloaded-virtual -Wno-sign-compare -Wno-invalid-offsetof -Wno-suggest-override -Wundef -Wundef-prefix -Wunused-parameter -Wmismatched-tags -Werror=unguarded-availability-new  -mmacosx-version-min=11.2 -ftemplate-depth=1024   -pipe -funsigned-char -fno-strict-aliasing -ffp-contract=off  
+	build link flags: -fexceptions -framework CoreServices -framework Foundation -framework IOKit -framework AppKit -framework Cocoa -framework Carbon -framework AudioUnit -framework AudioToolbox -framework CoreAudio -framework Metal -framework QuartzCore -framework CoreImage -framework OpenGL -framework Accelerate -liconv -Wl,-unexported_symbols_list,'/Users/blender/git/blender-v510/blender.git/source/creator/symbols_apple.map' -Xlinker -no_warn_duplicate_libraries
+	build system: CMake

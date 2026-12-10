@@ -1,0 +1,31 @@
+{
+ "checks_used": 3,
+ "frozen": true,
+ "history": [
+  {
+   "iter": "iter-1",
+   "utc": "2026-12-10T00:53:09Z",
+   "seconds": 26.0,
+   "overall": 46.8
+  },
+  {
+   "iter": "iter-2",
+   "utc": "2026-12-10T00:59:14Z",
+   "seconds": 26.0,
+   "overall": 46.8
+  },
+  {
+   "iter": "iter-3",
+   "utc": "2026-12-10T01:13:30Z",
+   "seconds": 25.0,
+   "overall": 46.8
+  },
+  {
+   "iter": "final",
+   "utc": "2026-12-10T01:14:14Z",
+   "seconds": 35.0,
+   "overall": 46.8
+  }
+ ],
+ "budget": 8
+}

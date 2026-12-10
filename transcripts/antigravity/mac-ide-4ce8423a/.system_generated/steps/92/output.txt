@@ -1,0 +1,23 @@
+Command exited with code 1.
+
+Command output:
+--- Horizontal slices (x edges) ---
+y=63: bright rim peaks x = [28, 35, 71, 99, 355, 361, 383, 1046, 1073, 1086, 1394, 1412, 1426, 1434, 1444, 1455, 1480]
+y=180: bright rim peaks x = [28, 35, 356, 361, 383, 397, 403, 1087, 1093, 1109, 1116, 1143, 1429, 1457, 1463, 1480, 1485]
+y=350: bright rim peaks x = [27, 33, 356, 361, 383, 398, 434, 440, 462, 468, 1109, 1116, 1419, 1457, 1465, 1484]
+y=500: bright rim peaks x = [27, 33, 356, 361, 383, 397, 1093, 1109, 1116, 1457, 1465, 1484]
+y=930: bright rim peaks x = [31, 37, 57, 116, 355, 361, 383, 397, 402, 1088, 1093, 1109, 1461, 1485, 1514]
+
+--- Vertical slices (y edges) ---
+x=200: bright rim peaks y = [27, 33, 122, 169, 741, 798, 826, 832, 872, 886, 891, 982, 988]
+x=750: bright rim peaks y = [25, 30, 96, 102, 257, 271, 793, 996, 1001]
+x=1220: bright rim peaks y = [25, 42, 81, 102, 111, 178, 297, 308, 323, 531, 822, 833, 847, 973, 999]
+x=1290: bright rim peaks y = [25, 42, 81, 102, 111, 178, 308, 323, 423, 531, 822, 832, 847, 973, 1001]
+x=1430: bright rim peaks y = [25, 41, 46, 56, 69, 82, 102, 111, 136, 180, 306, 345, 351, 423, 447, 453, 553, 559, 656, 664, 765, 778, 807, 822, 833, 847, 973, 986, 1001]
+
+--- Feed divider lines (x=500..1000 mean) ---
+Traceback (most recent call last):
+  File "/Users/lekan/.gemini/antigravity/brain/4ce8423a-f9ef-46d1-a0f1-c4811d92aae3/scratch/measure_ref.py", line 54, in <module>
+    if not div_ys or y - div_ys[-1] > 5:
+                     ~~^~~~~~~~~~~~
+TypeError: unsupported operand type(s) for -: 'int' and 'tuple'

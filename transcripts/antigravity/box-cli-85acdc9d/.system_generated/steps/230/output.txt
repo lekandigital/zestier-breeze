@@ -1,0 +1,19 @@
+Command exited with code 0.
+
+Command output:
+total 132
+drwxr-xr-x 8 o o  4096 Dec  9 21:47 .
+drwxrwxr-x 3 o o  4096 Dec  9 21:30 ..
+-rw-r--r-- 1 o o  4943 Dec  9 21:37 app.js
+drwxr-xr-x 2 o o  4096 Dec  9 21:31 assets
+-rw-r--r-- 1 o o  3363 Dec  9 21:29 BRIEF.md
+drwxr-xr-x 7 o o  4096 Dec  9 21:47 .git
+-rw-r--r-- 1 o o    37 Dec  9 19:02 .gitignore
+-rw-r--r-- 1 o o 35220 Dec  9 21:46 glass-renderer.js
+-rw-r--r-- 1 o o 28012 Dec  9 21:45 index.html
+-rw-r--r-- 1 o o  3842 Dec  9 21:47 NOTES.md
+drwxr-xr-x 2 o o  4096 Dec  9 21:31 reference
+drwxrwxr-x 2 o o  4096 Dec  9 21:48 shots
+-rw-r--r-- 1 o o 16330 Dec  9 21:47 styles.css
+drwxr-xr-x 3 o o  4096 Dec  9 21:31 tools
+drwxr-xr-x 3 o o  4096 Dec  9 21:31 vendor

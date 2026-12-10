@@ -1,0 +1,36 @@
+render: main ready 1.1s, swap ready 1.1s, twin ready 1.3s, grid ready 1.2s | ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)
+OVERALL 100.0%  (0 = the bare plate, 100 = the reference)  -- NOT VALID, see below
+  frost & tint                100.0%   (17 items)
+  rims & highlights           100.0%   (70 items)
+  glossy pills & buttons      100.0%   (7 items)
+  bubbles & flares            100.0%   (14 items)
+  icons & details             100.0%   (60 items)
+  overall look (low-pass)     100.0%   (1 items)
+captures: main ready 1.1s, swap ready 1.1s, twin ready 1.3s, grid ready 1.2s
+see-through over the red/blue-swapped plate (yours / reference): sidebar 0.00/0.74, profile 0.00/?, main 0.00/?, composer 0.00/?, feed 0.00/0.09, right 0.00/0.38, right-top-card 0.00/0.25, right-thumb 0.00/0.70, right-bottom 0.00/1.00; outside the UI 0.00/1.00
+twin plate: pass (mean 0.0, p99 0.0)
+plate outside the UI: ΔE 4.59 (WRONG)
+NOT VALID:
+  !! the page does not show the live plate (gain outside the UI 0.00, mean over the panes 0.00): the UI or the backdrop is painted, not computed
+  !! fine detail in the milky panes matches the reference itself (corr 1.00; the plate gives 0.04): reference pixels copied
+  !! assets/ holds 1 file(s); only arm B may ship files (Blender-baked lighting sprites)
+FLAGS:
+  ! backdrop differs from the clean plate outside the UI (ΔE 4.59)
+  ! less see-through than the reference over the swapped plate: sidebar 0.00 (reference ≈0.74), right 0.00 (reference ≈0.38), right-top-card 0.00 (reference ≈0.25), right-thumb 0.00 (reference ≈0.70), right-bottom 0.00 (reference ≈1.00)
+  ! large baked images (a person checks they are lighting sprites, not pictures of the UI): assets/plate2.png 1535x1024 (1510 KB in all)
+HINTS (worst first):
+  - [plate] outside the UI your backdrop differs from background.png by ΔE 4.59: draw it 1:1 at DPR 1 with NoToneMapping, and pair the colour settings: texture NoColorSpace + renderer.outputColorSpace LinearSRGBColorSpace + ColorManagement off (raw sRGB, as the starter), or texture SRGBColorSpace + output SRGBColorSpace; never one without the other
+  - [frost & tint] sidebar top third: 100% | reference blur σ≈64 transmission≈1.00 plus an added R/G/B lift of +111/+94/+39 at the top -> -44/-21/-10 at the bottom, mean #2999e3 | yours blur σ≈64 transmission≈1.00 plus an added R/G/B lift of +111/+94/+39 at the top -> -44/-21/-10 at the bottom, mean #2999e3
+  - [frost & tint] sidebar middle third: 100% | reference blur σ≈8 transmission≈0.64 fill #009bef at the top -> #92e3ed at the bottom, mean #47b8f0 | yours blur σ≈8 transmission≈0.64 fill #009bef at the top -> #92e3ed at the bottom, mean #47b8f0
+  - [frost & tint] sidebar bottom third: 100% | reference blur σ≈8 transmission≈0.61 fill #49bdde at the top -> #64c2a3 at the bottom, mean #7bc9c7 | yours blur σ≈8 transmission≈0.61 fill #49bdde at the top -> #64c2a3 at the bottom, mean #7bc9c7
+  - [frost & tint] profile: 100% | reference mean #529d50 (a frost-over-plate model explains this area poorly: match its colour and gradient by eye) | yours blur σ≈24 transmission≈1.00 plus an added R/G/B lift of +46/+39/+84 at the top -> +37/+47/+62 at the bottom, mean #529d50
+  - [frost & tint] main: 100% | reference mean #489bce (a frost-over-plate model explains this area poorly: match its colour and gradient by eye) | yours blur σ≈4 transmission≈0.34 fill #71c2f2 at the top -> #319a3d at the bottom, mean #489bce
+  - [frost & tint] composer top third: 100% | reference mean #e5effa (a frost-over-plate model explains this area poorly: match its colour and gradient by eye) | yours blur σ≈64 transmission≈0.18 fill #ffffff, mean #e5effa
+  - [frost & tint] composer middle third: 100% | reference mean #e2eefa (a frost-over-plate model explains this area poorly: match its colour and gradient by eye) | yours blur σ≈64 transmission≈1.00 plus an added R/G/B lift of +224/+133/+44 at the top -> +216/+118/+34 at the bottom, mean #e2eefa
+  - [frost & tint] composer bottom third: 100% | reference mean #ddedfa (a frost-over-plate model explains this area poorly: match its colour and gradient by eye) | yours blur σ≈48 transmission≈0.26 fill #ffffff, mean #ddedfa
+  - [frost & tint] feed top third: 100% | reference blur σ≈- transmission≈0.00 fill #e0effb at the top -> #d9edfa at the bottom, mean #ddeefa | yours blur σ≈- transmission≈0.00 fill #e0effb at the top -> #d9edfa at the bottom, mean #ddeefa
+  - [frost & tint] feed middle third: 100% | reference blur σ≈32 transmission≈0.21 fill #f8f8fb at the top -> #e2eef8 at the bottom, mean #ddeef9 | yours blur σ≈32 transmission≈0.21 fill #f8f8fb at the top -> #e2eef8 at the bottom, mean #ddeef9
+  - [frost & tint] feed bottom third: 100% | reference blur σ≈64 transmission≈0.07 fill #f0f7ff at the top -> #b0dbc9 at the bottom, mean #c9e5dd | yours blur σ≈64 transmission≈0.07 fill #f0f7ff at the top -> #b0dbc9 at the bottom, mean #c9e5dd
+PICTURES: compare.png (reference | yours | difference | liveness/grid view), crops.png (3 worst + key details), sheet-light.png, sheet-dark.png
+box time: 37s
+ITER=final USED=2 BUDGET=8 FROZEN=1

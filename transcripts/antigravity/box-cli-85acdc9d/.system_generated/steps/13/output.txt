@@ -1,0 +1,5 @@
+Command exited with code 0.
+
+Command output:
+PIL & numpy OK
+v22.23.1

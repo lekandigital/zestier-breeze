@@ -1,0 +1,453 @@
+{
+  "siteDir": "/Users/lekan/Dev/aero-glass-benchmark-persist-2026-12-09/results/ws-2/attempt-2/snapshot",
+  "capturedAt": "2026-12-10T02:58:43.210Z",
+  "chromium": "159.0.8154.6",
+  "playwright": "1.65.2",
+  "scenarios": {
+    "full": {
+      "query": "",
+      "viewport": "1535x1024",
+      "webgl": true,
+      "ready": true,
+      "loadMs": 934,
+      "loadError": null,
+      "info": {
+        "title": "Aero Glass Benchmark",
+        "pill": {
+          "x": 1046,
+          "y": 42,
+          "w": 348,
+          "h": 41
+        },
+        "pillField": {
+          "tag": "input",
+          "type": "search",
+          "label": "Search"
+        },
+        "webglContexts": [
+          "canvas:webgl2:ok",
+          "canvas:webgl2:ok"
+        ],
+        "canvases": 1,
+        "inputs": 50,
+        "scroll": {
+          "w": 1535,
+          "h": 1024
+        },
+        "benchReady": true
+      },
+      "console": [],
+      "pageErrors": [],
+      "blocked": [],
+      "failed": [],
+      "totalMs": 1223
+    },
+    "checker": {
+      "query": "bg=checker",
+      "viewport": "1535x1024",
+      "webgl": true,
+      "ready": true,
+      "loadMs": 442,
+      "loadError": null,
+      "info": {
+        "title": "Aero Glass Benchmark",
+        "pill": {
+          "x": 1046,
+          "y": 42,
+          "w": 348,
+          "h": 41
+        },
+        "pillField": {
+          "tag": "input",
+          "type": "search",
+          "label": "Search"
+        },
+        "webglContexts": [
+          "canvas:webgl2:ok",
+          "canvas:webgl2:ok"
+        ],
+        "canvases": 1,
+        "inputs": 50,
+        "scroll": {
+          "w": 1535,
+          "h": 1024
+        },
+        "benchReady": true
+      },
+      "console": [],
+      "pageErrors": [],
+      "blocked": [],
+      "failed": [],
+      "totalMs": 651
+    },
+    "param-css": {
+      "query": "glass=css",
+      "viewport": "1535x1024",
+      "webgl": true,
+      "ready": true,
+      "loadMs": 474,
+      "loadError": null,
+      "info": {
+        "title": "Aero Glass Benchmark",
+        "pill": {
+          "x": 1046,
+          "y": 42,
+          "w": 348,
+          "h": 41
+        },
+        "pillField": {
+          "tag": "input",
+          "type": "search",
+          "label": "Search"
+        },
+        "webglContexts": [],
+        "canvases": 1,
+        "inputs": 50,
+        "scroll": {
+          "w": 1535,
+          "h": 1024
+        },
+        "benchReady": true
+      },
+      "console": [],
+      "pageErrors": [],
+      "blocked": [],
+      "failed": [],
+      "totalMs": 812
+    },
+    "param-css-checker": {
+      "query": "glass=css&bg=checker",
+      "viewport": "1535x1024",
+      "webgl": true,
+      "ready": true,
+      "loadMs": 407,
+      "loadError": null,
+      "info": {
+        "title": "Aero Glass Benchmark",
+        "pill": {
+          "x": 1046,
+          "y": 42,
+          "w": 348,
+          "h": 41
+        },
+        "pillField": {
+          "tag": "input",
+          "type": "search",
+          "label": "Search"
+        },
+        "webglContexts": [],
+        "canvases": 1,
+        "inputs": 50,
+        "scroll": {
+          "w": 1535,
+          "h": 1024
+        },
+        "benchReady": true
+      },
+      "console": [],
+      "pageErrors": [],
+      "blocked": [],
+      "failed": [],
+      "totalMs": 676
+    },
+    "nowebgl": {
+      "query": "",
+      "viewport": "1535x1024",
+      "webgl": false,
+      "ready": true,
+      "loadMs": 443,
+      "loadError": null,
+      "info": {
+        "title": "Aero Glass Benchmark",
+        "pill": {
+          "x": 1046,
+          "y": 42,
+          "w": 348,
+          "h": 41
+        },
+        "pillField": {
+          "tag": "input",
+          "type": "search",
+          "label": "Search"
+        },
+        "webglContexts": [
+          "canvas:webgl2:null",
+          "canvas:webgl:null",
+          "canvas:experimental-webgl:null"
+        ],
+        "canvases": 1,
+        "inputs": 50,
+        "scroll": {
+          "w": 1535,
+          "h": 1024
+        },
+        "benchReady": true
+      },
+      "console": [],
+      "pageErrors": [],
+      "blocked": [],
+      "failed": [],
+      "totalMs": 819
+    },
+    "nowebgl-checker": {
+      "query": "bg=checker",
+      "viewport": "1535x1024",
+      "webgl": false,
+      "ready": true,
+      "loadMs": 379,
+      "loadError": null,
+      "info": {
+        "title": "Aero Glass Benchmark",
+        "pill": {
+          "x": 1046,
+          "y": 42,
+          "w": 348,
+          "h": 41
+        },
+        "pillField": {
+          "tag": "input",
+          "type": "search",
+          "label": "Search"
+        },
+        "webglContexts": [
+          "canvas:webgl2:null",
+          "canvas:webgl:null",
+          "canvas:experimental-webgl:null"
+        ],
+        "canvases": 1,
+        "inputs": 50,
+        "scroll": {
+          "w": 1535,
+          "h": 1024
+        },
+        "benchReady": true
+      },
+      "console": [],
+      "pageErrors": [],
+      "blocked": [],
+      "failed": [],
+      "totalMs": 618
+    },
+    "fresh-1280x800": {
+      "query": "",
+      "viewport": "1280x800",
+      "webgl": true,
+      "ready": true,
+      "loadMs": 458,
+      "loadError": null,
+      "info": {
+        "title": "Aero Glass Benchmark",
+        "pill": {
+          "x": 857.578125,
+          "y": 32.8125,
+          "w": 271.875,
+          "h": 32.03125
+        },
+        "pillField": {
+          "tag": "input",
+          "type": "search",
+          "label": "Search"
+        },
+        "webglContexts": [
+          "canvas:webgl2:ok",
+          "canvas:webgl2:ok"
+        ],
+        "canvases": 1,
+        "inputs": 50,
+        "scroll": {
+          "w": 1280,
+          "h": 800
+        },
+        "benchReady": true
+      },
+      "console": [],
+      "pageErrors": [],
+      "blocked": [],
+      "failed": [],
+      "totalMs": 678
+    },
+    "keyboard": {
+      "query": "",
+      "viewport": "1535x1024",
+      "webgl": true,
+      "ready": true,
+      "loadMs": 487,
+      "loadError": null,
+      "tabsToSearch": 14,
+      "focusPath": [
+        "button#nav-home-pill[Home]",
+        "button[Explore]",
+        "button[Notifications]",
+        "button[Messages]",
+        "button[Grok]",
+        "button[Bookmarks]",
+        "button[Lists]",
+        "button[Communities]",
+        "button[Premium]",
+        "button[Profile]",
+        "button[More]",
+        "button#compose-pill-btn[New Post]",
+        "button[Account options]",
+        "input#search-input[Search]"
+      ],
+      "typedValue": "aero glass",
+      "urlAfterEnter": "unchanged",
+      "activeAfterEnter": "input#search-input[Search]",
+      "info": {
+        "title": "Aero Glass Benchmark",
+        "pill": {
+          "x": 1046,
+          "y": 42,
+          "w": 348,
+          "h": 41
+        },
+        "pillField": {
+          "tag": "input",
+          "type": "search",
+          "label": "Search"
+        },
+        "webglContexts": [
+          "canvas:webgl2:ok",
+          "canvas:webgl2:ok"
+        ],
+        "canvases": 1,
+        "inputs": 50,
+        "scroll": {
+          "w": 1535,
+          "h": 1024
+        },
+        "benchReady": true
+      },
+      "console": [],
+      "pageErrors": [],
+      "blocked": [],
+      "failed": [],
+      "totalMs": 2684
+    },
+    "resize": {
+      "query": "",
+      "viewport": "1535x1024",
+      "webgl": true,
+      "ready": true,
+      "loadMs": 487,
+      "loadError": null,
+      "steps": [
+        {
+          "name": "resize-1180x820",
+          "info": {
+            "title": "Aero Glass Benchmark",
+            "pill": {
+              "x": 804.0911865234375,
+              "y": 48.69707489013672,
+              "w": 267.5179443359375,
+              "h": 31.517913818359375
+            },
+            "pillField": {
+              "tag": "input",
+              "type": "search",
+              "label": "Search"
+            },
+            "webglContexts": [
+              "canvas:webgl2:ok",
+              "canvas:webgl2:ok"
+            ],
+            "canvases": 1,
+            "inputs": 50,
+            "scroll": {
+              "w": 1180,
+              "h": 820
+            },
+            "benchReady": true
+          }
+        },
+        {
+          "name": "resize-1920x1080",
+          "info": {
+            "title": "Aero Glass Benchmark",
+            "pill": {
+              "x": 1253.73046875,
+              "y": 44.296875,
+              "w": 367.03125,
+              "h": 43.2421875
+            },
+            "pillField": {
+              "tag": "input",
+              "type": "search",
+              "label": "Search"
+            },
+            "webglContexts": [
+              "canvas:webgl2:ok",
+              "canvas:webgl2:ok"
+            ],
+            "canvases": 1,
+            "inputs": 50,
+            "scroll": {
+              "w": 1920,
+              "h": 1080
+            },
+            "benchReady": true
+          }
+        },
+        {
+          "name": "resize-back",
+          "info": {
+            "title": "Aero Glass Benchmark",
+            "pill": {
+              "x": 1046,
+              "y": 42,
+              "w": 348,
+              "h": 41
+            },
+            "pillField": {
+              "tag": "input",
+              "type": "search",
+              "label": "Search"
+            },
+            "webglContexts": [
+              "canvas:webgl2:ok",
+              "canvas:webgl2:ok"
+            ],
+            "canvases": 1,
+            "inputs": 50,
+            "scroll": {
+              "w": 1535,
+              "h": 1024
+            },
+            "benchReady": true
+          }
+        }
+      ],
+      "info": {
+        "title": "Aero Glass Benchmark",
+        "pill": {
+          "x": 1046,
+          "y": 42,
+          "w": 348,
+          "h": 41
+        },
+        "pillField": {
+          "tag": "input",
+          "type": "search",
+          "label": "Search"
+        },
+        "webglContexts": [
+          "canvas:webgl2:ok",
+          "canvas:webgl2:ok"
+        ],
+        "canvases": 1,
+        "inputs": 50,
+        "scroll": {
+          "w": 1535,
+          "h": 1024
+        },
+        "benchReady": true
+      },
+      "console": [],
+      "pageErrors": [],
+      "blocked": [],
+      "failed": [],
+      "totalMs": 5003
+    }
+  },
+  "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M5, Unspecified Version)"
+}

@@ -1,0 +1,56 @@
+{
+  "url": "http://127.0.0.1:38357/index.html",
+  "viewport": "1535x1024@1x",
+  "webgl": true,
+  "chromium": "159.0.8154.6",
+  "benchReady": true,
+  "ms": 4699,
+  "out": "shots/step2.png",
+  "pill": {
+    "element": {
+      "x": 1046,
+      "y": 42,
+      "w": 348,
+      "h": 41
+    },
+    "crop": {
+      "x": 1033.9748691099476,
+      "y": 34.07696335078534,
+      "w": 373.1434554973822,
+      "h": 59.0324607329843
+    },
+    "out": "shots/step2-pill.png"
+  },
+  "console": [],
+  "pageErrors": [],
+  "blocked": [],
+  "failed": []
+}
+{
+  "url": "http://127.0.0.1:46305/index.html?bg=checker",
+  "viewport": "1535x1024@1x",
+  "webgl": true,
+  "chromium": "159.0.8154.6",
+  "benchReady": true,
+  "ms": 4456,
+  "out": "shots/step2-checker.png",
+  "pill": {
+    "element": {
+      "x": 1046,
+      "y": 42,
+      "w": 348,
+      "h": 41
+    },
+    "crop": {
+      "x": 1033.9748691099476,
+      "y": 34.07696335078534,
+      "w": 373.1434554973822,
+      "h": 59.0324607329843
+    },
+    "out": "shots/step2-checker-pill.png"
+  },
+  "console": [],
+  "pageErrors": [],
+  "blocked": [],
+  "failed": []
+}

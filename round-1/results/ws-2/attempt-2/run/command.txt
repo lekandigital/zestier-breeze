@@ -1,0 +1,1 @@
+agy --model gemini-4-hydrogen-xhigh --effort xhigh --dangerously-skip-permissions --output-format stream-json --log-file /Users/lekan/Dev/aero-glass-benchmark-2026-12-09/results/ws-2/attempt-2/run/agy.log --conversation 52289339-2851-4f2c-b49f-27f5ba295cc5 -p "$(cat REVISION.md)"

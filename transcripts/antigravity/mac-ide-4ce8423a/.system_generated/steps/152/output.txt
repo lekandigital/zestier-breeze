@@ -1,0 +1,9 @@
+Duration: 16s
+Command exited with code 0.
+
+Command output:
+Chromium 141.0.7390.37 at 1535 × 1024, DPR 1
+/Users/lekan/.gemini/antigravity/brain/4ce8423a-f9ef-46d1-a0f1-c4811d92aae3/scratch/iter-01/capture.json
+Full-frame RGB MAE 14.63/255
+Search pill RGB MAE 14.84/255
+Comparisons and metrics saved to /Users/lekan/.gemini/antigravity/brain/4ce8423a-f9ef-46d1-a0f1-c4811d92aae3/scratch/iter-01-cmp

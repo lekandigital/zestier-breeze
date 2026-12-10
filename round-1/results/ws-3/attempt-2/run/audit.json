@@ -1,0 +1,16 @@
+{
+  "ws": "ws-3",
+  "attempt": 2,
+  "tool_calls": {
+    "Bash": 66,
+    "Read": 21
+  },
+  "usage": {
+    "input_tokens": 144,
+    "cache_creation_input_tokens": 280582,
+    "cache_read_input_tokens": 14920311,
+    "output_tokens": 153322
+  },
+  "flags_for_review": [],
+  "flag_count": 0
+}

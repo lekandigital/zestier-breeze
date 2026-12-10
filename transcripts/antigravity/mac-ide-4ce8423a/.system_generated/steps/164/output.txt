@@ -1,0 +1,60 @@
+Command exited with code 0.
+
+Command output:
+=== e7 vs iter-01 Pill vertical rim profile (x=512) ===
+y= 17: RefLum=100.3 RGB=[ 10  96 195] | CapLum= 95.3 RGB=[ 29  92 165]
+y= 18: RefLum=106.0 RGB=[ 20 103 195] | CapLum= 93.3 RGB=[ 28  90 162]
+y= 19: RefLum=113.0 RGB=[ 35 112 192] | CapLum= 93.0 RGB=[ 29  90 160]
+y= 20: RefLum=147.3 RGB=[ 80 147 215] | CapLum=128.3 RGB=[ 73 126 186]
+y= 21: RefLum=179.0 RGB=[118 180 239] | CapLum=163.0 RGB=[116 162 211]
+y= 22: RefLum=190.0 RGB=[129 191 250] | CapLum=186.0 RGB=[144 186 228]
+y= 23: RefLum=158.7 RGB=[ 90 161 225] | CapLum=181.3 RGB=[137 181 226]
+y= 24: RefLum=126.0 RGB=[ 43 129 206] | CapLum=176.3 RGB=[129 176 224]
+y= 25: RefLum=114.0 RGB=[ 21 117 204] | CapLum=162.0 RGB=[109 161 216]
+y= 26: RefLum=113.0 RGB=[ 15 115 209] | CapLum=139.7 RGB=[ 77 138 204]
+y= 27: RefLum=113.0 RGB=[ 15 115 209] | CapLum=118.0 RGB=[ 46 116 192]
+y= 28: RefLum=113.7 RGB=[ 18 116 207] | CapLum=121.0 RGB=[ 48 119 196]
+y= 29: RefLum=118.0 RGB=[ 23 121 210] | CapLum=129.7 RGB=[ 57 128 204]
+y= 30: RefLum=118.0 RGB=[ 23 121 210] | CapLum=137.3 RGB=[ 65 136 211]
+y= 31: RefLum=119.0 RGB=[ 24 122 211] | CapLum=129.7 RGB=[ 54 128 207]
+y= 32: RefLum=118.3 RGB=[ 28 119 208] | CapLum=121.7 RGB=[ 43 119 203]
+y= 33: RefLum=118.3 RGB=[ 29 119 207] | CapLum=116.0 RGB=[ 34 113 201]
+y= 34: RefLum=117.3 RGB=[ 28 118 206] | CapLum=113.0 RGB=[ 30 110 199]
+y= 35: RefLum=116.3 RGB=[ 27 117 205] | CapLum=110.3 RGB=[ 26 107 198]
+y=122: RefLum=130.3 RGB=[ 49 132 210] | CapLum=118.7 RGB=[ 36 116 204]
+y=123: RefLum=134.0 RGB=[ 54 136 212] | CapLum=123.7 RGB=[ 43 121 207]
+y=124: RefLum=138.7 RGB=[ 61 140 215] | CapLum=136.3 RGB=[ 62 135 212]
+y=125: RefLum=143.7 RGB=[ 67 145 219] | CapLum=150.0 RGB=[ 82 150 218]
+y=126: RefLum=148.0 RGB=[ 72 150 222] | CapLum=159.7 RGB=[ 97 161 221]
+y=127: RefLum=150.7 RGB=[ 76 153 223] | CapLum=145.0 RGB=[ 80 145 210]
+y=128: RefLum=153.3 RGB=[ 81 156 223] | CapLum=129.7 RGB=[ 62 129 198]
+y=129: RefLum=150.7 RGB=[ 79 154 219] | CapLum=125.3 RGB=[ 58 124 194]
+y=130: RefLum=148.7 RGB=[ 74 153 219] | CapLum=137.3 RGB=[ 73 136 203]
+y=131: RefLum=142.7 RGB=[ 72 148 208] | CapLum=149.3 RGB=[ 88 148 212]
+y=132: RefLum=159.3 RGB=[ 97 164 217] | CapLum=155.7 RGB=[ 96 154 217]
+y=133: RefLum=184.3 RGB=[128 189 236] | CapLum=159.0 RGB=[100 158 219]
+y=134: RefLum=202.7 RGB=[152 206 250] | CapLum=162.7 RGB=[104 162 222]
+y=135: RefLum=181.7 RGB=[127 185 233] | CapLum=130.0 RGB=[ 73 129 188]
+y=136: RefLum=148.3 RGB=[ 81 151 213] | CapLum= 93.7 RGB=[ 38  92 151]
+y=137: RefLum=118.0 RGB=[ 39 121 194] | CapLum= 64.7 RGB=[ 10  63 121]
+y=138: RefLum=113.7 RGB=[ 25 118 198] | CapLum= 67.7 RGB=[ 10  66 127]
+y=139: RefLum=111.7 RGB=[ 19 115 201] | CapLum= 70.7 RGB=[ 10  69 133]
+y=140: RefLum=105.0 RGB=[ 13 109 193] | CapLum= 74.0 RGB=[ 10  72 140]
+y=141: RefLum=111.0 RGB=[ 19 115 199] | CapLum= 78.7 RGB=[ 11  77 148]
+
+Ref magnifier: x=103..152 (cx=127.5, w=50), y=51..101 (cy=76.0, h=51)
+Cap magnifier: x=104..153 (cx=128.5, w=50), y=49..101 (cy=75.0, h=53)
+
+Ref feather x: 100..239 (cx=169.5)
+Cap feather x: 158..182 (cx=170.0)
+
+=== Region RGB check (Ref vs iter-01) ===
+search_bg_above      | Ref=[ 31.4 122.7 210.6] | Cap=[ 58.6 129.2 205. ]
+search_center        | Ref=[ 11.8 106.2 198.9] | Cap=[ 16.8 100.1 195.1]
+profile_inside       | Ref=[ 68.5 148.8  67.1] | Cap=[ 68.3 135.5  48.2]
+profile_above_grass  | Ref=[ 62.2 135.5  29.4] | Cap=[ 76.9 149.3  21.7]
+feature_card_right   | Ref=[162.7 215.7 243.5] | Cap=[136.5 199.9 243.5]
+feature_thumb        | Ref=[183.4 219.1 243.5] | Cap=[130.2 190.6 239. ]
+composer_top         | Ref=[228.8 238.9 250. ] | Cap=[215.5 232.6 250. ]
+feed_lower           | Ref=[194.2 226.4 214.3] | Cap=[193.1 225.7 184.4]
+footer               | Ref=[ 95.7 160.4  68. ] | Cap=[100.1 163.3  59.5]

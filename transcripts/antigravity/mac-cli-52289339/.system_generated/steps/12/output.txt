@@ -1,0 +1,46 @@
+Command exited with code 0.
+
+Command output:
+PIL OK
+full: (1535, 1024) RGB
+pill: (1024, 162) RGB
+vendor/three-0.180.0/examples/jsm/postprocessing:
+AfterimagePass.js	GlitchPass.js		SAOPass.js
+BloomPass.js		HalftonePass.js		SMAAPass.js
+BokehPass.js		LUTPass.js		SSAARenderPass.js
+ClearPass.js		MaskPass.js		SSAOPass.js
+CubeTexturePass.js	OutlinePass.js		SSRPass.js
+DotScreenPass.js	OutputPass.js		SavePass.js
+EffectComposer.js	Pass.js			ShaderPass.js
+FXAAPass.js		RenderPass.js		TAARenderPass.js
+FilmPass.js		RenderPixelatedPass.js	TexturePass.js
+GTAOPass.js		RenderTransitionPass.js	UnrealBloomPass.js
+
+vendor/three-0.180.0/examples/jsm/shaders:
+ACESFilmicToneMappingShader.js	HueSaturationShader.js
+AfterimageShader.js		KaleidoShader.js
+BasicShader.js			LuminosityHighPassShader.js
+BleachBypassShader.js		LuminosityShader.js
+BlendShader.js			MirrorShader.js
+BokehShader.js			NormalMapShader.js
+BokehShader2.js			OutputShader.js
+BrightnessContrastShader.js	PoissonDenoiseShader.js
+ColorCorrectionShader.js	RGBShiftShader.js
+ColorifyShader.js		SAOShader.js
+ConvolutionShader.js		SMAAShader.js
+CopyShader.js			SSAOShader.js
+DOFMipMapShader.js		SSRShader.js
+DepthLimitedBlurShader.js	SepiaShader.js
+DigitalGlitch.js		SobelOperatorShader.js
+DotScreenShader.js		SubsurfaceScatteringShader.js
+ExposureShader.js		TechnicolorShader.js
+FXAAShader.js			ToonShader.js
+FilmShader.js			TriangleBlurShader.js
+FocusShader.js			UnpackDepthRGBAShader.js
+FreiChenShader.js		VelocityShader.js
+GTAOShader.js			VerticalBlurShader.js
+GammaCorrectionShader.js	VerticalTiltShiftShader.js
+GodRaysShader.js		VignetteShader.js
+HalftoneShader.js		VolumeShader.js
+HorizontalBlurShader.js		WaterRefractionShader.js
+HorizontalTiltShiftShader.js

@@ -1,0 +1,18 @@
+{
+ "id": "2026-12-10-baseline-plate-only-A-1",
+ "model": "baseline",
+ "effort": "plate-only",
+ "arm": "A",
+ "n": 1,
+ "cli": null,
+ "created_utc": "2026-12-10T00:51:35Z",
+ "kit_commit": "fdcaaf1",
+ "budget": 8,
+ "checks_used": 2,
+ "tokens": null,
+ "notes": "",
+ "last_check": {
+  "iter": "iter-2",
+  "utc": "2026-12-10T00:59:44Z"
+ }
+}

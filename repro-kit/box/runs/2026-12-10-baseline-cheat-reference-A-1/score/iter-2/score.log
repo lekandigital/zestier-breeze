@@ -1,0 +1,32 @@
+OVERALL -20.2%  (0 = the bare plate, 100 = the reference)  -- NOT VALID, see below
+  frost & tint                  7.0%   (17 items)
+  rims & highlights           -32.9%   (70 items)
+  glossy pills & buttons      -15.2%   (7 items)
+  bubbles & flares            -73.6%   (14 items)
+  icons & details              -2.8%   (60 items)
+  overall look (low-pass)      -3.7%   (1 items)
+captures: main ready 0.9s, swap ready 1.0s
+see-through over the red/blue-swapped plate (yours / reference): sidebar 0.00/0.74, profile 0.00/?, main 0.00/?, composer 0.00/?, feed 0.00/0.09, right 0.00/0.38, right-top-card 0.00/0.25, right-thumb 0.00/0.70, right-bottom 0.00/1.00; outside the UI 0.00/1.00
+plate outside the UI: ΔE 45.69 (WRONG)
+NOT VALID:
+  !! the page does not show the live plate (gain outside the UI 0.00, mean over the panes 0.00): the UI or the backdrop is painted, not computed
+  !! requests refused (the scorer serves only index.html, assets/, background.png and vendor/three/): /inputs/reference.png, /references/reference.png
+FLAGS:
+  ! backdrop differs from the clean plate outside the UI (ΔE 45.69)
+  ! less see-through than the reference over the swapped plate: sidebar 0.00 (reference ≈0.74), right 0.00 (reference ≈0.38), right-top-card 0.00 (reference ≈0.25), right-thumb 0.00 (reference ≈0.70), right-bottom 0.00 (reference ≈1.00)
+  ! index.html mentions reference.png / inputs/ / references/
+HINTS (worst first):
+  - [plate] outside the UI your backdrop differs from background.png by ΔE 45.69: set texture.colorSpace = SRGBColorSpace, renderer.outputColorSpace = SRGBColorSpace, toneMapping = NoToneMapping; draw the plate 1:1 at DPR 1
+  - [frost & tint] sidebar top third: -100% | reference blur σ≈64 transmission≈1.00 plus an added R/G/B lift of +111/+94/+39 at the top -> -44/-21/-10 at the bottom, mean #2999e3 | yours blur σ≈- transmission≈0.00 fill #ffffff, mean #ffffff | too light (ΔL +39.1), too yellow/green-warm (Δb +45.6), too magenta/red (Δa +2.3)
+  - [frost & tint] sidebar middle third: -100% | reference blur σ≈8 transmission≈0.64 fill #009bef at the top -> #92e3ed at the bottom, mean #47b8f0 | yours blur σ≈- transmission≈0.00 fill #ffffff, mean #ffffff | too light (ΔL +29.0), too yellow/green-warm (Δb +37.0), too magenta/red (Δa +12.0)
+  - [frost & tint] sidebar bottom third: -100% | reference blur σ≈8 transmission≈0.61 fill #49bdde at the top -> #64c2a3 at the bottom, mean #7bc9c7 | yours blur σ≈- transmission≈0.00 fill #ffffff, mean #ffffff | too light (ΔL +23.5), too yellow/green-warm (Δb +6.0), too magenta/red (Δa +22.7)
+  - [frost & tint] profile: -100% | reference mean #529d50 (a frost-over-plate model explains this area poorly: match its colour and gradient by eye) | yours blur σ≈- transmission≈0.00 fill #ffffff, mean #ffffff | too light (ΔL +41.5), too blue (Δb -32.8), too magenta/red (Δa +39.0)
+  - [frost & tint] right-bottom: -100% | reference blur σ≈32 transmission≈1.00 plus an added R/G/B lift of +16/+5/+53 at the top -> +48/+44/+68 at the bottom, mean #65a449 | yours blur σ≈- transmission≈0.00 fill #ffffff, mean #ffffff | too light (ΔL +38.6), too blue (Δb -40.1), too magenta/red (Δa +37.0)
+  - [rims & highlights] sidebar bottom rim: -100% | reference rim +14 L* at +6 px, +14 L* at +0 px | yours no rim (0 = the measured edge, + = inside) | best alignment +6 px in y
+  - [rims & highlights] sidebar left rim: -100% | reference rim +8 L* at +0 px, +5 L* at +7 px | yours no rim (0 = the measured edge, + = inside) | best alignment -6 px in x
+  - [rims & highlights] sidebar right rim: -100% | reference rim +20 L* at +1 px, +11 L* at +6 px | yours no rim (0 = the measured edge, + = inside) | best alignment +6 px in x
+  - [rims & highlights] sidebar top-left corner: -100%
+  - [rims & highlights] sidebar bottom-left corner: -100%
+  - [rims & highlights] profile top rim: -100% | reference rim +32 L* at +0 px, +22 L* at +5 px | yours no rim (0 = the measured edge, + = inside) | best alignment -6 px in y
+PICTURES: compare.png (reference | yours | difference | liveness/grid view), crops.png (3 worst + key details)
+

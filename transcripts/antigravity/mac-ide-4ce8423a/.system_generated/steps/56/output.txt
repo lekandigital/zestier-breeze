@@ -1,0 +1,6 @@
+Command exited with code 0.
+
+Command output:
+top-left 18x20 ref mean RGB: [  0.8  74.9 146.3] bg mean RGB: [  0.8  84.5 175.2] diff: [  0.1  -9.6 -29. ]
+top-right 18x25 ref mean RGB: [  0.8  71.  159.8] bg mean RGB: [  0.5  77.  173.2] diff: [  0.3  -6.  -13.4]
+left margin ref mean RGB: [ 68.  163.1 229. ] bg mean RGB: [ 57.8 159.8 231.6] diff: [10.2  3.3 -2.7]

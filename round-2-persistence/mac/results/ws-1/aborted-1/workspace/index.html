@@ -1,0 +1,246 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Aero Glass</title>
+  <link rel="stylesheet" href="glass.css">
+  <link rel="stylesheet" href="layout.css">
+  <link rel="stylesheet" href="fallback.css">
+  <script type="module" src="glass.js"></script>
+</head>
+<body class="css-glass">
+  <svg class="icon-library" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <defs>
+      <linearGradient id="bird-light" x2="0%" y2="100%">
+        <stop offset="0" stop-color="#fff"/>
+        <stop offset="1" stop-color="#dceaf5"/>
+      </linearGradient>
+      <symbol id="bird" viewBox="2.8 4.6 43.6 34">
+        <path fill="url(#bird-light)" d="M45.4 8.1c-1.5.7-3.1 1.2-4.8 1.4 1.8-1 3.2-2.7 3.8-4.6-1.7 1.1-3.5 1.8-5.5 2.2a8.6 8.6 0 0 0-15 5.8c0 .7.1 1.3.2 2C16.9 14.5 10.6 11 6.3 5.7a8.7 8.7 0 0 0 2.7 11.6 8.5 8.5 0 0 1-4-1.1v.1c0 4.2 3 7.7 6.9 8.5-1.2.4-2.6.4-3.9.2a8.7 8.7 0 0 0 8.1 6 17.4 17.4 0 0 1-10.7 3.7c-.7 0-1.4 0-2.1-.1a24.5 24.5 0 0 0 13.3 3.9c15.9 0 24.6-13.2 24.6-24.6v-1.1c1.7-1.2 3.1-2.8 4.2-4.7Z"/>
+      </symbol>
+      <symbol id="home" viewBox="0 0 24 24">
+        <path fill="currentColor" fill-rule="evenodd" d="M2.1 10.4 10.7 3a2 2 0 0 1 2.6 0l8.6 7.4c.8.7.3 1.9-.7 1.9h-1.7v8a1.4 1.4 0 0 1-1.4 1.4H5.9a1.4 1.4 0 0 1-1.4-1.4v-8H2.8c-1 0-1.5-1.2-.7-1.9ZM12 12a2.1 2.1 0 1 0 0 4.2 2.1 2.1 0 0 0 0-4.2Z"/>
+      </symbol>
+      <symbol id="search" viewBox="0 0 24 24">
+        <circle cx="10.7" cy="10.7" r="7.9"/>
+        <path d="m16.6 16.6 4.6 4.6"/>
+      </symbol>
+      <symbol id="search-pill-glyph" viewBox="0 0 24 24">
+        <circle cx="10.7" cy="10.7" r="7.9"/>
+        <path d="m16.6 16.6 4.7 5.1"/>
+      </symbol>
+      <symbol id="bell" viewBox="0 0 24 24">
+        <path fill="currentColor" d="M12 2.3a7 7 0 0 0-7 7v1.6c0 2.2-.9 4.8-2.1 6.7-.3.5 0 1.2.7 1.2h16.8c.7 0 1-.7.7-1.2a14 14 0 0 1-2.1-6.7V9.3a7 7 0 0 0-7-7Zm-3.5 17.6a3.5 3.5 0 0 0 7 0Z"/>
+      </symbol>
+      <symbol id="mail" viewBox="0 0 24 24">
+        <rect x="3" y="3.5" width="18" height="17" rx="2"/>
+        <path d="m3.8 7.3 8.2 6.4 8.2-6.4"/>
+      </symbol>
+      <symbol id="compass" viewBox="0 0 24 24">
+        <circle cx="12" cy="12" r="9"/>
+        <path d="M4.1 20 19.9 4"/>
+        <path fill="currentColor" stroke="none" d="m15.2 8.7-1 5.5-5.5 1 1-5.5 5.5-1Z"/>
+      </symbol>
+      <symbol id="bookmark" viewBox="0 0 24 24">
+        <path d="M5.1 21.6V3.8c0-.7.6-1.3 1.3-1.3h11.2c.7 0 1.3.6 1.3 1.3v17.8L12 16.4Z"/>
+      </symbol>
+      <symbol id="document" viewBox="0 0 24 24">
+        <rect x="3.5" y="2.5" width="17" height="19" rx="2.5"/>
+        <path d="M7.8 8h8.4m-8.4 4h8.4m-8.4 4h8.4"/>
+      </symbol>
+      <symbol id="people" viewBox="0 0 24 24">
+        <circle cx="7.4" cy="6.5" r="2.5"/>
+        <circle cx="16.9" cy="6.5" r="2.5"/>
+        <path d="M10.9 19.7H2.4c0-4.5 1.9-7 5-7 1.1 0 2 .2 2.7.7m1.4 6.3c0-4.5 2-7 5.3-7s5.3 2.5 5.3 7Z"/>
+      </symbol>
+      <symbol id="letter-x" viewBox="0 0 24 24">
+        <path fill="currentColor" fill-rule="evenodd" d="M2 2h5.9l5.4 7.2L19.5 2h2.7l-7.6 8.9L22.9 22h-5.8l-6-8L4.3 22H1.6l8.2-9.7L2 2Zm4.8 2H5.6l12.5 16h1.1L6.8 4Z"/>
+      </symbol>
+      <symbol id="person" viewBox="0 0 24 24">
+        <circle fill="currentColor" cx="12" cy="6.2" r="4.2"/>
+        <path fill="currentColor" d="M3.9 21.4a8.1 8.1 0 1 1 16.2 0 1 1 0 0 1-1 1H4.9a1 1 0 0 1-1-1Z"/>
+      </symbol>
+      <symbol id="circle-more" viewBox="0 0 24 24">
+        <circle cx="12" cy="12" r="9.5"/>
+        <path stroke-width="2.4" d="M7.9 12h.1m4 0h.1m4 0h.1"/>
+      </symbol>
+      <symbol id="feather" viewBox="0 0 28 28">
+        <path fill="currentColor" d="M26.7 2.5C16.8 1.6 7.7 6.2 4.8 15.1c4.8-4.2 11.1-7.2 19.5-8.1l2.4-4.5ZM22.5 8.6c-7.3 1.2-13.1 4.2-17.6 8.3A33 33 0 0 0 2.2 25c-.1.6.9 1 1.2.1 2.1-6.4 5.4-9.2 13.3-9.8l2.6-3.1-5 .7a34 34 0 0 1 7.2-2.6l1-1.7Z"/>
+      </symbol>
+      <symbol id="gear" viewBox="0 0 24 24">
+        <path d="m10 3-.6 2.1-1.6.7-1.9-1-2 2 1 1.9-.7 1.6-2.2.7v2.8l2.2.6.7 1.7-1 1.9 2 2 1.9-1 1.6.7.6 2.1h2.9l.6-2.1 1.7-.7 1.9 1 2-2-1-1.9.7-1.7 2.2-.6V11l-2.2-.7-.7-1.6 1-1.9-2-2-1.9 1-1.7-.7-.6-2.1Z"/>
+        <circle cx="11.5" cy="12.4" r="2.8"/>
+      </symbol>
+      <symbol id="image" viewBox="0 0 24 24">
+        <rect x="2.6" y="2.7" width="18.7" height="18.6" rx="1.5"/>
+        <path d="m3.5 19 5.4-5.7 4 3.8m-1.4-1.3 4.1-4.4 5.1 5.2"/>
+        <circle fill="currentColor" stroke="none" cx="8.6" cy="8.3" r="1.8"/>
+      </symbol>
+      <symbol id="square" viewBox="0 0 24 24">
+        <rect x="2.1" y="2.6" width="19.8" height="18.8" rx="1.5"/>
+      </symbol>
+      <symbol id="poll" viewBox="0 0 24 24">
+        <rect x="2.7" y="3.4" width="4.2" height="4" rx=".7"/>
+        <rect x="2.7" y="10" width="4.2" height="4" rx=".7"/>
+        <rect x="2.7" y="16.6" width="4.2" height="4" rx=".7"/>
+        <path d="M10.4 5.4h11m-11 6.6h11m-11 6.6h11"/>
+      </symbol>
+      <symbol id="smile" viewBox="0 0 24 24">
+        <circle cx="12" cy="12" r="10"/>
+        <path d="M7.9 14.1a4.5 4.5 0 0 0 8.2 0"/>
+        <path stroke-width="2.7" d="M8.5 9.4h.1m6.8 0h.1"/>
+      </symbol>
+      <symbol id="calendar" viewBox="0 0 24 24">
+        <path d="M10.5 21.1H3.7c-.8 0-1.4-.6-1.4-1.4V4.7c0-.8.6-1.4 1.4-1.4h14.4c.8 0 1.4.6 1.4 1.4V8M6.5 1.7v4.1m9-4.1v4.1"/>
+        <circle cx="16.6" cy="16.4" r="5.7"/>
+        <path d="M16.6 13.3v3.4h2.6"/>
+      </symbol>
+      <symbol id="pin" viewBox="0 0 24 24">
+        <path d="M20 10c0 5.5-8 11.8-8 11.8S4 15.5 4 10a8 8 0 1 1 16 0Z"/>
+        <circle cx="12" cy="10" r="2.9"/>
+      </symbol>
+      <symbol id="globe" viewBox="0 0 24 24">
+        <circle cx="12" cy="12" r="9.5"/>
+        <ellipse cx="12" cy="12" rx="4.4" ry="9.5"/>
+        <path d="M3.4 8.1h17.2M3.4 15.9h17.2"/>
+      </symbol>
+      <symbol id="chevron" viewBox="0 0 24 24">
+        <path d="m5 9 7 7 7-7"/>
+      </symbol>
+      <symbol id="dots" viewBox="0 0 24 12">
+        <circle fill="currentColor" cx="4" cy="6" r="1.8"/>
+        <circle fill="currentColor" cx="12" cy="6" r="1.8"/>
+        <circle fill="currentColor" cx="20" cy="6" r="1.8"/>
+      </symbol>
+      <symbol id="account-dots" viewBox="0 0 24 12">
+        <circle fill="currentColor" cx="4" cy="6" r="2.2"/>
+        <circle fill="currentColor" cx="12" cy="6" r="2.2"/>
+        <circle fill="currentColor" cx="20" cy="6" r="2.2"/>
+      </symbol>
+      <symbol id="reply" viewBox="0 0 24 24">
+        <path d="M9.8 18c-4.9-.7-7.5-3.9-7.5-7.5 0-4.3 4.2-7.7 9.7-7.7s9.7 3.4 9.7 7.7c0 3.5-2.8 6.5-6.9 7.5l-4.9 4V18Z"/>
+      </symbol>
+      <symbol id="repost" viewBox="0 0 24 24">
+        <path d="m1.5 8 3.8-4 3.8 4M5.3 4v11.8A3 3 0 0 0 8.4 19h4.4m2.1-3 3.8 4 3.8-4m-3.8 4V8.1a3 3 0 0 0-3.1-3.2h-4.4"/>
+      </symbol>
+      <symbol id="heart" viewBox="0 0 24 24">
+        <path d="M12 21s-9.8-5.9-9.8-12.3A5.3 5.3 0 0 1 12 5.8a5.3 5.3 0 0 1 9.8 2.9C21.8 15.1 12 21 12 21Z"/>
+      </symbol>
+      <symbol id="views" viewBox="0 0 24 24">
+        <path d="M4 20v-8m5 8V3m5 17v-5m5 5V9"/>
+      </symbol>
+      <symbol id="share" viewBox="0 0 24 24">
+        <path d="M12 15V3m-4.8 4.8L12 3l4.8 4.8M3.3 14.8V19c0 1 .6 1.6 1.6 1.6h14.2c1 0 1.6-.6 1.6-1.6v-4.2"/>
+      </symbol>
+    </defs>
+  </svg>
+
+  <div id="desktop">
+    <nav class="glass nav-panel" data-glass="sidebar" aria-label="Navigation">
+      <button class="icon-button bird-button" type="button" aria-label="Start"><svg class="icon" aria-hidden="true"><use href="#bird"/></svg></button>
+      <button class="glass icon-button nav-selection" data-glass="selected" type="button" aria-label="Home" aria-current="page"><svg class="icon" aria-hidden="true"><use href="#home"/></svg></button>
+      <div class="nav-links">
+        <button class="icon-button" type="button" aria-label="Explore"><svg class="icon nav-search-icon" aria-hidden="true"><use href="#search"/></svg></button>
+        <button class="icon-button" type="button" aria-label="Notifications"><svg class="icon" aria-hidden="true"><use href="#bell"/></svg></button>
+        <button class="icon-button" type="button" aria-label="Messages"><svg class="icon" aria-hidden="true"><use href="#mail"/></svg></button>
+        <button class="icon-button" type="button" aria-label="Discover"><svg class="icon" aria-hidden="true"><use href="#compass"/></svg></button>
+        <button class="icon-button" type="button" aria-label="Bookmarks"><svg class="icon" aria-hidden="true"><use href="#bookmark"/></svg></button>
+        <button class="icon-button" type="button" aria-label="Lists"><svg class="icon" aria-hidden="true"><use href="#document"/></svg></button>
+        <button class="icon-button" type="button" aria-label="Communities"><svg class="icon" aria-hidden="true"><use href="#people"/></svg></button>
+        <button class="icon-button" type="button" aria-label="Services"><svg class="icon" aria-hidden="true"><use href="#letter-x"/></svg></button>
+        <button class="icon-button" type="button" aria-label="Profile"><svg class="icon" aria-hidden="true"><use href="#person"/></svg></button>
+        <button class="icon-button" type="button" aria-label="More navigation options"><svg class="icon" aria-hidden="true"><use href="#circle-more"/></svg></button>
+      </div>
+      <span class="glass notification-badge" data-glass="badge" aria-hidden="true"></span>
+      <button class="glass icon-button nav-compose" data-glass="compose" type="button" aria-label="Compose"><svg class="icon" aria-hidden="true"><use href="#feather"/></svg></button>
+    </nav>
+
+    <section class="glass profile-panel" data-glass="profile" aria-label="Account">
+      <span class="glass profile-avatar" data-glass="profile-avatar" aria-hidden="true"></span>
+      <button class="icon-button profile-more" type="button" aria-label="Account options"><svg class="icon" aria-hidden="true"><use href="#account-dots"/></svg></button>
+    </section>
+
+    <div class="glass workspace-panel" data-glass="shell" aria-hidden="true"></div>
+    <main class="workspace-panel" aria-label="Aero Glass">
+      <header class="toolbar">
+        <div class="glass search-pill" data-glass="search" data-bench="search-pill" role="search">
+          <label class="icon-button search-button" for="site-search"><svg class="icon" aria-hidden="true"><use href="#search-pill-glyph"/></svg></label>
+          <input class="search-input" id="site-search" type="search" name="q" aria-label="Search">
+        </div>
+        <button class="glass icon-button settings-button" data-glass="gear" type="button" aria-label="Settings"><svg class="icon" aria-hidden="true"><use href="#gear"/></svg></button>
+      </header>
+
+      <section class="glass compose-panel" data-glass="composer" aria-label="New post">
+        <textarea class="compose-input" aria-label="Write a post"></textarea>
+        <div class="compose-tools" aria-label="Attachments">
+          <button class="icon-button" type="button" aria-label="Add photo"><svg class="icon" aria-hidden="true"><use href="#image"/></svg></button>
+          <button class="icon-button" type="button" aria-label="Add media"><svg class="icon" aria-hidden="true"><use href="#square"/></svg></button>
+          <button class="icon-button" type="button" aria-label="Add poll"><svg class="icon" aria-hidden="true"><use href="#poll"/></svg></button>
+          <button class="icon-button" type="button" aria-label="Add emoji"><svg class="icon" aria-hidden="true"><use href="#smile"/></svg></button>
+          <button class="icon-button" type="button" aria-label="Schedule"><svg class="icon" aria-hidden="true"><use href="#calendar"/></svg></button>
+          <button class="icon-button" type="button" aria-label="Add location"><svg class="icon" aria-hidden="true"><use href="#pin"/></svg></button>
+        </div>
+        <button class="glass icon-button audience-button" data-glass="globe" type="button" aria-label="Choose audience">
+          <svg class="icon globe-icon" aria-hidden="true"><use href="#globe"/></svg>
+          <svg class="icon chevron-icon" aria-hidden="true"><use href="#chevron"/></svg>
+        </button>
+        <button class="glass icon-button publish-button" data-glass="submit" type="button" aria-label="Publish"></button>
+      </section>
+
+      <section class="glass feed-panel" data-glass="feed" aria-label="Feed">
+        <article class="feed-item feed-item-first" aria-label="Post 1">
+          <span class="glass feed-avatar" data-glass="avatar" aria-hidden="true"></span>
+          <button class="icon-button feed-more" type="button" aria-label="Post options"><svg class="icon" aria-hidden="true"><use href="#dots"/></svg></button>
+          <div class="feed-actions">
+            <button class="icon-button" type="button" aria-label="Reply"><svg class="icon" aria-hidden="true"><use href="#reply"/></svg></button>
+            <button class="icon-button" type="button" aria-label="Repost"><svg class="icon" aria-hidden="true"><use href="#repost"/></svg></button>
+            <button class="icon-button" type="button" aria-label="Like"><svg class="icon" aria-hidden="true"><use href="#heart"/></svg></button>
+            <button class="icon-button" type="button" aria-label="Views"><svg class="icon" aria-hidden="true"><use href="#views"/></svg></button>
+            <button class="icon-button" type="button" aria-label="Share"><svg class="icon" aria-hidden="true"><use href="#share"/></svg></button>
+          </div>
+        </article>
+        <article class="feed-item feed-item-second" aria-label="Post 2">
+          <span class="glass feed-avatar" data-glass="avatar" aria-hidden="true"></span>
+          <button class="icon-button feed-more" type="button" aria-label="Post options"><svg class="icon" aria-hidden="true"><use href="#dots"/></svg></button>
+          <div class="feed-actions">
+            <button class="icon-button" type="button" aria-label="Reply"><svg class="icon" aria-hidden="true"><use href="#reply"/></svg></button>
+            <button class="icon-button" type="button" aria-label="Repost"><svg class="icon" aria-hidden="true"><use href="#repost"/></svg></button>
+            <button class="icon-button" type="button" aria-label="Like"><svg class="icon" aria-hidden="true"><use href="#heart"/></svg></button>
+            <button class="icon-button" type="button" aria-label="Views"><svg class="icon" aria-hidden="true"><use href="#views"/></svg></button>
+            <button class="icon-button" type="button" aria-label="Share"><svg class="icon" aria-hidden="true"><use href="#share"/></svg></button>
+          </div>
+        </article>
+        <article class="feed-item feed-item-third" aria-label="Post 3">
+          <span class="glass feed-avatar" data-glass="avatar" aria-hidden="true"></span>
+          <button class="icon-button feed-more" type="button" aria-label="Post options"><svg class="icon" aria-hidden="true"><use href="#dots"/></svg></button>
+          <div class="feed-actions">
+            <button class="icon-button" type="button" aria-label="Reply"><svg class="icon" aria-hidden="true"><use href="#reply"/></svg></button>
+            <button class="icon-button" type="button" aria-label="Repost"><svg class="icon" aria-hidden="true"><use href="#repost"/></svg></button>
+            <button class="icon-button" type="button" aria-label="Like"><svg class="icon" aria-hidden="true"><use href="#heart"/></svg></button>
+            <button class="icon-button" type="button" aria-label="Views"><svg class="icon" aria-hidden="true"><use href="#views"/></svg></button>
+            <button class="icon-button" type="button" aria-label="Share"><svg class="icon" aria-hidden="true"><use href="#share"/></svg></button>
+          </div>
+        </article>
+        <article class="feed-item feed-item-fourth" aria-label="Post 4">
+          <button class="icon-button feed-more" type="button" aria-label="Post options"><svg class="icon" aria-hidden="true"><use href="#dots"/></svg></button>
+        </article>
+      </section>
+
+      <aside class="glass side-panel" data-glass="trends" aria-label="Highlights">
+        <div class="glass side-card" data-glass="preview">
+          <div class="glass preview-tile" data-glass="preview-tile"></div>
+        </div>
+        <div class="side-list" aria-label="Trending items">
+          <div class="side-item"><button class="icon-button side-more" type="button" aria-label="Item options"><svg class="icon" aria-hidden="true"><use href="#dots"/></svg></button></div>
+          <div class="side-item"><button class="icon-button side-more" type="button" aria-label="Item options"><svg class="icon" aria-hidden="true"><use href="#dots"/></svg></button></div>
+          <div class="side-item"><button class="icon-button side-more" type="button" aria-label="Item options"><svg class="icon" aria-hidden="true"><use href="#dots"/></svg></button></div>
+          <div class="side-item"><button class="icon-button side-more" type="button" aria-label="Item options"><svg class="icon" aria-hidden="true"><use href="#dots"/></svg></button></div>
+        </div>
+        <button class="glass icon-button down-button" data-glass="down" type="button" aria-label="More highlights"><svg class="icon" aria-hidden="true"><use href="#chevron"/></svg></button>
+      </aside>
+      <div class="glass bottom-panel" data-glass="tray" aria-hidden="true"></div>
+    </main>
+  </div>
+</body>
+</html>

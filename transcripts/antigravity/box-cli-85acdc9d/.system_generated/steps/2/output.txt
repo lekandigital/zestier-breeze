@@ -1,0 +1,52 @@
+Command exited with code 0.
+
+Command output:
+total 36
+drwxr-xr-x 7 o o 4096 Dec  9 21:31 .
+drwxrwxr-x 3 o o 4096 Dec  9 21:30 ..
+drwxr-xr-x 2 o o 4096 Dec  9 21:31 assets
+-rw-r--r-- 1 o o 3363 Dec  9 21:29 BRIEF.md
+drwxr-xr-x 7 o o 4096 Dec  9 21:31 .git
+-rw-r--r-- 1 o o   37 Dec  9 19:02 .gitignore
+drwxr-xr-x 2 o o 4096 Dec  9 21:31 reference
+drwxr-xr-x 3 o o 4096 Dec  9 21:31 tools
+drwxr-xr-x 3 o o 4096 Dec  9 21:31 vendor
+assets:
+total 1764
+drwxr-xr-x 2 o o    4096 Dec  9 21:31 .
+drwxr-xr-x 7 o o    4096 Dec  9 21:31 ..
+-rw-r--r-- 1 o o    8573 Dec  9 18:55 checkerboard.png
+-rw-r--r-- 1 o o 1785521 Dec  9 18:54 wallpaper.png
+
+reference:
+total 1540
+drwxr-xr-x 2 o o    4096 Dec  9 21:31 .
+drwxr-xr-x 7 o o    4096 Dec  9 21:31 ..
+-rw-r--r-- 1 o o 1546416 Dec  9 18:54 reference-full.png
+-rw-r--r-- 1 o o   18303 Dec  9 18:54 reference-pill.png
+
+tools:
+total 36
+drwxr-xr-x 3 o o 4096 Dec  9 21:31 .
+drwxr-xr-x 7 o o 4096 Dec  9 21:31 ..
+drwxr-xr-x 4 o o 4096 Dec  9 21:31 node_modules
+-rw-r--r-- 1 o o  197 Dec  9 18:56 package.json
+-rw-r--r-- 1 o o  640 Dec  9 18:56 package-lock.json
+-rw-r--r-- 1 o o 1348 Dec  9 18:58 README.md
+-rw-r--r-- 1 o o 8237 Dec  9 21:31 shoot.mjs
+
+vendor/three-0.180.0/build:
+total 9492
+drwxr-xr-x 2 o o    4096 Dec  9 21:31 .
+drwxr-xr-x 4 o o    4096 Dec  9 21:31 ..
+-rw-r--r-- 1 o o 2006834 Dec  9 18:54 three.cjs
+-rw-r--r-- 1 o o 1403455 Dec  9 18:54 three.core.js
+-rw-r--r-- 1 o o  381124 Dec  9 18:54 three.core.min.js
+-rw-r--r-- 1 o o  603113 Dec  9 18:54 three.module.js
+-rw-r--r-- 1 o o  338908 Dec  9 18:54 three.module.min.js
+-rw-r--r-- 1 o o   32271 Dec  9 18:54 three.tsl.js
+-rw-r--r-- 1 o o   22331 Dec  9 18:54 three.tsl.min.js
+-rw-r--r-- 1 o o 1875505 Dec  9 18:54 three.webgpu.js
+-rw-r--r-- 1 o o  579780 Dec  9 18:54 three.webgpu.min.js
+-rw-r--r-- 1 o o 1868520 Dec  9 18:54 three.webgpu.nodes.js
+-rw-r--r-- 1 o o  578388 Dec  9 18:54 three.webgpu.nodes.min.js

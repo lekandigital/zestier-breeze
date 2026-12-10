@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Aero shader test</title>
+  <style>body {margin:0} canvas {display:block;width:100vw;height:100vh}</style>
+  <script src="renderer.js"></script>
+</head>
+<body>
+  <canvas></canvas>
+  <script>
+    const wallpaper = new Image();
+    wallpaper.onload = () => {
+      window.createGlassRenderer(document.querySelector("canvas"), wallpaper).render([
+        {x:27,y:26,width:336,height:806,radius:35,type:"nav"},
+        {x:383,y:25,width:1102,height:977,radius:35,type:"shell"},
+        {x:1046,y:42,width:348,height:43,radius:22,type:"pill"},
+        {x:398,y:98,width:697,height:161,radius:25,type:"milk"},
+      ]);
+    };
+    wallpaper.src = "checkerboard.png";
+  </script>
+</body>
+</html>

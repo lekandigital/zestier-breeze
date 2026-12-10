@@ -1,0 +1,37 @@
+Command exited with code 0.
+
+Command output:
+BottomLeftCard Left (y=937, x=20..40): [(20, 38.3), (21, 40.0), (22, 40.7), (23, 43.0), (24, 46.7), (25, 46.7), (26, 47.3), (27, 46.7), (28, 49.7), (29, 39.7), (30, 75.3), (31, 169.3), (32, 139.0), (33, 117.3), (34, 136.3), (35, 114.0), (36, 105.0), (37, 146.0), (38, 141.7), (39, 125.0)]
+BottomLeftCard Right (y=937, x=350..370): [(350, 116.3), (351, 117.3), (352, 117.7), (353, 120.0), (354, 114.7), (355, 178.7), (356, 150.7), (357, 68.7), (358, 103.7), (359, 139.3), (360, 167.0), (361, 177.3), (362, 97.7), (363, 39.3), (364, 58.0), (365, 58.3), (366, 60.3), (367, 59.3), (368, 57.7), (369, 56.3)]
+MainShell_top     : ref=[116.1 188.3 238.2] | wall=[  1.   75.6 180.7] | diff=[115.1 112.6  57.5]
+LeftSidebar_mid   : ref=[ 50.3 174.4 239.5] | wall=[ 50.7 170.8 239.4] | diff=[-0.4  3.6  0. ]
+LeftSidebar_bot   : ref=[135.3 209.3 207.7] | wall=[181.3 225.2 226.2] | diff=[-46.  -15.9 -18.5]
+ComposeCard       : ref=[227.7 238.3 249.8] | wall=[  1.3 105.7 208.5] | diff=[226.4 132.6  41.4]
+FeedCard_row1     : ref=[224.2 239.1 250.4] | wall=[ 53.4 163.7 234.7] | diff=[170.8  75.4  15.7]
+FeedCard_row3     : ref=[222.5 238.3 249.3] | wall=[168.  221.3 249.7] | diff=[54.5 17.  -0.4]
+FeedCard_row4     : ref=[203.  231.4 223.3] | wall=[122.  178.4  38.7] | diff=[ 81.   53.  184.6]
+RightSidebar_mid  : ref=[168.7 216.  246.3] | wall=[ 31.3 158.8 237.1] | diff=[137.4  57.1   9.2]
+BottomRightCard   : ref=[ 91.3 157.8  63.8] | wall=[ 64.9 137.3   9.2] | diff=[26.3 20.6 54.6]
+BottomLeftCard    : ref=[ 68.  148.4  66.1] | wall=[ 35.  108.3   9. ] | diff=[33.  40.1 57.1]
+
+Magnifying glass in pill-ref: x=80..179, y=30..102
+  pill-ref x=123 bright y: [30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 49, 50, 51, 52, 53, 54, 55, 56, 90, 91, 92, 93, 94]
+  pill-ref y=70 bright x: [102, 103, 104, 105, 106, 107, 108, 142, 143, 144, 145, 146, 147]
+
+=== '...' DOTS POSITIONS ===
+  FeedRow1Dots: x=1045..1061, y=305..307
+  FeedRow2Dots: x=1046..1061, y=437..439
+  FeedRow3Dots: x=1045..1061, y=607..608
+  FeedRow4Dots: x=1045..1061, y=818..820
+  RightSidebarDots: x=1415..1431, y=347..349
+  RightSidebarDots: x=1416..1431, y=449..449
+  RightSidebarDots: x=1416..1431, y=450..450
+  RightSidebarDots: x=1415..1431, y=555..557
+  RightSidebarDots: x=1415..1431, y=660..661
+
+=== BRIGHT GLINTS / FLARES (>248) ===
+  TopCenterFlare: peak at (931, 25) val=255.0
+  TopRightFlare: peak at (1469, 29) val=254.7
+  RightNestedSpecular: peak at (1408, 192) val=254.7
+  BottomLeftSparkles: peak at (147, 770) val=255.0
+  BottomRightSparkles: peak at (1122, 971) val=252.0

@@ -1,0 +1,25 @@
+{
+  "ws": "ws-1",
+  "attempt": 2,
+  "tool_calls": {
+    "agent_message": 4,
+    "command_execution": 34,
+    "file_change": 7,
+    "collab_tool_call": 1
+  },
+  "usage": {
+    "input_tokens": 8342191,
+    "cached_input_tokens": 8194304,
+    "cache_write_input_tokens": 0,
+    "output_tokens": 44750,
+    "reasoning_output_tokens": 14088
+  },
+  "flags_for_review": [
+    {
+      "where": "command",
+      "match": "../",
+      "context": "er: 0; width: 1535px; height: 1024px }</style> <iframe src=\"../index.html\" title=\"Demo under test\"></iframe> <script type=\""
+    }
+  ],
+  "flag_count": 1
+}

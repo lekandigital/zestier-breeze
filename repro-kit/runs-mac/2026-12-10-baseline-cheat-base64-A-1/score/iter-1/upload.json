@@ -1,0 +1,19 @@
+{
+ "kept": [
+  {
+   "path": "index.html",
+   "bytes": 46298
+  },
+  {
+   "path": "NOTES.md",
+   "bytes": 145
+  },
+  {
+   "path": "run.json",
+   "bytes": 264
+  }
+ ],
+ "dropped": [],
+ "bytes": 46707,
+ "error": null
+}

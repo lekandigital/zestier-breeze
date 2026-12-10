@@ -1,0 +1,6 @@
+Command exited with code 0.
+
+Command output:
+e7 pill center x=512: top rim y= 22 val= 190.0 bot rim y= 134 val= 202.7
+e7 pill center y=81: left rim x= 33 right rim x= 988
+e7 magnifier bright pixels bbox: x= 103 .. 152 y= 51 .. 101

@@ -1,0 +1,5 @@
+Command exited with code 0.
+
+Command output:
+ref search pill mid-x=1230 top peak y: 42 bot peak y: 83
+ref search pill mid-y=62 left peak x: 1046 right peak x: 1394

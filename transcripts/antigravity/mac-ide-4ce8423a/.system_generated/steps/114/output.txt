@@ -1,0 +1,26 @@
+Command exited with code 0.
+
+Command output:
+shell     : corner radius ~ 21 px (profile sample: [(2, 21), (3, 18), (4, 16), (5, 14), (6, 13), (7, 11), (8, 10), (9, 9), (10, 8), (11, 7), (12, 6), (13, 13)])
+nav       : corner radius ~ 28 px (profile sample: [(2, 17), (3, 16), (4, 14), (5, 13), (6, 12), (7, 11), (8, 10), (9, 9), (10, 9), (11, 8), (12, 7), (13, 7)])
+profile   : corner radius ~ 19 px (profile sample: [(2, 15), (3, 14), (4, 15), (5, 13), (6, 12), (7, 24), (8, 20), (9, 17), (10, 16), (11, 14), (12, 13), (13, 12)])
+composer  : corner radius ~ 45 px (profile sample: [(2, 13), (3, 11), (4, 10), (5, 8), (6, 7), (7, 6), (8, 5), (9, 5), (10, 4), (11, 3), (12, 3), (13, 3)])
+feed      : corner radius ~ 14 px (profile sample: [(2, 10), (3, 9), (4, 7), (5, 6), (6, 5), (7, 4), (8, 4), (9, 3), (10, 3), (11, 2), (12, 2), (13, 2)])
+sidebar   : corner radius ~ 21 px (profile sample: [(2, 13), (3, 11), (4, 14), (5, 12), (6, 7), (7, 6), (8, 5), (9, 19), (10, 18), (11, 16), (12, 15), (13, 14)])
+footer    : corner radius ~ 22 px (profile sample: [(2, 13), (3, 11), (4, 9), (5, 8), (6, 7), (7, 6), (8, 5), (9, 9), (10, 8), (11, 8), (12, 7), (13, 6)])
+feat_card : corner radius ~ 2 px (profile sample: [(2, -3), (3, 19), (4, 15), (5, 12), (6, 10), (7, 9), (8, 8), (9, 7), (10, 6), (11, 5), (12, 6), (13, 4)])
+feat_thumb: corner radius ~ 12 px (profile sample: [(2, 8), (3, 7), (4, 5), (5, 5), (6, 4), (7, 3), (8, 3), (9, 2), (10, 2), (11, 2), (12, 1), (13, 1)])
+
+=== Droplets (local contrast circles) ===
+nav_blue_dot    : cx= 309.0, cy= 257.5, w=31, h=32
+nav_mid_drop    : cx= 278.5, cy= 640.5, w=34, h=32
+nav_small_drop  : cx= 329.5, cy= 679.5, w=30, h=30
+grass_drop_1    : cx= 141.5, cy= 857.0, w=44, h=45
+grass_drop_2    : cx= 235.0, cy= 867.0, w=29, h=35
+right_drop_top  : cx=1511.5, cy= 217.0, w=20, h=21
+right_drop_mid  : cx=1506.5, cy= 369.5, w=42, h=50
+right_drop_tiny : cx=1503.0, cy= 451.0, w=19, h=19
+right_drop_low  : cx=1510.5, cy= 869.5, w=42, h=50
+side_top_drop1  : cx=1431.0, cy= 131.0, w=27, h=27
+side_top_drop2  : cx=1454.0, cy= 154.5, w=19, h=30
+top_left_drop   : cx=  23.0, cy=  34.0, w=23, h=27

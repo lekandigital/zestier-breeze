@@ -1,0 +1,147 @@
+Command exited with code 0.
+
+Command output:
+{
+  "url": "http://127.0.0.1:60572/index.html",
+  "viewport": "1535x1024@1x",
+  "webgl": true,
+  "chromium": "159.0.8154.6",
+  "benchReady": true,
+  "ms": 353,
+  "out": "shots/verify-full.png",
+  "pill": {
+    "element": {
+      "x": 1046,
+      "y": 42,
+      "w": 349,
+      "h": 41
+    },
+    "crop": {
+      "x": 1033.9403141361256,
+      "y": 33.995287958115185,
+      "w": 374.2157068062827,
+      "h": 59.202094240837695
+    },
+    "out": "shots/verify-full-pill.png"
+  },
+  "console": [],
+  "pageErrors": [],
+  "blocked": [],
+  "failed": []
+}
+{
+  "url": "http://127.0.0.1:60618/index.html?bg=checker",
+  "viewport": "1535x1024@1x",
+  "webgl": true,
+  "chromium": "159.0.8154.6",
+  "benchReady": true,
+  "ms": 302,
+  "out": "shots/verify-checker.png",
+  "pill": {
+    "element": {
+      "x": 1046,
+      "y": 42,
+      "w": 349,
+      "h": 41
+    },
+    "crop": {
+      "x": 1033.9403141361256,
+      "y": 33.995287958115185,
+      "w": 374.2157068062827,
+      "h": 59.202094240837695
+    },
+    "out": "shots/verify-checker-pill.png"
+  },
+  "console": [],
+  "pageErrors": [],
+  "blocked": [],
+  "failed": []
+}
+{
+  "url": "http://127.0.0.1:60637/index.html?glass=css",
+  "viewport": "1535x1024@1x",
+  "webgl": true,
+  "chromium": "159.0.8154.6",
+  "benchReady": true,
+  "ms": 299,
+  "out": "shots/verify-css.png",
+  "pill": {
+    "element": {
+      "x": 1046,
+      "y": 42,
+      "w": 349,
+      "h": 41
+    },
+    "crop": {
+      "x": 1033.9403141361256,
+      "y": 33.995287958115185,
+      "w": 374.2157068062827,
+      "h": 59.202094240837695
+    },
+    "out": "shots/verify-css-pill.png"
+  },
+  "console": [],
+  "pageErrors": [],
+  "blocked": [],
+  "failed": []
+}
+{
+  "url": "http://127.0.0.1:60643/index.html",
+  "viewport": "1535x1024@1x",
+  "webgl": false,
+  "chromium": "159.0.8154.6",
+  "benchReady": true,
+  "ms": 298,
+  "out": "shots/verify-nowebgl.png",
+  "pill": {
+    "element": {
+      "x": 1046,
+      "y": 42,
+      "w": 349,
+      "h": 41
+    },
+    "crop": {
+      "x": 1033.9403141361256,
+      "y": 33.995287958115185,
+      "w": 374.2157068062827,
+      "h": 59.202094240837695
+    },
+    "out": "shots/verify-nowebgl-pill.png"
+  },
+  "console": [],
+  "pageErrors": [],
+  "blocked": [],
+  "failed": []
+}
+{
+  "url": "http://127.0.0.1:60647/index.html",
+  "viewport": "1200x800@1x",
+  "webgl": true,
+  "chromium": "159.0.8154.6",
+  "benchReady": true,
+  "ms": 269,
+  "out": "shots/verify-1200x800.png",
+  "pill": {
+    "element": {
+      "x": 817.578125,
+      "y": 32.8125,
+      "w": 272.65625,
+      "h": 32.03125
+    },
+    "crop": {
+      "x": 808.1564954188482,
+      "y": 26.55881871727749,
+      "w": 292.35602094240835,
+      "h": 46.25163612565444
+    },
+    "out": "shots/verify-1200x800-pill.png"
+  },
+  "console": [],
+  "pageErrors": [],
+  "blocked": [],
+  "failed": []
+}
+?? NOTES.md
+?? index.html
+?? src/
+?? styles.css

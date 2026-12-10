@@ -1,0 +1,23 @@
+Command exited with code 0.
+
+Command output:
+Interior material statistics:
+Nav upper sky          | bg mean=[ 17.4 138.  228.1] | ref mean=[  6.8 139.  227.5] | std(bg)=19.5 std(ref)=9.6
+Nav cloud              | bg mean=[ 99.3 194.6 246. ] | ref mean=[ 98.6 198.4 242.7] | std(bg)=22.3 std(ref)=20.1
+Nav grass              | bg mean=[ 87.6 159.6  18.2] | ref mean=[ 92.2 170.6  80.5] | std(bg)=17.8 std(ref)=22.5
+Nav active pill        | bg mean=[  1.1 108.3 210.4] | ref mean=[ 11.4 104.8 231.9] | std(bg)=2.1 std(ref)=14.9
+Nav post pill          | bg mean=[143.5 195.1  62.5] | ref mean=[  3.3 144.2 228.1] | std(bg)=20.6 std(ref)=12.9
+Profile card           | bg mean=[ 37.8 111.5   6.7] | ref mean=[ 76.  153.5  73.6] | std(bg)=23.7 std(ref)=14.4
+Main top bar           | bg mean=[  0.9  81.5 187.5] | ref mean=[ 76.9 161.1 221.9] | std(bg)=3.2 std(ref)=39.5
+Composer upper         | bg mean=[  1.3 102.9 206.9] | ref mean=[227.9 238.7 250.1] | std(bg)=4.4 std(ref)=3.8
+Composer lower         | bg mean=[  4.6 125.8 221. ] | ref mean=[214.8 231.8 249.5] | std(bg)=4.4 std(ref)=23.9
+Feed post 1            | bg mean=[ 57.  165.9 235.5] | ref mean=[220.2 237.1 249.9] | std(bg)=20.2 std(ref)=10.4
+Feed post 2            | bg mean=[115.3 198.4 245.4] | ref mean=[218.4 236.9 249.5] | std(bg)=19.5 std(ref)=9.5
+Feed post 3            | bg mean=[173.8 223.5 250.1] | ref mean=[220.4 237.4 248.9] | std(bg)=11.1 std(ref)=4.8
+Feed post 4 (grass)    | bg mean=[113.6 171.7  40.4] | ref mean=[198.  228.  217.5] | std(bg)=47.9 std(ref)=13.1
+Right nested card      | bg mean=[ 17.2 136.3 225.4] | ref mean=[164.9 216.4 243.6] | std(bg)=13.8 std(ref)=9.5
+Right row 1            | bg mean=[ 46.4 165.1 238.2] | ref mean=[178.7 220.6 247.2] | std(bg)=17.5 std(ref)=8.6
+Right row 2            | bg mean=[102.6 193.8 245.6] | ref mean=[197.  230.4 249.1] | std(bg)=23.9 std(ref)=7.8
+Right row 3            | bg mean=[148.3 213.3 249.6] | ref mean=[212.5 235.8 249.4] | std(bg)=17.4 std(ref)=5.2
+Right row 4            | bg mean=[197.5 230.7 242.5] | ref mean=[219.1 237.8 246.9] | std(bg)=22.1 std(ref)=5.1
+Right footer           | bg mean=[ 65.7 137.3   9.5] | ref mean=[ 97.6 161.4  69.6] | std(bg)=26.2 std(ref)=12.7

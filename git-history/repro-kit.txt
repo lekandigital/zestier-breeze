@@ -1,0 +1,537 @@
+commit a673668baf8a74418c26ed0284145841040416e1
+Date:   2026-12-09 20:27:09 -0500
+
+    Repro kit: new-run.sh passes the full Gemini model id (was stripping the gemini- prefix)
+
+
+ .../Aero Glass three.js Repro Kit (2026-12-09)/harness/new-run.sh   | 6 +++---
+ 1 file changed, 3 insertions(+), 3 deletions(-)
+commit 4c92221c39cafae6b15566618f069454a17840cd
+Date:   2026-12-09 20:25:42 -0500
+
+    Repro kit: README, verification captures (board light/dark/blind, css-naive sheets), launch lines without browsers/MCP, blind-safe labels, PROGRESS done; index row
+
+
+ .../PROGRESS.md                                    |  50 +++++--
+ .../README.md                                      | 153 +++++++++++++++++++++
+ .../harness/audit-run.sh                           |   2 +-
+ .../harness/board-capture.mjs                      |  38 +++++
+ .../harness/board.py                               |   4 +-
+ .../harness/box-check.sh                           |   2 +-
+ .../harness/new-run.sh                             |   6 +-
+ .../verification/board-blind-dark.png              | Bin 0 -> 710415 bytes
+ .../verification/board-dark.png                    | Bin 0 -> 724902 bytes
+ .../verification/board-light.png                   | Bin 0 -> 720218 bytes
+ .../cheat-painted-plate-final-compare.png          | Bin 0 -> 856156 bytes
+ .../verification/css-naive-final-compare.png       | Bin 0 -> 1315409 bytes
+ .../verification/css-naive-final-sheet-dark.png    | Bin 0 -> 2104291 bytes
+ .../verification/css-naive-final-sheet-light.png   | Bin 0 -> 2104709 bytes
+ 14 files changed, 236 insertions(+), 19 deletions(-)
+commit 1ac046a3d68123582ca88e4c628513cb4e7a40e5
+Date:   2026-12-09 20:12:49 -0500
+
+    Repro kit: prompts (full, bare, Blender addendum), rubric, reference notes; console errors and backdrop-filter surfaced by the scorer
+
+
+ .../PROMPT-bare.md                                 |  11 ++
+ .../PROMPT-blender-addendum.md                     |  33 ++++
+ .../PROMPT.md                                      | 175 +++++++++++++++++++++
+ .../RUBRIC.md                                      |  31 ++++
+ .../harness/compare.py                             |  17 +-
+ .../inputs/REFERENCE_NOTES.md                      | 158 +++++++++++++++++++
+ 6 files changed, 424 insertions(+), 1 deletion(-)
+commit 617a29dc3721885bc5011c66557e06564dbf69dc
+Date:   2026-12-09 20:07:46 -0500
+
+    Repro kit: Blender 5.1 sprite recipe (droplet highlight + caustic, glare flare + sparkle), tested headless
+
+
+ .../blender/droplet_flare_bake.py                  | 244 +++++++++++++++++++++
+ 1 file changed, 244 insertions(+)
+commit b8f55cb8141482ea75517633a2944ef5225777fd
+Date:   2026-12-09 20:04:21 -0500
+
+    Repro kit: box harness (check, box-check, receive, new-run, box-setup, board, audit), validity rules, sRGB-space starter; baselines verified on the box
+
+
+ .../baselines/three-smoke/index.html               |  19 +-
+ .../harness/audit-run.sh                           |  56 ++++
+ .../harness/board.py                               | 318 +++++++++++++++++++++
+ .../harness/box-check.sh                           | 128 +++++++++
+ .../harness/box-setup.sh                           |  32 +++
+ .../harness/check                                  |  67 +++++
+ .../harness/compare.py                             |  84 ++++--
+ .../harness/new-run.sh                             |  78 +++++
+ .../harness/receive.py                             |  77 +++++
+ .../harness/render.mjs                             |  28 +-
+ .../starter/index.html                             |  19 +-
+ 11 files changed, 872 insertions(+), 34 deletions(-)
+commit fdcaaf1f5f4918249f2401cf9ba05ae63ada37c2
+Date:   2026-12-09 19:42:33 -0500
+
+    Aero glass repro kit: scorer (frost floors, registration) + render harness + reference analysis
+
+
+ .../harness/compare.py                             | 1046 ++++++++++++++++++++
+ .../harness/render.mjs                             |  163 +++
+ .../inputs/analysis/fits.json                      |  481 +++++++++
+ .../inputs/analysis/frost-model.png                |  Bin 0 -> 895138 bytes
+ .../inputs/analysis/glass-layer.png                |  Bin 0 -> 1847622 bytes
+ 5 files changed, 1690 insertions(+)
+commit 97e2b58257973cfb96dedf92fb345fe04c725ddf
+Date:   2026-12-09 19:28:20 -0500
+
+    Repro kit: vendored three.js 0.184.0 (no libs/), swap/twin/grid plates, starter (plumbing only), six baselines
+
+
+ .../baselines/cheat-base64/NOTES.md                |     2 +
+ .../baselines/cheat-base64/index.html              |     9 +
+ .../baselines/cheat-painted-plate/NOTES.md         |     2 +
+ .../cheat-painted-plate/assets/plate2.png          |   Bin 0 -> 1546416 bytes
+ .../baselines/cheat-painted-plate/index.html       |     6 +
+ .../baselines/cheat-reference/NOTES.md             |     2 +
+ .../baselines/cheat-reference/index.html           |     5 +
+ .../baselines/css-naive/NOTES.md                   |     2 +
+ .../baselines/css-naive/index.html                 |    63 +
+ .../baselines/plate-only/NOTES.md                  |     2 +
+ .../baselines/plate-only/index.html                |    82 +
+ .../baselines/three-smoke/NOTES.md                 |     2 +
+ .../baselines/three-smoke/index.html               |   130 +
+ .../plates/grid.png                                |   Bin 0 -> 38110 bytes
+ .../plates/pristine.png                            |   Bin 0 -> 1785521 bytes
+ .../plates/swap.png                                |   Bin 0 -> 1766434 bytes
+ .../plates/twin.png                                |   Bin 0 -> 2033201 bytes
+ .../starter/index.html                             |   130 +
+ .../vendor/three/LICENSE                           |    21 +
+ .../vendor/three/build/three.core.js               | 59732 +++++++++++++++++++
+ .../vendor/three/build/three.core.min.js           |     6 +
+ .../vendor/three/build/three.module.js             | 19552 ++++++
+ .../vendor/three/build/three.module.min.js         |     6 +
+ .../vendor/three/examples/jsm/Addons.js            |   293 +
+ .../examples/jsm/animation/AnimationClipCreator.js |   168 +
+ .../three/examples/jsm/animation/CCDIKSolver.js    |   595 +
+ .../three/examples/jsm/capabilities/WebGL.js       |   113 +
+ .../three/examples/jsm/capabilities/WebGPU.js      |    59 +
+ .../three/examples/jsm/controls/ArcballControls.js |  3539 ++
+ .../three/examples/jsm/controls/DragControls.js    |   452 +
+ .../examples/jsm/controls/FirstPersonControls.js   |   451 +
+ .../three/examples/jsm/controls/FlyControls.js     |   384 +
+ .../three/examples/jsm/controls/MapControls.js     |   116 +
+ .../three/examples/jsm/controls/OrbitControls.js   |  1963 +
+ .../examples/jsm/controls/PointerLockControls.js   |   264 +
+ .../examples/jsm/controls/TrackballControls.js     |  1001 +
+ .../examples/jsm/controls/TransformControls.js     |  1950 +
+ .../vendor/three/examples/jsm/csm/CSM.js           |   598 +
+ .../vendor/three/examples/jsm/csm/CSMFrustum.js    |   209 +
+ .../vendor/three/examples/jsm/csm/CSMHelper.js     |   243 +
+ .../vendor/three/examples/jsm/csm/CSMShader.js     |   307 +
+ .../vendor/three/examples/jsm/csm/CSMShadowNode.js |   603 +
+ .../three/examples/jsm/curves/CurveExtras.js       |   694 +
+ .../vendor/three/examples/jsm/curves/NURBSCurve.js |   155 +
+ .../three/examples/jsm/curves/NURBSSurface.js      |    98 +
+ .../vendor/three/examples/jsm/curves/NURBSUtils.js |   532 +
+ .../three/examples/jsm/curves/NURBSVolume.js       |    82 +
+ .../three/examples/jsm/effects/AnaglyphEffect.js   |   274 +
+ .../three/examples/jsm/effects/AsciiEffect.js      |   310 +
+ .../three/examples/jsm/effects/OutlineEffect.js    |   489 +
+ .../examples/jsm/effects/ParallaxBarrierEffect.js  |   155 +
+ .../three/examples/jsm/effects/StereoEffect.js     |    91 +
+ .../examples/jsm/environments/ColorEnvironment.js  |    59 +
+ .../examples/jsm/environments/DebugEnvironment.js  |   102 +
+ .../examples/jsm/environments/RoomEnvironment.js   |   185 +
+ .../three/examples/jsm/exporters/DRACOExporter.js  |   311 +
+ .../three/examples/jsm/exporters/EXRExporter.js    |   618 +
+ .../three/examples/jsm/exporters/GLTFExporter.js   |  3738 ++
+ .../three/examples/jsm/exporters/KTX2Exporter.js   |   347 +
+ .../three/examples/jsm/exporters/OBJExporter.js    |   308 +
+ .../three/examples/jsm/exporters/PLYExporter.js    |   562 +
+ .../three/examples/jsm/exporters/STLExporter.js    |   221 +
+ .../three/examples/jsm/exporters/USDZExporter.js   |  1254 +
+ .../examples/jsm/geometries/BoxLineGeometry.js     |    92 +
+ .../examples/jsm/geometries/ConvexGeometry.js      |    72 +
+ .../three/examples/jsm/geometries/DecalGeometry.js |   420 +
+ .../examples/jsm/geometries/ParametricFunctions.js |   100 +
+ .../examples/jsm/geometries/ParametricGeometry.js  |   172 +
+ .../examples/jsm/geometries/RoundedBoxGeometry.js  |   216 +
+ .../examples/jsm/geometries/TeapotGeometry.js      |   689 +
+ .../three/examples/jsm/geometries/TextGeometry.js  |   102 +
+ .../vendor/three/examples/jsm/gpgpu/BitonicSort.js |   715 +
+ .../examples/jsm/helpers/AnimationPathHelper.js    |   302 +
+ .../examples/jsm/helpers/LightProbeGridHelper.js   |   221 +
+ .../three/examples/jsm/helpers/LightProbeHelper.js |   165 +
+ .../examples/jsm/helpers/LightProbeHelperGPU.js    |   102 +
+ .../three/examples/jsm/helpers/OctreeHelper.js     |   109 +
+ .../examples/jsm/helpers/PositionalAudioHelper.js  |   169 +
+ .../three/examples/jsm/helpers/RapierHelper.js     |    59 +
+ .../examples/jsm/helpers/RectAreaLightHelper.js    |   118 +
+ .../three/examples/jsm/helpers/TextureHelper.js    |   265 +
+ .../three/examples/jsm/helpers/TextureHelperGPU.js |   214 +
+ .../examples/jsm/helpers/VertexNormalsHelper.js    |   155 +
+ .../examples/jsm/helpers/VertexTangentsHelper.js   |   133 +
+ .../three/examples/jsm/helpers/ViewHelper.js       |   519 +
+ .../three/examples/jsm/inspector/Extension.js      |    13 +
+ .../three/examples/jsm/inspector/Inspector.js      |   542 +
+ .../examples/jsm/inspector/RendererInspector.js    |   425 +
+ .../jsm/inspector/extensions/extensions.json       |     6 +
+ .../extensions/tsl-graph/TSLGraphEditor.js         |   916 +
+ .../extensions/tsl-graph/TSLGraphLoader.js         |   281 +
+ .../three/examples/jsm/inspector/tabs/Console.js   |   238 +
+ .../three/examples/jsm/inspector/tabs/Memory.js    |   128 +
+ .../examples/jsm/inspector/tabs/Parameters.js      |   380 +
+ .../examples/jsm/inspector/tabs/Performance.js     |   268 +
+ .../three/examples/jsm/inspector/tabs/Settings.js  |   264 +
+ .../three/examples/jsm/inspector/tabs/Timeline.js  |  1611 +
+ .../three/examples/jsm/inspector/tabs/Viewer.js    |   268 +
+ .../three/examples/jsm/inspector/ui/Graph.js       |    95 +
+ .../vendor/three/examples/jsm/inspector/ui/Item.js |   170 +
+ .../vendor/three/examples/jsm/inspector/ui/List.js |    75 +
+ .../three/examples/jsm/inspector/ui/Profiler.js    |  2072 +
+ .../three/examples/jsm/inspector/ui/Style.js       |  1667 +
+ .../vendor/three/examples/jsm/inspector/ui/Tab.js  |   265 +
+ .../three/examples/jsm/inspector/ui/Values.js      |   476 +
+ .../three/examples/jsm/inspector/ui/utils.js       |    69 +
+ .../examples/jsm/interaction/InteractionManager.js |   226 +
+ .../three/examples/jsm/interactive/HTMLMesh.js     |   601 +
+ .../examples/jsm/interactive/InteractiveGroup.js   |   224 +
+ .../three/examples/jsm/interactive/SelectionBox.js |   324 +
+ .../examples/jsm/interactive/SelectionHelper.js    |   150 +
+ .../three/examples/jsm/lighting/DynamicLighting.js |    82 +
+ .../three/examples/jsm/lighting/LightProbeGrid.js  |   651 +
+ .../three/examples/jsm/lighting/TiledLighting.js   |    42 +
+ .../examples/jsm/lights/LightProbeGenerator.js     |   337 +
+ .../jsm/lights/RectAreaLightTexturesLib.js         |   127 +
+ .../jsm/lights/RectAreaLightUniformsLib.js         |    40 +
+ .../vendor/three/examples/jsm/lines/Line2.js       |    56 +
+ .../three/examples/jsm/lines/LineGeometry.js       |   157 +
+ .../three/examples/jsm/lines/LineMaterial.js       |   703 +
+ .../three/examples/jsm/lines/LineSegments2.js      |   426 +
+ .../examples/jsm/lines/LineSegmentsGeometry.js     |   298 +
+ .../vendor/three/examples/jsm/lines/Wireframe.js   |   108 +
+ .../three/examples/jsm/lines/WireframeGeometry2.js |    49 +
+ .../three/examples/jsm/lines/webgpu/Line2.js       |    46 +
+ .../examples/jsm/lines/webgpu/LineSegments2.js     |   411 +
+ .../three/examples/jsm/lines/webgpu/Wireframe.js   |    86 +
+ .../vendor/three/examples/jsm/loaders/3DMLoader.js |  1836 +
+ .../vendor/three/examples/jsm/loaders/3MFLoader.js |  1621 +
+ .../vendor/three/examples/jsm/loaders/AMFLoader.js |   541 +
+ .../vendor/three/examples/jsm/loaders/BVHLoader.js |   484 +
+ .../three/examples/jsm/loaders/ColladaLoader.js    |   153 +
+ .../vendor/three/examples/jsm/loaders/DDSLoader.js |   385 +
+ .../three/examples/jsm/loaders/DRACOLoader.js      |   739 +
+ .../vendor/three/examples/jsm/loaders/EXRLoader.js |  3423 ++
+ .../vendor/three/examples/jsm/loaders/FBXLoader.js |  4580 ++
+ .../three/examples/jsm/loaders/FontLoader.js       |   260 +
+ .../three/examples/jsm/loaders/GCodeLoader.js      |   318 +
+ .../three/examples/jsm/loaders/GLTFLoader.js       |  4860 ++
+ .../examples/jsm/loaders/HDRCubeTextureLoader.js   |   164 +
+ .../vendor/three/examples/jsm/loaders/HDRLoader.js |   485 +
+ .../vendor/three/examples/jsm/loaders/IESLoader.js |   379 +
+ .../vendor/three/examples/jsm/loaders/KMZLoader.js |   163 +
+ .../three/examples/jsm/loaders/KTX2Loader.js       |  1257 +
+ .../vendor/three/examples/jsm/loaders/KTXLoader.js |   197 +
+ .../three/examples/jsm/loaders/LDrawLoader.js      |  2510 +
+ .../three/examples/jsm/loaders/LUT3dlLoader.js     |   205 +
+ .../three/examples/jsm/loaders/LUTCubeLoader.js    |   190 +
+ .../three/examples/jsm/loaders/LUTImageLoader.js   |   190 +
+ .../vendor/three/examples/jsm/loaders/LWOLoader.js |  1047 +
+ .../three/examples/jsm/loaders/LottieLoader.js     |   130 +
+ .../vendor/three/examples/jsm/loaders/MD2Loader.js |   435 +
+ .../vendor/three/examples/jsm/loaders/MDDLoader.js |   147 +
+ .../vendor/three/examples/jsm/loaders/MTLLoader.js |   593 +
+ .../three/examples/jsm/loaders/MaterialXLoader.js  |  1104 +
+ .../three/examples/jsm/loaders/NRRDLoader.js       |   718 +
+ .../vendor/three/examples/jsm/loaders/OBJLoader.js |   955 +
+ .../vendor/three/examples/jsm/loaders/PCDLoader.js |   620 +
+ .../vendor/three/examples/jsm/loaders/PDBLoader.js |   272 +
+ .../vendor/three/examples/jsm/loaders/PLYLoader.js |   805 +
+ .../vendor/three/examples/jsm/loaders/PVRLoader.js |   270 +
+ .../three/examples/jsm/loaders/RGBELoader.js       |    18 +
+ .../vendor/three/examples/jsm/loaders/STLLoader.js |   421 +
+ .../vendor/three/examples/jsm/loaders/SVGLoader.js |  3267 +
+ .../vendor/three/examples/jsm/loaders/TDSLoader.js |  1142 +
+ .../vendor/three/examples/jsm/loaders/TGALoader.js |   538 +
+ .../three/examples/jsm/loaders/TIFFLoader.js       |    59 +
+ .../vendor/three/examples/jsm/loaders/TTFLoader.js |   261 +
+ .../vendor/three/examples/jsm/loaders/USDLoader.js |   279 +
+ .../three/examples/jsm/loaders/USDZLoader.js       |    16 +
+ .../three/examples/jsm/loaders/UltraHDRLoader.js   |   755 +
+ .../vendor/three/examples/jsm/loaders/VOXLoader.js |   919 +
+ .../three/examples/jsm/loaders/VRMLLoader.js       |  3646 ++
+ .../vendor/three/examples/jsm/loaders/VTKLoader.js |  1293 +
+ .../vendor/three/examples/jsm/loaders/XYZLoader.js |   143 +
+ .../jsm/loaders/collada/ColladaComposer.js         |  3044 +
+ .../examples/jsm/loaders/collada/ColladaParser.js  |  1977 +
+ .../three/examples/jsm/loaders/lwo/IFFParser.js    |  1217 +
+ .../three/examples/jsm/loaders/lwo/LWO2Parser.js   |   414 +
+ .../three/examples/jsm/loaders/lwo/LWO3Parser.js   |   373 +
+ .../three/examples/jsm/loaders/usd/USDAParser.js   |   828 +
+ .../three/examples/jsm/loaders/usd/USDCParser.js   |  1878 +
+ .../three/examples/jsm/loaders/usd/USDComposer.js  |  4594 ++
+ .../jsm/materials/LDrawConditionalLineMaterial.js  |   183 +
+ .../materials/LDrawConditionalLineNodeMaterial.js  |   154 +
+ .../examples/jsm/materials/WoodNodeMaterial.js     |   533 +
+ .../vendor/three/examples/jsm/math/Capsule.js      |   159 +
+ .../three/examples/jsm/math/ColorConverter.js      |    58 +
+ .../vendor/three/examples/jsm/math/ColorSpaces.js  |   147 +
+ .../vendor/three/examples/jsm/math/ConvexHull.js   |  1695 +
+ .../three/examples/jsm/math/ImprovedNoise.js       |    88 +
+ .../vendor/three/examples/jsm/math/Lut.js          |   317 +
+ .../three/examples/jsm/math/MeshSurfaceSampler.js  |   315 +
+ .../vendor/three/examples/jsm/math/OBB.js          |   535 +
+ .../vendor/three/examples/jsm/math/Octree.js       |   822 +
+ .../vendor/three/examples/jsm/math/SimplexNoise.js |   470 +
+ .../three/examples/jsm/misc/ConvexObjectBreaker.js |   539 +
+ .../examples/jsm/misc/GPUComputationRenderer.js    |   508 +
+ .../vendor/three/examples/jsm/misc/Gyroscope.js    |    78 +
+ .../vendor/three/examples/jsm/misc/MD2Character.js |   391 +
+ .../three/examples/jsm/misc/MD2CharacterComplex.js |   740 +
+ .../three/examples/jsm/misc/MorphAnimMesh.js       |   119 +
+ .../three/examples/jsm/misc/MorphBlendMesh.js      |   425 +
+ .../three/examples/jsm/misc/ProgressiveLightMap.js |   370 +
+ .../examples/jsm/misc/ProgressiveLightMapGPU.js    |   322 +
+ .../three/examples/jsm/misc/RollerCoaster.js       |   661 +
+ .../vendor/three/examples/jsm/misc/TubePainter.js  |   599 +
+ .../vendor/three/examples/jsm/misc/Volume.js       |   520 +
+ .../vendor/three/examples/jsm/misc/VolumeSlice.js  |   275 +
+ .../three/examples/jsm/modifiers/CurveModifier.js  |   374 +
+ .../examples/jsm/modifiers/CurveModifierGPU.js     |   256 +
+ .../examples/jsm/modifiers/EdgeSplitModifier.js    |   299 +
+ .../examples/jsm/modifiers/SimplifyModifier.js     |   632 +
+ .../examples/jsm/modifiers/TessellateModifier.js   |   340 +
+ .../three/examples/jsm/objects/GroundedSkybox.js   |    69 +
+ .../vendor/three/examples/jsm/objects/Lensflare.js |   489 +
+ .../three/examples/jsm/objects/LensflareMesh.js    |   376 +
+ .../three/examples/jsm/objects/MarchingCubes.js    |  1261 +
+ .../vendor/three/examples/jsm/objects/Reflector.js |   386 +
+ .../examples/jsm/objects/ReflectorForSSRPass.js    |   393 +
+ .../vendor/three/examples/jsm/objects/Refractor.js |   389 +
+ .../three/examples/jsm/objects/ShadowMesh.js       |   130 +
+ .../vendor/three/examples/jsm/objects/Sky.js       |   321 +
+ .../vendor/three/examples/jsm/objects/SkyMesh.js   |   377 +
+ .../vendor/three/examples/jsm/objects/Water.js     |   374 +
+ .../vendor/three/examples/jsm/objects/Water2.js    |   403 +
+ .../three/examples/jsm/objects/Water2Mesh.js       |   199 +
+ .../vendor/three/examples/jsm/objects/WaterMesh.js |   194 +
+ .../vendor/three/examples/jsm/offscreen/jank.js    |    45 +
+ .../three/examples/jsm/offscreen/offscreen.js      |     8 +
+ .../vendor/three/examples/jsm/offscreen/scene.js   |    86 +
+ .../three/examples/jsm/physics/AmmoPhysics.js      |   359 +
+ .../three/examples/jsm/physics/JoltPhysics.js      |   334 +
+ .../three/examples/jsm/physics/RapierPhysics.js    |   436 +
+ .../examples/jsm/postprocessing/AfterimagePass.js  |   185 +
+ .../three/examples/jsm/postprocessing/BloomPass.js |   274 +
+ .../three/examples/jsm/postprocessing/BokehPass.js |   218 +
+ .../three/examples/jsm/postprocessing/ClearPass.js |    97 +
+ .../examples/jsm/postprocessing/CubeTexturePass.js |   146 +
+ .../examples/jsm/postprocessing/DotScreenPass.js   |   114 +
+ .../examples/jsm/postprocessing/EffectComposer.js  |   365 +
+ .../three/examples/jsm/postprocessing/FXAAPass.js  |    40 +
+ .../three/examples/jsm/postprocessing/FilmPass.js  |   113 +
+ .../three/examples/jsm/postprocessing/GTAOPass.js  |   727 +
+ .../examples/jsm/postprocessing/GlitchPass.js      |   177 +
+ .../examples/jsm/postprocessing/HalftonePass.js    |   134 +
+ .../three/examples/jsm/postprocessing/LUTPass.js   |   138 +
+ .../three/examples/jsm/postprocessing/MaskPass.js  |   195 +
+ .../examples/jsm/postprocessing/OutlinePass.js     |   776 +
+ .../examples/jsm/postprocessing/OutputPass.js      |   148 +
+ .../three/examples/jsm/postprocessing/Pass.js      |   191 +
+ .../examples/jsm/postprocessing/RenderPass.js      |   193 +
+ .../jsm/postprocessing/RenderPixelatedPass.js      |   314 +
+ .../jsm/postprocessing/RenderTransitionPass.js     |   267 +
+ .../three/examples/jsm/postprocessing/SAOPass.js   |   407 +
+ .../three/examples/jsm/postprocessing/SMAAPass.js  |   230 +
+ .../examples/jsm/postprocessing/SSAARenderPass.js  |   313 +
+ .../three/examples/jsm/postprocessing/SSAOPass.js  |   527 +
+ .../three/examples/jsm/postprocessing/SSRPass.js   |   856 +
+ .../three/examples/jsm/postprocessing/SavePass.js  |   132 +
+ .../examples/jsm/postprocessing/ShaderPass.js      |   135 +
+ .../examples/jsm/postprocessing/TAARenderPass.js   |   243 +
+ .../examples/jsm/postprocessing/TexturePass.js     |   131 +
+ .../examples/jsm/postprocessing/UnrealBloomPass.js |   524 +
+ .../three/examples/jsm/renderers/CSS2DRenderer.js  |   328 +
+ .../three/examples/jsm/renderers/CSS3DRenderer.js  |   454 +
+ .../three/examples/jsm/renderers/Projector.js      |  1154 +
+ .../three/examples/jsm/renderers/SVGRenderer.js    |   799 +
+ .../jsm/shaders/ACESFilmicToneMappingShader.js     |    96 +
+ .../three/examples/jsm/shaders/AfterimageShader.js |    63 +
+ .../three/examples/jsm/shaders/BasicShader.js      |    36 +
+ .../examples/jsm/shaders/BleachBypassShader.js     |    68 +
+ .../three/examples/jsm/shaders/BlendShader.js      |    56 +
+ .../three/examples/jsm/shaders/BokehShader.js      |   151 +
+ .../three/examples/jsm/shaders/BokehShader2.js     |   404 +
+ .../jsm/shaders/BrightnessContrastShader.js        |    62 +
+ .../examples/jsm/shaders/ColorCorrectionShader.js  |    59 +
+ .../three/examples/jsm/shaders/ColorifyShader.js   |    57 +
+ .../examples/jsm/shaders/ConvolutionShader.js      |    74 +
+ .../three/examples/jsm/shaders/CopyShader.js       |    52 +
+ .../three/examples/jsm/shaders/DOFMipMapShader.js  |    63 +
+ .../examples/jsm/shaders/DepthLimitedBlurShader.js |   180 +
+ .../three/examples/jsm/shaders/DigitalGlitch.js    |   104 +
+ .../three/examples/jsm/shaders/DotScreenShader.js  |    75 +
+ .../three/examples/jsm/shaders/ExposureShader.js   |    51 +
+ .../three/examples/jsm/shaders/FXAAShader.js       |   298 +
+ .../three/examples/jsm/shaders/FilmShader.js       |    72 +
+ .../three/examples/jsm/shaders/FocusShader.js      |    94 +
+ .../three/examples/jsm/shaders/FreiChenShader.js   |   103 +
+ .../three/examples/jsm/shaders/GTAOShader.js       |   434 +
+ .../examples/jsm/shaders/GammaCorrectionShader.js  |    52 +
+ .../three/examples/jsm/shaders/HalftoneShader.js   |   332 +
+ .../examples/jsm/shaders/HorizontalBlurShader.js   |    68 +
+ .../jsm/shaders/HorizontalTiltShiftShader.js       |    70 +
+ .../examples/jsm/shaders/HueSaturationShader.js    |    74 +
+ .../three/examples/jsm/shaders/KaleidoShader.js    |    65 +
+ .../jsm/shaders/LuminosityHighPassShader.js        |    68 +
+ .../three/examples/jsm/shaders/LuminosityShader.js |    54 +
+ .../three/examples/jsm/shaders/MirrorShader.js     |    62 +
+ .../three/examples/jsm/shaders/NormalMapShader.js  |    60 +
+ .../three/examples/jsm/shaders/OutputShader.js     |   103 +
+ .../examples/jsm/shaders/PoissonDenoiseShader.js   |   239 +
+ .../three/examples/jsm/shaders/RGBShiftShader.js   |    61 +
+ .../vendor/three/examples/jsm/shaders/SAOShader.js |   201 +
+ .../three/examples/jsm/shaders/SMAAShader.js       |   489 +
+ .../three/examples/jsm/shaders/SSAOShader.js       |   331 +
+ .../vendor/three/examples/jsm/shaders/SSRShader.js |   396 +
+ .../three/examples/jsm/shaders/SepiaShader.js      |    57 +
+ .../examples/jsm/shaders/SobelOperatorShader.js    |    98 +
+ .../jsm/shaders/SubsurfaceScatteringShader.js      |    95 +
+ .../examples/jsm/shaders/TechnicolorShader.js      |    51 +
+ .../three/examples/jsm/shaders/ToonShader.js       |   349 +
+ .../examples/jsm/shaders/TriangleBlurShader.js     |    79 +
+ .../examples/jsm/shaders/UnpackDepthRGBAShader.js  |    60 +
+ .../three/examples/jsm/shaders/VelocityShader.js   |   137 +
+ .../examples/jsm/shaders/VerticalBlurShader.js     |    66 +
+ .../jsm/shaders/VerticalTiltShiftShader.js         |    70 +
+ .../three/examples/jsm/shaders/VignetteShader.js   |    56 +
+ .../three/examples/jsm/shaders/VolumeShader.js     |   298 +
+ .../examples/jsm/shaders/WaterRefractionShader.js  |   106 +
+ .../three/examples/jsm/textures/FlakesTexture.js   |    54 +
+ .../vendor/three/examples/jsm/transpiler/AST.js    |   675 +
+ .../three/examples/jsm/transpiler/GLSLDecoder.js   |  1228 +
+ .../vendor/three/examples/jsm/transpiler/Linker.js |   327 +
+ .../examples/jsm/transpiler/ShaderToyDecoder.js    |    51 +
+ .../three/examples/jsm/transpiler/TSLEncoder.js    |   983 +
+ .../three/examples/jsm/transpiler/Transpiler.js    |    67 +
+ .../examples/jsm/transpiler/TranspilerUtils.js     |    29 +
+ .../three/examples/jsm/transpiler/WGSLEncoder.js   |   839 +
+ .../three/examples/jsm/tsl/WebGLNodesHandler.js    |   605 +
+ .../examples/jsm/tsl/display/AfterImageNode.js     |   254 +
+ .../examples/jsm/tsl/display/AnaglyphPassNode.js   |   549 +
+ .../examples/jsm/tsl/display/AnamorphicNode.js     |   293 +
+ .../examples/jsm/tsl/display/BilateralBlurNode.js  |   374 +
+ .../three/examples/jsm/tsl/display/BleachBypass.js |    33 +
+ .../three/examples/jsm/tsl/display/BloomNode.js    |   534 +
+ .../vendor/three/examples/jsm/tsl/display/CRT.js   |   150 +
+ .../jsm/tsl/display/ChromaticAberrationNode.js     |   174 +
+ .../three/examples/jsm/tsl/display/DenoiseNode.js  |   334 +
+ .../examples/jsm/tsl/display/DepthOfFieldNode.js   |   554 +
+ .../examples/jsm/tsl/display/DotScreenNode.js      |   104 +
+ .../three/examples/jsm/tsl/display/FSR1Node.js     |   477 +
+ .../three/examples/jsm/tsl/display/FXAANode.js     |   365 +
+ .../three/examples/jsm/tsl/display/FilmNode.js     |   101 +
+ .../three/examples/jsm/tsl/display/GTAONode.js     |   572 +
+ .../examples/jsm/tsl/display/GaussianBlurNode.js   |   399 +
+ .../three/examples/jsm/tsl/display/GodraysNode.js  |   615 +
+ .../examples/jsm/tsl/display/LensflareNode.js      |   279 +
+ .../three/examples/jsm/tsl/display/Lut3DNode.js    |   109 +
+ .../three/examples/jsm/tsl/display/MotionBlur.js   |    33 +
+ .../three/examples/jsm/tsl/display/OutlineNode.js  |   812 +
+ .../jsm/tsl/display/ParallaxBarrierPassNode.js     |    89 +
+ .../examples/jsm/tsl/display/PixelationPassNode.js |   335 +
+ .../three/examples/jsm/tsl/display/RGBShiftNode.js |    96 +
+ .../examples/jsm/tsl/display/RetroPassNode.js      |   263 +
+ .../three/examples/jsm/tsl/display/SMAANode.js     |   768 +
+ .../three/examples/jsm/tsl/display/SSAAPassNode.js |   358 +
+ .../three/examples/jsm/tsl/display/SSGINode.js     |   638 +
+ .../three/examples/jsm/tsl/display/SSRNode.js      |   656 +
+ .../three/examples/jsm/tsl/display/SSSNode.js      |   490 +
+ .../vendor/three/examples/jsm/tsl/display/Sepia.js |    24 +
+ .../vendor/three/examples/jsm/tsl/display/Shape.js |    29 +
+ .../three/examples/jsm/tsl/display/SharpenNode.js  |   283 +
+ .../examples/jsm/tsl/display/SobelOperatorNode.js  |   168 +
+ .../jsm/tsl/display/StereoCompositePassNode.js     |   192 +
+ .../examples/jsm/tsl/display/StereoPassNode.js     |   119 +
+ .../three/examples/jsm/tsl/display/TAAUNode.js     |   835 +
+ .../three/examples/jsm/tsl/display/TRAANode.js     |   767 +
+ .../examples/jsm/tsl/display/TransitionNode.js     |   141 +
+ .../three/examples/jsm/tsl/display/boxBlur.js      |    65 +
+ .../examples/jsm/tsl/display/depthAwareBlend.js    |    80 +
+ .../three/examples/jsm/tsl/display/hashBlur.js     |    54 +
+ .../three/examples/jsm/tsl/display/radialBlur.js   |    68 +
+ .../examples/jsm/tsl/lighting/DynamicLightsNode.js |   300 +
+ .../examples/jsm/tsl/lighting/TiledLightsNode.js   |   442 +
+ .../jsm/tsl/lighting/data/AmbientLightDataNode.js  |    61 +
+ .../tsl/lighting/data/DirectionalLightDataNode.js  |   111 +
+ .../tsl/lighting/data/HemisphereLightDataNode.js   |    99 +
+ .../jsm/tsl/lighting/data/PointLightDataNode.js    |   134 +
+ .../jsm/tsl/lighting/data/SpotLightDataNode.js     |   161 +
+ .../vendor/three/examples/jsm/tsl/math/Bayer.js    |    84 +
+ .../examples/jsm/tsl/shadows/TileShadowNode.js     |   456 +
+ .../jsm/tsl/shadows/TileShadowNodeHelper.js        |   212 +
+ .../three/examples/jsm/tsl/utils/Raymarching.js    |    70 +
+ .../examples/jsm/utils/BufferGeometryUtils.js      |  1434 +
+ .../vendor/three/examples/jsm/utils/CameraUtils.js |    82 +
+ .../vendor/three/examples/jsm/utils/ColorUtils.js  |    76 +
+ .../examples/jsm/utils/GeometryCompressionUtils.js |   547 +
+ .../three/examples/jsm/utils/GeometryUtils.js      |   226 +
+ .../vendor/three/examples/jsm/utils/LDrawUtils.js  |   211 +
+ .../three/examples/jsm/utils/SceneOptimizer.js     |   458 +
+ .../vendor/three/examples/jsm/utils/SceneUtils.js  |   363 +
+ .../three/examples/jsm/utils/ShadowMapViewer.js    |   244 +
+ .../three/examples/jsm/utils/ShadowMapViewerGPU.js |   233 +
+ .../three/examples/jsm/utils/SkeletonUtils.js      |   496 +
+ .../vendor/three/examples/jsm/utils/SortUtils.js   |   175 +
+ .../vendor/three/examples/jsm/utils/UVsDebug.js    |   173 +
+ .../three/examples/jsm/utils/WebGLTextureUtils.js  |   115 +
+ .../three/examples/jsm/utils/WebGPUTextureUtils.js |    81 +
+ .../vendor/three/examples/jsm/utils/WorkerPool.js  |   167 +
+ .../vendor/three/examples/jsm/webxr/ARButton.js    |   251 +
+ .../three/examples/jsm/webxr/OculusHandModel.js    |   194 +
+ .../examples/jsm/webxr/OculusHandPointerModel.js   |   539 +
+ .../vendor/three/examples/jsm/webxr/Text2D.js      |    52 +
+ .../vendor/three/examples/jsm/webxr/VRButton.js    |   264 +
+ .../vendor/three/examples/jsm/webxr/XRButton.js    |   246 +
+ .../examples/jsm/webxr/XRControllerModelFactory.js |   403 +
+ .../three/examples/jsm/webxr/XREstimatedLight.js   |   254 +
+ .../three/examples/jsm/webxr/XRHandMeshModel.js    |   177 +
+ .../three/examples/jsm/webxr/XRHandModelFactory.js |   198 +
+ .../examples/jsm/webxr/XRHandPrimitiveModel.js     |   147 +
+ .../vendor/three/examples/jsm/webxr/XRPlanes.js    |   118 +
+ .../vendor/three/package.json                      |   123 +
+ 413 files changed, 249412 insertions(+)
+commit ed7f50514ce4f551488f19581a350b7927432bf3
+Date:   2026-12-09 19:26:36 -0500
+
+    Repro kit: measured layout.json (9 panes, 5 pills, 6 circles, 8 dividers, 48 icons, 12 bubbles, 2 flares), overlay check, 2x detail crops
+
+
+ .../inputs/crops/detail-bubbles.png                | Bin 0 -> 203926 bytes
+ .../crops/detail-compose-pill-and-profile.png      | Bin 0 -> 335478 bytes
+ .../inputs/crops/detail-composer-toolbar.png       | Bin 0 -> 95614 bytes
+ .../inputs/crops/detail-corner-flare.png           | Bin 0 -> 133859 bytes
+ .../inputs/crops/detail-feed-bottom-fade.png       | Bin 0 -> 332348 bytes
+ .../inputs/crops/detail-feed-first-row.png         | Bin 0 -> 169541 bytes
+ .../inputs/crops/detail-home-pill.png              | Bin 0 -> 96201 bytes
+ .../inputs/crops/detail-pane-corner-rims.png       | Bin 0 -> 121939 bytes
+ .../inputs/crops/detail-right-bottom-card.png      | Bin 0 -> 317335 bytes
+ .../inputs/crops/detail-right-top-card.png         | Bin 0 -> 174266 bytes
+ .../inputs/crops/detail-search-pill-and-gear.png   | Bin 0 -> 88765 bytes
+ .../inputs/crops/detail-sidebar-top.png            | Bin 0 -> 236274 bytes
+ .../inputs/crops/detail-sun-flare.png              | Bin 0 -> 63897 bytes
+ .../inputs/layout-overlay.png                      | Bin 0 -> 1511078 bytes
+ .../inputs/layout.json                             | 714 +++++++++++++++++++++
+ 15 files changed, 714 insertions(+)
+commit 9912fb2ad0290f234336e3678b1dff6c0a1e37d1
+Date:   2026-12-09 19:22:30 -0500
+
+    Aero Glass three.js Repro Kit: folder, PROGRESS.md, input images copied from aero-twitter-glass-lab/public
+
+
+ .../PROGRESS.md                                    |  24 +++++++++++++++++++++
+ .../inputs/background.png                          | Bin 0 -> 1785521 bytes
+ .../inputs/crops/user/e7-glass-pill-search-bar.png | Bin 0 -> 18303 bytes
+ ...rower-white-tinted-overlap-translucent-pane.png | Bin 0 -> 45153 bytes
+ .../narrower-white-tinted-translucent-pane.png     | Bin 0 -> 269078 bytes
+ .../user/shorter-white-tinted-translucent-pane.png | Bin 0 -> 120759 bytes
+ .../crops/user/white-tinted-translucent-pane.png   | Bin 0 -> 517716 bytes
+ .../inputs/reference.png                           | Bin 0 -> 1546416 bytes
+ 8 files changed, 24 insertions(+)

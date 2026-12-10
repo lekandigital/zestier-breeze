@@ -1,0 +1,12 @@
+Command exited with code 0.
+
+Command output:
+ref_pill magnifier (>200): x=104..152 (cx=128.0), y=51..100 (cy=75.5)
+  pill peaks: left=33, right=988, top=22, bot=134
+our_pill magnifier (>200): x=95..141 (cx=118.0), y=57..102 (cy=79.5)
+  pill peaks: left=33, right=987, top=22, bot=134
+Reference feather (>200): x=143..168 (cx=155.5), y=756..780
+Reference bird (>220): x=67..107 (cx=87.0), y=61..90 (cy=75.5)
+Reference right-nested-thumb mean RGB (1155..1235, 200..285): [183.4 219.1 243.5]
+Reference right-nested-card mean RGB (1260..1420, 200..285): [162.9 215.7 243.3]
+Reference right-panel row 1 mean RGB (1140..1420, 340..405): [177.5 220.1 247.1]

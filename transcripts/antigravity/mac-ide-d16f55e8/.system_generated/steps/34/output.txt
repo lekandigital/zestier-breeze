@@ -1,0 +1,60 @@
+Command exited with code 0.
+
+Command output:
+Search pill pixel luminance & RGB along horizontal axis at y=30 (upper rim), y=81 (mid), y=132 (lower rim):
+  y=22 (top outer rim): [[218, 240, 255], [215, 243, 255], [195, 236, 255], [129, 191, 250], [55, 149, 223], [123, 182, 238], [144, 186, 234]]
+  y=31 (top inner rim): [[209, 229, 253], [104, 173, 240], [43, 131, 221], [24, 122, 211], [37, 122, 212], [70, 144, 215], [175, 204, 238]]
+  y=81 (centerline): [[80, 152, 226], [36, 126, 214], [14, 111, 205], [7, 104, 198], [3, 102, 195], [16, 112, 198], [47, 131, 204]]
+  y=127 (bottom inner glow): [[74, 163, 231], [58, 152, 226], [67, 149, 222], [76, 153, 223], [89, 163, 228], [99, 176, 230], [136, 195, 235]]
+  y=134 (bottom outer rim): [[107, 184, 238], [144, 198, 244], [147, 206, 248], [152, 206, 250], [197, 232, 255], [178, 230, 254], [170, 218, 254]]
+
+Pill upper/lower rim peak Y across X:
+  x= 80: top_peak y=22 (val=237.7), bot_peak y=134 (val=176.3), mid_val(y=81)=152.7
+  x=150: top_peak y=22 (val=239.3), bot_peak y=134 (val=200.0), mid_val(y=81)=130.0
+  x=300: top_peak y=22 (val=231.7), bot_peak y=134 (val=203.0), mid_val(y=81)=111.0
+  x=512: top_peak y=22 (val=190.0), bot_peak y=134 (val=202.7), mid_val(y=81)=103.0
+  x=750: top_peak y=22 (val=142.0), bot_peak y=134 (val=229.7), mid_val(y=81)=100.3
+  x=900: top_peak y=27 (val=204.0), bot_peak y=134 (val=225.0), mid_val(y=81)=120.0
+  x=944: top_peak y=30 (val=240.0), bot_peak y=126 (val=193.3), mid_val(y=81)=127.3
+
+Exact border peak positions in reference.png:
+  Nav left outer (y=400): peak at 33 (lum=236.3, rgb=[214, 241, 254])
+  Nav right outer (y=400): peak at 361 (lum=233.7, rgb=[214, 236, 251])
+  Nav top outer (x=195): peak at 33 (lum=241.0, rgb=[222, 247, 254])
+  Nav bottom outer (x=195): peak at 832 (lum=172.7, rgb=[145, 207, 166])
+  Profile left (y=935): peak at 31 (lum=172.7, rgb=[155, 205, 158])
+  Profile right (y=935): peak at 355 (lum=179.7, rgb=[157, 209, 173])
+  Profile top (x=195): peak at 886 (lum=243.0, rgb=[234, 251, 244])
+  Profile bottom (x=195): peak at 988 (lum=197.3, rgb=[181, 212, 199])
+  Main frame left (y=500): peak at 383 (lum=223.0, rgb=[183, 233, 253])
+  Main frame right (y=500): peak at 1484 (lum=239.3, rgb=[220, 243, 255])
+  Main frame top (x=750): peak at 25 (lum=213.7, rgb=[177, 213, 251])
+  Main frame bottom (x=750): peak at 996 (lum=183.3, rgb=[161, 212, 177])
+  Composer left (y=150): peak at 403 (lum=243.3, rgb=[231, 245, 254])
+  Composer right (y=150): peak at 1087 (lum=242.3, rgb=[232, 242, 253])
+  Composer top (x=750): peak at 102 (lum=244.0, rgb=[232, 247, 253])
+  Composer bottom (x=750): peak at 253 (lum=242.3, rgb=[232, 243, 252])
+  Feed left (y=500): peak at 397 (lum=243.7, rgb=[231, 246, 254])
+  Feed right (y=500): peak at 1088 (lum=242.3, rgb=[230, 245, 252])
+  Feed top (x=750): peak at 275 (lum=241.0, rgb=[229, 242, 252])
+  Feed bottom (x=750): peak at 996 (lum=183.3, rgb=[161, 212, 177])
+  Right panel left (y=500): peak at 1109 (lum=250.7, rgb=[243, 254, 255])
+  Right panel right (y=500): peak at 1465 (lum=243.3, rgb=[225, 250, 255])
+  Right panel top (x=1290): peak at 102 (lum=246.3, rgb=[239, 247, 253])
+  Right panel bottom (x=1290): peak at 832 (lum=186.3, rgb=[170, 212, 177])
+  Right nested left (y=240): peak at 1131 (lum=226.0, rgb=[201, 227, 250])
+  Right nested right (y=240): peak at 1442 (lum=240.7, rgb=[220, 248, 254])
+  Right nested top (x=1290): peak at 178 (lum=241.3, rgb=[229, 243, 252])
+  Right nested bottom (x=1290): peak at 308 (lum=227.0, rgb=[203, 230, 248])
+  Right footer left (y=915): peak at 1109 (lum=223.0, rgb=[204, 244, 221])
+  Right footer right (y=915): peak at 1465 (lum=194.0, rgb=[171, 221, 190])
+  Right footer top (x=1290): peak at 847 (lum=200.0, rgb=[192, 232, 176])
+  Right footer bottom (x=1290): peak at 973 (lum=144.0, rgb=[126, 191, 115])
+  Search pill left (y=63): peak at 1046 (lum=212.3, rgb=[184, 211, 242])
+  Search pill right (y=63): peak at 1394 (lum=170.7, rgb=[127, 168, 217])
+  Search pill top (x=1220): peak at 42 (lum=200.3, rgb=[154, 203, 244])
+  Search pill bottom (x=1220): peak at 83 (lum=210.3, rgb=[167, 216, 248])
+  Gear btn left (y=63): peak at 1412 (lum=209.3, rgb=[170, 209, 249])
+  Gear btn right (y=63): peak at 1457 (lum=196.3, rgb=[161, 196, 232])
+  Gear btn top (x=1433): peak at 41 (lum=217.7, rgb=[189, 217, 247])
+  Gear btn bottom (x=1433): peak at 84 (lum=198.3, rgb=[151, 206, 238])

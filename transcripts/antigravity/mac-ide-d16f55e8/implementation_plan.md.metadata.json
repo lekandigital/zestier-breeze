@@ -1,0 +1,6 @@
+{
+  "summary":  "Implementation plan for the standalone Aero glass browser demo using plain HTML/CSS/JS and Three.js 0.180.0, covering clean workspace setup, SDF refraction shader design, search-pill-first calibration, full 1535x1024 layout architecture, CSS fallback, interactive controls, and Chromium verification loop.",
+  "updatedAt":  "2026-12-10T02:38:07.492912Z",
+  "requestFeedback":  true,
+  "userFacing":  true
+}

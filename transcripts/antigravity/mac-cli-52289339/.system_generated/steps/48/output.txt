@@ -1,0 +1,17 @@
+Command exited with code 0.
+
+Command output:
+Search icon bbox: x=1052..1089, y=46..71
+Gear icon bbox: x=1418..1451, y=46..72
+Feather icon bbox: x=143..168, y=756..780
+Left bottom ... bbox: x=304..329, y=934..938
+Feed Row1: ...=(x=1033..1062, y=305..387), actions=y=371..388
+Feed Row2: ...=(x=1033..1062, y=437..558), actions=y=541..558
+Feed Row3: ...=(x=1033..1062, y=606..771), actions=y=755..772
+Feed Row4: ...=(x=1039..1079, y=818..994), actions=y=979..994
+Right sidebar dark pixels y=340..350: x=1415..1431, y=347..349
+Right sidebar dark pixels y=440..450: x=1415..1431, y=448..449
+Right sidebar dark pixels y=450..460: x=1415..1431, y=450..451
+Right sidebar dark pixels y=550..560: x=1415..1431, y=555..557
+Right sidebar dark pixels y=650..660: x=1416..1430, y=659..659
+Right sidebar dark pixels y=660..670: x=1415..1431, y=660..662

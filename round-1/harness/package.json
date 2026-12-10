@@ -1,0 +1,9 @@
+{
+  "name": "aero-glass-benchmark-harness",
+  "private": true,
+  "type": "module",
+  "description": "Capture harness for the Aero glass model benchmark (2026-12-09)",
+  "dependencies": {
+    "playwright-core": "1.65.2"
+  }
+}

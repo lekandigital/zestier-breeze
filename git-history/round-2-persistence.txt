@@ -1,0 +1,315 @@
+commit 104110870ea57ce570a4c82b3cd76e7577901f61
+Date:   2026-12-09 22:05:14 -0500
+
+    Restart ws-1 and ws-3 after the disk-full abort; archive aborted runs; disk watchdog
+
+
+ PROGRESS.md                                        |   5 +
+ harness/mac-watchdog.sh                            |  11 +
+ results/ws-1/aborted-1/run/command.txt             |   1 +
+ results/ws-1/aborted-1/run/events.jsonl            |  49 ++
+ results/ws-1/aborted-1/run/last-message.md         |   0
+ results/ws-1/aborted-1/run/runner-version.txt      |   1 +
+ results/ws-1/aborted-1/run/started-utc.txt         |   1 +
+ results/ws-1/aborted-1/run/stderr.log              |  13 +
+ results/ws-1/aborted-1/workspace/fallback.css      | 292 ++++++++++
+ results/ws-1/aborted-1/workspace/glass-shaders.js  | 321 +++++++++++
+ results/ws-1/aborted-1/workspace/glass.css         |  51 ++
+ results/ws-1/aborted-1/workspace/glass.js          | 183 ++++++
+ results/ws-1/aborted-1/workspace/index.html        | 246 ++++++++
+ results/ws-1/aborted-1/workspace/layout.css        | 628 +++++++++++++++++++++
+ results/ws-1/aborted-1/workspace/ornaments.js      | 115 ++++
+ .../aborted-1/workspace/shots/checker-1-pill.png   | Bin 0 -> 86301 bytes
+ .../ws-1/aborted-1/workspace/shots/checker-1.png   | Bin 0 -> 756190 bytes
+ .../aborted-1/workspace/shots/compare-1-full.png   | Bin 0 -> 1608283 bytes
+ .../aborted-1/workspace/shots/compare-1-pill.png   | Bin 0 -> 171427 bytes
+ results/ws-1/aborted-1/workspace/shots/compare.py  |  20 +
+ .../workspace/shots/fallback-auto-v2-pill.png      | Bin 0 -> 72859 bytes
+ .../aborted-1/workspace/shots/fallback-auto-v2.png | Bin 0 -> 1092591 bytes
+ .../workspace/shots/fallback-auto-v4-pill.png      | Bin 0 -> 73769 bytes
+ .../aborted-1/workspace/shots/fallback-auto-v4.png | Bin 0 -> 1107578 bytes
+ .../workspace/shots/fallback-checker-v2-pill.png   | Bin 0 -> 100335 bytes
+ .../workspace/shots/fallback-checker-v2.png        | Bin 0 -> 868081 bytes
+ .../workspace/shots/fallback-checker-v4-pill.png   | Bin 0 -> 107275 bytes
+ .../workspace/shots/fallback-checker-v4.png        | Bin 0 -> 881618 bytes
+ .../aborted-1/workspace/shots/fallback-v1-pair.png | Bin 0 -> 172482 bytes
+ .../aborted-1/workspace/shots/fallback-v1-pill.png | Bin 0 -> 68793 bytes
+ .../ws-1/aborted-1/workspace/shots/fallback-v1.png | Bin 0 -> 920426 bytes
+ .../workspace/shots/fallback-v2-pair-full.png      | Bin 0 -> 1307958 bytes
+ .../workspace/shots/fallback-v2-pair-pill.png      | Bin 0 -> 176517 bytes
+ .../workspace/shots/fallback-v3-pair-pill.png      | Bin 0 -> 249378 bytes
+ .../workspace/shots/fallback-v4-pair-full.png      | Bin 0 -> 1304834 bytes
+ .../workspace/shots/fallback-v4-pair-pill.png      | Bin 0 -> 177293 bytes
+ .../workspace/shots/fallback-wallpaper-v2-pill.png | Bin 0 -> 72859 bytes
+ .../workspace/shots/fallback-wallpaper-v2.png      | Bin 0 -> 1092591 bytes
+ .../workspace/shots/fallback-wallpaper-v3-pill.png | Bin 0 -> 73052 bytes
+ .../workspace/shots/fallback-wallpaper-v3.png      | Bin 0 -> 1092915 bytes
+ .../workspace/shots/fallback-wallpaper-v4-pill.png | Bin 0 -> 73769 bytes
+ .../workspace/shots/fallback-wallpaper-v4.png      | Bin 0 -> 1107591 bytes
+ .../aborted-1/workspace/shots/layout-compose.png   | Bin 0 -> 78572 bytes
+ .../ws-1/aborted-1/workspace/shots/layout-feed.png | Bin 0 -> 150132 bytes
+ .../workspace/shots/layout-final-pill.png          | Bin 0 -> 63730 bytes
+ .../aborted-1/workspace/shots/layout-final.png     | Bin 0 -> 902172 bytes
+ .../workspace/shots/layout-first-pill.png          | Bin 0 -> 71106 bytes
+ .../aborted-1/workspace/shots/layout-first.png     | Bin 0 -> 1652333 bytes
+ .../ws-1/aborted-1/workspace/shots/layout-head.png | Bin 0 -> 74023 bytes
+ .../ws-1/aborted-1/workspace/shots/layout-nav.png  | Bin 0 -> 231910 bytes
+ .../aborted-1/workspace/shots/layout-profile.png   | Bin 0 -> 110222 bytes
+ .../aborted-1/workspace/shots/layout-right.png     | Bin 0 -> 247442 bytes
+ .../workspace/shots/layout-second-pill.png         | Bin 0 -> 63564 bytes
+ .../aborted-1/workspace/shots/layout-second.png    | Bin 0 -> 958818 bytes
+ .../workspace/shots/layout-third-pill.png          | Bin 0 -> 63672 bytes
+ .../aborted-1/workspace/shots/layout-third.png     | Bin 0 -> 957951 bytes
+ .../workspace/shots/layout-verified-pill.png       | Bin 0 -> 63643 bytes
+ .../aborted-1/workspace/shots/layout-verified.png  | Bin 0 -> 902183 bytes
+ .../workspace/shots/pass-1-compare-full.png        | Bin 0 -> 1608283 bytes
+ .../workspace/shots/pass-1-compare-pill.png        | Bin 0 -> 171427 bytes
+ .../ws-1/aborted-1/workspace/shots/pass-1-pill.png | Bin 0 -> 63516 bytes
+ results/ws-1/aborted-1/workspace/shots/pass-1.png  | Bin 0 -> 957914 bytes
+ .../workspace/shots/pass-2-compare-full.png        | Bin 0 -> 1572408 bytes
+ .../workspace/shots/pass-2-compare-pill.png        | Bin 0 -> 171837 bytes
+ .../ws-1/aborted-1/workspace/shots/pass-2-pill.png | Bin 0 -> 63749 bytes
+ results/ws-1/aborted-1/workspace/shots/pass-2.png  | Bin 0 -> 902057 bytes
+ .../workspace/shots/reference-analysis-glints.png  | Bin 0 -> 592764 bytes
+ results/ws-1/aborted-1/workspace/shots/smoke.png   | Bin 0 -> 8252 bytes
+ results/ws-1/attempt-1/run/events.jsonl            |  50 +-
+ results/ws-1/attempt-1/run/started-utc.txt         |   2 +-
+ results/ws-1/attempt-1/run/stderr.log              |  12 -
+ results/ws-3/aborted-1/run/agent-id.txt            |   1 +
+ results/ws-3/aborted-1/run/prompt.md               |  36 ++
+ results/ws-3/aborted-1/run/runner-version.txt      |   1 +
+ results/ws-3/aborted-1/run/started-utc.txt         |   1 +
+ results/ws-3/aborted-1/run/transcript-path.txt     |   1 +
+ results/ws-3/aborted-1/run/transcript.jsonl        | 311 ++++++++++
+ results/ws-3/attempt-1/run/agent-id.txt            |   2 +-
+ results/ws-3/attempt-1/run/started-utc.txt         |   2 +-
+ results/ws-3/attempt-1/run/transcript-path.txt     |   2 +-
+ 80 files changed, 2294 insertions(+), 64 deletions(-)
+commit 4cc16ba87eca7015c19628878948833c6bef2eb4
+Date:   2026-12-09 21:59:33 -0500
+
+    ws-2 revision captured; ws-2 complete; audit note on inline Playwright scripts
+
+
+ PROGRESS.md                                        |    3 +
+ .../ws-2/attempt-2/capture/checker-pill-fixed.png  |  Bin 0 -> 63024 bytes
+ results/ws-2/attempt-2/capture/checker-pill.png    |  Bin 0 -> 64045 bytes
+ results/ws-2/attempt-2/capture/checker.png         |  Bin 0 -> 219992 bytes
+ results/ws-2/attempt-2/capture/compare-full.png    |  Bin 0 -> 772047 bytes
+ results/ws-2/attempt-2/capture/compare-pill.png    |  Bin 0 -> 425766 bytes
+ results/ws-2/attempt-2/capture/crops.json          |  172 +++
+ results/ws-2/attempt-2/capture/fresh-1280x800.png  |  Bin 0 -> 764334 bytes
+ results/ws-2/attempt-2/capture/full-pill-fixed.png |  Bin 0 -> 86721 bytes
+ results/ws-2/attempt-2/capture/full-pill.png       |  Bin 0 -> 86312 bytes
+ results/ws-2/attempt-2/capture/full.png            |  Bin 0 -> 1065890 bytes
+ .../capture/keyboard-enter-pill-fixed.png          |  Bin 0 -> 97679 bytes
+ .../ws-2/attempt-2/capture/keyboard-enter-pill.png |  Bin 0 -> 97209 bytes
+ results/ws-2/attempt-2/capture/keyboard-enter.png  |  Bin 0 -> 1067589 bytes
+ .../capture/keyboard-focus-pill-fixed.png          |  Bin 0 -> 86721 bytes
+ .../ws-2/attempt-2/capture/keyboard-focus-pill.png |  Bin 0 -> 86312 bytes
+ results/ws-2/attempt-2/capture/keyboard-focus.png  |  Bin 0 -> 1065890 bytes
+ .../capture/keyboard-typed-pill-fixed.png          |  Bin 0 -> 97679 bytes
+ .../ws-2/attempt-2/capture/keyboard-typed-pill.png |  Bin 0 -> 97209 bytes
+ results/ws-2/attempt-2/capture/keyboard-typed.png  |  Bin 0 -> 1067589 bytes
+ results/ws-2/attempt-2/capture/metrics.json        |  453 ++++++++
+ .../capture/nowebgl-checker-pill-fixed.png         |  Bin 0 -> 87547 bytes
+ .../attempt-2/capture/nowebgl-checker-pill.png     |  Bin 0 -> 93307 bytes
+ results/ws-2/attempt-2/capture/nowebgl-checker.png |  Bin 0 -> 415850 bytes
+ .../ws-2/attempt-2/capture/nowebgl-pill-fixed.png  |  Bin 0 -> 62525 bytes
+ results/ws-2/attempt-2/capture/nowebgl-pill.png    |  Bin 0 -> 63697 bytes
+ results/ws-2/attempt-2/capture/nowebgl.png         |  Bin 0 -> 1067451 bytes
+ .../capture/param-css-checker-pill-fixed.png       |  Bin 0 -> 87547 bytes
+ .../attempt-2/capture/param-css-checker-pill.png   |  Bin 0 -> 93307 bytes
+ .../ws-2/attempt-2/capture/param-css-checker.png   |  Bin 0 -> 415850 bytes
+ .../attempt-2/capture/param-css-pill-fixed.png     |  Bin 0 -> 62402 bytes
+ results/ws-2/attempt-2/capture/param-css-pill.png  |  Bin 0 -> 63515 bytes
+ results/ws-2/attempt-2/capture/param-css.png       |  Bin 0 -> 1068088 bytes
+ results/ws-2/attempt-2/capture/resize-1180x820.png |  Bin 0 -> 716620 bytes
+ .../ws-2/attempt-2/capture/resize-1920x1080.png    |  Bin 0 -> 1369081 bytes
+ .../attempt-2/capture/resize-back-pill-fixed.png   |  Bin 0 -> 86721 bytes
+ .../ws-2/attempt-2/capture/resize-back-pill.png    |  Bin 0 -> 86312 bytes
+ results/ws-2/attempt-2/capture/resize-back.png     |  Bin 0 -> 1065924 bytes
+ results/ws-2/attempt-2/run/agy.log                 |  166 +++
+ results/ws-2/attempt-2/run/audit.json              |   51 +
+ results/ws-2/attempt-2/run/command.txt             |    1 +
+ results/ws-2/attempt-2/run/conversation-id.txt     |    1 +
+ results/ws-2/attempt-2/run/exit-code.txt           |    1 +
+ results/ws-2/attempt-2/run/finished-utc.txt        |    1 +
+ results/ws-2/attempt-2/run/launcher.log            |    0
+ results/ws-2/attempt-2/run/runner-version.txt      |    1 +
+ results/ws-2/attempt-2/run/started-utc.txt         |    1 +
+ results/ws-2/attempt-2/run/stderr.log              |    1 +
+ results/ws-2/attempt-2/run/stream.jsonl            |  374 +++++++
+ results/ws-2/attempt-2/run/workspace-commit.txt    |    1 +
+ results/ws-2/attempt-2/snapshot/.gitignore         |    3 +
+ results/ws-2/attempt-2/snapshot/BRIEF.md           |   32 +
+ results/ws-2/attempt-2/snapshot/NOTES.md           |   39 +
+ results/ws-2/attempt-2/snapshot/REVISION.md        |   11 +
+ results/ws-2/attempt-2/snapshot/app.js             |  165 +++
+ .../attempt-2/snapshot/assets/checkerboard.png     |  Bin 0 -> 8573 bytes
+ .../ws-2/attempt-2/snapshot/assets/wallpaper.png   |  Bin 0 -> 1785521 bytes
+ results/ws-2/attempt-2/snapshot/glass-renderer.js  | 1103 ++++++++++++++++++++
+ results/ws-2/attempt-2/snapshot/index.html         |  396 +++++++
+ .../snapshot/reference/reference-full.png          |  Bin 0 -> 1546416 bytes
+ .../snapshot/reference/reference-pill.png          |  Bin 0 -> 18303 bytes
+ .../ws-2/attempt-2/snapshot/review-1/HARNESS.md    |   29 +
+ .../ws-2/attempt-2/snapshot/review-1/checker.png   |  Bin 0 -> 285562 bytes
+ .../attempt-2/snapshot/review-1/compare-full.png   |  Bin 0 -> 776507 bytes
+ .../attempt-2/snapshot/review-1/compare-pill.png   |  Bin 0 -> 409924 bytes
+ results/ws-2/attempt-2/snapshot/review-1/full.png  |  Bin 0 -> 1059269 bytes
+ .../attempt-2/snapshot/review-1/keyboard-typed.png |  Bin 0 -> 1061034 bytes
+ .../ws-2/attempt-2/snapshot/review-1/nowebgl.png   |  Bin 0 -> 1067527 bytes
+ .../ws-2/attempt-2/snapshot/review-1/param-css.png |  Bin 0 -> 1067527 bytes
+ .../snapshot/review-1/resize-1180x820.png          |  Bin 0 -> 674150 bytes
+ .../snapshot/review-1/resize-1920x1080.png         |  Bin 0 -> 1094441 bytes
+ results/ws-2/attempt-2/snapshot/styles.css         |  777 ++++++++++++++
+ results/ws-2/attempt-2/snapshot/tools/README.md    |   17 +
+ .../attempt-2/snapshot/tools/package-lock.json     |   25 +
+ results/ws-2/attempt-2/snapshot/tools/package.json |    9 +
+ results/ws-2/attempt-2/snapshot/tools/shoot.mjs    |  148 +++
+ 76 files changed, 3981 insertions(+)
+commit f2f06d2f6b5ebeca0efa7ee4bad70baf5f82395c
+Date:   2026-12-09 21:51:44 -0500
+
+    PROGRESS: exact times for the disk check and the ws-3 stop
+
+
+ PROGRESS.md | 4 ++--
+ 1 file changed, 2 insertions(+), 2 deletions(-)
+commit 1ab37df1fce3cfde69beedf8af029c54d8ba6b40
+Date:   2026-12-09 21:51:18 -0500
+
+    ws-2 attempt 1 captured; audit reviewed; launcher fix
+
+
+ PROGRESS.md                                        |    4 +
+ harness/box-run.sh                                 |    2 +-
+ .../ws-2/attempt-1/capture/checker-pill-fixed.png  |  Bin 0 -> 58754 bytes
+ results/ws-2/attempt-1/capture/checker-pill.png    |  Bin 0 -> 59613 bytes
+ results/ws-2/attempt-1/capture/checker.png         |  Bin 0 -> 285562 bytes
+ results/ws-2/attempt-1/capture/compare-full.png    |  Bin 0 -> 776507 bytes
+ results/ws-2/attempt-1/capture/compare-pill.png    |  Bin 0 -> 409924 bytes
+ results/ws-2/attempt-1/capture/crops.json          |  172 ++++
+ results/ws-2/attempt-1/capture/fresh-1280x800.png  |  Bin 0 -> 697425 bytes
+ results/ws-2/attempt-1/capture/full-pill-fixed.png |  Bin 0 -> 81198 bytes
+ results/ws-2/attempt-1/capture/full-pill.png       |  Bin 0 -> 80743 bytes
+ results/ws-2/attempt-1/capture/full.png            |  Bin 0 -> 1059269 bytes
+ .../capture/keyboard-enter-pill-fixed.png          |  Bin 0 -> 92241 bytes
+ .../ws-2/attempt-1/capture/keyboard-enter-pill.png |  Bin 0 -> 91706 bytes
+ results/ws-2/attempt-1/capture/keyboard-enter.png  |  Bin 0 -> 1061034 bytes
+ .../capture/keyboard-focus-pill-fixed.png          |  Bin 0 -> 81198 bytes
+ .../ws-2/attempt-1/capture/keyboard-focus-pill.png |  Bin 0 -> 80743 bytes
+ results/ws-2/attempt-1/capture/keyboard-focus.png  |  Bin 0 -> 1059269 bytes
+ .../capture/keyboard-typed-pill-fixed.png          |  Bin 0 -> 92241 bytes
+ .../ws-2/attempt-1/capture/keyboard-typed-pill.png |  Bin 0 -> 91706 bytes
+ results/ws-2/attempt-1/capture/keyboard-typed.png  |  Bin 0 -> 1061034 bytes
+ results/ws-2/attempt-1/capture/metrics.json        |  453 +++++++++
+ .../capture/nowebgl-checker-pill-fixed.png         |  Bin 0 -> 88336 bytes
+ .../attempt-1/capture/nowebgl-checker-pill.png     |  Bin 0 -> 94139 bytes
+ results/ws-2/attempt-1/capture/nowebgl-checker.png |  Bin 0 -> 417303 bytes
+ .../ws-2/attempt-1/capture/nowebgl-pill-fixed.png  |  Bin 0 -> 63103 bytes
+ results/ws-2/attempt-1/capture/nowebgl-pill.png    |  Bin 0 -> 64115 bytes
+ results/ws-2/attempt-1/capture/nowebgl.png         |  Bin 0 -> 1067527 bytes
+ .../capture/param-css-checker-pill-fixed.png       |  Bin 0 -> 88336 bytes
+ .../attempt-1/capture/param-css-checker-pill.png   |  Bin 0 -> 94139 bytes
+ .../ws-2/attempt-1/capture/param-css-checker.png   |  Bin 0 -> 417303 bytes
+ .../attempt-1/capture/param-css-pill-fixed.png     |  Bin 0 -> 63103 bytes
+ results/ws-2/attempt-1/capture/param-css-pill.png  |  Bin 0 -> 64115 bytes
+ results/ws-2/attempt-1/capture/param-css.png       |  Bin 0 -> 1067527 bytes
+ results/ws-2/attempt-1/capture/resize-1180x820.png |  Bin 0 -> 674150 bytes
+ .../ws-2/attempt-1/capture/resize-1920x1080.png    |  Bin 0 -> 1094441 bytes
+ .../attempt-1/capture/resize-back-pill-fixed.png   |  Bin 0 -> 81198 bytes
+ .../ws-2/attempt-1/capture/resize-back-pill.png    |  Bin 0 -> 80743 bytes
+ results/ws-2/attempt-1/capture/resize-back.png     |  Bin 0 -> 1059267 bytes
+ results/ws-2/attempt-1/run/agy.log                 |  224 +++++
+ results/ws-2/attempt-1/run/audit.json              |  166 ++++
+ results/ws-2/attempt-1/run/command.txt             |    1 +
+ results/ws-2/attempt-1/run/conversation-id.txt     |    1 +
+ results/ws-2/attempt-1/run/exit-code.txt           |    1 +
+ results/ws-2/attempt-1/run/finished-utc.txt        |    1 +
+ results/ws-2/attempt-1/run/launcher.log            |    0
+ results/ws-2/attempt-1/run/runner-version.txt      |    1 +
+ results/ws-2/attempt-1/run/started-utc.txt         |    1 +
+ results/ws-2/attempt-1/run/stderr.log              |    1 +
+ results/ws-2/attempt-1/run/stream.jsonl            |  552 +++++++++++
+ results/ws-2/attempt-1/run/workspace-commit.txt    |    1 +
+ results/ws-2/attempt-1/snapshot/.gitignore         |    3 +
+ results/ws-2/attempt-1/snapshot/BRIEF.md           |   32 +
+ results/ws-2/attempt-1/snapshot/NOTES.md           |   28 +
+ results/ws-2/attempt-1/snapshot/app.js             |  166 ++++
+ .../attempt-1/snapshot/assets/checkerboard.png     |  Bin 0 -> 8573 bytes
+ .../ws-2/attempt-1/snapshot/assets/wallpaper.png   |  Bin 0 -> 1785521 bytes
+ results/ws-2/attempt-1/snapshot/glass-renderer.js  | 1017 ++++++++++++++++++++
+ results/ws-2/attempt-1/snapshot/index.html         |  396 ++++++++
+ .../snapshot/reference/reference-full.png          |  Bin 0 -> 1546416 bytes
+ .../snapshot/reference/reference-pill.png          |  Bin 0 -> 18303 bytes
+ results/ws-2/attempt-1/snapshot/styles.css         |  774 +++++++++++++++
+ results/ws-2/attempt-1/snapshot/tools/README.md    |   17 +
+ .../attempt-1/snapshot/tools/package-lock.json     |   25 +
+ results/ws-2/attempt-1/snapshot/tools/package.json |    9 +
+ results/ws-2/attempt-1/snapshot/tools/shoot.mjs    |  148 +++
+ 66 files changed, 4195 insertions(+), 1 deletion(-)
+commit 84210643b81410da15b6c0a057b2a32b5c0ac929
+Date:   2026-12-09 21:47:18 -0500
+
+    Round 2: Mac disk full; ws-1 failed, ws-3 stopped; waiting for space
+
+
+ PROGRESS.md                             |  3 +++
+ results/ws-1/attempt-1/run/events.jsonl | 37 +++++++++++++++++++++++++++++++++
+ results/ws-1/attempt-1/run/stderr.log   | 12 +++++++++++
+ 3 files changed, 52 insertions(+)
+commit a9603d53637a36f0cb0e23be3269e25b424a6723
+Date:   2026-12-09 21:33:43 -0500
+
+    Round 2: all three first attempts launched
+
+
+ PROGRESS.md                                    |  3 +++
+ results/ws-1/attempt-1/run/command.txt         |  1 +
+ results/ws-1/attempt-1/run/events.jsonl        | 12 +++++++++
+ results/ws-1/attempt-1/run/last-message.md     |  0
+ results/ws-1/attempt-1/run/runner-version.txt  |  1 +
+ results/ws-1/attempt-1/run/started-utc.txt     |  1 +
+ results/ws-1/attempt-1/run/stderr.log          |  1 +
+ results/ws-3/attempt-1/run/agent-id.txt        |  1 +
+ results/ws-3/attempt-1/run/prompt.md           | 36 ++++++++++++++++++++++++++
+ results/ws-3/attempt-1/run/runner-version.txt  |  1 +
+ results/ws-3/attempt-1/run/started-utc.txt     |  1 +
+ results/ws-3/attempt-1/run/transcript-path.txt |  1 +
+ 12 files changed, 59 insertions(+)
+commit 1d36c5d7ea16b155f4c29cd1ff875ad2deb6059b
+Date:   2026-12-09 21:32:58 -0500
+
+    Round 2 setup: persistence line in the brief, box runner for Gemini, own starter/harness/browser copies
+
+
+ .gitignore                           |   7 +
+ PROGRESS.md                          |  11 ++
+ README.md                            |  68 +++++++
+ harness/REVISION.md                  |  11 ++
+ harness/audit.py                     | 142 +++++++++++++++
+ harness/box-run.sh                   |  26 +++
+ harness/build_review.py              | 125 +++++++++++++
+ harness/capture.mjs                  | 225 +++++++++++++++++++++++
+ harness/crops.py                     | 234 ++++++++++++++++++++++++
+ harness/finish-attempt.sh            |  33 ++++
+ harness/package-lock.json            |  25 +++
+ harness/package.json                 |   9 +
+ harness/prep_assets.py               | 133 ++++++++++++++
+ harness/reference-geometry.json      |  28 +++
+ harness/review-template.html         | 343 +++++++++++++++++++++++++++++++++++
+ harness/run-agy-box.sh               |  34 ++++
+ harness/run-codex.sh                 |  37 ++++
+ harness/run_record.py                |  43 +++++
+ starter/.gitignore                   |   3 +
+ starter/BRIEF.md                     |  32 ++++
+ starter/assets/checkerboard.png      | Bin 0 -> 8573 bytes
+ starter/assets/wallpaper.png         | Bin 0 -> 1785521 bytes
+ starter/reference/reference-full.png | Bin 0 -> 1546416 bytes
+ starter/reference/reference-pill.png | Bin 0 -> 18303 bytes
+ starter/tools/README.md              |  17 ++
+ starter/tools/package-lock.json      |  25 +++
+ starter/tools/package.json           |   9 +
+ starter/tools/shoot.mjs              | 148 +++++++++++++++
+ 28 files changed, 1768 insertions(+)

@@ -1,0 +1,7 @@
+Command exited with code 0.
+
+Command output:
+ref shape: (1024, 1535, 3) wall shape: (1024, 1535, 3) pill shape: (162, 1024, 3)
+outside margins mean diff top-left (0:20, 0:20): 12.948333333333332
+diff near top edge (0:20, 400:1000) min/mean/max: 0.0 6.6723333333333334 70.33333333333333
+pill high diff bbox in ref: x= 1020 1419 y= 20 99

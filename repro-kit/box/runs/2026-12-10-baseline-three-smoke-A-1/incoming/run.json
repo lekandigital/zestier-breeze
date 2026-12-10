@@ -1,0 +1,19 @@
+{
+ "id": "2026-12-10-baseline-three-smoke-A-1",
+ "model": "baseline",
+ "effort": "three-smoke",
+ "arm": "A",
+ "n": 1,
+ "cli": null,
+ "created_utc": "2026-12-10T00:52:13Z",
+ "kit_commit": "fdcaaf1",
+ "budget": 8,
+ "checks_used": 2,
+ "tokens": null,
+ "notes": "SUPERSEDED: the starter it copied blended in linear light (lavender tint); the kit starter now blends in sRGB. Current: three-smoke #2.",
+ "last_check": {
+  "iter": "final",
+  "utc": "2026-12-10T01:01:02Z"
+ },
+ "finished_utc": "2026-12-10T01:01:02Z"
+}

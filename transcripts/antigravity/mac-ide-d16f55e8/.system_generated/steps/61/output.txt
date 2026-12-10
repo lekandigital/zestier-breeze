@@ -1,0 +1,31 @@
+Command exited with code 0.
+
+Command output:
+In 1024x162: left=33, right=988, top=22, bot=134, mid_y=78.0
+  width=955, height=112
+In 1535x1024: x0=1046.50, x1=1393.90, y0=42.43, y1=83.29
+  width=347.40, height=40.86
+
+Top rim vs Bottom rim vs Inner trough across X (in 1024x162):
+  x= 80: topOut=237.7 tr=205.7 topIn=215.0 | mid=152.7 | botIn=156.0 tr=138.7 botOut=176.3
+  x=160: topOut=239.0 tr=174.3 topIn=181.0 | mid=133.7 | botIn=152.0 tr=149.7 botOut=202.0
+  x=240: topOut=236.0 tr=147.0 topIn=149.7 | mid=116.7 | botIn=148.3 tr=142.3 botOut=198.0
+  x=320: topOut=228.7 tr=131.3 topIn=135.3 | mid=110.0 | botIn=145.7 tr=140.0 botOut=203.7
+  x=400: topOut=223.7 tr=122.7 topIn=126.3 | mid=109.3 | botIn=143.0 tr=140.0 botOut=194.7
+  x=480: topOut=214.7 tr=114.3 topIn=119.3 | mid=104.3 | botIn=149.7 tr=140.7 botOut=201.3
+  x=560: topOut=174.7 tr=119.3 topIn=119.7 | mid=102.7 | botIn=153.7 tr=144.3 botOut=214.0
+  x=640: topOut=167.0 tr=128.0 topIn=119.7 | mid= 99.3 | botIn=162.0 tr=150.7 botOut=225.0
+  x=720: topOut=143.3 tr=131.0 topIn=120.3 | mid=100.0 | botIn=156.3 tr=150.0 botOut=227.0
+  x=800: topOut=192.7 tr=139.7 topIn=125.0 | mid= 99.3 | botIn=162.7 tr=154.0 botOut=224.7
+  x=880: topOut=170.0 tr=191.7 topIn=148.3 | mid=114.7 | botIn=169.3 tr=163.0 botOut=222.7
+
+Reference around Main Frame top-right / search pill top-left (y=24..45, x=900..1060):
+  x= 900: y=25=[199, 229, 251], y=35=[218, 235, 248], y=42=[217, 235, 249]
+  x= 950: y=25=[225, 241, 253], y=35=[236, 244, 251], y=42=[222, 237, 250]
+  x=1000: y=25=[221, 234, 253], y=35=[194, 218, 245], y=42=[180, 211, 242]
+  x=1020: y=25=[215, 232, 253], y=35=[176, 205, 241], y=42=[161, 197, 238]
+  x=1035: y=25=[181, 208, 248], y=35=[162, 197, 238], y=42=[142, 186, 232]
+  x=1045: y=25=[194, 219, 250], y=35=[148, 189, 234], y=42=[130, 180, 230]
+  x=1080: y=25=[243, 241, 254], y=35=[118, 170, 229], y=42=[239, 250, 253]
+  x=1200: y=25=[67, 158, 225], y=35=[5, 98, 201], y=42=[197, 226, 250]
+  x=1380: y=25=[82, 170, 230], y=35=[29, 123, 203], y=42=[6, 91, 181]

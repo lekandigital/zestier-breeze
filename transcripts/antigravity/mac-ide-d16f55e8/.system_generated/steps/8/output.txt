@@ -1,0 +1,35 @@
+Command exited with code 0.
+
+Command output:
+total 0
+drwxr-xr-x@  3 lekan  staff   96 Jul 25 19:59 .
+drwxr-xr-x@ 11 lekan  staff  352 Jul 25 19:59 ..
+drwxr-xr-x@  8 lekan  staff  256 Jul 26 08:39 reference-glass
+total 32
+drwxr-xr-x@  16 lekan  staff   512 Dec  9 19:13 .
+drwxr-xr-x@ 213 lekan  staff  6816 Dec  9 18:46 ..
+-rw-r--r--@   1 lekan  staff     9 Dec  9 19:03 .gitignore
+-rw-r--r--@   1 lekan  staff  2674 Dec  9 19:03 README.md
+drwxr-xr-x@   4 lekan  staff   128 Dec  9 18:46 briefs
+drwxr-xr-x@   7 lekan  staff   224 Dec  9 21:34 captures
+drwxr-xr-x@   9 lekan  staff   288 Dec  9 18:56 demo
+-rw-r--r--@   1 lekan  staff  3832 Dec  9 18:47 prepare.py
+drwxr-xr-x@  13 lekan  staff   416 Dec  9 19:08 records
+drwxr-xr-x@   3 lekan  staff    96 Dec  9 19:00 snapshots
+drwxr-xr-x@   9 lekan  staff   288 Dec  9 19:13 sol-ultra-demo
+drwxr-xr-x@   9 lekan  staff   288 Dec  9 19:14 sol-ultra-final
+drwxr-xr-x@   9 lekan  staff   288 Dec  9 19:07 sol-ultra-first
+drwxr-xr-x@   5 lekan  staff   160 Dec  9 18:47 starter
+-rw-r--r--@   1 lekan  staff   797 Dec  9 18:47 starter-manifest.json
+drwxr-xr-x@   8 lekan  staff   256 Dec  9 21:34 tools
+/opt/homebrew/bin/node
+/opt/homebrew/bin/npm
+/opt/homebrew/bin/npx
+/opt/homebrew/bin/python3
+chromium not found
+google-chrome not found
+playwright not found
+blender not found
+-rwxrwxr-x@ 4 lekan  admin  349152 Dec  3 16:27 /Applications/Google Chrome.app/Contents/MacOS/Google Chrome
+-rwxr-xr-x@ 1 lekan  admin  167806128 Mar 16  2026 /Applications/Blender.app/Contents/MacOS/Blender
+PIL ok

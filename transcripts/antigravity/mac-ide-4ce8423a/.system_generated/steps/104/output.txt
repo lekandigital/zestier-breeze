@@ -1,0 +1,31 @@
+Command exited with code 0.
+
+Command output:
+=== Precise Nav Icons vertical bounds (x=65..112) ===
+Bird      : cx= 86.5, cy= 74.5, w=44, h=34
+Home      : cx= 88.0, cy=143.0, w=47, h=31
+Search    : cx= 88.0, cy=201.5, w=25, h=26
+Bell      : cx= 87.5, cy=256.5, w=24, h=26
+Mail      : cx= 87.5, cy=313.0, w=24, h=23
+Grok      : cx= 87.5, cy=368.5, w=24, h=24
+Bookmark  : cx= 87.5, cy=426.0, w=20, h=25
+List      : cx= 87.5, cy=481.5, w=22, h=24
+People    : cx= 88.0, cy=536.5, w=25, h=20
+X         : cx= 87.5, cy=592.0, w=24, h=23
+User      : cx= 81.0, cy=646.5, w=33, h=24
+More      : cx= 87.5, cy=699.5, w=24, h=28
+
+Feed Bars icon: cx=898.0, cy=379.0, w=15, h=17
+
+=== Dots (...) centers ===
+Feed 0  : cx=1053.5, cy= 306.0, w=18
+Feed 1  : cx=1053.5, cy= 437.5, w=18
+Feed 2  : cx=1053.5, cy= 607.5, w=18
+Feed 3  : cx=1053.5, cy= 819.0, w=18
+Side 0  : cx=1423.0, cy= 348.0, w=19
+Side 1  : cx=1423.5, cy= 449.5, w=18
+Side 2  : cx=1423.0, cy= 556.5, w=19
+Side 3  : cx=1423.0, cy= 660.5, w=19
+Profile : cx= 316.5, cy= 936.5, w=26
+
+Profile avatar: cx=86.5, cy=936.5, w=66, h=64

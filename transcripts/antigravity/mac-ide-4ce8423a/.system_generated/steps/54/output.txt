@@ -1,0 +1,10 @@
+Command exited with code 0.
+
+Command output:
+ref: (1535, 1024) RGB
+bg: (1535, 1024) RGB
+pill: (1024, 162) RGB
+left edge [0:20] mean diff vs aero-bg: 10.319319661458332
+right edge [1510:1535] mean diff vs aero-bg: 10.437200520833331
+top edge [0:18] mean diff vs aero-bg: 8.204596453130655
+bottom edge [1005:1024] mean diff vs aero-bg: 17.66716955254586

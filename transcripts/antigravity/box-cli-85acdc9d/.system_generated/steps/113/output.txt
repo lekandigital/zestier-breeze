@@ -1,0 +1,10 @@
+Command exited with code 0.
+
+Command output:
+TopLeftMargin: x=14..59, y=22..59, maxDiff=165.7
+LeftSidebar_Droplet1: x=264..293, y=625..654, maxDiff=92.0
+LeftSidebar_Droplet2: x=319..326, y=596..599, maxDiff=59.3
+Gap_Droplets: x=70..359, y=825..889, maxDiff=217.3
+RightMargin_Mid: x=1485..1525, y=320..419, maxDiff=123.3
+RightMargin_Bot: x=1480..1534, y=760..949, maxDiff=213.0
+RightSidebar_Bubbles: x=1400..1464, y=120..194, maxDiff=136.7

@@ -1,0 +1,13 @@
+Command exited with code 0.
+
+Command output:
+336913f (HEAD -> main) fix: refine backdrop visibility logic in Experiment Set One to ensure global wallpaper images are hidden while maintaining the element's presence
+8c2334e feat: update stage backdrop mode to 'none' by default, enhance backdrop rendering logic, and improve camera transform handling in Experiment Set One
+05c4e7a feat: implement button size scaling for button placement experiments, adding localStorage persistence and UI controls in Experiment Set One
+071d906 (origin/main, origin/HEAD) feat: introduce standardized geometry resizing for reference presets and extend test viewport dimensions.
+dd50c09 feat: enhance Experiment Eleven with standardized Layer C geometry, update drag position handling, and improve route navigation in Experiment Set One
+f6e2f30 feat: enhance Experiment Set One with new button source experiments route, update ESLint configuration, and add Liquid DOM dependencies
+ee606f8 feat: introduce stage backdrop mode functionality in Experiment Set One, allowing users to toggle between photo and video backdrops
+68370bd refactor: update Experiment Eleven reference saves and renderer configurations, replacing form with submit button and enhancing layout properties
+ab43a48 feat: add Experiment Eleven reference preset support and enhance layout configurations in Experiment Set One
+5252f10 feat: enhance save chip accessibility and titles in Experiment Set One settings

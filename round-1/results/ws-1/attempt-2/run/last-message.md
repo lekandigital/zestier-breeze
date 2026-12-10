@@ -1,0 +1,5 @@
+Revised the search pill with a clearer blue center, a softer double rim, and smoother checkerboard bending around the caps. The larger panes now show more cloud and grass detail, and the search field is the first tab stop.
+
+Verified wallpaper, checkerboard, forced CSS, and automatic fallback in pinned Chromium. The two CSS captures matched, and live resizing returned to the original pill geometry and WebGL frame.
+
+[Full render](/Users/lekan/Dev/aero-glass-benchmark-2026-12-09/entrants/ws-1/shots/revision-full.png) · [Search pill](/Users/lekan/Dev/aero-glass-benchmark-2026-12-09/entrants/ws-1/shots/revision-full-pill.png) · [Checkerboard pill](/Users/lekan/Dev/aero-glass-benchmark-2026-12-09/entrants/ws-1/shots/revision-checker-pill.png) · [Updated notes](/Users/lekan/Dev/aero-glass-benchmark-2026-12-09/entrants/ws-1/NOTES.md)
