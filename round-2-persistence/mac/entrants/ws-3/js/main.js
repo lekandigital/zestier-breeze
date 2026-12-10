@@ -102,6 +102,8 @@ function setupHover() {
 }
 
 async function main() {
+  // debug: ?icons=0 hides the icons (used to line them up against the mockup)
+  if (new URLSearchParams(location.search).get('icons') === '0') html.classList.add('no-icons');
   fitStage();
   window.addEventListener('resize', fitStage);
   setupPrefs();

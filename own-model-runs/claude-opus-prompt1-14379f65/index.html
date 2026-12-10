@@ -36,6 +36,7 @@
     background: var(--css-fill, rgba(255,255,255,.12)); border: 1px solid rgba(255,255,255,.75);
     box-shadow: inset 0 0 0 5px rgba(255,255,255,.06), inset 0 0 0 6px rgba(255,255,255,.45), 0 1px 0 rgba(0,40,110,.25); }
 .layers0 #stage * { visibility: hidden; }
+  .noglass #stage * { visibility: hidden; }
 #leftnav .ico, #account .ico { filter: drop-shadow(0 1.5px 1.2px rgba(0, 35, 100, .3)); }
 </style>
 <script type="importmap">{ "imports": { "three": "./vendor/three/build/three.module.js" } }</script>
@@ -60,7 +61,7 @@
     <symbol id="i-x" viewBox="0 0 24 24"><path d="M2.4 1.6h6.4l12.8 20.8h-6.4z" fill="none" stroke="url(#gW)" stroke-width="2.2" stroke-linejoin="round"/><path d="M21 1.6 13.4 10.4M3 22.4l7.8-9" stroke="url(#gW)" stroke-width="2.4" stroke-linecap="round"/></symbol>
     <symbol id="i-profile" viewBox="0 0 24 24"><circle cx="12" cy="6.4" r="5.2" fill="url(#gW)"/><path fill="url(#gW)" d="M2.2 23.4c0-6.2 4.3-10.2 9.8-10.2s9.8 4 9.8 10.2c0 .6-.4.8-.9.8H3.1c-.5 0-.9-.2-.9-.8z"/></symbol>
     <symbol id="i-more" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10.6" fill="none" stroke="url(#gW)" stroke-width="2.5"/><circle cx="7.3" cy="12" r="1.6" fill="url(#gW)"/><circle cx="12" cy="12" r="1.6" fill="url(#gW)"/><circle cx="16.7" cy="12" r="1.6" fill="url(#gW)"/></symbol>
-    <symbol id="i-feather" preserveAspectRatio="none" viewBox="0 0 28 26"><path fill="url(#gW)" d="M27.4.6C18.8 1 12 4.6 8.4 10.9 6 15 4.6 19.6 3.8 23.2l-.5 2.2 2.1.4.4-2c.5-2.4 1.3-5 2.4-7.4 2.6.4 5.4-.2 7.6-1.9-1.6-.1-3-.5-4.1-1.2 2.4.1 4.8-.6 6.7-2.2-1.5-.2-2.8-.7-3.9-1.4 2.6-.1 5.1-1.2 6.9-3.1 2.4-2.5 3.6-5.7 3.8-6z"/></symbol>
+    <symbol id="i-feather" viewBox="138 750 38 36"><!-- traced from the reference at half coverage (tools/trace.py), stage px --><path fill="url(#gW)" fill-rule="evenodd" d="M165.62 756.12 L160.38 757.09 L157.38 758.15 L153.99 760.12 L151.37 762.38 L148.38 766.27 L146.31 770.12 L142.61 780.38 L143.38 781.47 L143.96 781.12 L146.34 775.12 L147.38 773.71 L148.12 773.66 L151.62 772.02 L157.62 770.75 L159.52 769.62 L159.77 768.38 L158.38 767.80 L158.12 767.33 L159.62 766.54 L162.88 765.87 L164.62 764.20 L164.95 763.12 L164.62 762.32 L163.62 762.04 L161.62 762.16 L159.62 762.76 L158.02 762.62 L158.38 762.29 L160.38 762.00 L161.38 761.30 L166.38 760.94 L167.05 760.62 L169.35 757.62 L169.65 756.62 L168.62 756.04Z M155.38 764.05 L153.17 765.38 L150.35 768.12 L148.38 770.95 L148.23 771.62 L148.38 771.86 L148.69 771.62 L148.88 770.81 L149.38 770.60 L151.12 768.33 L154.88 765.07 L155.87 764.62 L155.95 764.12Z"/></symbol>
     <!-- compose toolbar (blue strokes) -->
     <symbol id="i-image" viewBox="0 0 22 22"><rect x="1.2" y="1.2" width="19.6" height="19.6" rx="1.8" fill="none" stroke="currentColor" stroke-width="2.1"/><circle cx="7.4" cy="7.2" r="1.9" fill="currentColor"/><path d="M1.6 18.4 7.6 12l4.8 5 3-3.2 5 5.2" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linejoin="round"/></symbol>
     <symbol id="i-square" viewBox="0 0 22 22"><rect x="1.3" y="1.3" width="19.4" height="19.4" rx="2.2" fill="none" stroke="currentColor" stroke-width="2.3"/></symbol>
@@ -78,7 +79,7 @@
     <symbol id="i-share" viewBox="0 0 18 17"><path d="M9 11.6V1.4M4.8 5.4 9 1.2l4.2 4.2" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M1.2 10.4v5.4h15.6v-5.4" fill="none" stroke="currentColor" stroke-width="1.7"/></symbol>
     <symbol id="i-dots" viewBox="0 0 18 4"><circle cx="1.6" cy="2" r="1.75" fill="currentColor"/><circle cx="9" cy="2" r="1.75" fill="currentColor"/><circle cx="16.4" cy="2" r="1.75" fill="currentColor"/></symbol>
     <symbol id="i-mag" viewBox="0 0 22 22"><circle cx="9" cy="9" r="7" fill="none" stroke="#fff" stroke-width="2.5"/><path d="m14.2 14.2 5.6 5.6" stroke="#fff" stroke-width="2.7" stroke-linecap="round"/></symbol>
-    <mask id="gearHole"><rect x="-12" y="-12" width="24" height="24" fill="#fff"/><circle r="6.2" fill="#000"/></mask><symbol id="i-gear" viewBox="-12 -12 24 24"><g mask="url(#gearHole)" fill="url(#gW)"><circle r="8.05"/><circle cx="8.05" cy="0.00" r="1.95"/><circle cx="5.69" cy="5.69" r="1.95"/><circle cx="0.00" cy="8.05" r="1.95"/><circle cx="-5.69" cy="5.69" r="1.95"/><circle cx="-8.05" cy="0.00" r="1.95"/><circle cx="-5.69" cy="-5.69" r="1.95"/><circle cx="-0.00" cy="-8.05" r="1.95"/><circle cx="5.69" cy="-5.69" r="1.95"/></g><circle r="2.2" fill="#fff"/></symbol>
+    <symbol id="i-gear" viewBox="1421 48 30 30"><!-- traced from the reference at half coverage (tools/trace.py), stage px --><path fill="url(#gW)" fill-rule="evenodd" d="M1435.12 53.34 L1433.65 54.38 L1432.38 55.99 L1431.38 56.09 L1429.38 55.79 L1428.12 56.22 L1427.43 57.62 L1427.84 59.38 L1427.79 60.62 L1425.85 62.38 L1425.71 63.38 L1427.88 65.43 L1428.07 66.62 L1427.99 68.62 L1428.43 69.62 L1429.38 69.92 L1431.38 69.86 L1432.38 70.08 L1432.82 70.38 L1433.22 71.62 L1434.38 72.70 L1436.43 72.62 L1437.60 71.38 L1438.38 69.92 L1439.38 69.64 L1441.62 69.95 L1442.62 69.61 L1443.31 68.38 L1442.94 66.62 L1443.13 65.62 L1443.38 65.26 L1444.62 64.54 L1445.43 63.38 L1445.06 62.38 L1443.88 61.69 L1442.94 60.62 L1442.83 59.38 L1443.15 57.62 L1442.62 56.29 L1441.62 56.00 L1439.62 56.25 L1438.62 56.12 L1438.22 55.88 L1436.62 53.59 L1435.62 53.24Z M1435.12 56.08 L1432.62 57.74 L1430.62 58.05 L1430.12 58.35 L1429.82 60.38 L1429.04 61.38 L1428.58 62.62 L1429.13 65.38 L1430.23 67.62 L1432.31 68.38 L1434.62 69.89 L1435.38 70.09 L1436.12 69.99 L1437.88 68.85 L1438.38 68.27 L1439.88 68.05 L1440.67 67.62 L1442.68 63.38 L1440.70 58.12 L1439.62 57.77 L1438.38 57.69 L1436.38 56.27Z M1435.38 61.08 L1434.38 61.66 L1433.89 63.62 L1434.38 64.73 L1435.38 65.00 L1436.38 64.95 L1436.88 64.72 L1437.88 63.65 L1437.92 62.62 L1436.62 61.18Z"/></symbol>
     <symbol id="i-chevdown" viewBox="0 0 14 8"><path d="m1.2 1.2 5.8 5.6 5.8-5.6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
   </defs>
 </svg>
@@ -90,14 +91,14 @@
     <svg class="ico" style="left:26.01px;top:11.43px;width:21px;height:21px"><use href="#i-mag"/></svg>
     <input id="q" type="search" aria-label="Search" autocomplete="off" spellcheck="false">
   </form>
-  <button id="gear" class="g" data-glass="gear" aria-label="Settings" style="left:1412.3px;top:39.9px;width:45.9px;height:45.9px">
-    <svg class="ico" style="left:11.25px;top:11.02px;width:24px;height:24px"><use href="#i-gear"/></svg>
+  <button id="gear" class="g" data-glass="gear" aria-label="Settings" style="left:1411.75px;top:40.15px;width:47px;height:45.4px">
+    <svg class="ico" style="left:9.25px;top:7.85px;width:30px;height:30px"><use href="#i-gear"/></svg>
   </button>
 
   <nav id="leftnav" class="g" data-glass="leftnav" aria-label="Primary" style="left:26.5px;top:26.2px;width:336.4px;height:807.5px">
     <svg class="ico" style="left:39.95px;top:34.3px;width:43.1px;height:35px" role="img" aria-label="Bird"><use href="#i-bird"/></svg>
-    <a class="navbtn g" href="#" data-glass="home" aria-label="Home" aria-current="page" style="left:27.15px;top:95px;width:285.6px;height:49.96px">
-      <svg class="ico" style="left:19.05px;top:8.7px;width:30.8px;height:30.8px"><use href="#i-home"/></svg></a>
+    <a class="navbtn g" href="#" data-glass="home" aria-label="Home" aria-current="page" style="left:27.51px;top:95.04px;width:284.86px;height:49.82px">
+      <svg class="ico" style="left:18.69px;top:8.66px;width:30.8px;height:30.8px"><use href="#i-home"/></svg></a>
     <a class="navbtn" href="#" aria-label="Explore search" style="left:29px;top:159.3px;width:46px;height:30px"><svg class="ico" style="left:17.95px;top:1.45px;width:28.1px;height:28.1px"><use href="#i-search"/></svg></a>
     <a class="navbtn" href="#" aria-label="Notifications" style="left:29px;top:215.3px;width:46px;height:30px"><svg class="ico" style="left:16.5px;top:1.2px;width:32px;height:28.6px"><use href="#i-bell"/></svg></a>
     <a class="navbtn" href="#" aria-label="Messages" style="left:29px;top:271.3px;width:46px;height:30px"><svg class="ico" style="left:19.4px;top:2.8px;width:26.2px;height:26.4px"><use href="#i-mail"/></svg></a>
@@ -109,7 +110,7 @@
     <a class="navbtn" href="#" aria-label="Profile" style="left:29px;top:606.3px;width:46px;height:30px"><svg class="ico" style="left:20.4px;top:.35px;width:25.2px;height:28.3px"><use href="#i-profile"/></svg></a>
     <a class="navbtn" href="#" aria-label="More" style="left:29px;top:661.3px;width:46px;height:30px"><svg class="ico" style="left:19.5px;top:2.5px;width:26px;height:26px"><use href="#i-more"/></svg></a>
     <button class="g" data-glass="tweet" aria-label="Post" style="left:27.3px;top:713.92px;width:279.8px;height:59.7px">
-      <svg class="ico" style="left:85.5px;top:16.38px;width:31.4px;height:26px"><use href="#i-feather"/></svg></button>
+      <svg class="ico" style="left:84.2px;top:9.88px;width:38px;height:36px"><use href="#i-feather"/></svg></button>
   </nav>
 
   <button id="account" class="g" data-glass="account" aria-label="Account menu" style="left:30.4px;top:885.2px;width:332.1px;height:104.6px">
@@ -197,7 +198,11 @@ const FORCE_CSS = params.get('glass') === 'css';
 const THEME = params.get('theme') === 'dark' ? 'dark' : 'light';
 const LAYERS = params.get('layers') === '0' ? 0 : 2;   // dev: ?layers=0 draws only the level-0 glass
 const SHOW_DROPS = params.get('drops') !== '0';        // dev: ?drops=0 hides the droplets (to measure what is under them)
+const SHOW_FLARES = params.get('flares') !== '0';      // dev: ?flares=0 hides flares and sparkles
+const NOLIGHTS = (params.get('nolights') || '').split(',');  // dev: ?nolights=shell,feed drops those panels' fitted lights
+const NO_GLASS = params.get('glass') === 'none';      // dev: ?glass=none shows only the background (to fit level-0 panels)
 if (LAYERS === 0) document.documentElement.classList.add('layers0');
+if (NO_GLASS) document.documentElement.classList.add('noglass');
 
 const stage = document.getElementById('stage');
 const canvas = document.getElementById('gl');
@@ -230,70 +235,110 @@ for (const a of document.querySelectorAll('a.navbtn')) a.addEventListener('click
 // band: frost of the bevel band between the two lines: [g0, g1, [F0], [F1]] (linear in t)
 const M = {
   shell:    { level: 0, r: 31, sigma: 6, stops: [[0, .9, [0, 60, 150]], [.08, .9, [0, 60, 150]], [.5, .75, [150, 228, 248]], [.75, .8, [170, 235, 200]], [1, .85, [147, 251, 100]]],
-              lights: [[915, 32, 180, 63, .97, [240, 248, 253]], [450, 50, 600, 300, .33, [40, 217, 235]], [1480, 65, 22, 50, .75, [200, 225, 250]]],
+              lights: [[904.1, 42.4, 172.4, 43.6, 1, [255, 255, 255]], [313, -76.2, 756.9, 135, 1, [55, 220, 255]], [1481.5, 78.5, 28.8, 62.3, 1, [139, 179, 227]]],  // top band incl. under the gear, flares on (tools/fitlight.py)
               rimLights: [[934.5, 27, 40, .6], [1471.5, 33.5, 45, .7]],
+              edge: [[0, 1, 0, 1], [1, 9, 1, 12]],
+              edgeV: [[.05, .06, .04], [.15, .05, .16], [.25, .36, .29], [.35, .67, .64], [.45, .51, .48], [.55, 0, .45], [.75, 0, .41], [.95, 0, .27]],
               refract: 6, bevel: 14, rimO: [.56, .37, .36, .15], inset: [3.5, 3.5, 3.5, 3.5], rimI: [.27, .2, .05, .05], dark: .12, glow: 0 },
-  leftnav:  { level: 0, r: 30, sigma: 12, stops: [[0, .4, [255, 255, 255]], [.07, .55, [149, 251, 255]], [.2, .7, [0, 136, 221]], [.55, .85, [105, 224, 246]], [.8, .75, [18, 164, 169]], [1, .6, [132, 215, 185]]],
+  leftnav:  { level: 0, r: 30, sigma: 12, stops: [[0, .4, [255, 255, 255]], [.07, .55, [96, 227, 255]], [.2, .7, [0, 126, 219]], [.55, .85, [59, 208, 246]], [.8, .75, [0, 153, 163]], [1, .6, [129, 225, 143]]],
               band: [.4, .6, [107, 198, 242], [172, 226, 233]], bandSigma: 4,
+              edge: [[.42, 1, 0, 1], [36, 31.6, 1, 14]],          // inner glow per side [T, R, B, L], measured (tools/edgeglow.py)
+              edgeV: [[.05, .1, .1], [.15, .7, .08], [.35, .65, .1], [.5, .62, .4], [.7, .75, .55], [.76, .85, .7], [.85, .22, .55], [.95, 0, .38]], // [t, left, right] (tools/edgebands.py)
+              lights: [[352.9, 50, 6.1, 41.6, 1, [216, 230, 251]]],  // right-edge glow under the top-right corner (tools/fitlight.py)
               refract: 8, bevel: 16, rimO: [.65, .82, .28, .52], inset: [7.5, 6.7, 7.3, 7.4], rimI: [.71, .57, .27, .55], dark: .22, glow: .06 },
-  account:  { level: 0, r: 26, sigma: 3, stops: [[0, .45, [175, 218, 210]], [.5, .45, [89, 178, 107]], [1, .45, [138, 215, 167]]],
+  account:  { level: 0, r: 26, sigma: 3, stops: [[0, .45, [202, 231, 240]], [.25, .45, [123, 193, 147]], [.5, .45, [98, 183, 119]], [.75, .45, [102, 187, 125]], [1, .45, [151, 228, 180]]],
+              edge: [[0, 0, 0, .26], [1, 1, 1, 20]],
+              lights: [[78.3, 896.9, 42.1, 28, .547, [215, 226, 222]]],
               refract: 6, bevel: 12, rimO: [.93, .44, .48, .39], inset: [6.4, 6.8, 7.3, 7.5], rimI: [.6, .45, .51, .19], dark: .25, glow: .06 },
   compose:  { level: 0, r: 25, sigma: 32, stops: [[0, 0, [231, 240, 250]], [.5, .1, [250, 252, 255]], [1, .1, [240, 245, 253]]],
-              band: [0, 0, [160, 205, 242], [208, 229, 250]], bandSigma: 4, lights: [[912, 100, 110, 70, .85, [255, 255, 255]]],
+              band: [0, 0, [160, 205, 242], [208, 229, 250]], bandSigma: 4, lights: [[912, 100, 110, 70, .85, [255, 255, 255]], [711.9, 118.5, 183, 32.5, .26, [196, 217, 243]], [1050.4, 222.4, 92.7, 85.8, .347, [151, 204, 248]]],
               refract: 3, bevel: 10, rimO: [.31, .61, .28, .42], inset: [7.2, 7, 5.7, 7.3], rimI: [.71, .55, .32, .58], dark: .18, glow: .21 },
   feed:     { level: 0, r: 23, sigma: 16, sigma2: [.8, 4], stops: [[0, 0, [224, 239, 251]], [.25, 0, [220, 238, 250]], [.5, .2, [237, 243, 250]], [.7, .1, [223, 237, 247]], [.85, .15, [230, 246, 255]], [1, .3, [207, 242, 253]]],
               band: [.05, .35, [218, 234, 250], [207, 237, 249]], bandSigma: 4,
+              edge: [[0, 1, 0, 1], [1, 23.3, 1, 9.5]],
+              lights: [[674.1, 436.1, 218.7, 333, .6, [255, 252, 254]], [895, -22.9, 375.9, 1234.1, .212, [156, 212, 240]]],
+              edgeV: [[.05, .15, 0], [.25, .15, 0], [.35, .15, .11], [.45, .1, .38], [.65, .1, .31], [.75, .1, .12], [.85, 0, 0]],
               refract: 3, bevel: 10, rimO: [.29, .39, .05, .57], inset: [5.4, 5.8, 6, 6.8], rimI: [.31, .49, .05, .37], dark: .18, glow: .21 },
   rightcol: { level: 0, r: 27, sigma: 8, stops: [[0, 0, [209, 227, 247]], [.1, 0, [180, 217, 245]], [.3, .25, [220, 238, 250]], [.6, .15, [222, 240, 250]], [.85, .05, [222, 239, 246]], [1, .3, [223, 240, 255]]],
               band: [.4, .4, [175, 229, 254], [210, 231, 255]], bandSigma: 4,
+              edge: [[0, 1, 0, 1], [1, 12.7, 1, 46.6]],
+              lights: [[1185.2, 497.4, 186.8, 147.7, .6, [235, 243, 251]], [1307.8, 378, 119.8, 230.2, .142, [0, 153, 237]]],
+              edgeV: [[.05, .62, 0], [.25, .5, 0], [.32, .6, .6], [.4, .7, .97], [.6, .6, .85], [.75, .7, .44], [.85, .53, .11], [.95, .31, 0]],
               refract: 3, bevel: 10, rimO: [.91, .54, .21, .91], inset: [10.7, 9.3, 10, 8.5], rimI: [.67, .64, .53, .71], dark: .18, glow: .15 },
   botright: { level: 0, r: 24, sigma: 2, stops: [[0, .6, [189, 207, 220]], [.5, .6, [120, 179, 133]], [1, .6, [221, 255, 233]]],
+              edge: [[0, .18, 0, .21], [1, 10.6, 1, 31]],
+              lights: [[1150, 882.3, 72.1, 1137.1, .2, [255, 242, 156]], [1305.2, 919.1, 339.7, 68.7, .5, [78, 154, 54]]],
               refract: 6, bevel: 12, rimO: [.58, .61, .27, .75], inset: [5.3, 5.4, 5.5, 5.3], rimI: [.31, .24, .29, .22], dark: .22, glow: .06 },
   pill:     { level: 1, r: 99, sigma: 0, stops: [[0, .7, [168, 231, 255]], [.5, .9, [0, 121, 229]], [1, .05, [109, 158, 204]]],
               refract: 4, bevel: 8, rimO: [.51, .28, .67, .58], inset: [4.8, 4.6, 5.8, 4.4], rimI: .06, wo: .7, dark: .25, glow: .04 },
-  gear:     { level: 1, r: 99, sigma: 1, stops: [[0, .9, [150, 200, 245]], [1, .9, [150, 200, 245]]], edge: [.35, 6],
-              refract: 3, bevel: 8, rimO: [.57, .34, .43, .48], inset: 1.9, rimI: .3, wo: .6, wi: .6, dark: .2, glow: .04 },
+  gear:     { level: 1, r: 99, sigma: 1, stops: [[0, .9, [150, 200, 245]], [1, .9, [150, 200, 245]]], edge: [.15, 6],
+              lights: [[1365.7, 48.8, 129.6, 5.3, .628, [255, 234, 255]], [1441.5, 83.1, 24.9, 5, .373, [222, 250, 254]]],
+              refract: 3, bevel: 8, rimO: [.75, .4, .3, .5], uo: .75, inset: 2.6, rimI: [.2, .3, .3, .15], wo: .5, wi: .5, dark: .2, glow: .04 },   // slightly wider than tall; rings ~.75 and ~2.6 px in (measured by angle, tools/ringprof.py)
   home:     { level: 1, r: 99, sigma: 0, stops: [[0, 0, [121, 210, 255]], [.25, 0, [40, 140, 241]], [.5, .15, [4, 84, 230]], [.75, .2, [6, 90, 234]], [1, 0, [16, 167, 255]]],
-              refract: 0, bevel: 8, rimO: .8, inset: 3, rimI: 0, dark: .25, glow: .06 },
+              lights: [[-14.5, 125.8, 110.4, 13.7, 1, [181, 234, 253]], [262.4, 144.6, 56.5, 10.9, 1, [0, 85, 229]], [150.5, 168.1, 181.8, 2.1, 1, [5, 156, 248]]],
+              refract: 0, bevel: 8, wo: .6, rimO: [.75, .55, .3, .75], inset: [3.3, 3.4, 3.3, 4.5], wi: .6, rimI: [.75, .3, .25, .3], dark: .12, glow: .06 },
   tweet:    { level: 1, r: 99, sigma: 4, stops: [[0, 0, [86, 203, 238]], [.25, 0, [28, 175, 240]], [.5, 0, [3, 137, 225]], [.75, 0, [0, 116, 215]], [1, .05, [7, 147, 229]]],
-              refract: 0, bevel: 8, rimO: .8, inset: 3, rimI: 0, dark: .25, glow: .08 },
+              lights: [[80.3, 751.1, 60.4, 14.4, .216, [255, 145, 228]], [253, 751.9, 47.9, 10.4, 1, [0, 180, 244]]],
+              refract: 0, bevel: 8, wo: .9, rimO: [.6, .3, .45, .45], inset: 3, rimI: 0, dark: .1, glow: .08, shadow: [.2, 3, 4] },
   audience: { level: 1, r: 99, sigma: 0, stops: [[0, 0, [251, 252, 254]], [.5, 0, [222, 235, 250]], [1, 0, [216, 231, 250]]],
               refract: 0, bevel: 8, rimO: .6, inset: 3, rimI: 0, dark: .1, glow: .05 },
   post:     { level: 1, r: 99, sigma: 0, stops: [[0, .05, [211, 242, 255]], [.5, .1, [157, 198, 254]], [1, .15, [158, 188, 254]]],
               refract: 0, bevel: 8, rimO: .6, inset: 3, rimI: 0, dark: .1, glow: .05 },
   trend:    { level: 1, r: 24, sigma: 16, stops: [[0, 0, [212, 233, 247]], [.5, .05, [166, 218, 243]], [1, .25, [185, 231, 250]]],
+              lights: [[1408.8, 191.5, 12.2, 8.2, 1, [255, 255, 255]], [1392.6, 292.2, 260.6, 53.7, .597, [120, 197, 241]], [1428.1, 213.7, 4.1, 4, 1, [253, 254, 255]]],
               refract: 0, bevel: 8, rimO: .75, inset: 3, rimI: 0, dark: .1, glow: .05 },
   thumb:    { level: 1, r: 14, sigma: 2, stops: [[0, 0, [210, 230, 247]], [.5, 0, [184, 219, 243]], [1, 0, [156, 209, 242]]],
               refract: 0, bevel: 6, rimO: .6, inset: 3, rimI: 0, dark: .1, glow: 0 },
   avatar:   { level: 1, r: 99, sigma: 2, stops: [[0, .5, [200, 228, 248]], [1, .5, [200, 228, 248]]],
               refract: 0, bevel: 6, rimO: 0, inset: 3, rimI: 0, dark: 0, glow: 0, line: [140, 185, 232], lineA: .35 },
-  avatarClear: { level: 1, r: 99, sigma: 2, stops: [[0, .55, [200, 235, 210]], [1, .55, [200, 235, 210]]],
-              refract: 3, bevel: 6, rimO: .9, inset: 3, rimI: 0, dark: 0, glow: 0 },
+  avatarClear: { level: 1, r: 99, sigma: 2, stops: [[0, .45, [222, 227, 221]], [.25, .45, [197, 213, 213]], [.5, .45, [164, 196, 189]], [.75, .45, [146, 189, 168]], [1, .45, [121, 172, 135]]],
+              refract: 3, bevel: 6, rimO: .5, inset: 3, rimI: 0, dark: 0, glow: 0 },
   chev:     { level: 1, r: 99, sigma: 4, stops: [[0, .2, [245, 250, 255]], [.5, .2, [228, 240, 250]], [1, .2, [205, 225, 240]]],
               refract: 0, bevel: 8, rimO: .7, inset: 3, rimI: 0, dark: .15, glow: .05 },
 };
-// droplets / beads drawn last (stage px): x, y, r, kind (0 water drop, 1 blue bead)
+// droplets (stage px): x, y, r, kind (0 water drop, 1 blue bead, 2 faint drop seen through the frost).
+// Centres and radii fitted to the reference with tools/dropfit.py.
 const DROPS = [
   [309.7, 258.1, 13.3, 1],
-  [278, 639, 15, 0], [323, 603.5, 7, 0], [141, 849, 13, 0], [235.5, 862.5, 12, 0],
-  [1510.5, 368, 16, 0], [1512.5, 865, 15.5, 0], [1511, 217, 9, 0], [1430, 140, 6, 0], [1447, 165, 7, 0],
-  [18.75, 29.5, 7.5, 0],
+  [279.19, 640.04, 14.46, 0], [323.5, 603.6, 7.77, 0], [1510.91, 368.91, 17.05, 0], [1511.72, 217.5, 9.67, 0], [19.26, 29.68, 7.43, 0],
+  [142.92, 849.42, 13.7, 0], [236.56, 863.06, 12.99, 0], [1514.26, 864.98, 15.42, 0],
+  [1429.64, 140.26, 8.38, 2], [1447.13, 165.05, 9.6, 2],
 ];
+// the drop look, fitted (tools/dropfit.py) to the drops on blue and on grass; the shader blends the two by the
+// blueness under each drop. Per set, 10 x vec4: 4 white spots (x, y, sigma, alpha in drop radii); crescent bands
+// (top, bottom, radius, width); (top sharpness, bottom sharpness, lower glow, veil); dark ring (alpha, width,
+// cosine weight, angle); (interior tint, upper tint, edge ring alpha, radius); (tint colour rgb, ring cosine);
+// (ring angle, ring width, -, -)
+const DROP_LOOK = {
+  blue:  [0.322, -0.666, 0.179, 0.812, -0.423, -0.548, 0.08, 0.675, -0.456, 0.844, 0.172, 0.381, -0.471, 0.547, 0.174, 0.284, 0.4, 0.237, 0.877, 0.323, 7.125, 2.625, 0.225, 0.0, 0.45, 0.07, 0.641, 2.967, 0.141, 0.106, 0.003, 1.171, 0.1, 0.534, 0.796, 0.425, 2.356, 0.02, 0, 0],
+  grass: [0.284, -0.629, 0.179, 0.584, -0.448, -0.545, 0.067, 0.4, -0.506, 0.678, 0.075, 0.491, -0.355, 0.572, 0.302, 0.156, 0.428, 0.231, 0.752, 0.245, 4.281, 0.906, 0.0, 0.059, 0.175, 0.148, 0.381, 3.818, 0.08, 0.0, 0.281, 1.021, 0.147, 0.509, 0.549, 0.916, 2.465, 0.02, 0, 0],
+};
 // flares and sparkles (stage px), mixed toward white:
 // [x, y, core sigma, core alpha,  halo sigma x, halo sigma y, halo alpha, rays,  first ray angle (deg, y down), ray length, ray half-width, ray alpha]
 const FLARES = [
-  [934.5, 27, 3.5, 1, 22, 5, .45, 1, 106, 90, 3, .4],     // top centre: soft core on the rim, one long ray down-left
-  [934.5, 25, 0, 0, 0, 0, 0, 1, -90, 8, 3, .5],           //   its short fan above the rim
-  [1471.5, 33.5, 2.5, .6, 8, 8, .5, 1, -130, 25, 1.5, .25], // top-right corner star: core, halo, measured rays
-  [1471.5, 33.5, 0, 0, 25, 25, .25, 1, -90, 22, 1.5, .2],
-  [1471.5, 33.5, 0, 0, 0, 0, 0, 1, -45, 28, 1.5, .25],
-  [1471.5, 33.5, 0, 0, 0, 0, 0, 1, 10, 25, 1.5, .2],
-  [139, 813, 2, .8, 6, 6, .45, 4, 45, 9, 1, .15],
-  [841, 983, 2, .8, 6, 6, .4, 4, 45, 9, 1, .15],
-  [296, 977, 2, .8, 6, 6, .4, 4, 45, 9, 1, .15],
-  [358, 897, 1.6, .7, 4, 4, .3, 4, 45, 7, .8, .12],
-  [1035, 28, 2, .7, 6, 3, .25, 2, 0, 10, .8, .3],
-  [455, 26, 2, .6, 6, 3, .25, 2, 0, 9, .8, .25],
+  [935.7, 32.7, 8.36, .84, 52.7, 19.1, .1, 1, 107, 120, 8, .43],   // top centre: soft core under the rim, broad ray down-left (tools/fitflare.py --rgb)
+  [935.7, 32.7, 0, 0, 0, 0, 0, 1, -96, 4.8, 3.45, 1],               //   short fan above the rim
+  [935.7, 32.7, 0, 0, 0, 0, 0, 1, 3, 120, 2.71, .57],               //   streaks along the rim
+  [935.7, 32.7, 0, 0, 0, 0, 0, 1, 175, 47, 2.56, .67],
+  [1471.1, 32.2, 7.25, 1, 18.8, 15.2, .44, 1, -132, 29, 1.84, .49, [202, 185, 251]],   // top-right corner star: white core, lavender halo + rays
+  [1471.1, 32.2, 0, 0, 0, 0, 0, 1, -90, 10, 1.72, .52, [202, 185, 251]],                 //   (tools/fitflare.py --colour, fitted on the sky around it)
+  [1471.1, 32.2, 0, 0, 0, 0, 0, 1, -40, 58.5, 2.59, .24, [202, 185, 251]],
+  [1471.1, 32.2, 0, 0, 0, 0, 0, 1, 27, 18.5, 8, .33, [202, 185, 251]],
+  [1471.1, 32.2, 0, 0, 0, 0, 0, 1, 183, 51, 6.79, .36, [202, 185, 251]],
+  [1519, 36, .64, .59, 1.6, 1.6, .13, 4, 29, 1.3, .51, .16],      // small sparkle right of it (tools/fitspark.py)
+  // sparkles: centres and two-Gaussian glow profiles measured in the reference
+  [139.3, 814.4, 1.75, .2, 5, 5, .72, 4, 45, 9, .8, .1],
+  [841.5, 984.6, 1.75, .22, 5, 5, .72, 4, 45, 9, .8, .1],
+  [213.4, 735.3, 1.5, .42, 4.5, 4.5, .46, 2, 45, 10, .8, .1],
+  [299.5, 982.7, 1, .3, 6, 6, .6, 4, 45, 9, .8, .1],
+  [355.8, 896.8, 1, .25, 6.5, 6.5, .6, 0, 0, 1, 1, 0],
+  [1498.7, 282.9, .75, .78, 4, 4, .15, 0, 0, 1, 1, 0],
+  [1499, 321.3, .5, .55, 5, 5, .15, 0, 0, 1, 1, 0],
+  [1083.5, 26, 1.75, .47, 7, 3, .51, 0, 0, 1, 1, 0],       // glints on the shell's top rim
+  [448.6, 26.2, 1.75, .39, 7, 3, .61, 0, 0, 1, 1, 0],
+  [1008.4, 25.9, 0, 0, 10, 2.5, .45, 0, 0, 1, 1, 0],
+  [326.4, 490.2, 1.34, .71, 2, 2, .49, 4, 68, 6.4, .37, .08],   // sparkle in the left nav (tools/fitspark.py)
+  [296.5, 704.5, 21, .075, .2, 2, 0, -1, 0, 1, 1, 0],             // faint bokeh disc above the Tweet button (measured profile)
 ];
 
 // ---------- WebGL ----------
@@ -343,6 +388,18 @@ const bgPass = pass(`
     vec2 uv = vec2(sp.x / ${STAGE_W}.0, 1.0 - sp.y / ${STAGE_H}.0);
     o = vec4(texture(uTex, uv).rgb, 1.0);
   }`, { uTex: { value: null }, uRes: { value: new THREE.Vector2() }, uDpr: { value: 1 }, uBg: { value: new THREE.Vector4() } });
+
+// the reference darkens the bare wallpaper toward the top edge and top corners (fitted on the uncovered margins:
+// v = (.040 - .030u + .159u^2) * exp(-y / 100), u = (x - 767.5) / 767.5; RMS on the margins 12.8 -> 7.0).
+// Applied to the background as seen directly, not to what the glass samples.
+const vigPass = pass(`uniform sampler2D uTex; uniform vec2 uRes; uniform float uDpr; uniform vec3 uStage; uniform float uOn; out vec4 o;
+  void main(){
+    vec3 c = texture(uTex, gl_FragCoord.xy / uRes).rgb;
+    vec2 css = vec2(gl_FragCoord.x, uRes.y - gl_FragCoord.y) / uDpr; vec2 sp = (css - uStage.xy) / uStage.z;
+    float u = (sp.x - 767.5) / 767.5;
+    float v = uOn * (0.040 - 0.030 * u + 0.159 * u * u) * exp(-max(sp.y, 0.0) / 100.0);
+    o = vec4(c * (1.0 - v), 1.0);
+  }`, { uTex: { value: null }, uRes: { value: new THREE.Vector2() }, uDpr: { value: 1 }, uStage: { value: new THREE.Vector3() }, uOn: { value: 1 } });
 
 const copyPass = pass(`uniform sampler2D uTex; uniform vec2 uRes; out vec4 o;
   void main(){ o = vec4(texture(uTex, gl_FragCoord.xy / uRes).rgb, 1.0); }`, { uTex: { value: null }, uRes: { value: new THREE.Vector2() } });
@@ -448,7 +505,7 @@ const GLASS_FS = `
   uniform float uSigma; uniform vec2 uSigma2; uniform float uTs[6]; uniform float uGs[6]; uniform vec3 uFs[6]; uniform int uNS;
   uniform vec4 uLt[3]; uniform float uLtA[3]; uniform vec3 uLtC[3];
   uniform vec4 uRimLt[2];                            // rim lines brighten near a point: x, y, radius, extra alpha
-  uniform float uRefract, uBevel, uDark, uGlow, uGlowR, uSheen, uUo, uWo, uWi, uEdgeA, uEdgeL;
+  uniform float uRefract, uBevel, uDark, uGlow, uGlowR, uSheen, uUo, uWo, uWi; uniform vec4 uEdgeA, uEdgeL; uniform vec3 uShadow; uniform vec3 uEV[8]; uniform int uNEV;
   uniform vec4 uRimO, uRimI, uInset;                 // T, R, B, L
   uniform vec4 uBand0, uBand1; uniform float uBandOn, uBandSigma;   // xyz fill, w g (top / bottom)
   uniform vec3 uLine; uniform float uLineA;
@@ -495,7 +552,21 @@ const GLASS_FS = `
       col = mix(col, vec3(1.0), uSheen * sh);
     }
     // inner edge glow: the glass is lighter just inside its rim
-    if (uEdgeA > 0.0) col = mix(col, vec3(1.0), uEdgeA * exp(-max(u - uUo, 0.0) / uEdgeL) * smoothstep(0.0, uUo, u));
+    // left/right glow amplitudes can vary down the panel (stops in t: [t, left, right])
+    vec4 EA = uEdgeA;
+    if (uNEV > 0) {
+      float kL = uEV[0].y, kR = uEV[0].z;
+      for (int i = 0; i < 7; i++) {
+        if (i + 1 >= uNEV) break;
+        if (t >= uEV[i].x) { float w = clamp((t - uEV[i].x) / max(uEV[i + 1].x - uEV[i].x, 1e-4), 0.0, 1.0); kL = mix(uEV[i].y, uEV[i + 1].y, w); kR = mix(uEV[i].z, uEV[i + 1].z, w); }
+      }
+      EA = vec4(EA.x, kR, EA.z, kL);
+    }
+    // each side glows by its own distance (no switching at the corner bisectors)
+    vec4 dS = vec4(vSp.y - uRect.y, uRect.x + uRect.z - vSp.x, uRect.y + uRect.w - vSp.y, vSp.x - uRect.x);   // T, R, B, L
+    vec4 eS = EA * exp(-max(dS - uUo, 0.0) / max(uEdgeL, vec4(0.5)));
+    float ea = clamp(eS.x + eS.y + eS.z + eS.w, 0.0, 1.0);
+    if (ea > 0.0) col = mix(col, vec3(1.0), ea * smoothstep(0.0, uUo, u));
     // bevel band between the two rim lines: its own frost
     if (uBandOn > 0.5) {
       float bg_ = mix(uBand0.w, uBand1.w, t); vec3 bf = mix(uBand0.xyz, uBand1.xyz, t) / 255.0;
@@ -515,6 +586,12 @@ const GLASS_FS = `
     vec4 acc = vec4(col * cov, cov);                                   // premultiplied
     float ga = uGlow * exp(-pow(max(d, 0.0) / uGlowR, 2.0)) * step(0.0, d);
     acc = vec4(vec3(1.0) * ga, ga) + acc * (1.0 - ga);
+    // drop shadow: the shape moved down by uShadow.y, soft edge uShadow.z, outside the shape only
+    if (uShadow.x > 0.0) {
+      float ds = sdBox(p - vec2(0.0, uShadow.y), b, R);
+      float sa = uShadow.x * exp(-pow(max(ds, 0.0) / uShadow.z, 2.0)) * clamp(d / px + 0.5, 0.0, 1.0);
+      acc = vec4(vec3(0.0, 0.12, 0.35) * sa, sa) + acc * (1.0 - sa);
+    }
     float da = uDark * exp(-pow((d - 0.1) / 0.8, 2.0));
     acc = vec4(vec3(0.0, 0.12, 0.35) * da, da) + acc * (1.0 - da);
     o = vec4(acc.rgb / max(acc.a, 1e-4), acc.a);
@@ -536,7 +613,7 @@ for (const el of document.querySelectorAll('[data-glass]')) {
   const name = el.dataset.glass; const m = M[name]; if (!m) continue;
   const rect = preciseRect(el);
   const st = (i) => m.stops[Math.min(i, m.stops.length - 1)];
-  const L = m.lights || [];
+  const L = NOLIGHTS.includes(name) ? [] : (m.lights || []);
   const band = m.band || [0, 0, [0, 0, 0], [0, 0, 0]];
   const u = {
     uRes: { value: new THREE.Vector2() }, uDpr: { value: 1 }, uStage: { value: new THREE.Vector3() },
@@ -556,7 +633,8 @@ for (const el of document.querySelectorAll('[data-glass]')) {
     uInset: { value: new THREE.Vector4(...four(m.inset)) }, uUo: { value: m.uo ?? 1.4 }, uWo: { value: m.wo ?? 0.8 }, uWi: { value: m.wi ?? 0.8 },
     uBand0: { value: new THREE.Vector4(...band[2], band[0]) }, uBand1: { value: new THREE.Vector4(...band[3], band[1]) },
     uBandOn: { value: m.band ? 1 : 0 }, uBandSigma: { value: m.bandSigma ?? m.sigma },
-    uDark: { value: m.dark }, uGlow: { value: m.glow }, uGlowR: { value: m.glowR ?? 16 }, uEdgeA: { value: m.edge ? m.edge[0] : 0 }, uEdgeL: { value: m.edge ? m.edge[1] : 1 }, uSheen: { value: m.sheen || 0 },
+    uDark: { value: m.dark }, uGlow: { value: m.glow }, uGlowR: { value: m.glowR ?? 16 }, uEdgeA: { value: new THREE.Vector4(...four(m.edge ? m.edge[0] : 0)) }, uEdgeL: { value: new THREE.Vector4(...four(m.edge ? m.edge[1] : 1)) },
+    uEV: { value: Array.from({ length: 8 }, (_, i) => new THREE.Vector3(...((m.edgeV || [])[Math.min(i, (m.edgeV || [[0, 0, 0]]).length - 1)] || [0, 0, 0]))) }, uNEV: { value: (m.edgeV || []).length }, uSheen: { value: m.sheen || 0 }, uShadow: { value: new THREE.Vector3(...(m.shadow || [0, 0, 1])) },
     uLine: { value: new THREE.Vector3(...(m.line || [255, 255, 255])) }, uLineA: { value: m.line ? (m.lineA ?? 0.9) : 0 },
   };
   const mat = new THREE.RawShaderMaterial({ glslVersion: THREE.GLSL3, vertexShader: GLASS_VS, fragmentShader: GLASS_FS, uniforms: u,
@@ -566,10 +644,10 @@ for (const el of document.querySelectorAll('[data-glass]')) {
   panels.push({ el, name, m, u, mesh });
 }
 // ---------- final pass: composite + droplets + sparkles ----------
-const MAXD = 16, MAXF = 16;
+const MAXD = 16, MAXF = 28;
 const finalPass = pass(`
   uniform sampler2D uTex; uniform vec2 uRes; uniform float uDpr; uniform vec3 uStage;
-  uniform vec4 uDrops[${MAXD}]; uniform int uND; uniform vec4 uFl[${MAXF * 3}]; uniform int uNF;
+  uniform vec4 uDrops[${MAXD}]; uniform int uND; uniform vec4 uFl[${MAXF * 3}]; uniform vec4 uFlC[${MAXF}]; uniform int uNF; uniform float uPhase; uniform vec4 uDL[20];
   out vec4 o;
   vec3 at(vec2 sp){ vec2 css = uStage.xy + sp * uStage.z; vec2 dev = css * uDpr; return texture(uTex, vec2(dev.x, uRes.y - dev.y) / uRes).rgb; }
   void main(){
@@ -580,19 +658,30 @@ const finalPass = pass(`
       if (i >= uND) break;
       vec4 D = uDrops[i]; vec2 q = (sp - D.xy) / D.z; float rr = length(q);
       if (rr > 1.25) continue;
+      if (uPhase < 0.5) continue;
       float px = 1.0 / (D.z * uStage.z * uDpr);
       float cov = clamp((1.0 - rr) / px + 0.5, 0.0, 1.0);
       vec3 inside;
-      if (D.w < 0.5) {
-        // water drop: magnified, slightly inverted view of what is behind, dark edge ring, specular dot
-        vec2 sq = D.xy - q * D.z * 0.55 * (1.0 - 0.35 * rr * rr);
-        inside = at(sq) * 1.04 + 0.03;
-        inside = mix(inside, vec3(0.05, 0.25, 0.45), 0.35 * smoothstep(0.6, 1.0, rr));
-        inside = mix(inside, vec3(1.0), 0.85 * smoothstep(0.86, 0.97, rr) * (1.0 - smoothstep(0.97, 1.02, rr)) * (0.4 + 0.6 * clamp(0.5 - 0.5 * dot(normalize(q + 1e-5), vec2(0.6, 0.8)), 0.0, 1.0)));
-        float hs = exp(-dot(q - vec2(-0.38, -0.42), q - vec2(-0.38, -0.42)) / 0.03);
-        inside = mix(inside, vec3(1.0), clamp(hs, 0.0, 1.0));
-        float cs = exp(-dot(q - vec2(0.35, 0.5), q - vec2(0.35, 0.5)) / 0.06);
-        inside += vec3(0.35, 0.45, 0.4) * cs;
+      if (D.w < 0.5 || D.w > 1.5) {
+        // water drop (fitted look, see DROP_LOOK): white spots and crescents, a thin dark ring, a slight tint inside.
+        vec3 bc = at(D.xy);
+        float beta = clamp((bc.b - bc.r) / 0.35, 0.0, 1.0);
+        vec4 L[10];
+        for (int k = 0; k < 10; k++) L[k] = mix(uDL[10 + k], uDL[k], beta);
+        float th = atan(q.y, q.x);
+        float W = 0.0;
+        for (int k = 0; k < 4; k++) { vec2 dq = q - L[k].xy; W += L[k].w * exp(-dot(dq, dq) / (2.0 * L[k].z * L[k].z)); }
+        float band = exp(-pow((rr - L[4].z) / L[4].w, 2.0));
+        W += L[4].x * band * exp(L[5].x * (cos(th + 1.5708) - 1.0)) + L[4].y * band * exp(L[5].y * (cos(th - 1.5708) - 1.0));
+        W += L[7].z * exp(-pow((rr - L[7].w) / L[9].y, 2.0)) * clamp(1.0 + L[8].w * cos(th - L[9].x), 0.0, 2.0);
+        W += L[5].z * clamp(q.y, 0.0, 1.0) * clamp((0.9 - rr) / 0.15, 0.0, 1.0);
+        W += L[5].w * (1.0 - pow(clamp(rr / 0.7, 0.0, 1.0), 2.0));
+        float fade = D.w > 1.5 ? 0.5 : 1.0;
+        W = clamp(W, 0.0, 1.0) * cov * fade;
+        float K = (D.w > 1.5 ? 0.0 : L[6].x * exp(-pow((rr - 1.0) / L[6].y, 2.0)) * clamp(1.0 + L[6].z * cos(th - L[6].w), 0.0, 2.0))
+                + cov * fade * (L[7].x + L[7].y * clamp(-q.y, 0.0, 1.0));
+        col = mix(mix(col, L[8].rgb, clamp(K, 0.0, 1.0)), vec3(1.0), W);
+        continue;
       } else {
         // glossy blue bead (measured): light top -> darker below, lighter again at the bottom, white rim highlight on top
         vec3 top = vec3(93.0, 176.0, 252.0) / 255.0, mid = vec3(28.0, 128.0, 245.0) / 255.0, bot = vec3(36.0, 140.0, 250.0) / 255.0;
@@ -604,12 +693,18 @@ const finalPass = pass(`
       }
       col = mix(col, inside, cov);
     }
+    if (uPhase < 0.5) { o = vec4(col, 1.0); return; }    // behind-glass phase: drops only
     for (int i = 0; i < ${MAXF}; i++) {
       if (i >= uNF) break;
       vec4 A = uFl[i * 3], B = uFl[i * 3 + 1], C = uFl[i * 3 + 2];
       vec2 d = sp - A.xy;
       float a = 0.0;
-      if (A.z > 0.0) a += A.w * exp(-0.5 * dot(d, d) / (A.z * A.z));
+      if (B.w < -0.5) {   // bokeh disc: radius A.z, peak A.w, centre fraction B.x, edge softness B.y
+        float r = length(d);
+        a = A.w * mix(B.x, 1.0, pow(clamp(r / A.z, 0.0, 1.0), 2.0)) * (1.0 - smoothstep(A.z - B.y, A.z + B.y, r));
+        col = mix(col, vec3(1.0), clamp(a, 0.0, 1.0)); continue;
+      }
+      float ac = A.z > 0.0 ? A.w * exp(-0.5 * dot(d, d) / (A.z * A.z)) : 0.0;
       if (B.z > 0.0) { vec2 h = d / B.xy; a += B.z * exp(-0.5 * dot(h, h)); }
       int nr = int(B.w);
       for (int k = 0; k < 8; k++) {
@@ -619,14 +714,26 @@ const finalPass = pass(`
         float along = dot(d, dir); float perp = d.x * dir.y - d.y * dir.x;
         if (along > 0.0) a += C.w * exp(-along / C.y) * exp(-0.5 * perp * perp / (C.z * C.z));
       }
-      col = mix(col, vec3(1.0), clamp(a, 0.0, 1.0));
+      if (uFlC[i].w > 0.5) col = mix(col, uFlC[i].rgb, clamp(a, 0.0, 1.0));   // coloured glow; its white core goes on top below
+      else col = mix(col, vec3(1.0), clamp(a + ac, 0.0, 1.0));
+    }
+    for (int i = 0; i < ${MAXF}; i++) {
+      if (i >= uNF) break;
+      vec4 A = uFl[i * 3];
+      if (uFlC[i].w < 0.5 || A.z <= 0.0) continue;
+      vec2 d = sp - A.xy;
+      col = mix(col, vec3(1.0), clamp(A.w * exp(-0.5 * dot(d, d) / (A.z * A.z)), 0.0, 1.0));
     }
     o = vec4(col, 1.0);
   }`, { uTex: { value: null }, uRes: { value: new THREE.Vector2() }, uDpr: { value: 1 }, uStage: { value: new THREE.Vector3() },
         uDrops: { value: Array.from({ length: MAXD }, () => new THREE.Vector4()) }, uND: { value: 0 },
-        uFl: { value: Array.from({ length: MAXF * 3 }, () => new THREE.Vector4()) }, uNF: { value: 0 } });
+        uFl: { value: Array.from({ length: MAXF * 3 }, () => new THREE.Vector4()) }, uFlC: { value: Array.from({ length: MAXF }, () => new THREE.Vector4(1, 1, 1, 0)) }, uNF: { value: 0 }, uPhase: { value: 1 },
+        uDL: { value: Array.from({ length: 20 }, (_, i) => new THREE.Vector4(...(i < 10 ? DROP_LOOK.blue : DROP_LOOK.grass).slice((i % 10) * 4, (i % 10) * 4 + 4))) } });
 DROPS.forEach((d, i) => finalPass.u.uDrops.value[i].set(...d)); finalPass.u.uND.value = DROPS.length;
-FLARES.forEach((f, i) => { for (let k = 0; k < 3; k++) finalPass.u.uFl.value[i * 3 + k].set(...f.slice(k * 4, k * 4 + 4)); });
+FLARES.forEach((f, i) => {
+  for (let k = 0; k < 3; k++) finalPass.u.uFl.value[i * 3 + k].set(...f.slice(k * 4, k * 4 + 4));
+  if (f[12]) finalPass.u.uFlC.value[i].set(f[12][0] / 255, f[12][1] / 255, f[12][2] / 255, 1);   // optional glow colour
+});
 finalPass.u.uNF.value = FLARES.length;
 
 // ---------- textures ----------
@@ -672,19 +779,27 @@ function render() {
   dofPass.u.uRes.value.set(RT.W, RT.H); dofPass.u.uDpr.value = view.dpr; dofPass.u.uBg.value.set(view.bx, view.by, view.bs, 0);
   dofPass.u.uOn.value = BG_MODE === 'wallpaper' ? 1 : 0;
   run(dofPass, RT.bg);
-  buildPyramid(pyrA, RT.bg.texture, RT.W, RT.H);
+  // drops that sit behind the glass go into the background, so the panels frost them
+  let back = RT.bg;
+  if (SHOW_DROPS && DROPS.some((d) => d[3] === 3)) {   // kind 3 (reserved): drops under the glass
+    finalPass.u.uTex.value = RT.bg.texture; setCommon(finalPass.u); finalPass.u.uPhase.value = 0;
+    finalPass.u.uND.value = DROPS.length; finalPass.u.uNF.value = 0;
+    run(finalPass, RT.raw); back = RT.raw;
+  }
+  buildPyramid(pyrA, back.texture, RT.W, RT.H);
   // 2. level A panels over the background
-  copyPass.u.uTex.value = RT.bg.texture; copyPass.u.uRes.value.set(RT.W, RT.H); run(copyPass, RT.a);
+  vigPass.u.uTex.value = back.texture; setCommon(vigPass.u); vigPass.u.uOn.value = BG_MODE === 'wallpaper' ? 1 : 0; run(vigPass, RT.a);
+  copyPass.u.uRes.value.set(RT.W, RT.H);
   for (const p of panels) if (p.m.level === 0) { setCommon(p.u); bindPyr(p.u, pyrA); }
-  renderer.setRenderTarget(RT.a); renderer.render(sceneA, cam);
+  renderer.setRenderTarget(RT.a); if (!NO_GLASS) renderer.render(sceneA, cam);
   // 3. level B over level A
   buildPyramid(pyrB, RT.a.texture, RT.W, RT.H);
   copyPass.u.uTex.value = RT.a.texture; run(copyPass, RT.b);
   for (const p of panels) if (p.m.level === 1) { setCommon(p.u); bindPyr(p.u, pyrB); }
-  renderer.setRenderTarget(RT.b); if (LAYERS > 0) renderer.render(sceneB, cam);
+  renderer.setRenderTarget(RT.b); if (LAYERS > 0 && !NO_GLASS) renderer.render(sceneB, cam);
   // 4. final
-  finalPass.u.uTex.value = RT.b.texture; setCommon(finalPass.u);
-  finalPass.u.uND.value = LAYERS > 0 && SHOW_DROPS ? DROPS.length : 0; finalPass.u.uNF.value = LAYERS > 0 ? FLARES.length : 0;
+  finalPass.u.uTex.value = RT.b.texture; setCommon(finalPass.u); finalPass.u.uPhase.value = 1;
+  finalPass.u.uND.value = LAYERS > 0 && SHOW_DROPS && !NO_GLASS ? DROPS.length : 0; finalPass.u.uNF.value = LAYERS > 0 && SHOW_FLARES && !NO_GLASS ? FLARES.length : 0;
   run(finalPass, null);
 }
 

@@ -14,12 +14,23 @@
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
   <defs>
     <symbol id="i-search" viewBox="0 0 28 28">
-      <circle cx="13.5" cy="13.7" r="7.15" fill="rgba(10,70,160,0.10)" stroke="currentColor" stroke-width="2.2"/>
-      <path d="M19.15 19.35 L23.8 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"/>
+      <circle cx="14.1" cy="14.12" r="7.26" fill="rgba(0,20,60,0.03)" stroke="currentColor" stroke-width="1.94"/>
+      <path d="M19.3 19.19 L23.65 23.82" fill="none" stroke="currentColor" stroke-width="2.19" stroke-linecap="round"/>
     </symbol>
-    <symbol id="i-gear" viewBox="0 0 20 20">
-      <path fill="rgba(25,95,200,0.55)" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" d="M10 1.9 L12.05 4.05 L14.95 4.05 L14.95 6.95 L17.1 10 L14.95 13.05 L14.95 15.95 L12.05 15.95 L10 18.1 L7.95 15.95 L5.05 15.95 L5.05 13.05 L2.9 10 L5.05 6.95 L5.05 4.05 L7.95 4.05 Z"/>
-      <circle cx="10" cy="10" r="2.3" fill="rgba(235,245,255,0.85)" stroke="currentColor" stroke-width="1.6"/>
+    <symbol id="i-gear" viewBox="0 0 24 24">
+      <!-- measured on the reference: ring r 6.7..8.1, 8 tapered teeth to r 10.15, centre dot r 2.4 -->
+      <g transform="translate(12 12)" fill="currentColor">
+        <path fill-rule="evenodd" d="M8.1 0A8.1 8.1 0 1 1 -8.1 0A8.1 8.1 0 1 1 8.1 0ZM6.7 0A6.7 6.7 0 1 0 -6.7 0A6.7 6.7 0 1 0 6.7 0Z"/>
+        <path id="gear-tooth" d="M-3.1 -7.4L3.1 -7.4L2.4 -9.2Q1.9 -10.15 0 -10.15Q-1.9 -10.15 -2.4 -9.2Z"/>
+        <use href="#gear-tooth" transform="rotate(45)"/>
+        <use href="#gear-tooth" transform="rotate(90)"/>
+        <use href="#gear-tooth" transform="rotate(135)"/>
+        <use href="#gear-tooth" transform="rotate(180)"/>
+        <use href="#gear-tooth" transform="rotate(225)"/>
+        <use href="#gear-tooth" transform="rotate(270)"/>
+        <use href="#gear-tooth" transform="rotate(315)"/>
+        <path fill-rule="evenodd" d="M2.4 0A2.4 2.4 0 1 1 -2.4 0A2.4 2.4 0 1 1 2.4 0ZM0.6 0A0.6 0.6 0 1 0 -0.6 0A0.6 0.6 0 1 0 0.6 0Z"/>
+      </g>
     </symbol>
   </defs>
 </svg>

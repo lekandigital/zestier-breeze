@@ -2,18 +2,294 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>Aero glass demo (stub)</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Aero glass</title>
 <link rel="icon" href="data:,">
-<style>
-  html, body { margin: 0; height: 100%; overflow: hidden; }
-  body { background: #0a5ec8 url(assets/wallpaper.png) center / cover no-repeat; }
-</style>
+<script src="js/boot.js"></script>
+<link rel="stylesheet" href="css/aero.css">
+<script type="importmap">{ "imports": { "three": "./vendor/three-0.180.0/build/three.module.js" } }</script>
 </head>
 <body>
-<script>
-  const img = new Image();
-  img.src = 'assets/wallpaper.png';
-  img.decode().then(() => requestAnimationFrame(() => { window.benchReady = true; }));
-</script>
+<canvas id="glass-canvas" aria-hidden="true"></canvas>
+
+<!-- Icons: drawn by hand as plain SVG primitives (no reference pixels). -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <defs>
+    <symbol id="i-search" viewBox="0 0 28 28">
+      <circle cx="14.1" cy="14.12" r="7.26" fill="rgba(0,20,60,0.03)" stroke="currentColor" stroke-width="1.94"/>
+      <path d="M19.3 19.19 L23.65 23.82" fill="none" stroke="currentColor" stroke-width="2.19" stroke-linecap="round"/>
+    </symbol>
+    <symbol id="i-gear" viewBox="0 0 24 24">
+      <!-- measured on the reference: ring r 6.7..8.1, 8 tapered teeth to r 10.15, centre dot r 2.4 -->
+      <g transform="translate(12 12)" fill="currentColor">
+        <path fill-rule="evenodd" d="M8.1 0A8.1 8.1 0 1 1 -8.1 0A8.1 8.1 0 1 1 8.1 0ZM6.7 0A6.7 6.7 0 1 0 -6.7 0A6.7 6.7 0 1 0 6.7 0Z"/>
+        <path id="gear-tooth" d="M-3.1 -7.4L3.1 -7.4L2.4 -9.2Q1.9 -10.15 0 -10.15Q-1.9 -10.15 -2.4 -9.2Z"/>
+        <use href="#gear-tooth" transform="rotate(45)"/>
+        <use href="#gear-tooth" transform="rotate(90)"/>
+        <use href="#gear-tooth" transform="rotate(135)"/>
+        <use href="#gear-tooth" transform="rotate(180)"/>
+        <use href="#gear-tooth" transform="rotate(225)"/>
+        <use href="#gear-tooth" transform="rotate(270)"/>
+        <use href="#gear-tooth" transform="rotate(315)"/>
+        <path fill-rule="evenodd" d="M2.4 0A2.4 2.4 0 1 1 -2.4 0A2.4 2.4 0 1 1 2.4 0ZM0.6 0A0.6 0.6 0 1 0 -0.6 0A0.6 0.6 0 1 0 0.6 0Z"/>
+      </g>
+    </symbol>
+    <!-- sidebar (white, 26 px box) -->
+    <symbol id="i-bird" viewBox="0 0 44 36">
+      <path fill="currentColor" d="M41 6.2c-1.4.6-2.8 1-4.3 1.2 1.6-1 2.7-2.4 3.3-4.1-1.5.9-3.1 1.5-4.8 1.8a7.4 7.4 0 0 0-12.7 6.8C15.9 11.6 10.5 8.6 6.9 4.1c-.6 1.1-1 2.4-1 3.8 0 2.6 1.3 4.8 3.3 6.2-1.2 0-2.4-.4-3.4-.9 0 3.6 2.6 6.7 6 7.3-1.1.3-2.3.4-3.4.1 1 3 3.7 5.1 7 5.1-2.6 2-5.8 3.2-9.3 3.2l-1.8-.1c3.3 2.1 7.2 3.3 11.4 3.3 13.7 0 21.2-11.4 21.2-21.2v-1c1.5-1 2.7-2.3 3.7-3.7z"/>
+    </symbol>
+    <!-- house, people, person: drawn in page pixels (viewBox = the icon's own box), measured row by row -->
+    <linearGradient id="g-home" gradientUnits="userSpaceOnUse" x1="0" y1="133" x2="0" y2="159">
+      <stop offset="0" stop-color="#fefeff"/><stop offset="0.42" stop-color="#f9fbfe"/><stop offset="1" stop-color="#cad9ee"/>
+    </linearGradient>
+    <symbol id="i-home" viewBox="72 128 32 32">
+      <path fill="url(#g-home)" fill-rule="evenodd" d="M88.15 132.65L102.1 143.4V145H98.45V156.15A2.7 2.7 0 0 1 95.75 158.85H80.8A2.7 2.7 0 0 1 78.1 156.15V145H74.8V143.4ZM85.42 148.75a2.85 3.1 0 1 0 5.7 0a2.85 3.1 0 1 0-5.7 0Z"/>
+    </symbol>
+    <symbol id="i-bell" viewBox="0 0 24 24">
+      <path fill="currentColor" d="M12 2.4c-3.9 0-6.6 3-6.6 6.9v4.2L3.2 17.2c-.4.7.1 1.4.9 1.4h15.8c.8 0 1.3-.7.9-1.4l-2.2-3.7V9.3c0-3.9-2.7-6.9-6.6-6.9z"/>
+      <path fill="currentColor" d="M9.1 19.6h5.8a2.9 2.9 0 0 1-5.8 0z"/>
+    </symbol>
+    <symbol id="i-mail" viewBox="0 0 24 24">
+      <rect x="2.6" y="4.6" width="18.8" height="14.8" rx="2.4" fill="none" stroke="currentColor" stroke-width="2"/>
+      <path d="M3.4 6.2 12 12.6l8.6-6.4" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>
+    </symbol>
+    <symbol id="i-explore" viewBox="0 0 24 24">
+      <circle cx="12" cy="12" r="9.2" fill="none" stroke="currentColor" stroke-width="2"/>
+      <path d="M16.6 7.4 7.4 16.6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+      <path d="M16.6 7.4 13.6 13.4 10.6 10.4z" fill="currentColor"/>
+    </symbol>
+    <symbol id="i-bookmark" viewBox="0 0 24 24">
+      <path d="M6 3h12v18l-6-4.6L6 21z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>
+    </symbol>
+    <symbol id="i-list" viewBox="0 0 24 24">
+      <rect x="4.2" y="2.8" width="15.6" height="18.4" rx="2.6" fill="none" stroke="currentColor" stroke-width="2"/>
+      <path d="M8.2 8.4h7.6M8.2 12h7.6M8.2 15.6h7.6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+    </symbol>
+    <linearGradient id="g-people" gradientUnits="userSpaceOnUse" x1="0" y1="527" x2="0" y2="547">
+      <stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#f2f7fa"/>
+    </linearGradient>
+    <mask id="m-people" maskUnits="userSpaceOnUse" x="75" y="524" width="26" height="26">
+      <rect x="75" y="524" width="26" height="26" fill="#fff"/>
+      <path d="M83.3 550V543.3A9.4 9.4 0 0 1 102.1 543.3V550Z" fill="#000"/>
+    </mask>
+    <symbol id="i-people" viewBox="75 524 26 26">
+      <g fill="url(#g-people)" fill-rule="evenodd">
+        <path d="M78.6 530.86a3.9 3.9 0 1 0 7.8 0a3.9 3.9 0 1 0-7.8 0ZM80.9 531.1a1.55 1.55 0 1 0 3.1 0a1.55 1.55 0 1 0-3.1 0Z"/>
+        <path d="M89 530.9a4 4 0 1 0 8 0a4 4 0 1 0-8 0ZM91.4 531.1a1.55 1.55 0 1 0 3.1 0a1.55 1.55 0 1 0-3.1 0Z"/>
+        <path mask="url(#m-people)" d="M75.5 547L75.95 544.3V543.3A7.4 7.4 0 0 1 90.75 543.3V547ZM79 543.7V542.7A3.7 3.7 0 0 1 86.4 542.7V543.7A1 1 0 0 1 85.4 544.7H80A1 1 0 0 1 79 543.7Z"/>
+        <path d="M85.1 547L85.3 544.3V543.3A7.4 7.4 0 0 1 100.1 543.3V544.3L100.7 547ZM89 543.7V542.7A3.7 3.7 0 0 1 96.4 542.7V543.7A1 1 0 0 1 95.4 544.7H90A1 1 0 0 1 89 543.7Z"/>
+      </g>
+    </symbol>
+    <symbol id="i-x" viewBox="0 0 24 24">
+      <path d="M3.6 3h5.1l11.7 18h-5.1z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/>
+      <path d="M19.6 3 13.4 10.2M10.6 13.6 4.4 21" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>
+    </symbol>
+    <linearGradient id="g-person" gradientUnits="userSpaceOnUse" x1="0" y1="634" x2="0" y2="659">
+      <stop offset="0" stop-color="#fdfeff"/><stop offset="0.56" stop-color="#fafcfd"/><stop offset="1" stop-color="#e3edf5"/>
+    </linearGradient>
+    <symbol id="i-person" viewBox="75 634 26 26">
+      <g fill="url(#g-person)">
+        <ellipse cx="88.05" cy="640.5" rx="5.15" ry="5.45"/>
+        <path d="M78.2 657.9V655.6A9.8 8 0 0 1 97.8 655.6V657.9A1 1 0 0 1 96.8 658.9H79.2A1 1 0 0 1 78.2 657.9Z"/>
+      </g>
+    </symbol>
+    <symbol id="i-more" viewBox="0 0 24 24">
+      <circle cx="12" cy="12" r="9.6" fill="none" stroke="currentColor" stroke-width="1.9"/>
+      <circle cx="7.6" cy="12" r="1.35" fill="currentColor"/><circle cx="12" cy="12" r="1.35" fill="currentColor"/><circle cx="16.4" cy="12" r="1.35" fill="currentColor"/>
+    </symbol>
+    <symbol id="i-feather" viewBox="0 0 32 32">
+      <!-- quill traced from the reference: curved shaft + two-lobed vane (box at 140,752) -->
+      <path fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" d="M3.9 28.6C5.4 22.8 8.3 16.2 13.2 10.6"/>
+      <path fill="currentColor" d="M12.4 10.9C15.6 6.9 21.2 4.1 29.8 3.9C28.6 6.6 25.6 8.6 21 9.8C18.6 10.4 16.3 11.4 14.2 12.8Z"/>
+      <path fill="currentColor" d="M25.2 10C24.6 12.4 22.8 13.6 19.4 14.6C20.2 15.3 20.6 16.2 20 17.2C18.6 18.9 14.6 19.7 10.4 20.9C10.9 18.6 12.4 16.6 13.9 14.9C16.6 12.6 20.6 10.6 25.2 10Z"/>
+    </symbol>
+    <!-- composer toolbar (blue, 24 px box) -->
+    <symbol id="i-image" viewBox="0 0 24 24">
+      <rect x="2.6" y="2.6" width="18.8" height="18.8" rx="1.6" fill="none" stroke="currentColor" stroke-width="2"/>
+      <circle cx="8.2" cy="8.4" r="1.9" fill="none" stroke="currentColor" stroke-width="1.7"/>
+      <path d="M3.6 18.6 9.4 12.8l3.6 3.4 3.2-3 5.2 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>
+    </symbol>
+    <symbol id="i-square" viewBox="0 0 24 24">
+      <rect x="2.6" y="2.6" width="18.8" height="18.8" rx="1.2" fill="rgba(255,255,255,0.35)" stroke="currentColor" stroke-width="2.1"/>
+    </symbol>
+    <symbol id="i-bullets" viewBox="0 0 24 24">
+      <rect x="2.6" y="3.4" width="4" height="4" rx="1.2" fill="none" stroke="currentColor" stroke-width="1.7"/>
+      <rect x="2.6" y="10" width="4" height="4" rx="1.2" fill="none" stroke="currentColor" stroke-width="1.7"/>
+      <rect x="2.6" y="16.6" width="4" height="4" rx="1.2" fill="currentColor"/>
+      <path d="M10 5.4h11M10 12h11M10 18.6h11" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+    </symbol>
+    <symbol id="i-smile" viewBox="0 0 24 24">
+      <circle cx="12" cy="12" r="9.6" fill="none" stroke="currentColor" stroke-width="2"/>
+      <circle cx="8.6" cy="9.6" r="1.3" fill="currentColor"/><circle cx="15.4" cy="9.6" r="1.3" fill="currentColor"/>
+      <path d="M7.6 13.8c1 2 2.6 3 4.4 3s3.4-1 4.4-3" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/>
+    </symbol>
+    <symbol id="i-schedule" viewBox="0 0 24 24">
+      <path d="M12 20.4H4.4c-1 0-1.8-.8-1.8-1.8V6c0-1 .8-1.8 1.8-1.8h13.2c1 0 1.8.8 1.8 1.8v5" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>
+      <path d="M7 2.4v3.6M15 2.4v3.6M2.8 9h16.4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+      <circle cx="17.2" cy="17.2" r="4.4" fill="none" stroke="currentColor" stroke-width="1.9"/>
+      <circle cx="17.2" cy="17.2" r="1.5" fill="currentColor"/>
+    </symbol>
+    <symbol id="i-pin" viewBox="0 0 24 24">
+      <path d="M12 21.6s-7-6.6-7-12a7 7 0 0 1 14 0c0 5.4-7 12-7 12z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>
+      <circle cx="12" cy="9.6" r="2.6" fill="none" stroke="currentColor" stroke-width="1.9"/>
+    </symbol>
+    <symbol id="i-globe" viewBox="0 0 24 24">
+      <circle cx="12" cy="12" r="8.6" fill="none" stroke="currentColor" stroke-width="1.7"/>
+      <ellipse cx="12" cy="12" rx="3.8" ry="8.6" fill="none" stroke="currentColor" stroke-width="1.6"/>
+      <path d="M3.6 9.2h16.8M3.6 14.8h16.8" stroke="currentColor" stroke-width="1.5"/>
+    </symbol>
+    <symbol id="i-chev" viewBox="0 0 24 24">
+      <path d="M6.6 9.4 12 14.8l5.4-5.4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+    </symbol>
+    <!-- feed actions (slate blue, 24 px box) -->
+    <symbol id="i-reply" viewBox="0 0 24 24">
+      <path d="M12 3.6c4.8 0 8.4 3 8.4 7s-3.6 7-8.4 7c-.9 0-1.6-.1-2.4-.3L5.2 20.4l.8-4.4c-1.5-1.3-2.4-3.2-2.4-5.4 0-4 3.6-7 8.4-7z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+    </symbol>
+    <symbol id="i-retweet" viewBox="0 0 24 24">
+      <path d="M5.4 7.4v9.8c0 .8.6 1.4 1.4 1.4h6.4M2.4 10.4l3-3 3 3M18.6 16.6V6.8c0-.8-.6-1.4-1.4-1.4h-6.4M21.6 13.6l-3 3-3-3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+    </symbol>
+    <symbol id="i-heart" viewBox="0 0 24 24">
+      <path d="M12 20.2S3 14.8 3 8.8C3 6 5.1 4 7.6 4c1.8 0 3.4 1 4.4 2.6C13 5 14.6 4 16.4 4 18.9 4 21 6 21 8.8c0 6-9 11.4-9 11.4z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+    </symbol>
+    <symbol id="i-stats" viewBox="0 0 24 24">
+      <path d="M5 20V13M9.7 20V6.4M14.3 20V10.6M19 20V14.6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+    </symbol>
+    <symbol id="i-share" viewBox="0 0 24 24">
+      <path d="M12 3.4v12M7.4 7.8 12 3.2l4.6 4.6M3.6 14.6v4.2c0 1 .8 1.8 1.8 1.8h13.2c1 0 1.8-.8 1.8-1.8v-4.2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+    </symbol>
+    <symbol id="i-dots" viewBox="0 0 24 8">
+      <circle cx="4" cy="4" r="2.2" fill="currentColor"/><circle cx="12" cy="4" r="2.2" fill="currentColor"/><circle cx="20" cy="4" r="2.2" fill="currentColor"/>
+    </symbol>
+  </defs>
+</svg>
+
+<div class="app">
+  <!-- Header first: the search field is the first focusable element on the page. -->
+  <header class="topbar">
+    <form class="search-pill glass" data-glass="pill" data-z="3" data-bench="search-pill" role="search" action="#" autocomplete="off">
+      <svg class="search-icon icon" aria-hidden="true"><use href="#i-search"/></svg>
+      <input type="search" name="q" aria-label="Search" autocomplete="off" spellcheck="false">
+    </form>
+    <button class="gear glass" data-glass="orb" data-z="3" type="button" aria-label="Settings" aria-controls="settings" aria-expanded="false">
+      <svg class="icon" aria-hidden="true"><use href="#i-gear"/></svg>
+    </button>
+  </header>
+
+  <div class="frame glass" data-glass="frame" data-z="1"></div>
+
+  <nav class="sidebar glass" data-glass="nav" data-z="1" aria-label="Primary">
+    <a class="logo" href="#" aria-label="Home"><svg class="icon"><use href="#i-bird"/></svg></a>
+    <a class="nav-home glass" data-glass="button" data-z="2" href="#" aria-label="Home" aria-current="page"><svg class="icon"><use href="#i-home"/></svg></a>
+    <a class="nav-item" style="--y:201px; --f:0.0543" href="#" aria-label="Explore search"><svg class="icon" style="--k:1.4; left:0.7px; top:0.6px"><use href="#i-search"/></svg></a>
+    <a class="nav-item" style="--y:257px; --f:0.1524" href="#" aria-label="Notifications"><svg class="icon" style="--k:1.18"><use href="#i-bell"/></svg></a>
+    <a class="nav-item" style="--y:313px; --f:0.2504" href="#" aria-label="Messages"><svg class="icon" style="--kx:1.02; --ky:1.28"><use href="#i-mail"/></svg></a>
+    <a class="nav-item" style="--y:369px; --f:0.3485" href="#" aria-label="Explore"><svg class="icon" style="--k:1.14"><use href="#i-explore"/></svg></a>
+    <a class="nav-item" style="--y:427px; --f:0.4501" href="#" aria-label="Bookmarks"><svg class="icon" style="--k:1.25"><use href="#i-bookmark"/></svg></a>
+    <a class="nav-item" style="--y:482px; --f:0.5464" href="#" aria-label="Lists"><svg class="icon" style="--kx:1.15; --ky:1.23"><use href="#i-list"/></svg></a>
+    <a class="nav-item" style="--y:537px; --f:0.6427" href="#" aria-label="Communities"><svg class="icon"><use href="#i-people"/></svg></a>
+    <a class="nav-item" style="--y:592px; --f:0.7391" href="#" aria-label="Premium"><svg class="icon" style="--k:1.22"><use href="#i-x"/></svg></a>
+    <a class="nav-item" style="--y:647px; --f:0.8354" href="#" aria-label="Profile"><svg class="icon"><use href="#i-person"/></svg></a>
+    <a class="nav-item" style="--y:702px; --f:0.9317" href="#" aria-label="More"><svg class="icon"><use href="#i-more"/></svg></a>
+    <button class="compose glass" data-glass="compose" data-z="2" type="button" aria-label="Compose"><svg class="icon"><use href="#i-feather"/></svg></button>
+  </nav>
+  <div class="note-dot glass" data-glass="bubble-blue" data-z="2" aria-hidden="true"></div>
+
+  <div class="account glass" data-glass="account" data-z="1">
+    <div class="account-avatar glass" data-glass="avatar-ring" data-z="2" aria-hidden="true"></div>
+    <button class="account-more" type="button" aria-label="Account menu"><svg class="icon"><use href="#i-dots"/></svg></button>
+  </div>
+
+  <section class="composer glass" data-glass="composer" data-z="2" aria-label="Compose a post">
+    <div class="toolbar">
+      <span class="tool" style="--x:519px"><svg class="icon"><use href="#i-image"/></svg></span>
+      <span class="tool" style="--x:569px"><svg class="icon"><use href="#i-square"/></svg></span>
+      <span class="tool" style="--x:619px"><svg class="icon"><use href="#i-bullets"/></svg></span>
+      <span class="tool" style="--x:669px"><svg class="icon"><use href="#i-smile"/></svg></span>
+      <span class="tool" style="--x:718px"><svg class="icon"><use href="#i-schedule"/></svg></span>
+      <span class="tool" style="--x:767px"><svg class="icon"><use href="#i-pin"/></svg></span>
+    </div>
+    <div class="chip glass" data-glass="chip" data-z="3"><svg class="icon globe"><use href="#i-globe"/></svg><svg class="icon chev"><use href="#i-chev"/></svg></div>
+    <div class="post glass" data-glass="post" data-z="3"></div>
+  </section>
+
+  <section class="feed glass" data-glass="feed" data-z="2" aria-label="Timeline">
+    <article class="row" style="--y:271px; --h:137px">
+      <div class="avatar glass" data-glass="avatar" data-z="3"></div>
+      <svg class="icon dots" style="--dy:35px"><use href="#i-dots"/></svg>
+      <div class="actions" style="--ay:108px">
+        <svg class="icon"><use href="#i-reply"/></svg><svg class="icon"><use href="#i-retweet"/></svg><svg class="icon"><use href="#i-heart"/></svg><svg class="icon"><use href="#i-stats"/></svg><svg class="icon"><use href="#i-share"/></svg>
+      </div>
+    </article>
+    <article class="row" style="--y:408px; --h:169px">
+      <div class="avatar glass" data-glass="avatar" data-z="3" style="--at:19px"></div>
+      <svg class="icon dots" style="--dy:30px"><use href="#i-dots"/></svg>
+      <div class="actions" style="--ay:142px">
+        <svg class="icon"><use href="#i-reply"/></svg><svg class="icon"><use href="#i-retweet"/></svg><svg class="icon"><use href="#i-heart"/></svg><svg class="icon"><use href="#i-stats"/></svg><svg class="icon"><use href="#i-share"/></svg>
+      </div>
+    </article>
+    <article class="row" style="--y:577px; --h:213px">
+      <div class="avatar glass" data-glass="avatar" data-z="3" style="--at:20px"></div>
+      <svg class="icon dots" style="--dy:31px"><use href="#i-dots"/></svg>
+      <div class="actions" style="--ay:186px">
+        <svg class="icon"><use href="#i-reply"/></svg><svg class="icon"><use href="#i-retweet"/></svg><svg class="icon"><use href="#i-heart"/></svg><svg class="icon"><use href="#i-stats"/></svg><svg class="icon"><use href="#i-share"/></svg>
+      </div>
+    </article>
+    <article class="row last" style="--y:790px; --h:207px">
+      <svg class="icon dots" style="--dy:29px"><use href="#i-dots"/></svg>
+    </article>
+  </section>
+
+  <aside class="rightcol glass" data-glass="rightcol" data-z="2" aria-label="Trends">
+    <div class="card glass" data-glass="card-clear" data-z="3">
+      <div class="card-thumb glass" data-glass="card-thumb" data-z="4"></div>
+    </div>
+    <div class="sep" style="--y:322px"></div>
+    <svg class="icon dots" style="--y:348px"><use href="#i-dots"/></svg>
+    <div class="sep" style="--y:423px"></div>
+    <svg class="icon dots" style="--y:450px"><use href="#i-dots"/></svg>
+    <div class="sep" style="--y:531px"></div>
+    <svg class="icon dots" style="--y:556px"><use href="#i-dots"/></svg>
+    <div class="sep" style="--y:636px"></div>
+    <svg class="icon dots" style="--y:661px"><use href="#i-dots"/></svg>
+    <div class="sep" style="--y:765px"></div>
+    <button class="chevron glass" data-glass="orb-light" data-z="3" type="button" aria-label="Show more"><svg class="icon"><use href="#i-chev"/></svg></button>
+  </aside>
+
+  <div class="brcard glass" data-glass="card-grass" data-z="2" aria-hidden="true"></div>
+  <!-- decorations: water drops (sphere glass), a bokeh disc, star glints, a lens arc -->
+  <div class="decor" aria-hidden="true">
+    <div class="flare-light"><i></i><b></b></div>
+    <i class="drop glass" data-glass="drop" data-fit="b1" data-z="5" style="--x:18.9px; --y:29.75px; --r:7.5px"></i>
+    <i class="drop glass af" data-glass="drop" data-fit="b2" data-z="5" style="--x:323.5px; --y:603.75px; --r:7.0px; --f:0.7596"></i>
+    <i class="drop glass af" data-glass="drop" data-fit="b3" data-z="5" style="--x:279.0px; --y:639.25px; --r:14.75px; --f:0.8218"></i>
+    <i class="drop glass af" data-glass="bokeh" data-fit="bokeh" data-z="5" style="--x:300.0px; --y:705.0px; --r:18.0px; --f:0.9370"></i>
+    <i class="drop glass ab" data-glass="drop-grass" data-fit="b5" data-z="5" style="--x:141.0px; --y:850.0px; --r:12.75px"></i>
+    <i class="drop glass ab" data-glass="drop-grass" data-fit="b6" data-z="5" style="--x:235.75px; --y:863.5px; --r:13.0px"></i>
+    <i class="drop glass ar" data-glass="drop-faint" data-fit="b7" data-z="5" style="--x:1430.0px; --y:139.0px; --r:5.75px"></i>
+    <i class="drop glass ar" data-glass="drop-faint" data-fit="b8" data-z="5" style="--x:1450.1px; --y:165.95px; --r:8.75px"></i>
+    <i class="drop glass ar" data-glass="drop" data-fit="b9" data-z="5" style="--x:1511.25px; --y:219.75px; --r:7.5px"></i>
+    <i class="drop glass ar" data-glass="drop" data-fit="b10" data-z="5" style="--x:1510.25px; --y:370.0px; --r:15.75px"></i>
+    <i class="drop glass ar ab" data-glass="drop-grass" data-fit="b11" data-z="5" style="--x:1515.0px; --y:866.75px; --r:14.5px"></i>
+    <i class="glint flare-star" data-fit="flare-star" data-glint="16,0.55,3.2,0.7,0,1.4" style="--y:26px; --gs:16px; --gr:0deg"></i>
+    <i class="glint ar" data-fit="corner-star" data-glint="26,0.85,2.6,0.55,45,1.2" style="--x:1472.5px; --y:30px; --gs:26px; --gr:45deg"></i>
+    <i class="glint ar" data-fit="corner-star-2" data-glint="12,0.5,2.0,0.5,0,1.4" style="--x:1472.5px; --y:30px; --gs:12px; --gr:0deg"></i>
+    <div class="lens-arc ar"><i></i></div>
+  </div>
+
+  <!-- results / settings popovers (CSS glass in both modes) -->
+  <div id="search-results" class="popover" role="region" aria-live="polite" aria-label="Search results" hidden>
+    <p class="pop-title">Results for “<span data-query></span>”</p>
+    <p class="pop-empty">Nothing matches yet: this mockup has no content to search.</p>
+  </div>
+  <div id="settings" class="popover settings" role="dialog" aria-label="Settings" hidden>
+    <p class="pop-title">Background</p>
+    <p><a data-set="bg=wallpaper">Wallpaper</a> · <a data-set="bg=checker">Checkerboard</a></p>
+    <p class="pop-title">Glass</p>
+    <p><a data-set="glass=webgl">WebGL</a> · <a data-set="glass=css">CSS only</a></p>
+    <p class="pop-title">Theme</p>
+    <p><a data-set="theme=light">Light</a> · <a data-set="theme=dark">Dark</a></p>
+  </div>
+</div>
+<script type="module" src="js/main.js"></script>
 </body>
 </html>

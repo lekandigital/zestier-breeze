@@ -1,10 +1,10 @@
 {
-  "url": "http://127.0.0.1:62111/pill.html",
+  "url": "http://127.0.0.1:63018/pill.html",
   "viewport": "1535x1024@1x",
   "webgl": true,
   "chromium": "159.0.8154.6",
   "benchReady": true,
-  "ms": 492,
+  "ms": 853,
   "out": "shots/pill-page.png",
   "console": [],
   "pageErrors": [],

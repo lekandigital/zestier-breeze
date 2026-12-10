@@ -1,4 +1,5 @@
 import { BODY } from './body.js';
+import { RIMS } from './rims.js';
 
 // Glass materials. Every glass surface on the page is drawn by the same shader
 // (js/glass-webgl.js); these tables are its per-surface parameters.
@@ -36,7 +37,7 @@ export const DEFAULTS = {
   spec: [0, 30, -0.4, -0.9],
   spots: [], spotColor: [1, 1, 1],
   shape: 0,
-  T: [1, 1, 1], grid: null,
+  T: [1, 1, 1], grid: null, rim: null,
 };
 
 export const MATERIALS = {
@@ -147,8 +148,8 @@ export const MATERIALS = {
   },
   avatar: {
     blur: 2, bevel: 6, refr: 3,
-    rimO: [0, 0, 0, 1], rimI: [0, 0, 0, 3],
-    outline: [0.2, 1, 0, 5], outlineColor: [0.4, 0.6, 0.85],
+    rimO: [0.62, 0.62, 0.62, 1.5], rimI: [0, 0, 0, 3], rimColor: [0.6, 0.77, 0.94],
+    outline: [0.25, 1, 0, 5], outlineColor: [1, 1, 1],
   },
   acctAvatar: {
     blur: 2, bevel: 6, refr: 4,
@@ -157,12 +158,24 @@ export const MATERIALS = {
   },
 
   // ---- spheres ----------------------------------------------------------------
-  bubble: {
+  bubble: {        // over the blue sky / the sidebar glass
     shape: 1, blur: 0.2, refr: 0.85,
     tint: [0.98, 1.0, 1.0],
-    edgeGlow: [0.03, 0, 0, 0],
-    rimO: [0.4, 0.75, 0, 1], rimColor: [0.9, 0.97, 1], outlineColor: [0.04, 0.3, 0.62],
-    spec: [1.0, 0, 0, 0],
+    edgeGlow: [0.0, 0.3, 1.8, 0.45],
+    rimO: [0.25, 0.85, 0.45, 1], rimColor: [0.88, 0.95, 1], outlineColor: [0.02, 0.36, 0.72],
+    spec: [0.9, 0, 0.55, 0.22],
+  },
+  bubbleGrass: {   // over the grass: milky film, no dark edge
+    shape: 1, blur: 0.3, refr: 0.8,
+    edgeGlow: [0.0, 0.3, 2.0, 0.6],
+    rimO: [0.25, 0.0, 0, 1], rimColor: [0.9, 0.96, 0.92],
+    spec: [0.85, 0, 0.6, 0.24],
+  },
+  bubbleFrost: {   // resting on the frosted trends panel: only the film and its glints show
+    shape: 1, blur: 0.2, refr: 0.5,
+    edgeGlow: [0.0, 0.35, 2.2, 0.3],
+    rimO: [0.3, 0.0, 0, 1], rimColor: [1, 1, 1],
+    spec: [0.8, 0, 0.35, 0.2],
   },
   orb: {
     shape: 1, blur: 0.5, refr: 0.6,
@@ -176,5 +189,5 @@ export const MATERIALS = {
 export function materialFor(name) {
   const m = MATERIALS[name] || {};
   const body = BODY[name];
-  return { ...DEFAULTS, ...m, ...(body ? { T: body.T, grid: body } : {}) };
+  return { ...DEFAULTS, ...m, ...(body ? { T: body.T, grid: body } : {}), rim: RIMS[name] || null };
 }

@@ -1,0 +1,15 @@
+{
+ "light": {
+  "fx": 908.5,
+  "fy": 15.0,
+  "lx": 200.0,
+  "ly": 75.0,
+  "gamma": 3.6999999999999997,
+  "amp": 0.85,
+  "rang": 70.0,
+  "rw": 45.0,
+  "rl": 130.0,
+  "ramp": 0.225
+ },
+ "source": "tools/fit.py frame --haze (header strip)"
+}

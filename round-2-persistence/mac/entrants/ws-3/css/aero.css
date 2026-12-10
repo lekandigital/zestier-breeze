@@ -38,79 +38,90 @@ html[data-glass="webgl"] #glass-canvas { display: block; }
 .g > * { position: absolute; }
 
 /* =========================== geometry =========================== */
-/* left column */
-.sidebar   { left: 27px;  top: 27px;  width: 335px; height: 806px; border-radius: 34px; }
-.logo      { left: 39px;  top: 26px;  width: 44px;  height: 44px; color: #fff; }
-.logo svg  { width: 44px; height: 37px; margin-top: 4px; filter: drop-shadow(0 1.5px 1.5px rgba(0, 55, 140, .45)); }
-.nav-home  { left: 28px;  top: 95px;  width: 283px; height: 48px; border-radius: 24px; }
-.nav-home .ico { left: 20px; top: 10px; width: 27px; height: 27px; color: #fff; filter: drop-shadow(0 1.5px 1px rgba(0, 40, 140, .5)); }
-.nav-item  { position: absolute; left: 47px; top: calc((var(--y) - 27) * 1px - 14px); width: 28px; height: 28px; color: #fff; }
-.nav-item .ico { width: 28px; height: 28px; filter: drop-shadow(0 1.5px 1.2px rgba(0, 60, 150, .45)); }
-.post-cta  { left: 28px;  top: 714px; width: 276px; height: 58px; border-radius: 29px; }
-.post-cta .ico { left: 113px; top: 13px; width: 30px; height: 30px; color: #fff; filter: drop-shadow(0 1px 1px rgba(0, 40, 120, .45)); }
+/* Glass surfaces are placed relative to their parent (px). Each one also
+   publishes its own stage origin as --ox/--oy so the content inside it
+   (icons, dots, separators) can be written in plain stage coordinates,
+   i.e. the pixel positions measured on the 1535 x 1024 mockup. */
+.ic {
+  --ix: calc((var(--cx) - var(--ox) - var(--w, 28) / 2) * 1px);
+  --iy: calc((var(--cy) + var(--dy, 0) - var(--oy) - var(--h, 28) / 2) * 1px);
+  position: absolute;
+  left: round(down, var(--ix), 1px); top: round(down, var(--iy), 1px);
+  width: calc(var(--w, 28) * 1px); height: calc(var(--h, 28) * 1px);
+}
+.ic > svg { position: absolute; left: 0; top: 0; width: 100%; height: 100%; }
+/* Chrome snaps an svg box to whole pixels, so the box sits on the pixel grid and the
+   sub-pixel remainder moves the artwork inside it (icons land where they were measured) */
+.ic use { transform: translate(calc(var(--ix) - round(down, var(--ix), 1px)), calc(var(--iy) - round(down, var(--iy), 1px))); }
+button.ic::after, a.ic::after { content: ""; position: absolute; inset: -8px; }  /* comfortable hit area */
 
-.account   { left: 31px;  top: 886px; width: 331px; height: 103px; border-radius: 26px; }
+/* left column */
+.sidebar   { left: 27px;  top: 27px;  width: 335px; height: 806px; border-radius: 34px; --ox: 27; --oy: 27; }
+.logo      { color: #fff; }
+.logo svg  { filter: drop-shadow(0 2px 2px rgba(0, 50, 130, .45)); }
+.nav-home  { left: 28px;  top: 95px;  width: 283px; height: 48px; border-radius: 24px; --ox: 55; --oy: 122; }
+.nav-home .ic { color: #fff; filter: drop-shadow(0 1.5px 1.5px rgba(0, 30, 120, .5)); }
+.nav-item  { color: #fff; }
+.nav-item svg { filter: drop-shadow(0 2px 1.6px rgba(0, 45, 130, .5)); }
+.post-cta  { left: 28px;  top: 714px; width: 276px; height: 58px; border-radius: 29px; --ox: 55; --oy: 741; }
+.post-cta .ic { color: #fff; filter: drop-shadow(0 1px 1.2px rgba(0, 40, 120, .4)); }
+
+.account   { left: 31px;  top: 886px; width: 331px; height: 103px; border-radius: 26px; --ox: 31; --oy: 886; }
 .acct-avatar { left: 25px; top: 19px; width: 61px; height: 61px; border-radius: 50%; }
-.acct-dots { left: 271px; top: 41px; width: 28px; height: 18px; color: #fff; }
-.acct-dots svg { width: 28px; height: 18px; }
+.acct-dots { color: #fff; filter: drop-shadow(0 1px 1px rgba(0, 50, 20, .35)); }
 
 /* main window */
-.window    { left: 383px; top: 25px;  width: 1103px; height: 977px; border-radius: 34px; }
-.search-pill { left: 663px; top: 17px; width: 348px; height: 42px; border-radius: 21px; }
-.search-pill .search-ico { left: 23px; top: 9px; width: 23px; height: 23px; color: #fff; }
+.window    { left: 383px; top: 25px;  width: 1103px; height: 977px; border-radius: 34px; --ox: 383; --oy: 25; }
+.search-pill { left: 663px; top: 17px; width: 348px; height: 42px; border-radius: 21px; --ox: 1046; --oy: 42; }
+.search-pill .search-ico { color: #eef5fb; filter: drop-shadow(0 .5px 1.4px rgba(0, 35, 140, .75)); }
 .search-pill input {
-  left: 52px; top: 0; width: 280px; height: 42px;
+  position: absolute; left: 52px; top: 0; width: 280px; height: 42px;
   background: transparent; border: 0; outline: 0; padding: 0;
   color: #fff; caret-color: #fff; font-size: 17px; -webkit-appearance: none; appearance: none;
 }
 .search-pill input::-webkit-search-cancel-button { -webkit-appearance: none; }
-.settings  { left: 1029px; top: 15px; width: 45px; height: 45px; border-radius: 50%; }
-.settings svg { left: 11px; top: 11px; width: 23px; height: 23px; color: #fff; }
+.settings  { left: 1029px; top: 15px; width: 45px; height: 45px; border-radius: 50%; --ox: 1412; --oy: 40; }
+.settings .ic { color: #fff; filter: drop-shadow(0 .5px 1px rgba(0, 35, 130, .5)); }
 
-.compose   { left: 14px;  top: 71px;  width: 697px; height: 162px; border-radius: 24px; }
-.compose .tools { position: absolute; inset: 0; }
-.compose .tools button { position: absolute; left: calc((var(--x) - 397) * 1px - 12px); top: 106px; width: 24px; height: 24px; color: #1f6ae0; }
-.compose .tools svg { width: 24px; height: 24px; }
-.audience  { left: 439px; top: 98px; width: 133px; height: 42px; border-radius: 21px; }
-.audience .globe { left: 15px; top: 11px; width: 19px; height: 19px; color: #2a6ad8; }
-.audience .chev  { left: 109px; top: 15px; width: 13px; height: 13px; color: #2a6ad8; }
+.compose   { left: 14px;  top: 71px;  width: 697px; height: 162px; border-radius: 24px; --ox: 397; --oy: 96; }
+.g > .tools { position: static; }
+.tools .ic { --w: 24; --h: 24; color: #1f66de; }
+.audience  { left: 439px; top: 98px; width: 133px; height: 42px; border-radius: 21px; --ox: 836; --oy: 194; color: #2a6ad8; }
 .compose-post { left: 587px; top: 98px; width: 88px; height: 42px; border-radius: 21px; }
 
-.feed      { left: 14px;  top: 246px; width: 697px; height: 726px; border-radius: 22px; }
-.tweet     { position: static; }
-.tweet::after {
-  content: ""; position: absolute; left: 6px; right: 12px;
-  top: calc((var(--top) + var(--h) - 271) * 1px); height: 1px;
-  background: rgba(70, 120, 170, .32);
-  box-shadow: 0 1px 0 rgba(255, 255, 255, .55);
+.feed      { left: 14px;  top: 246px; width: 697px; height: 726px; border-radius: 22px; --ox: 397; --oy: 271; }
+.g > .tweet, .tweet .actions { position: static; }
+.feed .avatar {
+  position: absolute; width: 61px; height: 61px; border-radius: 50%;
+  left: calc((var(--cx) - 30.5 - var(--ox)) * 1px); top: calc((var(--cy) - 30.5 - var(--oy)) * 1px);
 }
-.tweet.last::after { display: none; }
-.feed .avatar { left: 23px; top: calc((var(--ay) - 271) * 1px); width: 62px; height: 62px; border-radius: 50%; }
-.feed .dots   { position: absolute; left: 643px; top: calc((var(--dy) - 271) * 1px - 8px); width: 26px; height: 16px; color: #4a6f99; }
-.feed .dots svg { width: 26px; height: 16px; }
-.feed .actions { position: absolute; left: 0; top: calc((var(--ry) - 271) * 1px - 11px); width: 100%; height: 22px; }
-.feed .actions button { position: absolute; top: 0; width: 22px; height: 22px; color: #4a76a6; }
-.feed .actions button:nth-child(1) { left: 97px; }
-.feed .actions button:nth-child(2) { left: 227px; }
-.feed .actions button:nth-child(3) { left: 357px; }
-.feed .actions button:nth-child(4) { left: 490px; }
-.feed .actions button:nth-child(5) { left: 633px; }
-.feed .actions svg { width: 22px; height: 22px; }
+.dots { --w: 18.1; --h: 4.1; color: #326496; }
+.actions .ic { color: #46709e; }
 
-.trends    { left: 726px; top: 77px;  width: 357px; height: 731px; border-radius: 26px; }
-.card      { left: 22px;  top: 76px;  width: 312px; height: 131px; border-radius: 22px; }
-.thumb     { left: 10px;  top: 11px;  width: 105px; height: 109px; border-radius: 16px; }
-.trend     { position: static; }
-.trend::before {
-  content: ""; position: absolute; left: 27px; width: 304px;
-  top: calc((var(--top) - 102) * 1px); height: 1px;
-  background: rgba(70, 120, 170, .25);
-  box-shadow: 0 1px 0 rgba(255, 255, 255, .5);
+/* hairline separators: a dark row with a softer row under it (feed),
+   or a faint dark row over a light row (the etched lines in the trends panel) */
+.sep { position: absolute; height: 2px; top: calc((var(--y) - var(--oy)) * 1px); pointer-events: none; }
+.sep-feed {
+  left: 5px; width: 681px;
+  background: linear-gradient(rgba(60, 120, 180, var(--a1)) 0 1px, rgba(60, 120, 180, var(--a2)) 1px 2px);
+  -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 44px), transparent);
+  mask-image: linear-gradient(90deg, #000 calc(100% - 44px), transparent);
 }
-.trend .dots { position: absolute; left: 301px; top: calc((var(--dy) - 102) * 1px - 8px); width: 26px; height: 16px; color: #4a6f99; }
-.trend .dots svg { width: 26px; height: 16px; }
-.show-more { left: 294px; top: 674px; width: 35px; height: 35px; border-radius: 50%; color: #3a78c8; }
-.show-more svg { left: 9px; top: 10px; width: 17px; height: 17px; }
+.sep-soft {
+  -webkit-mask-image: linear-gradient(90deg, rgba(0, 0, 0, .3), #000 40px, #000 calc(100% - 44px), transparent);
+  mask-image: linear-gradient(90deg, rgba(0, 0, 0, .3), #000 40px, #000 calc(100% - 44px), transparent);
+}
+.sep-trend {
+  left: 30px; width: 304px;
+  background: linear-gradient(rgba(60, 120, 180, var(--a1)) 0 1px, rgba(255, 255, 255, var(--a2)) 1px 2px);
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 14px, #000 calc(100% - 10px), transparent);
+  mask-image: linear-gradient(90deg, transparent, #000 14px, #000 calc(100% - 10px), transparent);
+}
+
+.trends    { left: 726px; top: 77px;  width: 357px; height: 731px; border-radius: 26px; --ox: 1109; --oy: 102; }
+.card      { left: 22px;  top: 76px;  width: 312px; height: 131px; border-radius: 22px; --ox: 1131; --oy: 178; }
+.thumb     { left: 10px;  top: 11px;  width: 105px; height: 109px; border-radius: 16px; }
+.show-more { left: 294px; top: 674px; width: 35px; height: 35px; border-radius: 50%; color: #3a6fb8; --ox: 1403; --oy: 776; }
 
 .who       { left: 726px; top: 822px; width: 357px; height: 131px; border-radius: 22px; }
 
@@ -120,6 +131,9 @@ html[data-glass="webgl"] #glass-canvas { display: block; }
   left: calc((var(--bx) - var(--br)) * 1px); top: calc((var(--by) - var(--br)) * 1px);
   width: calc(var(--br) * 2px); height: calc(var(--br) * 2px); border-radius: 50%;
 }
+
+/* debug (?icons=0): hide the icons */
+.no-icons .ic > svg, .no-icons svg.ic { visibility: hidden; }
 
 /* ---------- interaction ---------- */
 .stage a, .stage button { outline: none; }

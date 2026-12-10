@@ -83,6 +83,21 @@ float sdRR(vec2 p, vec2 c, vec2 hs, float r, out vec2 n) {
   return l + min(max(q.x, q.y), 0.0) - r;
 }
 
+// Box-filling ellipse (CSS border-radius: 50% on a non-square box): first-order distance
+// (k - 1) / |grad k| with k = |d / hs|, exact on the rim; normal along grad k.
+float sdEllipse(vec2 p, vec2 c, vec2 hs, out vec2 n) {
+  vec2 d = p - c;
+  vec2 g = d / (hs * hs);
+  float gl = length(g);
+  float k = length(d / hs);
+  n = gl > 1e-6 ? g / gl : vec2(0.0, -1.0);
+  return gl > 1e-6 ? (k - 1.0) * k / gl : -min(hs.x, hs.y);
+}
+float sdShape(vec2 p, vec2 c, vec2 hs, float r, out vec2 n) {
+  if (r < 0.0) return sdEllipse(p, c, hs, n);
+  return sdRR(p, c, hs, min(r, min(hs.x, hs.y)), n);
+}
+
 float flareRaw(vec2 p) {
   if (uFlareClip.z <= 0.0 || uFlare.z <= 0.0) return 0.0;
   vec2 d = (p - uFlare.xy) / uFlareL;
@@ -115,6 +130,15 @@ float ang(vec4 k, float th) { return k.x * cos(th) + k.y * sin(th) + k.z * cos(2
 float blob(vec4 b, vec2 u, vec2 hsCss) { vec2 d = (u - b.xy) * hsCss; return b.w * exp(-dot(d, d) / max(b.z * b.z, 1e-4)); }
 // Rim glow profile over s (CSS px inside the edge): rises over 'rise' up to 'off', then
 // falls as exp(-((s - off) / decay)^shape).
+// Distance (CSS px) below the top boundary (dirSign < 0) or above the bottom one (dirSign > 0), straight
+// along y and following the corner arcs. A top sheen measured this way has no seam on the medial axis.
+float vertDist(vec2 p, vec2 c, vec2 hs, float r, float dirSign) {
+  float rr = r < 0.0 ? min(hs.x, hs.y) : min(r, min(hs.x, hs.y));
+  float ex = abs(p.x - c.x) - (hs.x - rr);
+  float lift = ex > 0.0 ? rr - sqrt(max(rr * rr - ex * ex, 0.0)) : 0.0;
+  float hh = hs.y - lift;
+  return (dirSign < 0.0 ? p.y - (c.y - hh) : (c.y + hh) - p.y) / uDpr;
+}
 float glowProfile(float s, vec4 G, float rise) {
   float d = s - G.x;
   if (d < 0.0) return rise > 0.0 ? exp(-(d * d) / (rise * rise)) : 1.0;
@@ -126,10 +150,10 @@ void main() {
   vec2 p = vec2(gl_FragCoord.x, uRes.y - gl_FragCoord.y);
   vec2 c = uRect.xy + 0.5 * uRect.zw;
   vec2 hs = 0.5 * uRect.zw;
-  float r = min(uRadius, min(hs.x, hs.y));
+  float r = uRadius;               // < 0: box-filling ellipse
   float shape = uM[0].y;
   vec2 n;
-  float sd = sdRR(p, c, hs, r, n);
+  float sd = sdShape(p, c, hs, r, n);
   float sPx = -sd;                 // device px inside the edge
   float s = sPx / uDpr;            // CSS px inside the edge
   float cov = clamp(sPx + 0.5, 0.0, 1.0);
@@ -164,6 +188,9 @@ void main() {
   col += uM[22].x * (1.0 - u01.y) + uM[22].y * u01.y + uM[22].z * (1.0 - u01.x) + uM[22].w * u01.x;
   float ha = uM[4].w + uM[5].x * u.x + uM[5].y * u.y + blob(uM[6], u, hsCss) + blob(uM[30], u, hsCss);
   col = mix(col, uM[4].xyz, clamp(ha, 0.0, 1.0));
+  // rim band: between the edge and bandEnd the glass shows the refracted background nearly raw
+  // (a clear tray rim around a frosted inner surface): body weight bandK there, 1 inside
+  col = mix(bg, col, mix(uM[5].z, 1.0, smoothstep(uM[5].w - uM[3].w, uM[5].w + uM[3].w, s)));
   float F = flareRaw(p);
   col = mix(col, uFlareColor, clamp(flareK * F, 0.0, 1.0));
   // gloss band (glossy buttons): amp, v start, v end, softness
@@ -185,9 +212,18 @@ void main() {
   float I2 = uM[32].w + ang(uM[34], th) + uM[33].z * F;
   float d2 = (s - uM[33].x) / max(uM[33].y, 1e-3);
   float wl2 = clamp(I2 * exp(-0.5 * d2 * d2), 0.0, 1.0);
-  float gb = glowProfile(s, uM[14], uM[31].y) * dirW(n, uM[23].x, uM[14].z);
+  // glows fade out before the centre line, where the SDF normal flips (no seam there)
+  float hmin = min(hsCss.x, hsCss.y);
+  float midFade = 1.0 - smoothstep(0.55 * hmin, 0.98 * hmin, s);
+  // glowVert (uM[31].w): glows measured straight down/up from the top/bottom boundary (panels)
+  bool vg = uM[31].w > 0.5;
+  float sG = vg ? vertDist(p, c, hs, r, sin(radians(uM[23].x))) : s;
+  float fG = vg ? 1.0 - smoothstep(0.55 * hsCss.y, 0.98 * hsCss.y, sG) : midFade;
+  float gb = glowProfile(sG, uM[14], uM[31].y) * (vg ? 1.0 : dirW(n, uM[23].x, uM[14].z)) * fG;
   float wg = clamp((uM[13].w + uM[23].z * F + uM[33].w * u.x) * gb, 0.0, 1.0);
-  float gb2 = glowProfile(s, uM[29], uM[31].z) * dirW(n, uM[23].y, uM[29].z);
+  float sG2 = vg ? vertDist(p, c, hs, r, sin(radians(uM[23].y))) : s;
+  float fG2 = vg ? 1.0 - smoothstep(0.55 * hsCss.y, 0.98 * hsCss.y, sG2) : midFade;
+  float gb2 = glowProfile(sG2, uM[29], uM[31].z) * (vg ? 1.0 : dirW(n, uM[23].y, uM[29].z)) * fG2;
   float w2 = clamp((uM[28].w + uM[23].w * F + uM[31].x * u.x) * gb2, 0.0, 1.0);
   col = mix(col, uM[28].xyz, w2);
   col = mix(col, uM[13].xyz, wg);
@@ -204,7 +240,7 @@ void main() {
   float shA = 0.0;
   if (sh.x > 0.0) {
     vec2 ns;
-    float sds = sdRR(p - vec2(0.0, sh.y * uDpr), c, hs, r, ns);
+    float sds = sdShape(p - vec2(0.0, sh.y * uDpr), c, hs, r, ns);
     shA = sh.x * (1.0 - smoothstep(-sh.z * uDpr, sh.z * uDpr, sds));
   }
   float outA = clamp(darkA + shA, 0.0, 1.0);
@@ -244,10 +280,16 @@ function gaussWeights(sigma) {
   return { n, w: out };
 }
 
+// Corner radius in CSS px from the computed style; -1 means "box-filling ellipse"
+// (border-radius >= 50% on a box that is not square).
 function radiusPx(cs, w, h) {
   const v = cs.borderTopLeftRadius || '0px';
   const first = v.split(' ')[0];
-  if (first.endsWith('%')) return (parseFloat(first) / 100) * Math.min(w, h);
+  if (first.endsWith('%')) {
+    const f = parseFloat(first) / 100;
+    if (f >= 0.5 && Math.abs(w - h) > 0.01) return -1;
+    return f * Math.min(w, h);
+  }
   return parseFloat(first) || 0;
 }
 
@@ -429,7 +471,8 @@ export async function createGlassRenderer({ canvas, gl, html, onFail }) {
       const x0 = (it.r.left + inset[0]) * dpr, y0 = (it.r.top + inset[1]) * dpr;
       const x1 = (it.r.right - inset[2]) * dpr, y1 = (it.r.bottom - inset[3]) * dpr;
       slots.forEach((v, j) => u.uM.value[j].set(v[0], v[1], v[2], v[3]));
-      const rad = radiusPx(it.cs, it.r.width, it.r.height) * dpr;
+      const rr = radiusPx(it.cs, it.r.width, it.r.height);
+      const rad = rr < 0 ? -1 : rr * dpr;
       u.uM.value[0].x = rad;
       u.uRect.value.set(x0, y0, x1 - x0, y1 - y0);
       u.uRadius.value = rad;

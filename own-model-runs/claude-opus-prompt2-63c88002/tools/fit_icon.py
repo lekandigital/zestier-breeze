@@ -61,32 +61,64 @@ def background(box, P0):
     return out
 
 
+def gauss_shift(a, sigma, dx, dy):
+    """Gaussian blur (sigma, px) + shift (dx, dy, px) of a 2-D array, zero outside, on a 1x grid."""
+    h, w = a.shape
+    pad = int(np.ceil(3 * max(sigma, 0.3) + abs(dx) + abs(dy))) + 2
+    b = np.pad(a, pad)
+    ys, xs = np.mgrid[0:h, 0:w]
+    out = np.zeros_like(a)
+    # direct sum of shifted copies (small kernels): sample b at (x - dx + i, y - dy + j)
+    rng = np.arange(-pad + 1, pad)
+    wts = []
+    for j in rng:
+        for i in rng:
+            wv = np.exp(-(i * i + j * j) / (2 * max(sigma, 0.3) ** 2))
+            wts.append((i, j, wv))
+    tot = sum(w_ for *_, w_ in wts)
+    for i, j, wv in wts:
+        sx, sy = xs - dx + i + pad, ys - dy + j + pad
+        x0f, y0f = np.floor(sx).astype(int), np.floor(sy).astype(int)
+        fx, fy = sx - x0f, sy - y0f
+        x0c, y0c = np.clip(x0f, 0, b.shape[1] - 2), np.clip(y0f, 0, b.shape[0] - 2)
+        v = (b[y0c, x0c] * (1 - fx) * (1 - fy) + b[y0c, x0c + 1] * fx * (1 - fy)
+             + b[y0c + 1, x0c] * (1 - fx) * fy + b[y0c + 1, x0c + 1] * fx * fy)
+        out += v * wv
+    return out / tot
+
+
 def fit_search():
     box = (1066, 47, 1096, 77)
-    P0 = dict(cx=1080.0, cy=61.0, r=7.0, w=2.1, hx0=1085.0, hy0=66.0, hx1=1089.6, hy1=70.6, hw=2.2,
-              halo_w=1.5, halo_a=0.2, inner_a=0.05)
+    P0 = dict(cx=1080.1, cy=61.1, r=7.25, w=1.95, hx0=1085.4, hy0=66.3, hx1=1089.65, hy1=70.8, hw=2.2,
+              halo_w=0.0, halo_a=0.0, inner_a=0.03, sh_a=0.165, sh_s=1.09, sh_dx=0.33, sh_dy=2.0, ol_a=0.4, ol_s=0.5)
     bg = background(box, P0)
     ref = REF[box[1]:box[3], box[0]:box[2]]
+    shadow_col = np.array([0.0, 30.0, 90.0])
 
     def model(P):
         st, ha, inn = raster(P, box)
-        col = np.array([P.get("cr", 250.0), P.get("cg", 252.0), P.get("cb", 255.0)])
-        base = bg * (1 - P["halo_a"] * ha[..., None]) * (1 - P["inner_a"] * inn[..., None])
+        col = np.array([250.0, 252.0, 255.0])
+        sh = np.clip(P["sh_a"] * gauss_shift(st, P["sh_s"], P["sh_dx"], P["sh_dy"]), 0, 1)
+        ol = np.clip(P["ol_a"] * gauss_shift(st, P["ol_s"], 0.0, 0.0), 0, 1)
+        sh = 1 - (1 - sh) * (1 - ol)
+        base = bg * (1 - P["inner_a"] * inn[..., None])
+        base = base * (1 - sh[..., None]) + shadow_col * sh[..., None]
         return base * (1 - st[..., None]) + col * st[..., None]
 
     def loss(P):
         return float(np.mean((model(P) - ref) ** 2))
 
-    steps = dict(cx=0.25, cy=0.25, r=0.25, w=0.2, hx0=0.3, hy0=0.3, hx1=0.3, hy1=0.3, hw=0.2, halo_w=0.3,
-                 halo_a=0.05, inner_a=0.03)
-    P, best = descend(P0, steps, loss, rounds=40)
+    steps = dict(cx=0.2, cy=0.2, r=0.2, w=0.15, hx0=0.3, hy0=0.3, hx1=0.3, hy1=0.3, hw=0.2,
+                 inner_a=0.03, sh_a=0.05, sh_s=0.2, sh_dx=0.25, sh_dy=0.25, ol_a=0.05, ol_s=0.1)
+    bounds = dict(sh_s=(0.3, 3), sh_a=(0, 1), inner_a=(0, 0.5), ol_a=(0, 2), ol_s=(0.3, 1.5))
+    P, best = descend(P0, steps, loss, rounds=40, bounds=bounds)
     print("rmse", round(np.sqrt(best), 2), "mae", round(float(np.abs(model(P) - ref).mean()), 2))
     print({k: round(v, 3) for k, v in P.items()})
-    # SVG coords: the icon's svg sits at (pill left + 20, pill top + 5) = (1066, 47), 28x28 viewBox
     ox, oy = 1066, 47
     svg = dict(cx=P["cx"] - ox, cy=P["cy"] - oy, r=P["r"], w=P["w"], x0=P["hx0"] - ox, y0=P["hy0"] - oy,
-               x1=P["hx1"] - ox, y1=P["hy1"] - oy, hw=P["hw"], halo_w=P["halo_w"], halo_a=P["halo_a"])
-    print("svg", {k: round(v, 2) for k, v in svg.items()})
+               x1=P["hx1"] - ox, y1=P["hy1"] - oy, hw=P["hw"],
+               css_drop_shadow=f"drop-shadow(0 0 {2 * P['ol_s']:.2f}px rgba(0,30,90,{min(1, P['ol_a']):.2f})) drop-shadow({P['sh_dx']:.2f}px {P['sh_dy']:.2f}px {2 * P['sh_s']:.2f}px rgba(0,30,90,{min(1, P['sh_a']):.2f}))")
+    print("svg", {k: (round(v, 2) if isinstance(v, float) else v) for k, v in svg.items()})
     (ROOT / "tools/fit-icon-search.json").write_text(json.dumps({"page": P, "svg": svg}, indent=1))
     z = 10
     a = Image.fromarray(np.clip(ref, 0, 255).astype(np.uint8)).resize((30 * z, 30 * z), Image.NEAREST)

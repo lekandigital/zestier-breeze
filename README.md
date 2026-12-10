@@ -8,7 +8,14 @@ Can a frontier model rebuild a Frutiger Aero glass mockup as a plain browser pag
 - the agents' working files
 - the agent transcripts behind all of it: Codex, Claude Code and Antigravity
 
-**Last refreshed 2026-12-10 03:54 UTC (22:54 US Eastern).** Three runs were still going at that time: round 2's ws-3 (Claude Opus 5.5) attempt 1, and Claude's own-model prompt runs 1 and 2. Their folders and transcripts show where each run had got to.
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="demo/grid-dark.gif">
+  <img alt="Every Aero glass output from the evening, each page running over the same moving background of glass bubbles rising over the benchmark wallpaper" src="demo/grid-light.gif">
+</picture>
+
+**Compare them live: https://aero-glass-compare.vercel.app.** Every page runs in your browser over a moving background: glass bubbles rendered in Blender, NASA's Earth footage from the ISS, a scrolling checkerboard, or a GIF or video of your own. Open any two side by side. One GIF per output is in [`demo/`](demo/), and how the site and GIFs were made is in [`site/`](site/).
+
+**Last refreshed 2026-12-10 05:03 UTC (00:03 US Eastern).** Three runs were still going at that time: round 2's ws-3 (Claude Opus 5.5) attempt 1, and Claude's own-model prompt runs 1 and 2. Their folders and transcripts show where each run had got to.
 
 > **Scoring blind?** `round-1/results/BLIND-KEY.md` and `round-1/results/blind-key.json` say which letter is which model. So do the transcripts and the per-workspace READMEs. Score on `round-1/review/index.html` first.
 
@@ -75,6 +82,8 @@ The planning chats made no pages; their transcripts are in `transcripts/`. That 
 | [`scratch/claude-*/`](scratch/) | The Claude Code sessions' scratch folders. `claude-benchmark-session/` holds the prompt and transcript tools, probes and test pages from the session that ran rounds 1 and 2. `claude-repro-kit-session/` holds the measurement, capture, bake, shader and scoring trials behind the repro kit. `claude-own-model-prompt1/` and `claude-own-model-prompt2/` hold the working files of Claude's own-model prompt runs. | Claude Code session scratchpads in `/private/tmp` |
 | [`transcripts/`](transcripts/) | Every agent session that worked on this (see below). | Codex, Claude Code, Antigravity |
 | [`git-history/`](git-history/) | The commit logs of the round 1 and round 2 folders and of the repro kit. | local git |
+| [`demo/`](demo/) | One GIF per output over a moving background, and the grid of all of them shown above (light and dark). Captured frame by frame in headless Chromium on the box. | made for this repo on 2026-12-10 |
+| [`site/`](site/) | The comparison site at https://aero-glass-compare.vercel.app: the page, the script that gives each output a moving background without changing its code, the background loops (Blender bubbles, NASA Earth footage, checkerboard), and the scripts that build, capture and check it all. | made for this repo on 2026-12-10 |
 
 `entrants/ws-N.git.bundle` files hold each entrant workspace's own git history. Restore one with `git clone ws-1.git.bundle ws-1`.
 

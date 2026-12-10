@@ -25,7 +25,9 @@ H, W = REF.shape[:2]
 
 FRAME = (383, 25, 1102, 977, 30)
 PILL = (1046, 42, 348, 42, 21)
-GEAR = (1412, 41, 46, 44, 22)
+GEAR = (1412, 41, 46, 44, -1)        # radius -1: box-filling ellipse (border-radius 50%)
+GEAR_ICON = (1424, 52, 1447, 75)
+CAPW = 4.0                            # extra fit weight on cap pixels (x part of the normal)
 ICON = (1066, 47, 1096, 77)          # magnifier + its halo: masked out of the pill fit
 
 # Mirror of BASE in js/materials.js (only the fields the mirror uses).
@@ -41,6 +43,7 @@ BASE = dict(
     glow2Amp=0.0, glow2Offset=0.0, glow2Decay=8.0, glow2Power=2.0, glow2Shape=2.0, glow2Rise=0.0, glow2Dir=-90.0,
     glow2Flare=0.0, glow2U=0.0,
     dark=0.06, darkStart=0.0, darkW=2.0, oglowAmp=0.0, oglowDecay=6.0,
+    bandK=1.0, bandEnd=0.0, bandSoft=0.5, glowVert=0.0,
 )
 
 # Light, as in js/materials.js LIGHT (flare x/y in design px, frame at 383,25).
@@ -49,7 +52,24 @@ FLARE_COLOR = np.array([231, 251, 255]) / 255
 
 
 # ---------------------------------------------------------------- shader mirror
+def sd_ellipse(px, py, rect):
+    x0, y0, w, h, _ = rect
+    cx, cy, hx, hy = x0 + w / 2, y0 + h / 2, w / 2, h / 2
+    dx, dy = px - cx, py - cy
+    gx, gy = dx / (hx * hx), dy / (hy * hy)
+    gl = np.hypot(gx, gy)
+    k = np.hypot(dx / hx, dy / hy)
+    ok = gl > 1e-6
+    gls = np.where(ok, gl, 1.0)
+    nx = np.where(ok, gx / gls, 0.0)
+    ny = np.where(ok, gy / gls, -1.0)
+    sd = np.where(ok, (k - 1) * k / gls, -min(hx, hy))
+    return sd, nx, ny, dx / hx, dy / hy
+
+
 def sd_rr(px, py, rect):
+    if rect[4] < 0:
+        return sd_ellipse(px, py, rect)
     x0, y0, w, h, r = rect
     cx, cy, hx, hy = x0 + w / 2, y0 + h / 2, w / 2, h / 2
     r = min(r, hx, hy)
@@ -131,7 +151,23 @@ def dir_w(nx, ny, deg, pw):
 def geometry(px, py, rect):
     sd, nx, ny, u, v = sd_rr(px, py, rect)
     return dict(px=px, py=py, sd=sd, s=-sd, nx=nx, ny=ny, u=u, v=v, th=np.arctan2(ny, nx),
-                cov=np.clip(-sd + 0.5, 0, 1), hs=(rect[2] / 2, rect[3] / 2), F=flare_raw(px, py))
+                cov=np.clip(-sd + 0.5, 0, 1), hs=(rect[2] / 2, rect[3] / 2), F=flare_raw(px, py),
+                cx=rect[0] + rect[2] / 2, cy=rect[1] + rect[3] / 2, r=rect[4])
+
+
+def vert_dist(g, sign):
+    """As the shader's vertDist: px below the top boundary (sign < 0) / above the bottom one."""
+    hx, hy = g["hs"]
+    rr = min(hx, hy) if g["r"] < 0 else min(g["r"], hx, hy)
+    ex = np.abs(g["px"] - g["cx"]) - (hx - rr)
+    lift = np.where(ex > 0, rr - np.sqrt(np.maximum(rr * rr - ex * ex, 0)), 0.0)
+    hh = hy - lift
+    return g["py"] - (g["cy"] - hh) if sign < 0 else (g["cy"] + hh) - g["py"]
+
+
+def smooth01(t):
+    t = np.clip(t, 0, 1)
+    return t * t * (3 - 2 * t)
 
 
 def weights(M, g):
@@ -145,16 +181,32 @@ def weights(M, g):
     Ii = M["innerAmp"] + ang(M["innerAng"], th) + M["innerFlare"] * F + M["innerU"] * u + M["innerUN"] * u * ny
     di = (s - M["innerPos"] - M["innerPosX"] * nx * nx) / max(M["innerSigma"], 1e-3)
     wi = np.clip(Ii * np.exp(-0.5 * di * di), 0, 1)
-    gb = glow_profile(s, M["glowOffset"], M["glowDecay"], M["glowShape"], M["glowRise"]) * dir_w(nx, ny, M["glowDir"], M["glowPower"])
+    hmin = min(hs)
+    t = np.clip((s - 0.55 * hmin) / (0.43 * hmin), 0, 1)
+    mid_fade = 1 - t * t * (3 - 2 * t)
+    if M.get("glowVert", 0) > 0.5:
+        hy = hs[1]
+        sG = vert_dist(g, np.sin(np.deg2rad(M["glowDir"])))
+        sG2 = vert_dist(g, np.sin(np.deg2rad(M["glow2Dir"])))
+        dG, dG2 = 1.0, 1.0
+        fG = 1 - smooth01((sG - 0.55 * hy) / (0.43 * hy))
+        fG2 = 1 - smooth01((sG2 - 0.55 * hy) / (0.43 * hy))
+    else:
+        sG, sG2, fG, fG2 = s, s, mid_fade, mid_fade
+        dG, dG2 = dir_w(nx, ny, M["glowDir"], M["glowPower"]), dir_w(nx, ny, M["glow2Dir"], M["glow2Power"])
+    gb = glow_profile(sG, M["glowOffset"], M["glowDecay"], M["glowShape"], M["glowRise"]) * dG * fG
     wg = np.clip((M["glowAmp"] + M["glowFlare"] * F + M["glowU"] * u) * gb, 0, 1)
-    gb2 = glow_profile(s, M["glow2Offset"], M["glow2Decay"], M["glow2Shape"], M["glow2Rise"]) * dir_w(nx, ny, M["glow2Dir"], M["glow2Power"])
+    gb2 = glow_profile(sG2, M["glow2Offset"], M["glow2Decay"], M["glow2Shape"], M["glow2Rise"]) * dG2 * fG2
     w2 = np.clip((M["glow2Amp"] + M["glow2Flare"] * F + M["glow2U"] * u) * gb2, 0, 1)
     ah = np.clip(M["hazeA"] + M["hazeAx"] * u + M["hazeAy"] * v + blob(M["lobe"], u, v, hs) + blob(M["lobe2"], u, v, hs), 0, 1)
     kF = np.clip(M["flare"] * F, 0, 1)
     so = g["sd"]
     darkA = M["dark"] * band(so, M["darkStart"], M["darkW"])
     og = M["oglowAmp"] * np.exp(-np.maximum(so, 0) / max(M["oglowDecay"], 1e-3))
-    return dict(wo=wo, wi=wi, wl2=wl2, wg=wg, w2=w2, ah=ah, kF=kF, darkA=darkA, og=og)
+    bs = max(M.get("bandSoft", 0.5), 0.05)
+    tb = np.clip((s - (M.get("bandEnd", 0.0) - bs)) / (2 * bs), 0, 1)
+    kb = M.get("bandK", 1.0) + (1 - M.get("bandK", 1.0)) * tb * tb * (3 - 2 * tb)
+    return dict(wo=wo, wi=wi, wl2=wl2, wg=wg, w2=w2, ah=ah, kF=kF, darkA=darkA, og=og, kb=kb)
 
 
 COLS = ["g", "gu", "gv", "b", "bu", "bv", "haze", "glow2", "glow", "line2", "inner", "outer", "oglow"]
@@ -169,16 +221,18 @@ def design(M, g, bg, dst, c):
     Pl = Pi * (1 - w["wl2"])
     Pg = Pl * (1 - w["wg"])
     P2 = Pg * (1 - w["w2"])
-    body = cov * P2 * (1 - w["kF"]) * (1 - w["ah"])
+    kb = w["kb"]
+    body = cov * P2 * (1 - w["kF"]) * (1 - w["ah"]) * kb
     cols = {
         "g": body * bg[:, c], "gu": body * bg[:, c] * u, "gv": body * bg[:, c] * v,
         "b": body, "bu": body * u, "bv": body * v,
-        "haze": cov * P2 * (1 - w["kF"]) * w["ah"],
+        "haze": cov * P2 * (1 - w["kF"]) * w["ah"] * kb,
         "glow2": cov * Pg * w["w2"], "glow": cov * Pl * w["wg"], "line2": cov * Pi * w["wl2"],
         "inner": cov * Po * w["wi"], "outer": cov * w["wo"],
         "oglow": (1 - cov) * np.exp(-np.maximum(g["sd"], 0) / max(M["oglowDecay"], 1e-3)),
     }
-    const = cov * P2 * w["kF"] * FLARE_COLOR[c] + (1 - cov) * dst[:, c] * (1 - np.clip(w["darkA"], 0, 1))
+    const = (cov * P2 * w["kF"] * FLARE_COLOR[c] + cov * P2 * (1 - w["kF"]) * (1 - kb) * bg[:, c]
+             + (1 - cov) * dst[:, c] * (1 - np.clip(w["darkA"], 0, 1)))
     return cols, const
 
 
@@ -326,7 +380,8 @@ def fit_frame(variant="global"):
     M, L, g, bg = evalp(P)
     e, theta = solve(M, g, bg, ref, ref, wts, free, fixed)
     out = report(M, theta, free, fixed, {"rmse": float(np.sqrt(e) * 255), "light": L, "variant": variant})
-    (ROOT / "tools/fit-frame.json").write_text(json.dumps(out, indent=1))
+    (ROOT / "tools/fit-frame-header.json").write_text(json.dumps(out, indent=1))
+    (ROOT / "tools/light.json").write_text(json.dumps({"light": L, "source": "tools/fit.py frame (header strip)"}, indent=1))
     print(json.dumps({"rmse": out["rmse"], "light": L, "lin": out["linear_0_255"],
                       "glow2": {k: M[k] for k in keys_m}}, indent=1))
     # residual image for inspection
@@ -340,8 +395,9 @@ def fit_frame(variant="global"):
 
 
 def load_light():
+    """The flare light lives in tools/light.json (written by the header-strip frame fit)."""
     global LIGHT
-    f = ROOT / "tools/fit-frame.json"
+    f = ROOT / "tools/light.json"
     if f.exists():
         LIGHT = json.loads(f.read_text())["light"]
 
@@ -372,7 +428,7 @@ BOUNDS = {"flare": (0, 3), "bevel": (3, 30), "refract": (-15, 15), "outerAmp": (
           "glow2Shape": (0.5, 3), "dark": (0, 0.6), "darkStart": (0, 2), "darkW": (0.3, 5), "oglowDecay": (0.2, 3)}
 
 
-def fit_rimmed(name, rect, M0, mask_boxes, box, keys, geo_keys=(), rounds=30, free=None):
+def fit_rimmed(name, rect, M0, mask_boxes, box, keys, geo_keys=(), rounds=30, free=None, keep=None):
     load_light()
     x0, y0, x1, y1 = box
     px, py, xs, ys = region(x0, y0, x1, y1)
@@ -380,6 +436,8 @@ def fit_rimmed(name, rect, M0, mask_boxes, box, keys, geo_keys=(), rounds=30, fr
     m = sd0 < 4.0
     for (a0, b0, a1, b1) in mask_boxes:
         m &= ~((xs >= a0) & (xs < a1) & (ys >= b0) & (ys < b1))
+    if keep is not None:
+        m &= keep(px, py)
     px, py, xs, ys = px[m], py[m], xs[m], ys[m]
     ref = REF[ys, xs]
     free = free or ["b", "bu", "bv", "glow2", "glow", "line2", "inner", "outer", "oglow"]
@@ -399,7 +457,7 @@ def fit_rimmed(name, rect, M0, mask_boxes, box, keys, geo_keys=(), rounds=30, fr
         g, dst = geo(P)
         M = apply_params(M0, {k: v for k, v in P.items() if k not in ("rx0", "rx1", "ry0", "ry1")})
         bg = refracted(px, py, g["s"], g["nx"], g["ny"], M)
-        wts = (1 + 3 * np.exp(-np.abs(g["s"]) / 3)) * (1 + 2 * g["nx"] ** 2)   # rims, and the caps most
+        wts = (1 + 3 * np.exp(-np.abs(g["s"]) / 3)) * (1 + CAPW * g["nx"] ** 2)   # rims, and the caps most
         e, theta = solve(M, g, bg, dst, ref, wts, free, fixed)
         return M, g, dst, bg, e, theta
 
@@ -477,10 +535,34 @@ def fit_pill():
                   lobe=(0.95, 0.0, 12.0, 0.1), innerPosX=0.8)
     keys = RIM_KEYS + ["lobe[0]", "lobe[1]", "lobe[2]", "lobe[3]"]
     free = ["b", "bu", "bv", "haze", "glow2", "glow", "line2", "inner", "outer", "oglow"]
+    keep = None
+    if "--caps" in sys.argv:      # rim structure only: the two caps, rim params only
+        keys = ["outerAmp", "outerB", "outerBx", "outerAng[0]", "outerAng[2]", "innerAmp", "innerPos", "innerPosX",
+                "innerSigma", "innerAng[0]", "innerAng[2]", "line2Amp", "line2Pos", "line2Sigma", "line2Ang[0]",
+                "line2Ang[2]", "dark", "darkStart", "darkW"]
+        keep = lambda px, py: (px < x0 + 21) | (px > x0 + w - 21)
     fit_rimmed("pill", PILL, M0, [ICON], (x0 - 5, y0 - 5, x0 + w + 5, y0 + h + 5), keys,
-               geo_keys=("rx0", "rx1"), free=free)
+               geo_keys=("rx0", "rx1"), free=free, keep=keep)
+
+
+def fit_orb():
+    """The gear button. Starts from the pill's material (hold-out check), then fits its own."""
+    x0, y0, w, h, _ = GEAR
+    f = ROOT / "tools/fit-orb.json"
+    src = f if f.exists() and "--from-pill" not in sys.argv else ROOT / "tools/fit-pill.json"
+    M0 = dict(BASE)
+    for k, v in json.loads(src.read_text())["material"].items():
+        M0[k] = tuple(v) if isinstance(v, list) else v
+    M0["oglowAmp"] = 1.0
+    keys = RIM_KEYS + ["lobe[0]", "lobe[1]", "lobe[2]", "lobe[3]"]
+    keys = [k for k in keys if k not in ("outerU", "outerUN", "innerU", "innerUN", "glowU", "glow2U")] + \
+        ["outerU", "outerUN", "innerU", "innerUN"]
+    free = ["b", "bu", "bv", "haze", "glow2", "glow", "line2", "inner", "outer", "oglow"]
+    rounds = 0 if "--holdout" in sys.argv else 30
+    fit_rimmed("orb", GEAR, M0, [GEAR_ICON], (x0 - 5, y0 - 5, x0 + w + 5, y0 + h + 5), keys,
+               geo_keys=("rx0", "rx1", "ry0", "ry1"), free=free, rounds=rounds)
 
 
 if __name__ == "__main__":
     cmd = sys.argv[1] if len(sys.argv) > 1 else "frame"
-    {"frame": fit_frame, "frame-local": lambda: fit_frame("local"), "pill": fit_pill}[cmd]()
+    {"frame": fit_frame, "frame-local": lambda: fit_frame("local"), "pill": fit_pill, "orb": fit_orb}[cmd]()

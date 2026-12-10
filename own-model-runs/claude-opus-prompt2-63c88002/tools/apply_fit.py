@@ -49,17 +49,21 @@ def main():
         if k in lin:
             v = lin[k]
             fields[target] = [round(x, 1) for x in v] if k in ("b", "bu", "bv") else col(v)
-    if "g" in lin:
-        fields["gain"] = [round(x / 255, 4) for x in lin["g"]]
+    for k, target in (("g", "gain"), ("gu", "gainU"), ("gv", "gainV")):
+        if k in lin:
+            fields[target] = [round(x / 255, 4) for x in lin[k]]
     if "oglow" in lin:
         fields["oglow"] = col(lin["oglow"])
         fields["oglowAmp"] = 1
     geo = d.get("geometry", {})
+    if abs(geo.get("dr", 0)) >= 0.5:
+        print(f"note: the fit wants the corner radius {geo['dr']:+.2f} px (change it in css/aero.css)")
     if geo:
         fields["inset"] = [round(geo.get("rx0", 0), 3), round(geo.get("ry0", 0), 3),
                            round(-geo.get("rx1", 0), 3), round(-geo.get("ry1", 0), 3)]
     lines = [f"  // <fit:{name}> {comment}"]
-    lines.append(f"  {name}: {{ ...BASE,")
+    key = name if name.isidentifier() else repr(name)
+    lines.append(f"  {key}: {{ ...BASE,")
     items = [f"{k}: {fmt(v)}" for k, v in fields.items()]
     row = "   "
     for it in items:
@@ -77,7 +81,7 @@ def main():
     if marked.search(s):
         s = marked.sub(lambda _: block, s)
     else:
-        start = s.index(f"  {name}: {{ ...BASE,")
+        start = s.index(f"  {key}: {{ ...BASE,")
         # back up over the comment lines directly above the entry
         while True:
             prev = s.rfind("\n", 0, start - 1)

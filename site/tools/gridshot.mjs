@@ -1,0 +1,17 @@
+import { createRequire } from 'node:module';
+const require = createRequire(process.env.PLAYWRIGHT_FROM || import.meta.url);
+const { chromium } = require('playwright');
+const [base, out] = process.argv.slice(2);
+const browser = await chromium.launch({ channel: 'chromium' });
+const page = await browser.newPage({ viewport: { width: 1440, height: 1000 } });
+const bad = [];
+page.on('response', (r) => { if (r.status() >= 400) bad.push(r.status() + ' ' + r.url().replace(base, '')); });
+await page.goto(base, { waitUntil: 'load' });
+await page.evaluate(() => document.querySelector('section.group:nth-of-type(3)').scrollIntoView());
+await page.waitForTimeout(2500);
+await page.screenshot({ path: out + '-grid.png' });
+await page.click('#bgpick button[data-bg="earth"]');
+await page.waitForTimeout(2500);
+await page.screenshot({ path: out + '-grid-earth.png' });
+console.log('bad responses:', bad.slice(0, 10));
+await browser.close();

@@ -1,0 +1,472 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Aero glass, side by side</title>
+<meta name="description" content="Every Aero glass page the models built on the evening of 9 December 2026, live, over a moving background.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%23bfe6ff'/%3E%3Cstop offset='1' stop-color='%232b8ce6'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect x='3' y='9' width='26' height='14' rx='7' fill='url(%23g)'/%3E%3Crect x='6' y='11' width='20' height='5' rx='2.5' fill='%23fff' opacity='.7'/%3E%3C/svg%3E">
+<script src="/posthog-static.js" defer></script>
+<style>
+:root {
+  --bg: #eef3f8; --bg2: #ffffff; --ink: #0f1d2b; --ink2: #4a5b6c; --ink3: #75869a; --line: #d6e0ea;
+  --accent: #1f7ae0; --accent-ink: #ffffff; --chip: #e3ecf5; --warn: #9a5a00; --warn-bg: #fff2dc;
+  --bad: #a3261b; --bad-bg: #fde7e4; --ok: #17703a; --ok-bg: #e2f5e8; --shadow: 0 1px 2px rgba(15,29,43,.06), 0 6px 18px rgba(15,29,43,.07);
+  --glass: rgba(255,255,255,.72); --stage: #dfe7ef;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0c1218; --bg2: #141c25; --ink: #e8eef5; --ink2: #a8b6c6; --ink3: #7d8c9d; --line: #253342;
+    --accent: #4aa3ff; --accent-ink: #04121f; --chip: #1c2734; --warn: #ffc56b; --warn-bg: #3a2a10;
+    --bad: #ff9c8f; --bad-bg: #3a1714; --ok: #7fd9a0; --ok-bg: #12301f; --shadow: 0 1px 2px rgba(0,0,0,.3), 0 8px 24px rgba(0,0,0,.35);
+    --glass: rgba(20,28,37,.72); --stage: #070b10;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0c1218; --bg2: #141c25; --ink: #e8eef5; --ink2: #a8b6c6; --ink3: #7d8c9d; --line: #253342;
+  --accent: #4aa3ff; --accent-ink: #04121f; --chip: #1c2734; --warn: #ffc56b; --warn-bg: #3a2a10;
+  --bad: #ff9c8f; --bad-bg: #3a1714; --ok: #7fd9a0; --ok-bg: #12301f; --shadow: 0 1px 2px rgba(0,0,0,.3), 0 8px 24px rgba(0,0,0,.35);
+  --glass: rgba(20,28,37,.72); --stage: #070b10;
+}
+* { box-sizing: border-box; }
+html { background: var(--bg); color: var(--ink); }
+body { margin: 0; font: 15px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; -webkit-font-smoothing: antialiased; }
+a { color: var(--accent); }
+button, select, input { font: inherit; color: inherit; }
+.wrap { max-width: 1440px; margin: 0 auto; padding: 0 24px; }
+
+header.top { position: sticky; top: 0; z-index: 20; background: var(--glass); backdrop-filter: blur(14px) saturate(1.4); -webkit-backdrop-filter: blur(14px) saturate(1.4); border-bottom: 1px solid var(--line); }
+header.top .wrap { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; padding-top: 12px; padding-bottom: 12px; }
+.brand { font-weight: 650; font-size: 17px; letter-spacing: -.01em; margin-right: auto; display: flex; align-items: center; gap: 10px; }
+.brand svg { flex: none; }
+.controls { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+.label { font-size: 12px; color: var(--ink3); text-transform: uppercase; letter-spacing: .06em; font-weight: 600; }
+
+.bgpick { display: flex; gap: 6px; padding: 4px; background: var(--chip); border-radius: 12px; }
+.bgpick button { border: 0; background: transparent; padding: 4px 10px 4px 4px; border-radius: 9px; display: flex; align-items: center; gap: 8px; cursor: pointer; font-size: 13.5px; color: var(--ink2); white-space: nowrap; }
+.bgpick button img, .bgpick button .own { width: 34px; height: 23px; border-radius: 5px; object-fit: cover; display: block; background: var(--line); }
+.bgpick button .own { display: grid; place-items: center; font-size: 15px; color: var(--ink2); }
+.bgpick button[aria-pressed="true"] { background: var(--bg2); color: var(--ink); box-shadow: var(--shadow); }
+.bgpick button:focus-visible, .tog:focus-visible, .card:focus-visible, .vbtn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.tog { border: 1px solid var(--line); background: var(--bg2); border-radius: 999px; padding: 6px 12px; cursor: pointer; font-size: 13.5px; display: inline-flex; align-items: center; gap: 6px; }
+.tog[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+
+.intro { padding: 28px 0 8px; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 420px); gap: 28px; align-items: start; }
+.intro h1 { font-size: clamp(26px, 3.2vw, 38px); line-height: 1.12; margin: 0 0 10px; letter-spacing: -.02em; }
+.intro p { margin: 0 0 10px; color: var(--ink2); max-width: 68ch; }
+.note { background: var(--bg2); border: 1px solid var(--line); border-radius: 14px; padding: 14px 16px; font-size: 13.5px; color: var(--ink2); box-shadow: var(--shadow); }
+.note b { color: var(--ink); }
+.note p { margin: 0 0 8px; } .note p:last-child { margin: 0; }
+.own-panel { display: none; margin-top: 12px; padding: 14px 16px; border-radius: 14px; background: var(--bg2); border: 1px dashed var(--accent); font-size: 14px; }
+.own-panel.on { display: block; }
+.own-panel .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 8px; }
+.own-panel input[type="url"] { flex: 1 1 260px; min-width: 0; padding: 7px 10px; border-radius: 9px; border: 1px solid var(--line); background: var(--bg); }
+.btn { border: 0; border-radius: 9px; padding: 7px 14px; background: var(--accent); color: var(--accent-ink); cursor: pointer; font-weight: 600; font-size: 13.5px; }
+.btn.ghost { background: var(--chip); color: var(--ink); font-weight: 500; }
+.own-msg { color: var(--ink3); font-size: 13px; margin-top: 6px; }
+
+section.group { padding: 22px 0 6px; }
+section.group h2 { font-size: 19px; margin: 0 0 2px; letter-spacing: -.01em; }
+section.group > p { margin: 0 0 14px; color: var(--ink2); font-size: 14px; max-width: 90ch; }
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 18px; }
+.card { background: var(--bg2); border: 1px solid var(--line); border-radius: 14px; overflow: hidden; box-shadow: var(--shadow); cursor: pointer; display: flex; flex-direction: column; text-align: left; padding: 0; transition: transform .15s ease, box-shadow .15s ease; }
+.card:hover { transform: translateY(-2px); }
+.thumb { position: relative; aspect-ratio: 1535 / 1024; background: var(--stage); }
+.thumb img, .thumb video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
+.thumb video { opacity: 0; transition: opacity .25s; }
+.thumb video.ready { opacity: 1; }
+.thumb .num { position: absolute; left: 10px; top: 10px; background: rgba(0,0,0,.6); color: #fff; font-weight: 700; border-radius: 8px; padding: 2px 9px; font-size: 14px; display: none; }
+body.blind .thumb .num { display: block; }
+.meta { padding: 10px 14px 13px; display: flex; flex-direction: column; gap: 3px; }
+.meta .model { font-weight: 640; font-size: 15px; }
+.meta .sub { font-size: 13px; color: var(--ink2); }
+.meta .when { font-size: 12.5px; color: var(--ink3); font-variant-numeric: tabular-nums; }
+.badges { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 4px; }
+.badge { font-size: 11.5px; padding: 1px 8px; border-radius: 999px; background: var(--chip); color: var(--ink2); }
+.badge.warn { background: var(--warn-bg); color: var(--warn); }
+.badge.bad { background: var(--bad-bg); color: var(--bad); }
+body.blind .meta { display: none; }
+body.blind section.group > h2, body.blind section.group > p { display: none; }
+.blindhead { display: none; }
+body.blind .blindhead { display: block; }
+
+footer { margin: 40px 0 60px; padding-top: 20px; border-top: 1px solid var(--line); color: var(--ink2); font-size: 13.5px; display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 18px 32px; }
+footer h3 { font-size: 13px; text-transform: uppercase; letter-spacing: .06em; color: var(--ink3); margin: 0 0 6px; }
+footer p { margin: 0 0 8px; }
+
+/* viewer */
+dialog.viewer { width: 100vw; height: 100vh; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; background: var(--stage); color: var(--ink); }
+dialog.viewer::backdrop { background: rgba(0,0,0,.5); }
+.vbar { position: absolute; left: 0; right: 0; top: 0; display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; padding: 10px 14px; background: var(--glass); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); border-bottom: 1px solid var(--line); z-index: 2; }
+.vtitle { font-weight: 640; margin-right: auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.vtitle small { font-weight: 400; color: var(--ink2); margin-left: 8px; }
+.vbtn { border: 1px solid var(--line); background: var(--bg2); border-radius: 9px; padding: 5px 11px; cursor: pointer; font-size: 13.5px; text-decoration: none; color: var(--ink); display: inline-flex; align-items: center; gap: 6px; }
+.vbar select { border: 1px solid var(--line); background: var(--bg2); border-radius: 9px; padding: 5px 8px; font-size: 13.5px; max-width: 240px; }
+.vstage { position: absolute; left: 0; right: 0; bottom: 0; display: flex; align-items: center; justify-content: center; gap: 12px; padding: 12px; }
+.pane { position: relative; flex: none; display: flex; flex-direction: column; gap: 6px; }
+.frame { position: relative; overflow: hidden; border-radius: 10px; box-shadow: 0 10px 40px rgba(0,0,0,.35); background: #000; }
+.frame iframe, .frame img { position: absolute; left: 0; top: 0; width: 1535px; height: 1024px; border: 0; transform-origin: 0 0; display: block; }
+.pane .cap { display: flex; gap: 8px; align-items: center; font-size: 12.5px; color: var(--ink2); min-height: 22px; }
+.pane .cap b { color: var(--ink); font-weight: 620; }
+.status { font-size: 12px; padding: 1px 8px; border-radius: 999px; background: var(--chip); color: var(--ink2); }
+.status.ok { background: var(--ok-bg); color: var(--ok); }
+.status.bad { background: var(--bad-bg); color: var(--bad); }
+.dropping::after { content: "Drop a GIF or video to use it as the background"; position: fixed; inset: 12px; border: 3px dashed var(--accent); border-radius: 18px; display: grid; place-items: center; font-size: 20px; font-weight: 650; background: color-mix(in srgb, var(--bg) 80%, transparent); z-index: 100; }
+@media (max-width: 860px) { .intro { grid-template-columns: 1fr; } .bgpick button span { display: none; } .bgpick button { padding: 4px; } }
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <div class="brand">
+      <svg width="28" height="28" viewBox="0 0 32 32" aria-hidden="true"><defs><linearGradient id="lg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#bfe6ff"/><stop offset="1" stop-color="#2b8ce6"/></linearGradient></defs><rect x="3" y="9" width="26" height="14" rx="7" fill="url(#lg)"/><rect x="6" y="11" width="20" height="5" rx="2.5" fill="#fff" opacity=".7"/></svg>
+      Aero glass, side by side
+    </div>
+    <div class="controls">
+      <span class="label" id="bglabel">Background</span>
+      <div class="bgpick" role="group" aria-labelledby="bglabel" id="bgpick">
+        <button data-bg="original" aria-pressed="false"><img src="bg/original.jpg" alt=""><span>Original</span></button>
+        <button data-bg="bubbles" aria-pressed="true"><img src="bg/bubbles.jpg" alt=""><span>Aero bubbles</span></button>
+        <button data-bg="earth" aria-pressed="false"><img src="bg/earth.jpg" alt=""><span>Earth from the ISS</span></button>
+        <button data-bg="checker" aria-pressed="false"><img src="bg/checker.jpg" alt=""><span>Checkerboard</span></button>
+        <button data-bg="custom" aria-pressed="false"><span class="own" aria-hidden="true">＋</span><span>Your own GIF or video</span></button>
+      </div>
+      <button class="tog" id="blindtog" aria-pressed="false" title="Hide model names and shuffle the order">Blind</button>
+      <button class="tog" id="themetog" title="Theme">Theme: auto</button>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+  <div class="intro">
+    <div>
+      <h1>Every Aero glass page from the evening of 9 December 2026</h1>
+      <p>Each model was asked to rebuild the same Frutiger Aero mockup as a working web page with real refracting glass. Click any card to open the page itself and use it. Open two to compare them side by side.</p>
+      <p>The background moves so you can see whether the glass really bends and blurs what is behind it. The pages' own code isn't changed. A small script swaps the wallpaper for the moving picture and asks the page to redraw. Pick <b>Original</b> to see each page exactly as it was built.</p>
+      <div class="own-panel" id="ownpanel">
+        <b>Use your own moving background.</b> Choose a GIF or a video file (MP4, WebM or MOV), or drop one anywhere on this page. It stays in your browser: nothing is uploaded.
+        <div class="row">
+          <input type="file" id="ownfile" accept="image/gif,video/*" hidden>
+          <button class="btn" id="ownpick">Choose a file…</button>
+          <span style="color:var(--ink3)">or</span>
+          <input type="url" id="ownurl" placeholder="Paste a link to a GIF or video">
+          <button class="btn ghost" id="ownurlgo">Use link</button>
+        </div>
+        <div class="own-msg" id="ownmsg">The card previews were recorded ahead of time, so they keep showing the bubbles. Open an output to see it over your background. A link only works if its site allows other sites to use the file (CORS).</div>
+      </div>
+    </div>
+    <aside class="note">
+      <p><b>About the backgrounds.</b> <i>Aero bubbles</i> was rendered in Blender for this page. <i>Earth from the ISS</i> is NASA footage, which is in the public domain. <i>Checkerboard</i> is the benchmark's test pattern, scrolling.</p>
+      <p>Apple's Aerial screensavers are Apple's footage, so this site can't host them. If you have one saved as a video file, choose it with <i>Your own GIF or video</i>. It plays only on your machine.</p>
+      <p><b>Times</b> are US Eastern on 9 December 2026. Three runs were still going when this was built; their pages are snapshots from <span id="snap">12:03 AM on 10 December</span>.</p>
+    </aside>
+  </div>
+
+  <div class="blindhead"><section class="group"><h2>Blind view</h2><p>Names are hidden and the order is shuffled each time you switch this on. Numbers are random and mean nothing.</p></section></div>
+  <div id="groups"></div>
+
+  <footer>
+    <div>
+      <h3>Where everything is</h3>
+      <p>Code, screenshots, prompts and the agents' transcripts are in the public repo <a href="https://github.com/lekandigital/aero-glass-benchmark">lekandigital/aero-glass-benchmark</a>. The viewer's <i>Source</i> link opens each page's folder there.</p>
+    </div>
+    <div>
+      <h3>What isn't here</h3>
+      <p>Runs that made nothing (Claude Fable and Gemini Carbon at 6:48 PM, two aborted round 2 starts). The repro kit's baseline pages are harness tests, not model outputs. The Gemini web chats themselves aren't saved, only the files downloaded from them.</p>
+    </div>
+    <div>
+      <h3>Pages that can't move</h3>
+      <p>Two pages draw nothing that can be redrawn: the first <code>codex exec</code> run never wrote its <code>app.js</code>, and the first Gemini web download crashes on load. They are shown as they are.</p>
+    </div>
+  </footer>
+</main>
+
+<dialog class="viewer" id="viewer" aria-label="Output viewer">
+  <div class="vbar" id="vbar">
+    <button class="vbtn" id="vclose" title="Close (Esc)">✕ Close</button>
+    <button class="vbtn" id="vprev" title="Previous (←)">◀</button>
+    <button class="vbtn" id="vnext" title="Next (→)">▶</button>
+    <div class="vtitle" id="vtitle"></div>
+    <label class="label" for="vbg">Background</label>
+    <select id="vbg">
+      <option value="original">Original</option>
+      <option value="bubbles">Aero bubbles</option>
+      <option value="earth">Earth from the ISS</option>
+      <option value="checker">Checkerboard</option>
+      <option value="custom">Your own GIF or video</option>
+    </select>
+    <label class="label" for="vcmp">Compare with</label>
+    <select id="vcmp"></select>
+    <a class="vbtn" id="vopen" target="_blank" rel="noopener" title="Open this page on its own">Open alone ↗</a>
+    <a class="vbtn" id="vsrc" target="_blank" rel="noopener" title="This page's folder in the repo">Source ↗</a>
+  </div>
+  <div class="vstage" id="vstage"></div>
+</dialog>
+
+<script>
+(() => {
+  const $ = (s, el = document) => el.querySelector(s);
+  const BUILTIN = ['bubbles', 'earth', 'checker'];
+  const REPO = 'https://github.com/lekandigital/aero-glass-benchmark';
+  // Previews come as H.264 MP4 and VP9 WebM; Chromium builds without H.264 get WebM.
+  const EXT = document.createElement('video').canPlayType('video/mp4; codecs="avc1.42E01E"') ? 'mp4' : 'webm';
+  const GROUPS = [
+    ['early', 'First pass, before the benchmark', '6:39–7:13 PM. Codex built these while the benchmark plan was being written: a codex exec run, the Codex chat that built it itself, and the "Reproduce with Sol Ultra" chat. The Sol Ultra chat\u2019s two pages are rebuilt from its transcript, because later runs overwrote them.'],
+    ['round1', 'Round 1', '7:03–8:31 PM. The same brief and starter for each model: one first attempt, then one revision with screenshots. Also the owner’s own attempts in Gemini on the web.'],
+    ['round2', 'Round 2, with a persistence line', '9:33 PM on. Round 1 again with one change: the brief tells the model to keep going until the page looks exactly like the reference.'],
+    ['own', 'Own-model prompts', '9:30 PM on. The owner’s two prompts, given to each tool to run on its own outside the benchmark harness.'],
+  ];
+  const S = { outputs: [], bg: 'bubbles', blind: false, custom: null, order: [], cur: null, cmp: '' };
+  const REF = { id: 'reference', model: 'The reference', runner: 'the mockup every attempt was trying to match', attempt: '', time: '', note: '', ref: true };
+
+  // ---------------------------------------------------------------- theme
+  const themeBtn = $('#themetog');
+  const themes = ['auto', 'light', 'dark'];
+  function applyTheme(t) {
+    if (t === 'auto') delete document.documentElement.dataset.theme; else document.documentElement.dataset.theme = t;
+    themeBtn.textContent = 'Theme: ' + t;
+    try { localStorage.setItem('aero-theme', t); } catch (e) {}
+  }
+  let theme = 'auto';
+  try { theme = localStorage.getItem('aero-theme') || 'auto'; } catch (e) {}
+  applyTheme(theme);
+  themeBtn.onclick = () => { theme = themes[(themes.indexOf(theme) + 1) % 3]; applyTheme(theme); };
+
+  // ---------------------------------------------------------------- cards
+  function label(o) { return S.blind ? (o.ref ? 'Reference' : 'Output ' + S.num[o.id]) : o.model; }
+  function sub(o) { return [o.runner, o.attempt].filter(Boolean).join(' · '); }
+  function badges(o) {
+    const b = [];
+    const n = o.note || '';
+    if (/still running/.test(n)) b.push(['warn', n]);
+    else if (/crash|unfinished|fails/i.test(n)) b.push(['bad', n]);
+    else if (n) b.push(['', n]);
+    return b;
+  }
+  function card(o) {
+    const el = document.createElement('button');
+    el.className = 'card';
+    el.dataset.id = o.id;
+    const poster = o.ref ? 'ref/reference.jpg' : `previews/original/${o.id}.jpg`;
+    el.innerHTML = `<div class="thumb"><img loading="lazy" alt="" src="${poster}">${o.ref ? '' : '<video muted loop playsinline preload="none"></video>'}<span class="num"></span></div>
+      <div class="meta"><div class="model"></div><div class="sub"></div><div class="when"></div><div class="badges"></div></div>`;
+    $('.model', el).textContent = o.model;
+    $('.sub', el).textContent = sub(o);
+    $('.when', el).textContent = o.time;
+    for (const [k, t] of badges(o)) { const s = document.createElement('span'); s.className = 'badge named ' + k; s.textContent = t; $('.badges', el).appendChild(s); }
+    el.onclick = () => openViewer(o.id);
+    return el;
+  }
+  const io = new IntersectionObserver((ents) => {
+    for (const e of ents) {
+      const v = e.target;
+      if (e.isIntersecting) { if (v.dataset.src && v.src !== new URL(v.dataset.src, location.href).href) v.src = v.dataset.src; if (v.dataset.src) v.play().catch(() => {}); }
+      else v.pause();
+    }
+  }, { rootMargin: '200px' });
+  function setPreviews() {
+    for (const v of document.querySelectorAll('.card video')) {
+      const id = v.closest('.card').dataset.id;
+      const bg = BUILTIN.includes(S.bg) ? S.bg : (S.bg === 'custom' ? 'bubbles' : null);
+      v.classList.remove('ready');
+      if (!bg) { v.pause(); v.removeAttribute('src'); delete v.dataset.src; v.load(); continue; }
+      v.dataset.src = `previews/${bg}/${id}.${EXT}`;
+      v.onloadeddata = () => v.classList.add('ready');
+      const r = v.getBoundingClientRect();
+      if (r.bottom > -200 && r.top < innerHeight + 200) { v.src = v.dataset.src; v.play().catch(() => {}); }
+    }
+  }
+  function render() {
+    const root = $('#groups');
+    root.textContent = '';
+    if (S.blind) {
+      const sec = document.createElement('section'); sec.className = 'group';
+      const grid = document.createElement('div'); grid.className = 'grid';
+      grid.appendChild(card(REF));
+      for (const id of S.order) grid.appendChild(card(S.outputs.find((o) => o.id === id)));
+      sec.appendChild(grid); root.appendChild(sec);
+    } else {
+      const top = document.createElement('section'); top.className = 'group';
+      top.innerHTML = '<h2>The target</h2><p>The mockup image every attempt was trying to match.</p>';
+      const g0 = document.createElement('div'); g0.className = 'grid'; g0.appendChild(card(REF)); top.appendChild(g0); root.appendChild(top);
+      for (const [k, title, desc] of GROUPS) {
+        const sec = document.createElement('section'); sec.className = 'group';
+        sec.innerHTML = `<h2></h2><p></p>`;
+        $('h2', sec).textContent = title; $('p', sec).textContent = desc;
+        const grid = document.createElement('div'); grid.className = 'grid';
+        for (const o of S.outputs.filter((o) => o.group === k)) grid.appendChild(card(o));
+        sec.appendChild(grid); root.appendChild(sec);
+      }
+    }
+    for (const c of document.querySelectorAll('.card')) $('.num', c).textContent = S.blind ? (c.dataset.id === 'reference' ? 'Ref' : S.num[c.dataset.id]) : '';
+    document.querySelectorAll('.card video').forEach((v) => io.observe(v));
+    setPreviews();
+  }
+
+  // ---------------------------------------------------------------- blind
+  function shuffle() {
+    const ids = S.outputs.map((o) => o.id);
+    const r = new Uint32Array(ids.length); crypto.getRandomValues(r);
+    for (let i = ids.length - 1; i > 0; i--) { const j = r[i] % (i + 1); [ids[i], ids[j]] = [ids[j], ids[i]]; }
+    S.order = ids; S.num = {}; ids.forEach((id, i) => (S.num[id] = i + 1));
+  }
+  $('#blindtog').onclick = () => {
+    S.blind = !S.blind;
+    if (S.blind) shuffle();
+    $('#blindtog').setAttribute('aria-pressed', S.blind);
+    document.body.classList.toggle('blind', S.blind);
+    render();
+  };
+
+  // ---------------------------------------------------------------- background picker
+  function setBg(bg, fromViewer) {
+    if (bg === 'custom' && !S.custom) { $('#ownpanel').classList.add('on'); if (fromViewer) { $('#vbg').value = S.bg; $('#ownfile').click(); } else $('#ownpanel').scrollIntoView({ block: 'nearest', behavior: 'smooth' }); return; }
+    S.bg = bg;
+    for (const b of document.querySelectorAll('#bgpick button')) b.setAttribute('aria-pressed', b.dataset.bg === bg);
+    $('#ownpanel').classList.toggle('on', bg === 'custom');
+    $('#vbg').value = bg;
+    setPreviews();
+    for (const f of document.querySelectorAll('#vstage iframe')) sendBg(f);
+    updateHash();
+  }
+  for (const b of document.querySelectorAll('#bgpick button')) b.onclick = () => (b.dataset.bg === 'custom' ? (S.custom ? setBg('custom') : ($('#ownpanel').classList.add('on'), $('#ownfile').click())) : setBg(b.dataset.bg));
+  $('#vbg').onchange = (e) => setBg(e.target.value, true);
+  $('#ownpick').onclick = () => $('#ownfile').click();
+  $('#ownfile').onchange = (e) => { const f = e.target.files[0]; if (f) useFile(f); e.target.value = ''; };
+  $('#ownurlgo').onclick = () => { const u = $('#ownurl').value.trim(); if (u) { S.custom = { url: u, type: /\.gif(\?|$)/i.test(u) ? 'image/gif' : 'video' }; $('#ownmsg').textContent = 'Using the link. If a page says it couldn’t load it, the site hosting it doesn’t allow other sites to use the file.'; setBg('custom'); } };
+  function useFile(f) {
+    if (!/^(image\/gif|video\/)/.test(f.type) && !/\.(gif|mp4|webm|mov|m4v)$/i.test(f.name)) { $('#ownmsg').textContent = 'That file isn’t a GIF or a video.'; return; }
+    S.custom = { blob: f, type: f.type || (/\.gif$/i.test(f.name) ? 'image/gif' : 'video/mp4') };
+    $('#ownmsg').textContent = `Using ${f.name}. It stays in this browser tab.`;
+    setBg('custom');
+  }
+  let dragDepth = 0;
+  addEventListener('dragenter', (e) => { if ([...(e.dataTransfer?.types || [])].includes('Files')) { dragDepth++; document.body.classList.add('dropping'); } });
+  addEventListener('dragleave', () => { if (--dragDepth <= 0) { dragDepth = 0; document.body.classList.remove('dropping'); } });
+  addEventListener('dragover', (e) => e.preventDefault());
+  addEventListener('drop', (e) => { e.preventDefault(); dragDepth = 0; document.body.classList.remove('dropping'); const f = e.dataTransfer.files[0]; if (f) useFile(f); });
+
+  // ---------------------------------------------------------------- viewer
+  const dlg = $('#viewer');
+  const byId = (id) => (id === 'reference' ? REF : S.outputs.find((o) => o.id === id));
+  function sendBg(f) {
+    if (!f.contentWindow) return;
+    let msg;
+    if (S.bg === 'custom' && S.custom) msg = S.custom.blob ? { blob: S.custom.blob, type: S.custom.type } : { url: S.custom.url, type: S.custom.type };
+    else msg = { bg: S.bg };
+    f.contentWindow.postMessage({ aeroMotion: msg }, location.origin);
+    const st = f.closest('.pane') && f.closest('.pane').querySelector('.status');
+    if (st) { st.className = 'status'; st.textContent = S.bg === 'original' ? 'Original wallpaper' : 'Loading background…'; }
+  }
+  function pane(o) {
+    const p = document.createElement('div'); p.className = 'pane';
+    p.innerHTML = `<div class="frame"></div><div class="cap"><b></b><span class="src"></span><span class="status"></span></div>`;
+    $('b', p).textContent = S.blind ? label(o) : o.model + (sub(o) ? ' — ' + sub(o) : '');
+    $('.src', p).textContent = S.blind || o.ref ? '' : o.time;
+    if (o.ref) {
+      const img = document.createElement('img'); img.src = 'ref/reference.png'; img.alt = 'The reference mockup';
+      $('.frame', p).appendChild(img); $('.status', p).textContent = 'Still image';
+    } else {
+      const f = document.createElement('iframe');
+      f.title = label(o); f.src = `o/${o.id}/`; f.allow = 'fullscreen';
+      f.addEventListener('load', () => sendBg(f));
+      $('.frame', p).appendChild(f);
+    }
+    return p;
+  }
+  function layout() {
+    const bar = $('#vbar').getBoundingClientRect();
+    const stage = $('#vstage');
+    stage.style.top = bar.height + 'px';
+    const panes = [...stage.children];
+    if (!panes.length) return;
+    const W = innerWidth - 24 - 12 * (panes.length - 1), H = innerHeight - bar.height - 24 - 28;
+    const s = Math.min(W / panes.length / 1535, H / 1024);
+    for (const p of panes) {
+      const fr = $('.frame', p);
+      fr.style.width = Math.floor(1535 * s) + 'px'; fr.style.height = Math.floor(1024 * s) + 'px';
+      const inner = fr.firstElementChild; if (inner) inner.style.transform = `scale(${s})`;
+    }
+  }
+  addEventListener('resize', layout);
+  function fillCompare() {
+    const sel = $('#vcmp');
+    sel.textContent = '';
+    const add = (v, t) => { const op = document.createElement('option'); op.value = v; op.textContent = t; sel.appendChild(op); };
+    add('', 'Nothing');
+    add('reference', 'The reference');
+    const list = S.blind ? S.order.map(byId) : S.outputs;
+    for (const o of list) if (o.id !== S.cur) add(o.id, S.blind ? label(o) : `${o.model} — ${sub(o)}`);
+    sel.value = S.cmp && S.cmp !== S.cur ? S.cmp : '';
+  }
+  function show() {
+    const o = byId(S.cur);
+    $('#vtitle').innerHTML = '';
+    const t = document.createElement('span'); t.textContent = label(o);
+    const sm = document.createElement('small'); sm.textContent = S.blind ? '' : [sub(o), o.time].filter(Boolean).join(' · ');
+    $('#vtitle').append(t, sm);
+    $('#vopen').href = o.ref ? 'ref/reference.png' : `o/${o.id}/${BUILTIN.includes(S.bg) ? '?bg=' + S.bg : ''}`;
+    const srcPath = o.ref ? 'round-1/starter/reference/reference-full.png' : o.source;
+    const isDir = /\/index\.html$/.test(srcPath);
+    $('#vsrc').href = `${REPO}/${isDir ? 'tree' : 'blob'}/main/${(isDir ? srcPath.replace(/\/index\.html$/, '') : srcPath).split('/').map(encodeURIComponent).join('/')}`;
+    $('#vsrc').hidden = S.blind;
+    const stage = $('#vstage'); stage.textContent = '';
+    stage.appendChild(pane(o));
+    if (S.cmp && S.cmp !== S.cur) stage.appendChild(pane(byId(S.cmp)));
+    fillCompare();
+    requestAnimationFrame(layout);
+    updateHash();
+  }
+  function seq() { return ['reference', ...(S.blind ? S.order : S.outputs.map((o) => o.id))]; }
+  function openViewer(id) { S.cur = id; if (!dlg.open) dlg.showModal(); show(); }
+  function step(d) { const L = seq(); S.cur = L[(L.indexOf(S.cur) + d + L.length) % L.length]; show(); }
+  $('#vprev').onclick = () => step(-1);
+  $('#vnext').onclick = () => step(1);
+  $('#vclose').onclick = () => dlg.close();
+  $('#vcmp').onchange = (e) => { S.cmp = e.target.value; show(); };
+  dlg.addEventListener('close', () => { $('#vstage').textContent = ''; S.cur = null; updateHash(); });
+  dlg.addEventListener('keydown', (e) => {
+    if (e.target.closest('select, input')) return;
+    if (e.key === 'ArrowLeft') { e.preventDefault(); step(-1); }
+    if (e.key === 'ArrowRight') { e.preventDefault(); step(1); }
+  });
+  addEventListener('message', (e) => {
+    const st = e.data && e.data.aeroMotionStatus;
+    if (!st) return;
+    for (const f of document.querySelectorAll('#vstage iframe')) {
+      if (f.contentWindow !== e.source) continue;
+      const el = f.closest('.pane').querySelector('.status');
+      if (st.error) { el.className = 'status bad'; el.textContent = st.error; }
+      else if (st.kind === 'original') { el.className = 'status'; el.textContent = 'Original wallpaper'; }
+      else if (st.moving) { el.className = 'status ok'; el.textContent = 'Background moving'; }
+      else { el.className = 'status bad'; el.textContent = 'This page doesn’t redraw, so its background can’t move'; }
+    }
+  });
+
+  // ---------------------------------------------------------------- deep links: #o=<id>&vs=<id>&bg=<bg>
+  function updateHash() {
+    const h = new URLSearchParams();
+    if (S.cur) h.set('o', S.cur);
+    if (S.cur && S.cmp) h.set('vs', S.cmp);
+    if (S.bg !== 'bubbles' && S.bg !== 'custom') h.set('bg', S.bg);
+    const s = h.toString();
+    history.replaceState(null, '', s ? '#' + s : location.pathname + location.search);
+  }
+  function readHash() {
+    const h = new URLSearchParams(location.hash.slice(1));
+    if (['original', ...BUILTIN].includes(h.get('bg'))) S.bg = h.get('bg');
+    for (const b of document.querySelectorAll('#bgpick button')) b.setAttribute('aria-pressed', b.dataset.bg === S.bg);
+    $('#vbg').value = S.bg;
+    if (h.get('vs')) S.cmp = h.get('vs');
+    if (h.get('o') && byId(h.get('o'))) openViewer(h.get('o'));
+  }
+
+  fetch('outputs.json').then((r) => r.json()).then((d) => {
+    S.outputs = d.outputs; if (d.snapshot) $('#snap').textContent = d.snapshot;
+    shuffle(); render(); readHash();
+  });
+})();
+</script>
+</body>
+</html>

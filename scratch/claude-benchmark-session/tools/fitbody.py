@@ -7,15 +7,19 @@ import numpy as np
 ROOT='/Users/lekan/Dev/aero-glass-benchmark-persist-2026-12-09/entrants/ws-3/'
 raw = np.asarray(Image.open(sys.argv[1]).convert('RGB')).astype(float)/255
 LEVEL = int(sys.argv[2])
+sys.path.insert(0, '/private/tmp/claude-501/s/914781595004/scratchpad/tools')
+from lightsmap import light_map, unlit
 refI = Image.open(ROOT+'reference/reference-full.png').convert('RGB')
-ref = np.asarray(refI).astype(float)/255
-refB = np.asarray(refI.filter(ImageFilter.GaussianBlur(3))).astype(float)/255
+LMAP = light_map()
+ref = unlit(np.asarray(refI).astype(float)/255, LMAP)
+LIT = LMAP.max(axis=2) > 0.5
+refB = np.asarray(Image.fromarray((ref*255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(3))).astype(float)/255
 
 # name: (level, [(x,y,w,h,r)...], nx, ny, T, minInset, exclude-children)
 S = {
  'sidebar':   (1, [(27,27,335,806,34)], 5, 8, [0.72,0.72,0.72], 10),
  'account':   (1, [(31,886,331,103,26)], 4, 2, [0.6,0.6,0.6], 8),
- 'window':    (1, [(383,25,1103,977,34)], 8, 8, [0.55,0.55,0.55], 9),
+ 'window':    (1, [(383,25,1103,977,34)], 23, 10, [0.55,0.55,0.55], 9),
  'navActive': (2, [(55,122,283,48,24)], 6, 5, [0.12,0.12,0.12], 3),
  'cta':       (2, [(55,741,276,58,29)], 6, 5, [0.12,0.12,0.12], 3),
  'acctAvatar':(2, [(56,905,61,61,30.5)], 3, 3, [0.65,0.65,0.65], 3),
@@ -27,9 +31,9 @@ S = {
  'who':       (2, [(1109,847,357,131,22)], 4, 3, [0.55,0.55,0.55], 6),
  'audience':  (3, [(836,194,133,42,21)], 4, 4, [0.2,0.2,0.2], 2),
  'composePost':(3, [(984,194,88,42,21)], 3, 4, [0.2,0.2,0.2], 2),
- 'avatar':    (3, [(420,292,62,62,31),(420,426,62,62,31),(420,596,62,62,31)], 3, 3, [0.5,0.5,0.5], 3),
+ 'avatar':    (3, [(420.5,292.8,61,61,30.5),(420.5,426.6,61,61,30.5),(420.5,596.3,61,61,30.5)], 3, 3, [0.5,0.5,0.5], 3),
  'card':      (3, [(1131,178,312,131,22)], 5, 3, [0.45,0.45,0.45], 6),
- 'showMore':  (3, [(1403.5,775.5,35,35,17.5)], 3, 3, [0.2,0.2,0.2], 2),
+ 'showMore':  (3, [(1403,776,35,35,17.5)], 3, 3, [0.2,0.2,0.2], 2),
  'thumb':     (4, [(1141,189,105,109,16)], 3, 3, [0.5,0.5,0.5], 4),
 }
 # regions covered by children (excluded from a parent's fit)
@@ -37,13 +41,34 @@ CHILD = {
  'sidebar': [(55,122,283,48),(55,741,276,58)], 'account': [(56,905,61,61)],
  'window': [(1046,42,348,42),(1412,40,45,45),(397,96,697,162),(397,271,697,726),(1109,102,357,731),(1109,847,357,131)],
  'compose': [(836,194,133,42),(984,194,88,42)],
- 'feed': [(420,292,62,62),(420,426,62,62),(420,596,62,62)],
- 'trends': [(1131,178,312,131),(1403.5,775.5,35,35)],
+ 'feed': [(420.5,292.8,61,61),(420.5,426.6,61,61),(420.5,596.3,61,61)],
+ 'trends': [(1131,178,312,131),(1403,776,35,35)],
  'card': [(1141,189,105,109)],
 }
+# the children's rim profiles only reach 2.5 px outside them, so their parent's field must cover the rest
+CHILD_MARGIN = 3
+# rim LUT depth per surface (js/rims.js covers t < TMAX; the body field is fitted beyond it)
+TMAX = {'sidebar':10,'account':9,'window':9,'navActive':6,'cta':6,'acctAvatar':4,'search':7,'settings':6,
+        'compose':10,'feed':9,'trends':12,'who':8,'audience':5,'composePost':5,'avatar':4,'card':8,'showMore':5,'thumb':5}
 FLARES = [(935,26,0),(1471,27,0)]
+# boxes lit by the sun glints (drawn by the light pass, so keep them out of the body fields)
+FLARE_BOXES = []
+# thin features drawn by the light pass: segments (x0,y0,x1,y1,halfwidth)
+FLARE_SEGS = [(935,24,914,108,7),(1471,27,1471,27,15)]
 H, W = 1024, 1535
 yy, xx = np.mgrid[0:H, 0:W] + 0.5
+
+def gblur(a, sigma):
+    # separable Gaussian blur of an (H, W[, C]) float array
+    rad = int(3*sigma); k = np.exp(-0.5*(np.arange(-rad, rad+1)/sigma)**2); k /= k.sum()
+    out = a.copy()
+    for ax in (0, 1):
+        pad = [(0,0)]*a.ndim; pad[ax] = (rad, rad)
+        p = np.pad(out, pad, mode='edge'); acc = np.zeros_like(out)
+        for i, kv in enumerate(k):
+            sl = [slice(None)]*a.ndim; sl[ax] = slice(i, i + out.shape[ax]); acc += kv*p[tuple(sl)]
+        out = acc
+    return out
 
 def sd_box(px, py, x, y, w, h, r):
     cx, cy = x + w/2, y + h/2
@@ -65,7 +90,7 @@ def rbf_weights(xr, yr, px, py):
     Wm = np.stack(Ws, 1)
     return Wm / Wm.sum(1, keepdims=True)
 GRIDPOS = {
- 'window': (None, [0, 0.008, 0.022, 0.042, 0.072, 0.25, 0.6, 1.0]),
+ 'window': (None, [0, 0.008, 0.022, 0.042, 0.06, 0.072, 0.08, 0.25, 0.6, 1.0]),
  'sidebar': (None, [0, 0.02, 0.06, 0.13, 0.3, 0.5, 0.75, 1.0]),
 }
 
@@ -85,13 +110,24 @@ for name, (lvl, rects, nx, ny, T, inset) in S.items():
         x0, y0, x1, y1 = int(x), int(y), int(np.ceil(x+w)), int(np.ceil(y+h))
         PX = xx[y0:y1, x0:x1]; PY = yy[y0:y1, x0:x1]
         t = -sd_box(PX, PY, x, y, w, h, r)
-        mask = t > inset
+        mask = (t > max(inset, TMAX.get(name, inset))) & ~LIT[y0:y1, x0:x1]
         for (cx, cy, cw, ch) in CHILD.get(name, []):
-            mask &= sd_box(PX, PY, cx, cy, cw, ch, min(cw,ch)/2*0.6) > 4
+            mask &= sd_box(PX, PY, cx, cy, cw, ch, min(cw,ch)/2*0.6) > CHILD_MARGIN
         for (fx, fy, fr) in FLARES:
             mask &= (PX-fx)**2 + (PY-fy)**2 > fr*fr
-        rr = ref[y0:y1, x0:x1]; rb = refB[y0:y1, x0:x1]
-        mask &= np.abs(rr - rb).max(axis=2) < 0.06       # drop icons / lines
+        for (bx0, by0, bx1, by1) in FLARE_BOXES:
+            mask &= ~((PX>=bx0)&(PX<bx1)&(PY>=by0)&(PY<by1))
+        for (sx0, sy0, sx1, sy1, hw) in FLARE_SEGS:
+            vx, vy = sx1-sx0, sy1-sy0; ll = max(vx*vx+vy*vy, 1e-6)
+            tt = np.clip(((PX-sx0)*vx + (PY-sy0)*vy)/ll, 0, 1)
+            mask &= (PX-sx0-tt*vx)**2 + (PY-sy0-tt*vy)**2 > hw*hw
+        rr = ref[y0:y1, x0:x1]
+        # drop icons / lines: compare with a blur that ignores the children (their rims would leak in)
+        own = np.ones(PX.shape)
+        for (cx, cy, cw, ch) in CHILD.get(name, []):
+            own *= sd_box(PX, PY, cx, cy, cw, ch, min(cw,ch)/2*0.6) > 0
+        rb = gblur(rr*own[...,None], 3) / np.maximum(gblur(own, 3)[...,None], 1e-3)
+        mask &= np.abs(rr - rb).max(axis=2) < 0.06
         rw = raw[y0:y1, x0:x1]
         xr = ((PX - x)/w)[mask]; yr = ((PY - y)/h)[mask]
         tgt = rr[mask] - np.array(T)[None,:]*rw[mask]
