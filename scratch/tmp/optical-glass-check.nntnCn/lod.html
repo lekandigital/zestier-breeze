@@ -1,0 +1,1541 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Frutiger Aero Optical Glass Search Pill — WebGL2 + DOM Prototype</title>
+  <style>
+    /* =========================================================================
+       RESET & BASE LAYOUT
+       ========================================================================= */
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: #02459a;
+      color: #f0f6ff;
+      user-select: none;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Full-bleed WebGL2 canvas */
+    #gl-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      display: block;
+      z-index: 0;
+      cursor: grab;
+      touch-action: none;
+    }
+
+    #gl-canvas:active {
+      cursor: grabbing;
+    }
+
+    /* =========================================================================
+       HYBRID DOM SEARCH PILL OVERLAY
+       Pixel-aligned directly over the WebGL2 SDF optical glass pill.
+       ========================================================================= */
+    #search-pill {
+      position: fixed;
+      left: 50%;
+      top: 42%;
+      transform: translate(-50%, -50%);
+      width: min(540px, 86vw);
+      height: 62px;
+      border-radius: 9999px;
+      display: flex;
+      align-items: center;
+      padding: 0 22px 0 20px;
+      gap: 14px;
+      z-index: 10;
+      background: transparent;
+      cursor: grab;
+      touch-action: none;
+      transition: box-shadow 0.2s ease, background 0.2s ease;
+    }
+
+    #search-pill.dragging {
+      cursor: grabbing;
+    }
+
+    /* Crisp white SVG magnifying glass with soft outer glow */
+    .search-icon {
+      width: 24px;
+      height: 24px;
+      flex: 0 0 24px;
+      color: rgba(255, 255, 255, 0.96);
+      filter: drop-shadow(0 0 4px rgba(255, 255, 255, 0.72))
+              drop-shadow(0 1px 3px rgba(0, 48, 120, 0.35));
+      pointer-events: none;
+      transition: transform 0.18s ease, filter 0.18s ease;
+    }
+
+    #search-pill:focus-within .search-icon {
+      transform: scale(1.05);
+      filter: drop-shadow(0 0 6px rgba(255, 255, 255, 0.92))
+              drop-shadow(0 1px 4px rgba(0, 48, 120, 0.45));
+    }
+
+    /* Accessible, crisp transparent search input */
+    #search-input {
+      flex: 1 1 auto;
+      width: 100%;
+      height: 100%;
+      border: none;
+      outline: none;
+      background: transparent;
+      color: #ffffff;
+      font-size: 18px;
+      font-weight: 400;
+      letter-spacing: 0.01em;
+      text-shadow: 0 1px 3px rgba(0, 42, 110, 0.42);
+      caret-color: #ffffff;
+      cursor: text;
+      user-select: text;
+    }
+
+    #search-input::placeholder {
+      color: rgba(235, 248, 255, 0.72);
+      text-shadow: 0 1px 2px rgba(0, 45, 115, 0.3);
+    }
+
+    /* Hide default WebKit search cancel button for cleaner glass aesthetic */
+    #search-input::-webkit-search-cancel-button {
+      -webkit-appearance: none;
+      appearance: none;
+    }
+
+    /* =========================================================================
+       CSS-ONLY BASELINE FALLBACK MODE (Toggle via 'C')
+       Demonstrates static layered inset shadows + directional gradient border
+       + subtle backdrop-filter for direct comparison with WebGL2 refraction.
+       ========================================================================= */
+    #search-pill.css-fallback {
+      background:
+        radial-gradient(ellipse 55% 80% at 86% 88%, rgba(195, 242, 255, 0.34), transparent 68%),
+        linear-gradient(162deg, rgba(255, 255, 255, 0.14) 0%, rgba(180, 230, 255, 0.04) 48%, rgba(215, 246, 255, 0.12) 100%);
+      backdrop-filter: blur(0.5px) brightness(1.06) saturate(1.05);
+      -webkit-backdrop-filter: blur(0.5px) brightness(1.06) saturate(1.05);
+      box-shadow:
+        /* Soft outer elevation shadow */
+        0 8px 22px rgba(0, 32, 88, 0.24),
+        0 1px 2px rgba(0, 32, 88, 0.18),
+        /* Outer bright hairline */
+        inset 0 0 0 1.25px rgba(255, 255, 255, 0.82),
+        /* Narrow darker refractive channel */
+        inset 0 0 0 3.2px rgba(10, 68, 150, 0.34),
+        /* Secondary inner bevel highlight */
+        inset 0 1.5px 1px 3.6px rgba(235, 249, 255, 0.72),
+        inset 0 -1px 2px 3.6px rgba(185, 236, 255, 0.38),
+        /* Top-left key specular arc */
+        inset 14px 8px 14px -10px rgba(255, 255, 255, 0.85),
+        /* Bottom-right cyan-white internal bounce */
+        inset -22px -12px 20px -10px rgba(180, 240, 255, 0.52);
+    }
+
+    #search-pill.css-fallback::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      padding: 1.5px;
+      background: linear-gradient(
+        135deg,
+        rgba(255, 255, 255, 0.96) 0%,
+        rgba(255, 255, 255, 0.55) 28%,
+        rgba(170, 225, 255, 0.28) 54%,
+        rgba(255, 255, 255, 0.85) 76%,
+        rgba(205, 244, 255, 0.75) 100%
+      );
+      -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+      -webkit-mask-composite: xor;
+      mask-composite: exclude;
+      pointer-events: none;
+    }
+
+    /* =========================================================================
+       COMPACT CALIBRATION HUD PANEL
+       ========================================================================= */
+    #hud {
+      position: fixed;
+      right: 18px;
+      bottom: 46px;
+      width: 304px;
+      max-height: calc(100vh - 76px);
+      overflow-y: auto;
+      z-index: 20;
+      border-radius: 16px;
+      background: rgba(9, 18, 34, 0.76);
+      backdrop-filter: blur(14px) saturate(1.3);
+      -webkit-backdrop-filter: blur(14px) saturate(1.3);
+      border: 1px solid rgba(190, 226, 255, 0.22);
+      box-shadow: 0 14px 36px rgba(0, 12, 32, 0.45);
+      padding: 12px 14px 14px;
+      color: #eaf4ff;
+      font-size: 12px;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+    }
+
+    #hud.hidden {
+      opacity: 0;
+      transform: translateY(10px) scale(0.98);
+      pointer-events: none;
+    }
+
+    .hud-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid rgba(180, 220, 255, 0.14);
+    }
+
+    .hud-title {
+      font-size: 12.5px;
+      font-weight: 600;
+      letter-spacing: 0.02em;
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .hud-badge {
+      font-size: 10px;
+      font-weight: 600;
+      padding: 2px 6px;
+      border-radius: 999px;
+      background: rgba(56, 178, 255, 0.24);
+      border: 1px solid rgba(110, 206, 255, 0.4);
+      color: #9be4ff;
+    }
+
+    .hud-collapse-btn {
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      color: #cfe7ff;
+      border-radius: 8px;
+      padding: 3px 7px;
+      font-size: 11px;
+      cursor: pointer;
+      transition: background 0.15s ease;
+    }
+
+    .hud-collapse-btn:hover {
+      background: rgba(255, 255, 255, 0.16);
+    }
+
+    /* Mode toggle grid */
+    .mode-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      margin-bottom: 11px;
+    }
+
+    .mode-btn {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      padding: 6px 8px;
+      border-radius: 9px;
+      border: 1px solid rgba(190, 225, 255, 0.16);
+      background: rgba(255, 255, 255, 0.06);
+      color: #dbeeff;
+      font-size: 11.5px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.14s ease;
+    }
+
+    .mode-btn:hover {
+      background: rgba(255, 255, 255, 0.12);
+      border-color: rgba(190, 225, 255, 0.3);
+    }
+
+    .mode-btn.active {
+      background: rgba(34, 152, 255, 0.32);
+      border-color: rgba(120, 212, 255, 0.72);
+      color: #ffffff;
+      box-shadow: 0 0 12px rgba(45, 168, 255, 0.25);
+    }
+
+    .kbd {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 18px;
+      height: 18px;
+      padding: 0 4px;
+      border-radius: 5px;
+      background: rgba(0, 0, 0, 0.38);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      font-size: 10px;
+      font-weight: 600;
+      color: #b7dcff;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+
+    /* Sliders */
+    .slider-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-bottom: 11px;
+    }
+
+    .slider-row {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .slider-label-line {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 11.5px;
+      color: #cde3fa;
+    }
+
+    .slider-val {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 11px;
+      color: #8fd8ff;
+    }
+
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 4px;
+      border-radius: 999px;
+      background: rgba(180, 220, 255, 0.2);
+      outline: none;
+      cursor: pointer;
+    }
+
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 13px;
+      height: 13px;
+      border-radius: 50%;
+      background: #e8f7ff;
+      border: 2px solid #2aa8ff;
+      box-shadow: 0 0 6px rgba(42, 168, 255, 0.65);
+      transition: transform 0.1s ease;
+    }
+
+    input[type="range"]::-webkit-slider-thumb:hover {
+      transform: scale(1.15);
+    }
+
+    /* Checkbox row */
+    .check-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 6px 8px;
+      border-radius: 9px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(190, 225, 255, 0.12);
+      margin-bottom: 10px;
+      cursor: pointer;
+      font-size: 11.5px;
+      color: #d8ecff;
+    }
+
+    .check-row input[type="checkbox"] {
+      width: 15px;
+      height: 15px;
+      accent-color: #2aa8ff;
+      cursor: pointer;
+    }
+
+    /* Action buttons */
+    .action-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+    }
+
+    .action-btn {
+      padding: 7px 8px;
+      border-radius: 9px;
+      border: 1px solid rgba(190, 225, 255, 0.2);
+      background: rgba(255, 255, 255, 0.08);
+      color: #eef7ff;
+      font-size: 11.5px;
+      font-weight: 500;
+      cursor: pointer;
+      text-align: center;
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
+
+    .action-btn:hover {
+      background: rgba(255, 255, 255, 0.16);
+      border-color: rgba(190, 225, 255, 0.36);
+    }
+
+    .action-btn.primary {
+      grid-column: 1 / -1;
+      background: linear-gradient(180deg, rgba(46, 162, 255, 0.42), rgba(16, 108, 220, 0.45));
+      border-color: rgba(130, 214, 255, 0.55);
+    }
+
+    .action-btn.primary:hover {
+      background: linear-gradient(180deg, rgba(64, 176, 255, 0.55), rgba(22, 124, 238, 0.58));
+    }
+
+    /* Floating reopen HUD pill when hidden */
+    #hud-show-btn {
+      position: fixed;
+      right: 18px;
+      bottom: 46px;
+      z-index: 19;
+      padding: 7px 12px;
+      border-radius: 999px;
+      background: rgba(9, 18, 34, 0.74);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border: 1px solid rgba(190, 226, 255, 0.26);
+      color: #e8f5ff;
+      font-size: 12px;
+      font-weight: 500;
+      cursor: pointer;
+      display: none;
+      align-items: center;
+      gap: 6px;
+      box-shadow: 0 8px 20px rgba(0, 12, 32, 0.35);
+    }
+
+    #hud-show-btn.visible {
+      display: inline-flex;
+    }
+
+    /* Bottom non-intrusive hint bar */
+    #hint-bar {
+      position: fixed;
+      left: 50%;
+      bottom: 12px;
+      transform: translateX(-50%);
+      z-index: 15;
+      padding: 5px 14px;
+      border-radius: 999px;
+      background: rgba(6, 22, 48, 0.52);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      border: 1px solid rgba(200, 236, 255, 0.18);
+      color: rgba(235, 248, 255, 0.9);
+      font-size: 11.5px;
+      white-space: nowrap;
+      pointer-events: none;
+      max-width: 94vw;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* Drag-and-drop overlay indicator */
+    #drop-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 40;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      background: rgba(4, 34, 86, 0.62);
+      backdrop-filter: blur(6px);
+      border: 3px dashed rgba(160, 226, 255, 0.85);
+      color: #ffffff;
+      font-size: 20px;
+      font-weight: 600;
+      pointer-events: none;
+    }
+
+    #drop-overlay.active {
+      display: flex;
+    }
+
+    /* Subtle toast notification (never uses alert) */
+    #toast {
+      position: fixed;
+      top: 16px;
+      left: 50%;
+      transform: translateX(-50%) translateY(-14px);
+      z-index: 50;
+      padding: 8px 16px;
+      border-radius: 999px;
+      background: rgba(8, 22, 46, 0.84);
+      border: 1px solid rgba(145, 215, 255, 0.38);
+      color: #eef8ff;
+      font-size: 12.5px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.22s ease, transform 0.22s ease;
+    }
+
+    #toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    @media (max-width: 640px) {
+      #hud {
+        right: 10px;
+        bottom: 42px;
+        width: calc(100vw - 20px);
+        max-height: 52vh;
+      }
+      #search-pill {
+        height: 54px;
+        padding: 0 18px 0 16px;
+      }
+      #search-input {
+        font-size: 16px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- Full-bleed WebGL2 Canvas -->
+  <canvas id="gl-canvas" aria-hidden="true"></canvas>
+
+  <!-- Pixel-Aligned Transparent HTML Search Pill Overlay -->
+  <div id="search-pill" role="search" title="Drag rim to move pill • Click inside to type">
+    <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <circle cx="10.5" cy="10.5" r="7.2"></circle>
+      <line x1="16" y1="16" x2="21.2" y2="21.2"></line>
+    </svg>
+    <input
+      id="search-input"
+      type="search"
+      placeholder="Search..."
+      aria-label="Search"
+      autocomplete="off"
+      spellcheck="false"
+    />
+  </div>
+
+  <!-- Calibration & Live Optical Tuning HUD -->
+  <aside id="hud" aria-label="Optical Calibration Controls">
+    <div class="hud-header">
+      <div class="hud-title">
+        <span>Optical Glass HUD</span>
+        <span class="hud-badge">WebGL2 SDF</span>
+      </div>
+      <button id="btn-hide-hud" class="hud-collapse-btn" type="button" title="Hide HUD (H)">Hide <span class="kbd">H</span></button>
+    </div>
+
+    <div class="mode-grid">
+      <button id="btn-grid" class="mode-btn" type="button">
+        <span>Checkerboard</span>
+        <span class="kbd">G</span>
+      </button>
+      <button id="btn-normals" class="mode-btn" type="button">
+        <span>Normals RGB</span>
+        <span class="kbd">N</span>
+      </button>
+      <button id="btn-pure" class="mode-btn" type="button">
+        <span>Pure Refract</span>
+        <span class="kbd">R</span>
+      </button>
+      <button id="btn-css" class="mode-btn" type="button">
+        <span>CSS Fallback</span>
+        <span class="kbd">C</span>
+      </button>
+    </div>
+
+    <div class="slider-list">
+      <div class="slider-row">
+        <div class="slider-label-line">
+          <label for="sl-ior">Index of Refraction (IOR)</label>
+          <span id="val-ior" class="slider-val">1.50</span>
+        </div>
+        <input id="sl-ior" type="range" min="1.00" max="2.20" step="0.01" value="1.50" />
+      </div>
+
+      <div class="slider-row">
+        <div class="slider-label-line">
+          <label for="sl-thickness">Glass Thickness</label>
+          <span id="val-thickness" class="slider-val">26.0</span>
+        </div>
+        <input id="sl-thickness" type="range" min="0.0" max="80.0" step="0.5" value="26.0" />
+      </div>
+
+      <div class="slider-row">
+        <div class="slider-label-line">
+          <label for="sl-bevel">Bevel Width (px)</label>
+          <span id="val-bevel" class="slider-val">13.0</span>
+        </div>
+        <input id="sl-bevel" type="range" min="4.0" max="28.0" step="0.5" value="13.0" />
+      </div>
+
+      <div class="slider-row">
+        <div class="slider-label-line">
+          <label for="sl-rim">Rim Sharpness</label>
+          <span id="val-rim" class="slider-val">1.25</span>
+        </div>
+        <input id="sl-rim" type="range" min="0.20" max="2.50" step="0.05" value="1.25" />
+      </div>
+
+      <div class="slider-row">
+        <div class="slider-label-line">
+          <label for="sl-disp">Chromatic Dispersion</label>
+          <span id="val-disp" class="slider-val">0.015</span>
+        </div>
+        <input id="sl-disp" type="range" min="0.000" max="0.050" step="0.001" value="0.015" />
+      </div>
+
+      <div class="slider-row">
+        <div class="slider-label-line">
+          <label for="sl-glow">Asymmetric Glow</label>
+          <span id="val-glow" class="slider-val">1.00</span>
+        </div>
+        <input id="sl-glow" type="range" min="0.00" max="2.00" step="0.05" value="1.00" />
+      </div>
+
+      <div class="slider-row">
+        <div class="slider-label-line">
+          <label for="sl-tint">Center Clarity Tint</label>
+          <span id="val-tint" class="slider-val">0.25</span>
+        </div>
+        <input id="sl-tint" type="range" min="0.00" max="1.00" step="0.02" value="0.25" />
+      </div>
+    </div>
+
+    <label class="check-row" for="chk-ssaa">
+      <span>4x Edge Supersampling (SSAA)</span>
+      <input id="chk-ssaa" type="checkbox" checked />
+    </label>
+
+    <div class="action-row">
+      <button id="btn-upload" class="action-btn primary" type="button">Upload Wallpaper Image...</button>
+      <button id="btn-reset" class="action-btn" type="button">Reset Defaults</button>
+      <button id="btn-center" class="action-btn" type="button">Center Pill / Pan</button>
+    </div>
+
+    <input id="file-input" type="file" accept="image/*" hidden />
+  </aside>
+
+  <button id="hud-show-btn" type="button">Show HUD <span class="kbd">H</span></button>
+
+  <div id="hint-bar">
+    Drag background to pan sky • Drag pill rim to move • Click pill to type • Press G / N / R / C / H
+  </div>
+
+  <div id="drop-overlay">Drop wallpaper image to bind to WebGL2</div>
+  <div id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    (() => {
+      "use strict";
+
+      /* =======================================================================
+         DOM REFERENCES & APPLICATION STATE
+         ======================================================================= */
+      const canvas = document.getElementById("gl-canvas");
+      const pillEl = document.getElementById("search-pill");
+      const inputEl = document.getElementById("search-input");
+      const hudEl = document.getElementById("hud");
+      const hudShowBtn = document.getElementById("hud-show-btn");
+      const fileInput = document.getElementById("file-input");
+      const dropOverlay = document.getElementById("drop-overlay");
+      const toastEl = document.getElementById("toast");
+
+      const DEFAULTS = {
+        ior: 1.50,
+        thickness: 26.0,
+        bevelWidth: 13.0,
+        rimSharpness: 1.25,
+        dispersion: 0.015,
+        asymmetricGlow: 1.00,
+        centerTint: 0.25,
+        ssaa: true,
+        showGrid: false,
+        showNormals: false,
+        pureRefraction: false,
+        cssFallback: false,
+        hudHidden: false
+      };
+
+      const state = {
+        ...DEFAULTS,
+        panX: 0,
+        panY: 0,
+        pillPos: null, // { x, y } in CSS pixels when dragged; null = centered default
+        texWidth: 1920,
+        texHeight: 1080,
+        dpr: Math.min(window.devicePixelRatio || 1, 2),
+        pillRectPx: [0, 0, 270, 31], // centerX, centerY (GL bottom-up), halfW, halfH
+        pillRadiusPx: 31
+      };
+
+      let toastTimer = null;
+      function showToast(msg) {
+        toastEl.textContent = msg;
+        toastEl.classList.add("show");
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => toastEl.classList.remove("show"), 2200);
+      }
+
+      /* =======================================================================
+         WEBGL2 INITIALIZATION & SHADERS
+         ======================================================================= */
+      const gl = canvas.getContext("webgl2", {
+        alpha: false,
+        antialias: false,
+        depth: false,
+        stencil: false,
+        premultipliedAlpha: false,
+        powerPreference: "high-performance"
+      });
+
+      if (!gl) {
+        pillEl.classList.add("css-fallback");
+        showToast("WebGL2 unavailable — switched to CSS fallback");
+        return;
+      }
+
+      // Full-screen triangle vertex shader (zero vertex buffers needed)
+      const VERT_SRC = `#version 300 es
+        precision highp float;
+        const vec2 POS[3] = vec2[3](
+          vec2(-1.0, -1.0),
+          vec2( 3.0, -1.0),
+          vec2(-1.0,  3.0)
+        );
+        void main() {
+          gl_Position = vec4(POS[gl_VertexID], 0.0, 1.0);
+        }
+      `;
+
+      // Single-pass optical beveled glass capsule fragment shader
+      const FRAG_SRC = `#version 300 es
+        precision highp float;
+
+        out vec4 fragColor;
+
+        uniform sampler2D u_wallpaper;
+        uniform vec2  u_resolution;    // Physical canvas size in px
+        uniform vec2  u_texSize;       // Wallpaper texture dimensions
+        uniform float u_dpr;           // Device pixel ratio
+        uniform vec2  u_pan;           // Background pan offset in physical px
+
+        uniform vec4  u_pillRect;      // (centerX, centerY, halfW, halfH) in physical px (GL Y-up)
+        uniform float u_pillRadius;    // Capsule corner radius in physical px
+
+        uniform float u_ior;
+        uniform float u_thickness;     // Refraction strength in CSS px
+        uniform float u_bevelWidth;    // Bevel band width in CSS px
+        uniform float u_rimSharpness;
+        uniform float u_dispersion;
+        uniform float u_glow;
+        uniform float u_centerTint;
+
+        uniform float u_ssaa;          // 1.0 = 4x rotated-grid SSAA on bevel/edge
+        uniform float u_showGrid;      // 1.0 = Calibration checkerboard
+        uniform float u_showNormals;   // 1.0 = RGB normal debug
+        uniform float u_pureRefract;   // 1.0 = Pure refraction only
+        uniform float u_hidePill;      // 1.0 = Hide WebGL pill (CSS fallback mode)
+
+        // ---------------------------------------------------------------------
+        // 2D Capsule (Rounded Box) SDF & Analytic Outward Gradient
+        // ---------------------------------------------------------------------
+        void sdCapsuleGrad(vec2 p, vec2 b, float r, out float d, out vec2 grad) {
+          vec2 s = sign(p);
+          vec2 q = abs(p) - (b - r);
+          if (q.x > 0.0 && q.y > 0.0) {
+            float l = length(q);
+            d = l - r;
+            grad = s * (q / max(l, 1e-5));
+          } else {
+            if (q.x > q.y) {
+              d = q.x - r;
+              grad = vec2(s.x, 0.0);
+            } else {
+              d = q.y - r;
+              grad = vec2(0.0, s.y);
+            }
+          }
+        }
+
+        // ---------------------------------------------------------------------
+        // Cover-fit wallpaper sampling + Procedural Calibration Checkerboard
+        // ---------------------------------------------------------------------
+        vec3 sampleBackground(vec2 px) {
+          vec2 p = px - u_pan;
+
+          if (u_showGrid > 0.5) {
+            // Crisp 20 CSS-pixel checkerboard with 1px red/green reference lines every 4th cell
+            float cellPx = 20.0 * u_dpr;
+            vec2 g = p / cellPx;
+            vec2 cell = floor(g);
+            float checker = mod(cell.x + cell.y, 2.0);
+            vec3 col = mix(vec3(0.055, 0.145, 0.295), vec3(0.965, 0.985, 1.0), checker);
+
+            // 1px red vertical & 1px green horizontal reference lines every 4 cells
+            vec2 mod4 = abs(mod(p + 0.5 * u_dpr, cellPx * 4.0) - 0.5 * u_dpr);
+            float lineW = max(1.0, u_dpr * 0.95);
+            if (mod4.x < lineW) col = vec3(1.0, 0.22, 0.36);
+            if (mod4.y < lineW) col = vec3(0.12, 0.88, 0.50);
+            return col;
+          }
+
+          // Aspect-ratio "cover" mapping to wallpaper texture
+          vec2 uv = p / u_resolution;
+          float canvasAspect = u_resolution.x / max(u_resolution.y, 1.0);
+          float texAspect = u_texSize.x / max(u_texSize.y, 1.0);
+
+          vec2 scale = vec2(1.0);
+          if (canvasAspect > texAspect) {
+            scale.y = texAspect / canvasAspect;
+          } else {
+            scale.x = canvasAspect / texAspect;
+          }
+
+          vec2 mappedUV = (uv - 0.5) * scale + 0.5;
+          // Flip Y for HTML canvas/image top-left origin
+          mappedUV.y = 1.0 - mappedUV.y;
+          // Safe mirrored/clamped bounds to prevent edge smearing
+          mappedUV = clamp(mappedUV, vec2(0.002), vec2(0.998));
+          return textureLod(u_wallpaper, mappedUV, 0.0).rgb;
+        }
+
+        // ---------------------------------------------------------------------
+        // Dual-Fillet Bevel Height Profile h(t) -> Analytic Surface Normal
+        // t = 0.0 at outer capsule boundary, t = 1.0 at inner flat face start.
+        // Strictly flat N = (0, 0, 1) for t >= 1.0 so center has zero distortion.
+        // ---------------------------------------------------------------------
+        vec3 computeBevelNormal(vec2 dir2D, float t, out float innerShoulder) {
+          innerShoulder = 0.0;
+          if (t >= 1.0) {
+            return vec3(0.0, 0.0, 1.0);
+          }
+
+          // Outer steep superellipse wall (0.0 -> 0.44)
+          float tOuter = clamp(t / 0.44, 0.0, 1.0);
+          float outerSlope = pow(1.0 - tOuter, 1.85) * 2.15;
+
+          // Narrow refractive shoulder groove around t ~ 0.46
+          // Secondary curved inner fillet transitioning smoothly into flat face (0.42 -> 1.0)
+          float tInner = clamp((t - 0.38) / 0.62, 0.0, 1.0);
+          // Smooth bell-shaped inner curvature bump that vanishes cleanly at t = 1.0
+          float innerBump = sin(tInner * 3.14159265) * (1.0 - tInner);
+          innerShoulder = pow(max(innerBump, 0.0), 1.35);
+
+          float slope = outerSlope + innerBump * 0.82;
+          // Guarantee C1-smooth zero slope at t = 1.0
+          slope *= smoothstep(1.0, 0.90, t);
+
+          return normalize(vec3(dir2D * slope, 1.0));
+        }
+
+        // ---------------------------------------------------------------------
+        // Evaluate single sample of the optical glass pill at physical pixel px
+        // ---------------------------------------------------------------------
+        vec3 evalPixel(vec2 px) {
+          vec3 bg = sampleBackground(px);
+
+          if (u_hidePill > 0.5) {
+            return bg;
+          }
+
+          vec2 rel = px - u_pillRect.xy;
+          vec2 halfSize = u_pillRect.zw;
+          float r = min(u_pillRadius, min(halfSize.x, halfSize.y));
+
+          float d;
+          vec2 dir2D;
+          sdCapsuleGrad(rel, halfSize, r, d, dir2D);
+
+          // Soft outer elevation drop shadow just below the pill
+          if (d > 0.0) {
+            if (u_pureRefract > 0.5 || u_showNormals > 0.5) {
+              return bg;
+            }
+            vec2 shadowRel = rel + vec2(0.0, 4.5 * u_dpr);
+            float dShad;
+            vec2 dummyG;
+            sdCapsuleGrad(shadowRel, halfSize, r, dShad, dummyG);
+            float shadowAlpha = exp(-max(dShad, 0.0) / (9.5 * u_dpr)) * 0.24;
+            // Subtle outer caustic halo near upper-left / bottom-right
+            float halo = exp(-d / (3.0 * u_dpr)) * 0.14 * u_glow;
+            vec3 outCol = mix(bg, bg * vec3(0.18, 0.34, 0.58), shadowAlpha);
+            outCol += vec3(0.75, 0.92, 1.0) * halo;
+            return outCol;
+          }
+
+          // Inside the capsule (d <= 0.0)
+          float bevelPx = max(u_bevelWidth * u_dpr, 2.0);
+          float t = clamp(-d / bevelPx, 0.0, 1.0);
+
+          float innerShoulder;
+          vec3 N = computeBevelNormal(dir2D, t, innerShoulder);
+
+          // Normal Debug View (N)
+          if (u_showNormals > 0.5) {
+            return N * 0.5 + 0.5;
+          }
+
+          // Snell's-law refraction with safe clamping near outer 2-3px cap
+          vec3 V = vec3(0.0, 0.0, -1.0);
+          float thickPx = u_thickness * u_dpr;
+          // Attenuate extreme grazing displacement on outermost 1.5px to prevent UV inversion
+          float edgeGuard = smoothstep(0.0, 0.08, t);
+          float dispScale = thickPx * (0.35 + 0.65 * edgeGuard);
+
+          vec3 refrR = refract(V, N, 1.0 / max(u_ior - u_dispersion, 1.001));
+          vec3 refrG = refract(V, N, 1.0 / max(u_ior, 1.001));
+          vec3 refrB = refract(V, N, 1.0 / max(u_ior + u_dispersion, 1.001));
+
+          // Clamp max pixel displacement to avoid jumping past opposite bevel wall
+          float maxShift = min(halfSize.y * 0.82, bevelPx * 2.8);
+          vec2 shiftR = clamp(refrR.xy * dispScale, vec2(-maxShift), vec2(maxShift));
+          vec2 shiftG = clamp(refrG.xy * dispScale, vec2(-maxShift), vec2(maxShift));
+          vec2 shiftB = clamp(refrB.xy * dispScale, vec2(-maxShift), vec2(maxShift));
+
+          vec3 glassCol;
+          if (u_dispersion > 0.0005 && t < 1.0) {
+            glassCol.r = sampleBackground(px + shiftR).r;
+            glassCol.g = sampleBackground(px + shiftG).g;
+            glassCol.b = sampleBackground(px + shiftB).b;
+          } else {
+            glassCol = sampleBackground(px + shiftG);
+          }
+
+          // Pure Refraction Mode (R): return Snell's-law result directly
+          if (u_pureRefract > 0.5) {
+            return glassCol;
+          }
+
+          // -------------------------------------------------------------------
+          // 1. Clear Blue Center Clarity Lift & Faint Diagonal Sheen
+          // -------------------------------------------------------------------
+          vec2 normPos = rel / max(halfSize, vec2(1.0)); // [-1, 1] inside pill
+          float flatMask = smoothstep(0.55, 1.0, t);
+          // Subtle brightness/coolness lift on the crystal-clear face
+          glassCol = mix(glassCol, glassCol * vec3(1.03, 1.06, 1.09) + vec3(0.015, 0.045, 0.085), u_centerTint * 0.65);
+          // Very faint diagonal glass sheen across the center
+          float diagSheen = smoothstep(-0.35, 0.85, normPos.y * 0.7 - normPos.x * 0.25) * 0.055 * u_centerTint * flatMask;
+          glassCol += vec3(0.75, 0.93, 1.0) * diagSheen;
+
+          // -------------------------------------------------------------------
+          // 2. Thin Double Rim & Grazing Fresnel
+          // -------------------------------------------------------------------
+          float fresnel = pow(1.0 - max(N.z, 0.0), 3.6);
+          float sharp = u_rimSharpness;
+
+          // Crisp bright white outer hairline
+          float outerHairline = exp(-pow(t / 0.11, 2.0)) * (0.58 + 0.52 * fresnel) * sharp;
+
+          // Thin darker refractive channel between outer wall and inner shoulder
+          float darkChannel = exp(-pow((t - 0.28) / 0.11, 2.0)) * 0.34 * sharp;
+          glassCol *= (1.0 - darkChannel);
+
+          // Secondary crisp concentric inner highlight at inner bevel transition
+          float innerRim = exp(-pow((t - 0.56) / 0.12, 2.0)) * (0.38 + 0.55 * innerShoulder) * sharp;
+
+          // -------------------------------------------------------------------
+          // 3. Asymmetric Studio Lighting
+          //    - Key strip at ~11 o'clock (top edge + upper-left cap)
+          //    - Crisp catch-light glint at ~1-2 o'clock (upper-right curve)
+          //    - Broad hazy cyan-white bounce across lower-right interior
+          // -------------------------------------------------------------------
+          vec3 L1 = normalize(vec3(-0.32, 0.88, 0.35)); // 11 o'clock key strip
+          vec3 H1 = normalize(L1 + vec3(0.0, 0.0, 1.0));
+          float specKey = pow(max(dot(N, H1), 0.0), 28.0) * (1.0 - flatMask * 0.85);
+          // Emphasize top edge and upper-left cap
+          float topLeftWeight = smoothstep(-0.25, 0.75, dir2D.y) * smoothstep(0.85, -0.65, normPos.x);
+          float keyArc = (specKey * 1.15 + outerHairline * 0.45 * topLeftWeight + innerRim * 0.52 * smoothstep(-0.1, 0.8, dir2D.y));
+
+          // Secondary upper-right catch-light glint (~1-2 o'clock)
+          vec3 L2 = normalize(vec3(0.68, 0.62, 0.38));
+          vec3 H2 = normalize(L2 + vec3(0.0, 0.0, 1.0));
+          float upperRightMask = smoothstep(0.38, 0.96, normPos.x) * smoothstep(0.05, 0.88, dir2D.y);
+          float specGlint = pow(max(dot(N, H2), 0.0), 42.0) * upperRightMask * 1.65;
+
+          // Broad, soft hazy cyan-white internal bounce across lower-right interior
+          vec2 brDelta = (normPos - vec2(0.72, -0.55)) * vec2(1.15, 1.55);
+          float brBounce = exp(-dot(brDelta, brDelta) * 2.2) * 0.28;
+          float bottomRimGlow = smoothstep(0.2, -0.9, dir2D.y) * innerRim * 0.42;
+
+          // Combine rim & studio lighting
+          vec3 rimLight = vec3(0.95, 0.985, 1.0) * (outerHairline * 0.62 + innerRim * 0.34);
+          vec3 studioSpec = vec3(1.0, 1.0, 1.0) * (keyArc * 0.78 + specGlint) * u_glow;
+          vec3 internalBounce = vec3(0.72, 0.94, 1.0) * (brBounce + bottomRimGlow) * u_glow;
+
+          glassCol += rimLight + studioSpec + internalBounce;
+
+          // Anti-aliased outer capsule edge blend
+          float aa = smoothstep(0.0, -1.15, d);
+          return mix(bg, glassCol, aa);
+        }
+
+        void main() {
+          vec2 px = gl_FragCoord.xy;
+
+          // Use 2x2 rotated-grid SSAA on the bevel band & outer edge when enabled
+          if (u_ssaa > 0.5 && u_hidePill < 0.5) {
+            vec2 rel = px - u_pillRect.xy;
+            vec2 halfSize = u_pillRect.zw;
+            float r = min(u_pillRadius, min(halfSize.x, halfSize.y));
+            float dCenter;
+            vec2 dummyG;
+            sdCapsuleGrad(rel, halfSize, r, dCenter, dummyG);
+
+            float bevelPx = u_bevelWidth * u_dpr;
+            if (dCenter > -bevelPx - 2.5 && dCenter < 4.0) {
+              vec3 c0 = evalPixel(px + vec2(-0.375,  0.125));
+              vec3 c1 = evalPixel(px + vec2( 0.125,  0.375));
+              vec3 c2 = evalPixel(px + vec2( 0.375, -0.125));
+              vec3 c3 = evalPixel(px + vec2(-0.125, -0.375));
+              fragColor = vec4((c0 + c1 + c2 + c3) * 0.25, 1.0);
+              return;
+            }
+          }
+
+          fragColor = vec4(evalPixel(px), 1.0);
+        }
+      `;
+
+      function compileShader(type, source) {
+        const shader = gl.createShader(type);
+        gl.shaderSource(shader, source);
+        gl.compileShader(shader);
+        if (!gl.getShaderParameter(shader, gl.COMPILE_STATUS)) {
+          console.error("Shader compile error:", gl.getShaderInfoLog(shader));
+          gl.deleteShader(shader);
+          return null;
+        }
+        return shader;
+      }
+
+      const vs = compileShader(gl.VERTEX_SHADER, VERT_SRC);
+      const fs = compileShader(gl.FRAGMENT_SHADER, FRAG_SRC);
+      const program = gl.createProgram();
+      gl.attachShader(program, vs);
+      gl.attachShader(program, fs);
+      gl.linkProgram(program);
+
+      if (!gl.getProgramParameter(program, gl.LINK_STATUS)) {
+        console.error("Program link error:", gl.getProgramInfoLog(program));
+        return;
+      }
+
+      gl.useProgram(program);
+      const vao = gl.createVertexArray();
+      gl.bindVertexArray(vao);
+
+      // Uniform locations
+      const U = {
+        wallpaper: gl.getUniformLocation(program, "u_wallpaper"),
+        resolution: gl.getUniformLocation(program, "u_resolution"),
+        texSize: gl.getUniformLocation(program, "u_texSize"),
+        dpr: gl.getUniformLocation(program, "u_dpr"),
+        pan: gl.getUniformLocation(program, "u_pan"),
+        pillRect: gl.getUniformLocation(program, "u_pillRect"),
+        pillRadius: gl.getUniformLocation(program, "u_pillRadius"),
+        ior: gl.getUniformLocation(program, "u_ior"),
+        thickness: gl.getUniformLocation(program, "u_thickness"),
+        bevelWidth: gl.getUniformLocation(program, "u_bevelWidth"),
+        rimSharpness: gl.getUniformLocation(program, "u_rimSharpness"),
+        dispersion: gl.getUniformLocation(program, "u_dispersion"),
+        glow: gl.getUniformLocation(program, "u_glow"),
+        centerTint: gl.getUniformLocation(program, "u_centerTint"),
+        ssaa: gl.getUniformLocation(program, "u_ssaa"),
+        showGrid: gl.getUniformLocation(program, "u_showGrid"),
+        showNormals: gl.getUniformLocation(program, "u_showNormals"),
+        pureRefract: gl.getUniformLocation(program, "u_pureRefract"),
+        hidePill: gl.getUniformLocation(program, "u_hidePill")
+      };
+
+      /* =======================================================================
+         PROCEDURAL FRUTIGER AERO WALLPAPER GENERATOR
+         High-res cobalt-to-azure sky, glowing horizon, sweeping cirrus streaks
+         (with a bright diagonal streak near the pill's upper-right curve),
+         fluffy lower clouds, and a vibrant sunlit green grass hill.
+         ======================================================================= */
+      function createProceduralAeroCanvas(w = 1920, h = 1080) {
+        const off = document.createElement("canvas");
+        off.width = w;
+        off.height = h;
+        const ctx = off.getContext("2d");
+
+        // 1. Deep cobalt-to-azure-to-cyan-white sky gradient
+        const skyGrad = ctx.createLinearGradient(0, 0, 0, h * 0.86);
+        skyGrad.addColorStop(0.00, "#0046ad");
+        skyGrad.addColorStop(0.24, "#006ee0");
+        skyGrad.addColorStop(0.50, "#129bff");
+        skyGrad.addColorStop(0.76, "#7ce2ff");
+        skyGrad.addColorStop(0.95, "#dcf9ff");
+        skyGrad.addColorStop(1.00, "#f2fdff");
+        ctx.fillStyle = skyGrad;
+        ctx.fillRect(0, 0, w, h);
+
+        // 2. Radiant horizon glow
+        const sunGlow = ctx.createRadialGradient(w * 0.52, h * 0.78, 20, w * 0.52, h * 0.78, w * 0.55);
+        sunGlow.addColorStop(0.0, "rgba(255, 255, 255, 0.85)");
+        sunGlow.addColorStop(0.35, "rgba(180, 242, 255, 0.42)");
+        sunGlow.addColorStop(1.0, "rgba(0, 130, 255, 0.0)");
+        ctx.fillStyle = sunGlow;
+        ctx.fillRect(0, 0, w, h);
+
+        // Helper for wispy cirrus streaks
+        function drawCirrusStreak(x0, y0, cx, cy, x1, y1, width, alpha) {
+          ctx.save();
+          ctx.lineCap = "round";
+          for (let i = 0; i < 4; i++) {
+            ctx.beginPath();
+            ctx.moveTo(x0, y0);
+            ctx.quadraticCurveTo(cx + i * 14, cy - i * 8, x1, y1);
+            ctx.strokeStyle = `rgba(240, 251, 255, ${alpha * (1 - i * 0.22)})`;
+            ctx.lineWidth = width * (1.0 + i * 0.75);
+            ctx.filter = `blur(${10 + i * 12}px)`;
+            ctx.stroke();
+          }
+          ctx.restore();
+        }
+
+        // 3. Sweeping wispy cirrus streaks (including bright diagonal streak crossing upper-right of centered pill)
+        drawCirrusStreak(w * 0.54, h * 0.52, w * 0.70, h * 0.34, w * 0.94, h * 0.06, 26, 0.52);
+        drawCirrusStreak(w * 0.58, h * 0.48, w * 0.74, h * 0.28, w * 0.98, h * 0.14, 18, 0.38);
+        drawCirrusStreak(w * 0.02, h * 0.26, w * 0.28, h * 0.52, w * 0.58, h * 0.64, 24, 0.36);
+        drawCirrusStreak(w * 0.22, h * 0.28, w * 0.44, h * 0.46, w * 0.62, h * 0.40, 20, 0.28);
+        drawCirrusStreak(w * 0.65, h * 0.54, w * 0.84, h * 0.42, w * 1.02, h * 0.30, 22, 0.32);
+
+        // 4. Soft sunlit fluffy clouds on lower edges
+        function drawFluffyCloud(cx, cy, scale, alpha) {
+          ctx.save();
+          ctx.filter = `blur(${10 * scale}px)`;
+          const puffs = [
+            [-52, 12, 42], [-18, -10, 52], [24, -4, 48], [60, 14, 38], [5, 18, 45]
+          ];
+          for (const [dx, dy, r] of puffs) {
+            const g = ctx.createRadialGradient(cx + dx * scale, cy + dy * scale, 2, cx + dx * scale, cy + dy * scale, r * scale);
+            g.addColorStop(0, `rgba(255, 255, 255, ${alpha})`);
+            g.addColorStop(0.65, `rgba(232, 248, 255, ${alpha * 0.65})`);
+            g.addColorStop(1, "rgba(220, 245, 255, 0)");
+            ctx.fillStyle = g;
+            ctx.beginPath();
+            ctx.arc(cx + dx * scale, cy + dy * scale, r * scale, 0, Math.PI * 2);
+            ctx.fill();
+          }
+          ctx.restore();
+        }
+
+        drawFluffyCloud(w * 0.16, h * 0.56, 1.3, 0.72);
+        drawFluffyCloud(w * 0.26, h * 0.64, 1.0, 0.58);
+        drawFluffyCloud(w * 0.78, h * 0.56, 1.25, 0.74);
+        drawFluffyCloud(w * 0.88, h * 0.62, 1.4, 0.68);
+
+        // 5. Gently curved sunlit green grass hill along the bottom
+        ctx.save();
+        ctx.beginPath();
+        ctx.moveTo(0, h * 0.74);
+        ctx.quadraticCurveTo(w * 0.50, h * 0.92, w, h * 0.73);
+        ctx.lineTo(w, h);
+        ctx.lineTo(0, h);
+        ctx.closePath();
+
+        const hillGrad = ctx.createLinearGradient(0, h * 0.72, 0, h);
+        hillGrad.addColorStop(0.00, "#a8ef3c");
+        hillGrad.addColorStop(0.22, "#6cd11c");
+        hillGrad.addColorStop(0.58, "#3aa30c");
+        hillGrad.addColorStop(1.00, "#1c6e06");
+        ctx.fillStyle = hillGrad;
+        ctx.fill();
+
+        // Sunlit rim glow along hill crest
+        ctx.beginPath();
+        ctx.moveTo(0, h * 0.74);
+        ctx.quadraticCurveTo(w * 0.50, h * 0.92, w, h * 0.73);
+        ctx.strokeStyle = "rgba(230, 255, 165, 0.75)";
+        ctx.lineWidth = 10;
+        ctx.filter = "blur(8px)";
+        ctx.stroke();
+        ctx.restore();
+
+        // Subtle foreground grass blades for texture
+        ctx.save();
+        for (let i = 0; i < 420; i++) {
+          const gx = (i / 420) * w + (Math.sin(i * 19.3) * 8);
+          const t = gx / w;
+          const hillY = (1 - t) * (1 - t) * (h * 0.74) + 2 * (1 - t) * t * (h * 0.92) + t * t * (h * 0.73);
+          const gy = hillY + Math.abs(Math.sin(i * 7.7)) * (h - hillY);
+          const bladeH = 18 + (gy - hillY) * 0.28;
+          const lean = Math.sin(i * 3.1) * 10;
+          ctx.beginPath();
+          ctx.moveTo(gx, gy + bladeH * 0.3);
+          ctx.quadraticCurveTo(gx + lean * 0.4, gy - bladeH * 0.4, gx + lean, gy - bladeH);
+          ctx.strokeStyle = i % 3 === 0 ? "rgba(170, 240, 62, 0.34)" : "rgba(22, 102, 8, 0.28)";
+          ctx.lineWidth = 1.6;
+          ctx.stroke();
+        }
+        ctx.restore();
+
+        return off;
+      }
+
+      // Create & upload WebGL2 texture
+      const wallpaperTex = gl.createTexture();
+      const anisoExt = gl.getExtension("EXT_texture_filter_anisotropic") ||
+                       gl.getExtension("WEBKIT_EXT_texture_filter_anisotropic");
+
+      function uploadTextureSource(source, width, height) {
+        state.texWidth = width;
+        state.texHeight = height;
+
+        gl.activeTexture(gl.TEXTURE0);
+        gl.bindTexture(gl.TEXTURE_2D, wallpaperTex);
+        gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, source);
+        gl.generateMipmap(gl.TEXTURE_2D);
+
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+
+        if (anisoExt) {
+          const maxAniso = gl.getParameter(anisoExt.MAX_TEXTURE_MAX_ANISOTROPY_EXT);
+          gl.texParameterf(gl.TEXTURE_2D, anisoExt.TEXTURE_MAX_ANISOTROPY_EXT, Math.min(8, maxAniso));
+        }
+
+        requestRender();
+      }
+
+      /* =======================================================================
+         LAYOUT & DOM-TO-WEBGL2 BOUNDING BOX SYNC
+         ======================================================================= */
+      function syncCanvasAndPill() {
+        state.dpr = Math.min(window.devicePixelRatio || 1, 2);
+        const w = Math.round(window.innerWidth * state.dpr);
+        const h = Math.round(window.innerHeight * state.dpr);
+
+        if (canvas.width !== w || canvas.height !== h) {
+          canvas.width = w;
+          canvas.height = h;
+          gl.viewport(0, 0, w, h);
+        }
+
+        const rect = pillEl.getBoundingClientRect();
+        const centerX = (rect.left + rect.width * 0.5) * state.dpr;
+        // Convert DOM top-down Y to WebGL bottom-up Y
+        const centerY = h - (rect.top + rect.height * 0.5) * state.dpr;
+        const halfW = rect.width * 0.5 * state.dpr;
+        const halfH = rect.height * 0.5 * state.dpr;
+
+        state.pillRectPx = [centerX, centerY, halfW, halfH];
+        state.pillRadiusPx = Math.min(halfW, halfH);
+
+        requestRender();
+      }
+
+      const resizeObserver = new ResizeObserver(syncCanvasAndPill);
+      resizeObserver.observe(pillEl);
+      resizeObserver.observe(document.documentElement);
+      window.addEventListener("resize", syncCanvasAndPill);
+      window.addEventListener("scroll", syncCanvasAndPill, { passive: true });
+
+      /* =======================================================================
+         RENDER LOOP (On-Demand + Smooth)
+         ======================================================================= */
+      let rafId = 0;
+      function requestRender() {
+        if (!rafId) {
+          rafId = requestAnimationFrame(render);
+        }
+      }
+
+      function render() {
+        rafId = 0;
+
+        gl.useProgram(program);
+        gl.bindVertexArray(vao);
+
+        gl.uniform1i(U.wallpaper, 0);
+        gl.uniform2f(U.resolution, canvas.width, canvas.height);
+        gl.uniform2f(U.texSize, state.texWidth, state.texHeight);
+        gl.uniform1f(U.dpr, state.dpr);
+        gl.uniform2f(U.pan, state.panX * state.dpr, -state.panY * state.dpr);
+
+        gl.uniform4f(
+          U.pillRect,
+          state.pillRectPx[0],
+          state.pillRectPx[1],
+          state.pillRectPx[2],
+          state.pillRectPx[3]
+        );
+        gl.uniform1f(U.pillRadius, state.pillRadiusPx);
+
+        gl.uniform1f(U.ior, state.ior);
+        gl.uniform1f(U.thickness, state.thickness);
+        gl.uniform1f(U.bevelWidth, state.bevelWidth);
+        gl.uniform1f(U.rimSharpness, state.rimSharpness);
+        gl.uniform1f(U.dispersion, state.dispersion);
+        gl.uniform1f(U.glow, state.asymmetricGlow);
+        gl.uniform1f(U.centerTint, state.centerTint);
+
+        gl.uniform1f(U.ssaa, state.ssaa ? 1.0 : 0.0);
+        gl.uniform1f(U.showGrid, state.showGrid ? 1.0 : 0.0);
+        gl.uniform1f(U.showNormals, state.showNormals ? 1.0 : 0.0);
+        gl.uniform1f(U.pureRefract, state.pureRefraction ? 1.0 : 0.0);
+        gl.uniform1f(U.hidePill, state.cssFallback ? 1.0 : 0.0);
+
+        gl.drawArrays(gl.TRIANGLES, 0, 3);
+      }
+
+      /* =======================================================================
+         INTERACTIVE DRAGGING:
+         - Drag canvas background to pan wallpaper underneath the pill
+         - Drag pill rim / icon area (or Alt+drag anywhere on pill) to move pill
+         ======================================================================= */
+      let panDrag = null;
+      canvas.addEventListener("pointerdown", (e) => {
+        if (e.button !== 0) return;
+        panDrag = {
+          id: e.pointerId,
+          startX: e.clientX,
+          startY: e.clientY,
+          origPanX: state.panX,
+          origPanY: state.panY
+        };
+        canvas.setPointerCapture(e.pointerId);
+      });
+
+      canvas.addEventListener("pointermove", (e) => {
+        if (!panDrag || e.pointerId !== panDrag.id) return;
+        state.panX = panDrag.origPanX + (e.clientX - panDrag.startX);
+        state.panY = panDrag.origPanY + (e.clientY - panDrag.startY);
+        requestRender();
+      });
+
+      const endPan = (e) => {
+        if (panDrag && e.pointerId === panDrag.id) {
+          panDrag = null;
+        }
+      };
+      canvas.addEventListener("pointerup", endPan);
+      canvas.addEventListener("pointercancel", endPan);
+
+      // Pill dragging (rim, left icon area, or Alt+drag)
+      let pillDrag = null;
+      pillEl.addEventListener("pointerdown", (e) => {
+        if (e.button !== 0) return;
+        const rect = pillEl.getBoundingClientRect();
+        const nearEdge =
+          (e.clientX - rect.left < 48) ||
+          (rect.right - e.clientX < 24) ||
+          (e.clientY - rect.top < 14) ||
+          (rect.bottom - e.clientY < 14);
+
+        if (e.target === inputEl && !e.altKey && !nearEdge) {
+          return; // Normal typing focus
+        }
+
+        e.preventDefault();
+        pillDrag = {
+          id: e.pointerId,
+          startX: e.clientX,
+          startY: e.clientY,
+          origLeft: rect.left + rect.width * 0.5,
+          origTop: rect.top + rect.height * 0.5
+        };
+        pillEl.classList.add("dragging");
+        pillEl.setPointerCapture(e.pointerId);
+      });
+
+      pillEl.addEventListener("pointermove", (e) => {
+        if (!pillDrag || e.pointerId !== pillDrag.id) return;
+        const nx = Math.max(40, Math.min(window.innerWidth - 40, pillDrag.origLeft + (e.clientX - pillDrag.startX)));
+        const ny = Math.max(36, Math.min(window.innerHeight - 36, pillDrag.origTop + (e.clientY - pillDrag.startY)));
+        pillEl.style.left = `${nx}px`;
+        pillEl.style.top = `${ny}px`;
+        syncCanvasAndPill();
+      });
+
+      const endPillDrag = (e) => {
+        if (pillDrag && e.pointerId === pillDrag.id) {
+          pillDrag = null;
+          pillEl.classList.remove("dragging");
+        }
+      };
+      pillEl.addEventListener("pointerup", endPillDrag);
+      pillEl.addEventListener("pointercancel", endPillDrag);
+
+      /* =======================================================================
+         CUSTOM WALLPAPER UPLOAD (File Picker + Drag & Drop)
+         ======================================================================= */
+      function loadImageFile(file) {
+        if (!file || !file.type.startsWith("image/")) {
+          showToast("Please select a valid image file");
+          return;
+        }
+        const url = URL.createObjectURL(file);
+        const img = new Image();
+        img.onload = () => {
+          uploadTextureSource(img, img.naturalWidth, img.naturalHeight);
+          URL.revokeObjectURL(url);
+          if (state.showGrid) {
+            state.showGrid = false;
+            syncUI();
+          }
+          showToast(`Loaded wallpaper: ${file.name}`);
+        };
+        img.onerror = () => {
+          URL.revokeObjectURL(url);
+          showToast("Failed to decode image");
+        };
+        img.src = url;
+      }
+
+      document.getElementById("btn-upload").addEventListener("click", () => fileInput.click());
+      fileInput.addEventListener("change", (e) => {
+        if (e.target.files && e.target.files[0]) {
+          loadImageFile(e.target.files[0]);
+          fileInput.value = "";
+        }
+      });
+
+      let dragDepth = 0;
+      window.addEventListener("dragenter", (e) => {
+        e.preventDefault();
+        dragDepth++;
+        dropOverlay.classList.add("active");
+      });
+      window.addEventListener("dragover", (e) => e.preventDefault());
+      window.addEventListener("dragleave", (e) => {
+        e.preventDefault();
+        dragDepth = Math.max(0, dragDepth - 1);
+        if (dragDepth === 0) dropOverlay.classList.remove("active");
+      });
+      window.addEventListener("drop", (e) => {
+        e.preventDefault();
+        dragDepth = 0;
+        dropOverlay.classList.remove("active");
+        if (e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0]) {
+          loadImageFile(e.dataTransfer.files[0]);
+        }
+      });
+
+      /* =======================================================================
+         HUD CONTROLS & KEYBOARD SHORTCUTS
+         ======================================================================= */
+      const btnGrid = document.getElementById("btn-grid");
+      const btnNormals = document.getElementById("btn-normals");
+      const btnPure = document.getElementById("btn-pure");
+      const btnCss = document.getElementById("btn-css");
+      const btnHideHud = document.getElementById("btn-hide-hud");
+      const chkSsaa = document.getElementById("chk-ssaa");
+
+      const sliders = [
+        { id: "sl-ior", valId: "val-ior", key: "ior", fmt: (v) => v.toFixed(2) },
+        { id: "sl-thickness", valId: "val-thickness", key: "thickness", fmt: (v) => v.toFixed(1) },
+        { id: "sl-bevel", valId: "val-bevel", key: "bevelWidth", fmt: (v) => v.toFixed(1) },
+        { id: "sl-rim", valId: "val-rim", key: "rimSharpness", fmt: (v) => v.toFixed(2) },
+        { id: "sl-disp", valId: "val-disp", key: "dispersion", fmt: (v) => v.toFixed(3) },
+        { id: "sl-glow", valId: "val-glow", key: "asymmetricGlow", fmt: (v) => v.toFixed(2) },
+        { id: "sl-tint", valId: "val-tint", key: "centerTint", fmt: (v) => v.toFixed(2) }
+      ];
+
+      function syncUI() {
+        btnGrid.classList.toggle("active", state.showGrid);
+        btnNormals.classList.toggle("active", state.showNormals);
+        btnPure.classList.toggle("active", state.pureRefraction);
+        btnCss.classList.toggle("active", state.cssFallback);
+        pillEl.classList.toggle("css-fallback", state.cssFallback);
+
+        hudEl.classList.toggle("hidden", state.hudHidden);
+        hudShowBtn.classList.toggle("visible", state.hudHidden);
+        chkSsaa.checked = state.ssaa;
+
+        for (const s of sliders) {
+          const el = document.getElementById(s.id);
+          const valEl = document.getElementById(s.valId);
+          el.value = state[s.key];
+          valEl.textContent = s.fmt(state[s.key]);
+        }
+
+        requestRender();
+      }
+
+      for (const s of sliders) {
+        const el = document.getElementById(s.id);
+        el.addEventListener("input", () => {
+          state[s.key] = parseFloat(el.value);
+          document.getElementById(s.valId).textContent = s.fmt(state[s.key]);
+          requestRender();
+        });
+      }
+
+      chkSsaa.addEventListener("change", () => {
+        state.ssaa = chkSsaa.checked;
+        requestRender();
+      });
+
+      const toggleGrid = () => { state.showGrid = !state.showGrid; syncUI(); };
+      const toggleNormals = () => { state.showNormals = !state.showNormals; syncUI(); };
+      const togglePure = () => { state.pureRefraction = !state.pureRefraction; syncUI(); };
+      const toggleCss = () => { state.cssFallback = !state.cssFallback; syncUI(); };
+      const toggleHud = () => { state.hudHidden = !state.hudHidden; syncUI(); };
+
+      btnGrid.addEventListener("click", toggleGrid);
+      btnNormals.addEventListener("click", toggleNormals);
+      btnPure.addEventListener("click", togglePure);
+      btnCss.addEventListener("click", toggleCss);
+      btnHideHud.addEventListener("click", toggleHud);
+      hudShowBtn.addEventListener("click", toggleHud);
+
+      document.getElementById("btn-reset").addEventListener("click", () => {
+        Object.assign(state, DEFAULTS);
+        syncUI();
+        showToast("Optical parameters reset to defaults");
+      });
+
+      document.getElementById("btn-center").addEventListener("click", () => {
+        state.panX = 0;
+        state.panY = 0;
+        pillEl.style.left = "50%";
+        pillEl.style.top = "42%";
+        syncCanvasAndPill();
+        showToast("Centered pill & reset sky pan");
+      });
+
+      // Keyboard shortcuts — strictly ignored while focused inside the search input
+      window.addEventListener("keydown", (e) => {
+        const active = document.activeElement;
+        if (active && (active.tagName === "INPUT" || active.tagName === "TEXTAREA")) {
+          return;
+        }
+        if (e.metaKey || e.ctrlKey || e.altKey) return;
+
+        switch (e.key.toLowerCase()) {
+          case "g": toggleGrid(); break;
+          case "n": toggleNormals(); break;
+          case "r": togglePure(); break;
+          case "c": toggleCss(); break;
+          case "h": toggleHud(); break;
+        }
+      });
+
+      // Initial sync & first frame
+      const defaultAeroCanvas = createProceduralAeroCanvas(1920, 1080);
+      uploadTextureSource(defaultAeroCanvas, defaultAeroCanvas.width, defaultAeroCanvas.height);
+      syncUI();
+      syncCanvasAndPill();
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,57 @@
+{
+ "started": "2026-12-10T00:59:15.629Z",
+ "chrome": "/usr/bin/google-chrome-stable",
+ "launchArgs": [
+  "--use-angle=swiftshader",
+  "--enable-unsafe-swiftshader",
+  "--force-color-profile=srgb",
+  "--disable-gpu-watchdog",
+  "--hide-scrollbars",
+  "--mute-audio",
+  "--no-first-run",
+  "--no-default-browser-check",
+  "--disable-background-networking",
+  "--disable-component-update"
+ ],
+ "viewport": {
+  "width": 1535,
+  "height": 1024
+ },
+ "captures": {
+  "main": {
+   "plate": "plates/pristine.png",
+   "ready": true,
+   "readyMs": 1068,
+   "error": null,
+   "contextLost": 0,
+   "identicalShots": true,
+   "webgl": {
+    "webgl2": true,
+    "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+    "maxTextureSize": 8192,
+    "colorBufferFloat": true,
+    "colorBufferHalfFloat": true,
+    "floatLinear": true
+   }
+  },
+  "swap": {
+   "plate": "plates/swap.png",
+   "ready": true,
+   "readyMs": 1157,
+   "error": null,
+   "contextLost": 0,
+   "identicalShots": true
+  }
+ },
+ "served": [
+  "/index.html",
+  "/vendor/three/build/three.module.js",
+  "/vendor/three/build/three.core.js",
+  "/background.png"
+ ],
+ "refused": [],
+ "console": [],
+ "pageErrors": [],
+ "finished": "2026-12-10T00:59:23.826Z",
+ "indexBytes": 3251
+}

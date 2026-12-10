@@ -1,0 +1,349 @@
+(() => {
+  // Material ID, then bevel width, maximum displacement, and diffusion in CSS pixels.
+  const materials = {
+    shell:   [0, 15, 18, 2.7],
+    nav:     [1, 14, 21, 2.4],
+    pill:    [2, 8.5, 15, 0],
+    clear:   [3, 5.5, 8, 1],
+    compose: [4, 8, 12, 13],
+    feed:    [5, 9, 13, 9],
+    sidebar: [6, 10, 14, 9.5],
+    card:    [7, 8, 12, 5],
+    green:   [8, 12, 16, 7.5],
+    bubble:  [10, 4.5, 7, 0],
+    active:  [11, 7.5, 11, 0],
+    action:  [12, 8, 12, 0],
+    blue:    [13, 5.5, 8, 2],
+  };
+
+  const vertexSource = `
+    attribute vec2 a_quad;
+    uniform vec2 u_view;
+    uniform vec4 u_rect;
+    varying vec2 v_local;
+    varying vec2 v_position;
+
+    void main() {
+      v_local = a_quad;
+      v_position = u_rect.xy + a_quad * u_rect.zw;
+      vec2 clip = v_position / u_view * 2.0 - 1.0;
+      gl_Position = vec4(clip.x, -clip.y, 0.0, 1.0);
+    }
+  `;
+
+  const fragmentSource = `
+    precision highp float;
+
+    uniform sampler2D u_wallpaper;
+    uniform vec4 u_cover;
+    uniform vec4 u_rect;
+    uniform vec4 u_material;
+    uniform float u_radius;
+    uniform float u_pixel;
+    uniform float u_opacity;
+    varying vec2 v_local;
+    varying vec2 v_position;
+
+    vec3 wallpaper(vec2 position) {
+      return texture2D(u_wallpaper, (position - u_cover.xy) / u_cover.zw).rgb;
+    }
+
+    vec3 diffuseWallpaper(vec2 position, float radius) {
+      if (radius < 0.9) return wallpaper(position);
+
+      vec2 axis = vec2(radius, 0.0);
+      vec3 center = wallpaper(position);
+      vec3 crossSamples = wallpaper(position + axis) + wallpaper(position - axis) +
+        wallpaper(position + axis.yx) + wallpaper(position - axis.yx);
+      if (radius < 4.0) return center * 0.44 + crossSamples * 0.14;
+
+      vec2 corner = axis * 0.71;
+      return center * 0.28 + crossSamples * 0.12 +
+        (wallpaper(position + corner.xx) + wallpaper(position - corner.xx) +
+         wallpaper(position + vec2(corner.x, -corner.x)) +
+         wallpaper(position - vec2(corner.x, -corner.x))) * 0.06;
+    }
+
+    float bell(float value) {
+      return exp(-value * value);
+    }
+
+    vec3 finishGlass(vec3 color, vec2 normal, float depth, float bevel) {
+      float kind = u_material.x;
+      float x = v_local.x;
+      float y = v_local.y;
+      vec3 ice = vec3(0.86, 0.95, 1.0);
+      float rim = exp(-depth / max(1.0, bevel * 0.34));
+      float illumination = max(0.0, dot(normal, vec2(-0.55, -0.83)));
+
+      if (kind < 0.5) {
+        // The large frame catches diffuse light along its top edge.
+        float overhead = exp(-y * 10.0) * (0.035 + 0.85 * bell((x - 0.50) / 0.115));
+        float sides = bell(x / 0.13) + bell((x - 1.0) / 0.13);
+        color = mix(color, vec3(0.12, 0.67, 0.93), 0.12 * (1.0 - y));
+        color = mix(color, ice, overhead + rim * (0.04 + 0.13 * illumination));
+        color = mix(color, ice, 0.05 * sides);
+      } else if (kind < 1.5) {
+        float topLight = bell(y / 0.085) * (0.34 + 0.37 * bell((x - 0.54) / 0.60));
+        float interiorShade = bell((y - 0.35) / 0.22) * (1.0 - rim) * 0.34;
+        float reflectedEdge = rim * (0.12 + 0.18 * illumination);
+        color = mix(color, vec3(0.0, 0.49, 0.84), interiorShade);
+        color = mix(color, vec3(0.73, 0.91, 0.98), topLight + reflectedEdge);
+        color = mix(color, vec3(0.59, 0.88, 0.87), 0.11 * y * y);
+      } else if (kind < 2.5) {
+        // The shoulder is blue and nearly clear through its center, with
+        // broad soft reflections under the two fine CSS rim strokes.
+        float left = bell((x + 0.045) / 0.195);
+        float right = bell((x - 1.023) / 0.27);
+        float upper = exp(-y * 6.4) * (0.17 + 0.40 * left + 0.09 * right);
+        float lower = pow(y, 4.5) * (0.20 + 0.31 * right);
+        float shoulders = (0.25 * left + 0.07 * right) * bell((y - 0.43) / 0.69);
+        float chroma = max(max(color.r, color.g), color.b) - min(min(color.r, color.g), color.b);
+        float blueSky = smoothstep(0.1, 0.48, chroma) * bell((x - 0.39) / 0.49);
+        color = mix(color, vec3(0.02, 0.56, 0.94), 0.065 + 0.19 * blueSky);
+        color = mix(color, vec3(0.02, 0.34, 0.73), 0.22 * right * bell((y - 0.42) / 0.33));
+        color = mix(color, vec3(0.71, 0.88, 1.0), upper + shoulders);
+        color = mix(color, vec3(0.61, 0.87, 0.99), lower);
+        color = mix(color, ice, rim * (0.04 + 0.09 * illumination));
+      } else if (kind < 3.5) {
+        float light = 0.23 + 0.10 * (1.0 - y) + rim * 0.17;
+        color = mix(color, vec3(0.72, 0.86, 0.97), light);
+      } else if (kind < 4.5) {
+        float light = 0.93 + 0.04 * (1.0 - y) + rim * 0.02;
+        color = mix(color, vec3(0.94, 0.965, 0.995), light);
+      } else if (kind < 5.5) {
+        float sideLight = 0.08 * bell((x - 0.14) / 0.49);
+        float groundGlare = 0.17 * smoothstep(0.65, 0.99, y);
+        float haze = 0.88 - y * 0.28 + sideLight + groundGlare + rim * 0.02;
+        vec3 mist = mix(vec3(0.96, 0.975, 0.995), vec3(0.83, 0.95, 0.99), y * y);
+        color = mix(color, mist, haze);
+      } else if (kind < 6.5) {
+        float sideLight = 0.11 * bell((x - 0.13) / 0.44);
+        float groundGlare = 0.08 * smoothstep(0.70, 1.0, y);
+        float haze = 0.77 - 0.12 * y + sideLight + groundGlare + rim * 0.04;
+        vec3 mist = mix(vec3(0.87, 0.94, 0.99), vec3(0.83, 0.95, 0.97), y);
+        color = mix(color, mist, haze);
+      } else if (kind < 7.5) {
+        float sheen = 0.49 + 0.20 * (1.0 - y) + rim * 0.14;
+        color = mix(color, vec3(0.68, 0.89, 0.98), sheen);
+        color = mix(color, ice, 0.17 * bell((x - 0.04) / 0.68) * (1.0 - y));
+      } else if (kind < 8.5) {
+        float topLight = 0.22 * bell(y / 0.44);
+        color = mix(color, vec3(0.43, 0.73, 0.45), 0.21 + topLight);
+        color = mix(color, ice, rim * (0.10 + 0.19 * illumination));
+      } else if (kind < 10.5) {
+        float shine = bell((x - 0.31) / 0.23) * bell((y - 0.24) / 0.17);
+        color = mix(color, vec3(0.27, 0.79, 0.94), 0.11 + 0.13 * rim);
+        color = mix(color, ice, 0.84 * shine + rim * (0.10 + 0.21 * illumination));
+      } else if (kind < 11.5) {
+        float bright = exp(-y * 3.7) * (0.45 + 0.30 * bell((x - 0.28) / 0.55));
+        vec3 cobalt = mix(vec3(0.012, 0.31, 0.88), vec3(0.13, 0.75, 1.0), bright);
+        color = mix(color, cobalt, 0.88);
+        color = mix(color, vec3(0.63, 0.83, 1.0), rim * (0.11 + 0.18 * illumination));
+      } else if (kind < 12.5) {
+        float bright = exp(-y * 4.3) * (0.56 + 0.25 * bell((x - 0.24) / 0.64));
+        vec3 cyan = mix(vec3(0.0, 0.49, 0.79), vec3(0.03, 0.78, 0.98), bright);
+        color = mix(color, cyan, 0.91);
+        color = mix(color, vec3(0.63, 0.91, 1.0), rim * (0.13 + 0.19 * illumination));
+      } else {
+        vec3 blue = mix(vec3(0.70, 0.86, 1.0), vec3(0.43, 0.68, 0.95), sqrt(y));
+        color = mix(color, blue, 0.88);
+        color = mix(color, ice, rim * (0.07 + 0.16 * illumination));
+      }
+
+      return color;
+    }
+
+    void main() {
+      // The rounded rectangle's signed distance supplies both the outline and
+      // the surface normal of the bevel. The flat face has essentially no tilt.
+      vec2 centered = (v_local - 0.5) * u_rect.zw;
+      vec2 q = abs(centered) - u_rect.zw * 0.5 + u_radius;
+      vec2 corner = max(q, 0.0);
+      float cornerLength = length(corner);
+      float distanceToEdge = cornerLength + min(max(q.x, q.y), 0.0) - u_radius;
+      float antialias = u_pixel * 0.6;
+      if (distanceToEdge > antialias) discard;
+
+      vec2 side = q.x > q.y ? vec2(1.0, 0.0) : vec2(0.0, 1.0);
+      vec2 normal = cornerLength > 0.0 ? corner / cornerLength : side;
+      normal *= step(0.0, centered) * 2.0 - 1.0;
+
+      float depth = max(-distanceToEdge, 0.0);
+      float bevel = u_material.y;
+      float shoulder = 1.0 - clamp(depth / bevel, 0.0, 1.0);
+      float bend = u_material.z * shoulder * shoulder * (1.0 + 0.20 * normal.x);
+      vec2 refraction = normal * bend;
+
+      if (abs(u_material.x - 2.0) < 0.5) {
+        // The long edges have a shallow curvature even between the round ends.
+        float span = (v_local.x - 0.5) * 2.0;
+        refraction.x += bend * 0.36 * span * span * span;
+      }
+
+      float diffusion = u_material.w * mix(0.28, 1.0, smoothstep(0.0, bevel, depth));
+      vec3 color = diffuseWallpaper(v_position + refraction, diffusion);
+      float coverage = u_opacity * (1.0 - smoothstep(-antialias, antialias, distanceToEdge));
+      gl_FragColor = vec4(finishGlass(color, normal, depth, bevel), coverage);
+    }
+  `;
+
+  function compile(gl, type, source) {
+    const shader = gl.createShader(type);
+    gl.shaderSource(shader, source);
+    gl.compileShader(shader);
+    if (gl.getShaderParameter(shader, gl.COMPILE_STATUS)) return shader;
+
+    const error = gl.getShaderInfoLog(shader);
+    gl.deleteShader(shader);
+    throw new Error(error || "Couldn't compile the glass shader.");
+  }
+
+  function createProgram(gl) {
+    const vertex = compile(gl, gl.VERTEX_SHADER, vertexSource);
+    const program = gl.createProgram();
+    let fragment;
+    try {
+      fragment = compile(gl, gl.FRAGMENT_SHADER, fragmentSource);
+      gl.attachShader(program, vertex);
+      gl.attachShader(program, fragment);
+      gl.linkProgram(program);
+      if (gl.getProgramParameter(program, gl.LINK_STATUS)) return program;
+      throw new Error(gl.getProgramInfoLog(program) || "Couldn't link the glass shader.");
+    } catch (error) {
+      gl.deleteProgram(program);
+      throw error;
+    } finally {
+      gl.deleteShader(vertex);
+      if (fragment) gl.deleteShader(fragment);
+    }
+  }
+
+  function roundedRadius(style, width, height) {
+    const [x, y = x] = style.borderTopLeftRadius.split(" ");
+    const toPixels = (value, size) => (
+      (Number.parseFloat(value) || 0) * (value.endsWith("%") ? size / 100 : 1)
+    );
+    return Math.min(toPixels(x, width), toPixels(y, height), width / 2, height / 2);
+  }
+
+  window.createGlassRenderer = async function createGlassRenderer(canvas, backgroundUrl) {
+    const gl = canvas.getContext("webgl", {
+      alpha: true,
+      antialias: false,
+      depth: false,
+      stencil: false,
+      premultipliedAlpha: true,
+    });
+    if (!gl) throw new Error("WebGL is unavailable.");
+
+    const program = createProgram(gl);
+    const quad = gl.createBuffer();
+    const wallpaper = gl.createTexture();
+    const names = ["view", "rect", "wallpaper", "cover", "material", "radius", "pixel", "opacity"];
+    const uniforms = Object.fromEntries(names.map((name) => (
+      [name, gl.getUniformLocation(program, `u_${name}`)]
+    )));
+    const position = gl.getAttribLocation(program, "a_quad");
+    const maxSize = gl.getParameter(gl.MAX_RENDERBUFFER_SIZE);
+
+    gl.bindBuffer(gl.ARRAY_BUFFER, quad);
+    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([0, 0, 1, 0, 0, 1, 1, 1]), gl.STATIC_DRAW);
+    gl.bindTexture(gl.TEXTURE_2D, wallpaper);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+
+    let imageWidth = 0;
+    let imageHeight = 0;
+    let textureRequest = 0;
+    let disposed = false;
+
+    async function setBackground(url) {
+      const request = ++textureRequest;
+      const image = new Image();
+      image.src = url;
+      await image.decode();
+      if (disposed || request !== textureRequest) return;
+
+      gl.activeTexture(gl.TEXTURE0);
+      gl.bindTexture(gl.TEXTURE_2D, wallpaper);
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, image);
+      if (gl.getError() !== gl.NO_ERROR) throw new Error("Couldn't load the wallpaper texture.");
+      imageWidth = image.naturalWidth;
+      imageHeight = image.naturalHeight;
+    }
+
+    function render(surfaces) {
+      if (disposed || gl.isContextLost()) return;
+
+      const view = canvas.getBoundingClientRect();
+      const { width, height } = view;
+      if (!width || !height) return;
+
+      const ratio = Math.min(window.devicePixelRatio || 1, 2, maxSize / width, maxSize / height);
+      const pixelWidth = Math.max(1, Math.round(width * ratio));
+      const pixelHeight = Math.max(1, Math.round(height * ratio));
+      if (canvas.width !== pixelWidth) canvas.width = pixelWidth;
+      if (canvas.height !== pixelHeight) canvas.height = pixelHeight;
+
+      gl.viewport(0, 0, pixelWidth, pixelHeight);
+      gl.clearColor(0, 0, 0, 0);
+      gl.clear(gl.COLOR_BUFFER_BIT);
+      gl.useProgram(program);
+      gl.bindBuffer(gl.ARRAY_BUFFER, quad);
+      gl.enableVertexAttribArray(position);
+      gl.vertexAttribPointer(position, 2, gl.FLOAT, false, 0, 0);
+      gl.activeTexture(gl.TEXTURE0);
+      gl.bindTexture(gl.TEXTURE_2D, wallpaper);
+      gl.uniform1i(uniforms.wallpaper, 0);
+      gl.enable(gl.BLEND);
+      gl.blendFuncSeparate(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA, gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+
+      const cover = Math.max(width / imageWidth, height / imageHeight);
+      const coverWidth = imageWidth * cover;
+      const coverHeight = imageHeight * cover;
+      gl.uniform2f(uniforms.view, width, height);
+      gl.uniform4f(uniforms.cover, (width - coverWidth) / 2, (height - coverHeight) / 2, coverWidth, coverHeight);
+      gl.uniform1f(uniforms.pixel, 1 / ratio);
+
+      const layoutScale = Math.max(0.72, Math.min(1.2, width / 1535));
+      for (const surface of surfaces) {
+        const rect = surface.getBoundingClientRect();
+        if (!rect.width || !rect.height) continue;
+        if (rect.right <= view.left || rect.left >= view.right ||
+            rect.bottom <= view.top || rect.top >= view.bottom) continue;
+
+        const style = getComputedStyle(surface);
+        if (style.visibility !== "visible") continue;
+
+        const material = materials[surface.dataset.glass] || materials.clear;
+        const [kind, bevel, bend, diffusion] = material;
+        const scale = kind === 2 ? Math.min(1.25, rect.height / 42) : layoutScale;
+        const adjustedBevel = Math.min(bevel * scale, Math.min(rect.width, rect.height) * 0.40);
+        gl.uniform4f(uniforms.rect, rect.left - view.left, rect.top - view.top, rect.width, rect.height);
+        gl.uniform4f(uniforms.material, kind, adjustedBevel, bend * scale, diffusion * scale);
+        gl.uniform1f(uniforms.radius, roundedRadius(style, rect.width, rect.height));
+        gl.uniform1f(uniforms.opacity, Number(style.opacity));
+        gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+      }
+    }
+
+    render.setBackground = setBackground;
+    render.dispose = () => {
+      disposed = true;
+      gl.deleteTexture(wallpaper);
+      gl.deleteBuffer(quad);
+      gl.deleteProgram(program);
+    };
+
+    try {
+      await setBackground(backgroundUrl);
+      return render;
+    } catch (error) {
+      render.dispose();
+      throw error;
+    }
+  };
+})();

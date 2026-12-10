@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <meta name="theme-color" content="#066dae">
+  <title>Aero Glass</title>
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <div class="viewport">
+    <main id="desktop" class="desktop" aria-label="Aero glass demo">
+      <canvas id="optics" aria-hidden="true" hidden></canvas>
+      <form class="search glass clear" data-surface="search" data-bench="search-pill" role="search" aria-label="Search">
+        <span class="search-icon" data-icon="search-pill" data-size="20"></span>
+        <input aria-label="Search" type="search" name="q" autocomplete="off" spellcheck="false">
+      </form>
+      <nav class="nav glass clear" data-surface="rail" aria-label="Main navigation">
+        <a class="brand control" href="./index.html" aria-label="Home" data-icon="bird" data-size="46"></a>
+        <div class="nav-items" id="nav-items"></div>
+        <button type="button" class="compose-button glass control" data-surface="composeButton" aria-label="Compose" data-icon="feather" data-size="29"></button>
+      </nav>
+      <div class="profile glass clear" data-surface="profile">
+        <button class="profile-avatar glass control" type="button" data-surface="profileAvatar" aria-label="Profile"></button>
+        <button class="profile-more control" type="button" aria-label="Profile options" data-icon="more-large" data-size="30"></button>
+      </div>
+
+      <div class="frame glass clear" data-surface="frame" aria-hidden="true"></div>
+      <button class="settings glass clear control" type="button" data-surface="settings" aria-label="Appearance settings" aria-expanded="false" aria-controls="appearance" data-icon="settings" data-size="22"></button>
+      <div id="appearance" class="appearance" hidden>
+        <label><input id="checker" type="checkbox"> Checkerboard</label>
+        <label><input id="css-glass" type="checkbox"> CSS glass</label>
+      </div>
+
+      <form class="composer glass frost" data-surface="composer" aria-label="Compose a post">
+        <textarea id="draft" aria-label="Post text" maxlength="280"></textarea>
+        <div class="compose-tools" id="compose-tools"></div>
+        <button class="audience glass control" type="button" data-surface="audience" aria-label="Everyone can reply" aria-pressed="false">
+          <span data-icon="globe" data-size="18"></span>
+          <span data-icon="chevron" data-size="11"></span>
+        </button>
+        <button class="publish glass control" type="submit" data-surface="publish" aria-label="Publish post"></button>
+      </form>
+
+      <section class="feed glass frost" data-surface="feed" aria-label="Timeline" id="feed"></section>
+
+      <aside class="right glass frost" data-surface="right" aria-label="Related content">
+        <div class="feature glass" data-surface="feature">
+          <div class="feature-image glass" data-surface="featureImage"></div>
+        </div>
+        <div class="right-rows" id="right-rows"></div>
+        <button class="right-next glass control" type="button" data-surface="rightNext" aria-label="Show more" aria-pressed="false" data-icon="chevron" data-size="17"></button>
+      </aside>
+      <div class="right-bottom glass clear" data-surface="rightBottom" aria-hidden="true"></div>
+      <output class="visually-hidden" id="status" aria-live="polite"></output>
+    </main>
+  </div>
+  <script type="module" src="./app.js"></script>
+</body>
+</html>

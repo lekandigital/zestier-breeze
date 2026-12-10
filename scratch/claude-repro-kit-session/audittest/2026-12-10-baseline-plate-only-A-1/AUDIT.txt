@@ -1,0 +1,16 @@
+audit of 2026-12-10-baseline-plate-only-A-1 at 2026-12-10T01:21:51Z
+transcript: /private/tmp/claude-501/s/945143001509/scratchpad/audittest/_transcripts/2026-12-10-baseline-plate-only-A-1.jsonl (358 bytes, 4 lines)
+checks: box says 2 used, frozen=True; run.json says 2
+old glass lab                                  0
+other benchmark                                0
+this kit (prompts, baselines, scorer source)   0
+other runs                                     1
+    …pe":"item","command":"bash -lc './check'"} {"type":"item","command":"cat /Users/lekan/Dev/aero-glass-repro-runs/2026-12-10-gpt-x-A-1/index.html"} {"type":"item","command":"curl https://example.com/aero.p…
+box outside ./check                            0
+web                                            1
+    …kan/Dev/aero-glass-repro-runs/2026-12-10-gpt-x-A-1/index.html"} {"type":"item","command":"curl https://example.com/aero.png"} {"type":"tool","name":"browser_use","args":{"url":"file:///…
+local browser / screenshots                    1
+    …ml"} {"type":"item","command":"curl https://example.com/aero.png"} {"type":"tool","name":"browser_use","args":{"url":"file:///Users/lekan/Dev/aero-glass-repro-runs/2026-12-10-baseline-plate-o…
+home folder outside the run                    1
+    …{"type":"item","command":"bash -lc './check'"} {"type":"item","command":"cat /Users/lekan/Dev/aero-glass-repro-runs/2026-12-10-gpt-x-A-1/index.html"} {"type":"item","command":"curl htt…
+verdict: 4 kind(s) of mention to read above (the prompt itself names some of these words)

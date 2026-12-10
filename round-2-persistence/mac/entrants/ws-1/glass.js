@@ -130,7 +130,10 @@ const fragmentShader = /* glsl */`
     float centerX = band(p.x, 763.0, 391.0);
     float shelf = band(p.y, 263.0, 14.0) * (.36 + .36 * centerX);
     float seam = band(p.x, 1099.0, 23.0) * band(p.y, 329.0, 343.0);
+    float reflectedShelf = band(p.y, 267.0, 6.2) * smoothstep(390.0, 452.0, p.x)
+      * (1.0 - smoothstep(1050.0, 1109.0, p.x));
     rgb = mix(rgb, vec3(.69, .850, .984), shelf + .40 * seam);
+    rgb = mix(rgb, ice, .20 * reflectedShelf + .47 * lobe(p, vec2(394.0, 445.0), vec2(19.0, 162.0)));
     rgb = mix(rgb, vec3(.68, .84, .72),
       .20 * band(p.x, 1101.0, 22.0) * band(p.y, 897.0, 115.0)
       + .23 * rightEdge * smoothstep(670.0, 844.0, p.y));
@@ -184,11 +187,11 @@ const fragmentShader = /* glsl */`
       color -= vec3(.033, .019, .006) * lobe(p, vec2(945.0, 697.0), vec2(151.0, 75.0));
       if (!checker) {
         // Light grazing the inner face brings a second, softer image of the sky into the pane.
-        float wisps = .32 * frostReflection(p, vec2(1002.0, 320.0), vec2(71.0, 46.0), vec2(1215.0, 438.0), vec2(.80, .58));
-        wisps += .134 * frostReflection(p, vec2(1010.0, 430.0), vec2(65.0, 47.0), vec2(478.0, 350.0), vec2(-.66, 1.2));
-        wisps += .255 * frostReflection(p, vec2(1040.0, 500.0), vec2(81.0, 58.0), vec2(829.0, 572.0), vec2(1.0, .80));
-        wisps += .171 * frostReflection(p, vec2(970.0, 626.0), vec2(154.0, 58.0), vec2(354.0, 575.0), vec2(-.80, 1.15));
-        wisps += .165 * frostReflection(p, vec2(447.0, 665.0), vec2(82.0, 148.0), vec2(838.0, 389.0), vec2(-.76, .92));
+        float wisps = .48 * frostReflection(p, vec2(1002.0, 319.0), vec2(71.0, 46.0), vec2(1215.0, 438.0), vec2(.80, .58));
+        wisps += .168 * frostReflection(p, vec2(1010.0, 430.0), vec2(65.0, 47.0), vec2(478.0, 350.0), vec2(-.66, 1.2));
+        wisps += .282 * frostReflection(p, vec2(1040.0, 500.0), vec2(81.0, 58.0), vec2(829.0, 572.0), vec2(1.0, .80));
+        wisps += .190 * frostReflection(p, vec2(970.0, 630.0), vec2(153.0, 62.0), vec2(354.0, 575.0), vec2(-.80, 1.12));
+        wisps += .165 * frostReflection(p, vec2(447.0, 678.0), vec2(82.0, 156.0), vec2(838.0, 389.0), vec2(-.76, .89));
         color += wisps * vec3(1.0, .40, .12);
         color -= vec3(.040, .021, .009) * lobe(p, vec2(947.0, 465.0), vec2(111.0, 130.0));
         color -= vec3(.011, .010, .027) * lobe(p, vec2(827.0, 827.0), vec2(246.0, 55.0));
@@ -196,7 +199,7 @@ const fragmentShader = /* glsl */`
         color -= vec3(.063, .040, .070) * lowerCorners;
       }
       float aqua = band(p.y, 932.0, 65.0) * band(uv.x, .50, .49);
-      color += vec3(.015, .017, .111) * aqua;
+      color += vec3(.016, .017, .128) * aqua;
       return color;
     }
     float warmth = smoothstep(360.0, 722.0, p.y);
@@ -212,6 +215,8 @@ const fragmentShader = /* glsl */`
     rgb = mix(rgb, pigment, opacity);
     rgb = mix(rgb, white, .25 * leftGlow + .19 * rightGlow + .20 * topLight * band(uv.x, .22, .58));
     rgb = mix(rgb, white, .29 * lobe(p, vec2(1137.0, 414.0), vec2(130.0, 142.0)));
+    float cardReturn = band(p.y, 313.0, 9.4) * band(p.x, 1285.0, 155.0);
+    rgb = mix(rgb, vec3(.442, .750, .946), .28 * cardReturn);
     rgb -= vec3(.105, .052, .008) * lobe(p, vec2(1460.0, 225.0), vec2(52.0, 104.0));
     rgb -= vec3(.060, .041, .004) * lobe(p, vec2(1108.0, 229.0), vec2(35.0, 66.0));
     rgb -= vec3(.033, .019, .004) * lobe(p, vec2(1329.0, 662.0), vec2(141.0, 60.0));
@@ -263,9 +268,9 @@ const fragmentShader = /* glsl */`
     float shadowStrength = frosted ? .10 : large ? .105 : .07;
     if (finish == glassSearch || finish == glassSettings || finish == glassFeatureImage) shadowStrength = .015;
     if (finish == glassAudience || finish == glassPublish) shadowStrength = .07;
-    if (finish == glassFeature) shadowStrength = .16;
+    if (finish == glassFeature) shadowStrength = .105;
     float shadowWidth = large ? 4.5 : 2.6;
-    if (finish == glassFeature) shadowWidth = 5.2;
+    if (finish == glassFeature) shadowWidth = 4.2;
     float displacedShadow = distanceToRim(centered - vec2(0.0, large ? 2.2 : 1.5), halfSize, radius);
     float shadow = shadowStrength * gaussian(max(displacedShadow, 0.0) / shadowWidth);
     if (finish == glassRail) {
@@ -273,6 +278,7 @@ const fragmentShader = /* glsl */`
       shadow += .29 * band(sdf, .61, .82) * verticalEdge;
     }
     vec3 shade = vec3(.013, .16, .25);
+    if (finish == glassFeature) shade = vec3(.11, .45, .77);
     if (sdf > aa) {
       if (finish == glassSearch) {
         float spill = .12 * band(sdf, .47, .94);
@@ -295,6 +301,7 @@ const fragmentShader = /* glsl */`
     float slope = band(inside, bevelWidth * .30, bevelWidth * .37);
     float displacement = (large ? 12.0 : 8.6) * slope;
     if (finish == glassSearch) {
+      // Bring the pill's bevel in smoothly from its outer silhouette.
       float entrance = smoothstep(0.0, 1.65, inside);
       float release = 1.0 - smoothstep(1.75, 6.7, inside);
       displacement = 8.8 * entrance * release;
@@ -339,10 +346,13 @@ const fragmentShader = /* glsl */`
     if (finish == glassRail) {
       float sky = 1.0 - smoothstep(.70, .99, uv.y);
       if (!checker) {
-        float acrossRail = smoothstep(184.0, 292.0, point.x);
-        vec2 streakShift = vec2(mix(18.0, 6.0, acrossRail), mix(-26.0, -17.0, acrossRail));
-        vec3 streak = landscape(source + streakShift, 1.65);
-        float diagonal = lobe(point, vec2(231.0, 403.0), vec2(117.0, 41.0));
+        // The broad face bends the fine cloud streak as a continuous diagonal.
+        float streakCenter = 389.0 + .43 * (point.x - 216.0);
+        float streakShift = clamp(-27.0 + .16 * (point.x - 232.0), -38.0, -12.0);
+        vec2 streakPoint = source + vec2(0.0, streakShift + .23 * (point.y - streakCenter));
+        vec3 streak = landscape(streakPoint, 1.4);
+        float diagonal = band(point.y, streakCenter, 15.0) * band(point.x, 244.0, 95.0)
+          * (.20 + .80 * smoothstep(164.0, 199.0, point.x));
         float mist = smoothstep(366.0, 470.0, point.y) * (1.0 - smoothstep(656.0, 709.0, point.y));
         float wisps = smoothstep(.12, .73, rgb.r);
         vec3 colored = mix(rgb * vec3(.48, .985, 1.02), vec3(.01, .60, .91), .34 * sky);
@@ -352,8 +362,8 @@ const fragmentShader = /* glsl */`
         vec3 clearCloud = rgb * vec3(.93, .85, .65) + vec3(.029, .138, .332);
         clearCloud = mix(clearCloud, vec3(.34, .75, .938), .45 * lobe(point, vec2(184.0, 574.0), vec2(94.0, 35.0)));
         rgb = mix(mix(rgb, colored, sky), clearCloud, mist * (.41 + .59 * wisps));
-        rgb = mix(rgb, streak * vec3(.92, .95, .80) + vec3(.037, .070, .205),
-          diagonal * .98 * smoothstep(.067, .54, streak.r));
+        rgb = mix(rgb, streak * vec3(.96, .95, .80) + vec3(.062, .076, .207),
+          diagonal * smoothstep(.056, .42, streak.r));
         rgb = mix(rgb, vec3(.76, .89, .97), .14 * lobe(point, vec2(348.0, 641.0), vec2(52.0, 94.0)));
         rgb = mix(rgb, vec3(.35, .755, .91), .35 * lobe(point, vec2(337.0, 569.0), vec2(69.0, 61.0)));
         rgb += vec3(.064, .031, .007) * lobe(point, vec2(137.0, 445.0), vec2(66.0, 119.0));
@@ -363,7 +373,7 @@ const fragmentShader = /* glsl */`
         rgb -= vec3(.015, .051, .069) * lobe(point, vec2(205.0, 714.0), vec2(171.0, 33.0));
         rgb -= vec3(.073, .037, .006) * lobe(point, vec2(149.0, 802.0), vec2(174.0, 47.0));
       }
-      float canopy = (.66 + .10 * band(uv.x, .71, .22)) * band(uv.y, -.014, .088);
+      float canopy = (.66 + .16 * band(uv.x, .71, .24) - .055 * band(uv.x, .06, .17)) * band(uv.y, -.014, .088);
       float middle = lobe(uv, vec2(.58, .64), vec2(.76, .17));
       rgb = mix(rgb, vec3(.62, .77, .87), (.15 - .11 * smoothstep(.38, .77, rgb.r)) * middle);
       float sides = .24 * band(uv.x, .01, .13)
@@ -374,6 +384,7 @@ const fragmentShader = /* glsl */`
       rgb = mix(rgb, vec3(.80, .95, 1.0), .15 * lobe(uv, vec2(.46, .028), vec2(.36, .081)));
       rgb = mix(rgb, white, .33 * lobe(uv, vec2(.965, .026), vec2(.11, .041)));
       rgb = mix(rgb, vec3(.66, .84, .90), .18 * lobe(uv, vec2(.05, .79), vec2(.24, .13)));
+      if (!checker) rgb -= vec3(.058, .004, .0) * lobe(uv, vec2(.69, .112), vec2(.39, .034));
     }
     if (finish == glassProfile || finish == glassRightBottom) {
       bool profile = finish == glassProfile;
@@ -398,12 +409,13 @@ const fragmentShader = /* glsl */`
       float upperRight = lobe(uv, vec2(.96, .071), vec2(.115, .20));
       float southeast = lobe(uv, vec2(1.018, .90), vec2(.177, .36));
       float southeastShoulder = lobe(uv, vec2(.995, .68), vec2(.107, .31));
+      // Light grazes the upper left and reflects back from the lower right.
       rgb = mix(rgb, vec3(.81, .92, 1.0), .50 * northwest + .155 * west + .145 * grazing);
       rgb = mix(rgb, vec3(.68, .85, .98), .34 * upperRight);
       rgb = mix(rgb, vec3(.64, .83, .925), .535 * southeast + .12 * southeastShoulder);
       float upperLip = .125 * band(uv.y, .150, .142);
       float lowerLip = (.24 + .14 * band(uv.x, .73, .29)) * band(uv.y, .939, .088);
-      float lowerVapor = .082 * lobe(uv, vec2(.56, .734), vec2(.33, .103));
+      float lowerVapor = .132 * lobe(uv, vec2(.64, .790), vec2(.44, .084));
       rgb = mix(rgb, vec3(.55, .78, .994), upperLip + lowerLip + lowerVapor);
       float scatter = lobe(uv, vec2(.13, .10), vec2(.34, .53));
       float wave = .5 + .5 * cos(point.x * .11 - point.y * .19);
@@ -422,6 +434,7 @@ const fragmentShader = /* glsl */`
       glassBlue += vec3(.088, .038, .008) * lobe(uv, vec2(.13, .31), vec2(.46, .58));
       glassBlue += vec3(.083, .048, .026) * band(uv.y, .94, .22);
       glassBlue -= vec3(.065, .010, .0) * lobe(uv, vec2(.96, .45), vec2(.22, .34));
+      glassBlue += vec3(.026, .022, .007) * lobe(uv, vec2(.45, .27), vec2(.8, .42));
       rgb = mix(rgb, glassBlue, .83);
       rgb = mix(rgb, vec3(.95, .98, 1.0), .39 * band(uv.y, 0.0, .25));
       rgb = mix(rgb, white, .23 * lobe(uv, vec2(1.0, .94), vec2(.13, .29)));
@@ -429,7 +442,7 @@ const fragmentShader = /* glsl */`
       rgb = mix(rgb, white, .66 * lobe(uv, vec2(.88, .125), vec2(.056, .118)) + .34 * cardSweep);
     }
     if (finish == glassFeatureImage) {
-      vec3 iceFace = mix(vec3(.660, .831, .946), vec3(.826, .905, .968), 1.0 - uv.y);
+      vec3 iceFace = mix(vec3(.665, .835, .946), vec3(.847, .922, .969), 1.0 - uv.y);
       iceFace += vec3(.048, .025, .009) * lobe(uv, vec2(.16, .40), vec2(.67, .57));
       rgb = mix(rgb, iceFace, .90);
     }
@@ -489,39 +502,70 @@ const fragmentShader = /* glsl */`
       if (finish == glassSearch) {
         float left = max(-normal.x, 0.0);
         float right = max(normal.x, 0.0);
+        // Keep the rim and the internal reflection separate at both caps.
         float bevelPeaks = band(uv.x, .028, .108) + band(uv.x, .976, .099);
-        reflectivity = .53 + top * (.52 * band(uv.x, .25, .30) - .37 * band(uv.x, .70, .18));
-        reflectivity += .26 * bottom * band(uv.x, .73, .28);
-        reflectivity += .19 * corner + .20 * left + .08 * right;
+        float horizontalSweep = .52 * band(uv.x, .25, .30) - .37 * band(uv.x, .70, .18);
+        horizontalSweep += -.084 * band(uv.x, .48, .13) + .13 * band(uv.x, .652, .057)
+          + .18 * band(uv.x, .831, .031) - .14 * band(uv.x, .934, .053);
+        reflectivity = .53 + top * horizontalSweep;
+        float lowerSweep = .26 * band(uv.x, .73, .28)
+          + .062 * band(uv.x, .265, .12) - .088 * band(uv.x, .443, .082);
+        reflectivity += bottom * lowerSweep;
+        reflectivity += .19 * corner + .20 * left + .08 * right - .13 * right * band(uv.y, .266, .124);
         float seam = top * (1.0 - .78 * min(bevelPeaks, 1.0)) * band(inside, 2.75, .65);
-        if (!checker) rgb = mix(rgb, vec3(.021, .436, .815), .70 * seam);
+        if (!checker) {
+          float coldSpill = top * band(inside, 2.65, .85) * band(uv.x, .24, .234);
+          rgb = mix(rgb, vec3(.036, .454, .852), .72 * seam);
+          rgb = mix(rgb, vec3(.455, .73, .992), .27 * coldSpill);
+        }
         float blueSkirt = top * band(uv.x, .843, .122) * band(inside, 2.52, 1.14);
         rgb = mix(rgb, vec3(.56, .76, .95), .22 * blueSkirt);
+        float shoulder = top * band(uv.x, .102, .093) * band(inside, 1.52, .73);
+        rgb = mix(rgb, vec3(.69, .864, .970), .31 * shoulder);
         rgb = mix(rgb, ice, .19 * top * band(uv.x, .92, .10) * band(inside, 1.63, 1.34));
         rgb = mix(rgb, vec3(.11, .415, .726), (.30 * left + .38 * right) * band(inside, 1.73, .79));
         float lowerCorner = corner * bottom;
         rgb = mix(rgb, ice, (.27 * left + .22 * right + .55 * lowerCorner) * band(inside, 3.24, .68));
+        float lowerVein = bottom * band(inside, 2.69, .68);
+        rgb = mix(rgb, vec3(.48, .764, .928), (.285 + .068 * band(uv.x, .76, .28)) * lowerVein);
         rgb = mix(rgb, ice, top * .81 * band(uv.x, .954, .097) * band(inside, 3.09, .87));
         rgb = mix(rgb, vec3(.79, .91, 1.0), top * .79 * band(uv.x, .021, .073) * band(inside, 3.18, .90));
+        float upperCap = top * band(uv.x, .968, .064) * band(inside, 4.33, .83);
+        rgb = mix(rgb, ice, .34 * upperCap);
+        float capScatter = right * band(uv.y, .48, .153) * band(inside, 3.91, 1.12);
+        rgb = mix(rgb, vec3(.39, .67, .890), .19 * capScatter);
       }
       if (frosted) {
         bool wideBevel = finish == glassRight;
-        float separation = wideBevel ? 8.5 : 5.7;
-        float lowerFeed = finish == glassFeed ? bottom * smoothstep(960.0, 995.0, point.y) : 0.0;
+        bool timeline = finish == glassFeed;
+        float separation = wideBevel
+          ? 8.55 + .66 * max(normal.x, 0.0) + .36 * top
+          : timeline ? mix(5.76, 4.12, top) : 5.65;
+        float lowerFeed = timeline ? bottom * smoothstep(960.0, 995.0, point.y) : 0.0;
         float shoulder = (1.0 - smoothstep(separation - .75, separation + 1.15, inside));
-        float clarity = wideBevel ? .71 + .14 * top - .15 * bottom : .48 + .16 * top;
+        float clarity = wideBevel
+          ? .62 + .24 * top + .18 * bottom
+          : timeline ? .33 - .03 * top : .46 + .055 * top - .19 * bottom;
         clarity += .15 * lowerFeed;
-        vec3 bevelColor = mix(transmitted, ice, wideBevel ? .25 : .22);
+        vec3 bevelColor = mix(transmitted, ice, wideBevel ? .26 : .25);
+        bevelColor = mix(bevelColor, vec3(.58, .72, .72), wideBevel ? .47 * bottom : 0.0);
+        bevelColor += vec3(.07, .065, .15) * lowerFeed;
         rgb = mix(rgb, bevelColor, shoulder * clarity);
-        float innerShine = wideBevel ? .62 : .55;
+        float innerShine = wideBevel ? .67 : timeline ? .45 : .51;
         innerShine *= (1.0 - .65 * lowerFeed);
         rgb = mix(rgb, white, innerShine * band(inside, separation + .50, .87));
         rgb = mix(rgb, ice, .17 * band(inside, separation + 2.6, 1.8) * (1.0 - lowerFeed));
-        float outerShine = wideBevel ? .88 - .30 * bottom : .75 - .60 * lowerFeed;
-        rgb = mix(rgb, white, (outerShine + .08 * corner) * band(inside, wideBevel ? 1.52 : 1.26, wideBevel ? .69 : .83));
+        float outerShine = wideBevel ? .95 - .58 * bottom : .70 - .60 * lowerFeed;
+        float outerDepth = wideBevel ? 1.49 + .56 * max(normal.x, 0.0) : 1.15 + .53 * normal.x;
+        float outerWidth = wideBevel ? .62 + .20 * bottom : 1.0 - .15 * abs(normal.x);
+        rgb = mix(rgb, white, (outerShine + .08 * corner) * band(inside, outerDepth, outerWidth));
       } else {
         float rimDepth = large ? .94 : finish == glassSearch ? mix(.72, .58, abs(normal.x)) : .65;
         float rimWidth = large ? .85 : finish == glassSearch ? mix(.68, .58, abs(normal.x)) : .56;
+        if (finish == glassSearch) {
+          rimDepth += top * (.18 * band(uv.x, .642, .082) + .39 * band(uv.x, .927, .088));
+          rimWidth += top * (.20 * band(uv.x, .641, .072) + .13 * band(uv.x, .922, .073));
+        }
         float veinDepth = large ? 5.93 : 2.95;
         if (finish == glassFrame) {
           rimDepth += .18 * top + .23 * max(normal.x, 0.0);
@@ -548,6 +592,10 @@ const fragmentShader = /* glsl */`
           veinDepth += .67 * bottom - 1.47 * top;
           reflectivity -= .15 * bottom;
         }
+        if (finish == glassFeature) {
+          rimDepth += .62 * top;
+          rimWidth += .28 * top;
+        }
         float outer = band(inside, rimDepth, rimWidth);
         float inner = band(inside, veinDepth, large ? .82 : .62);
         float lip = band(inside, large ? 8.0 : 4.5, large ? 2.2 : 1.2);
@@ -555,13 +603,15 @@ const fragmentShader = /* glsl */`
         if (finish == glassSearch) {
           rimColor = mix(white, vec3(.76, .947, 1.0), bottom * (1.0 - .72 * band(uv.x, .77, .24)));
           rgb = mix(rgb, vec3(.13, .47, .69), bottom * .37 * band(inside, 1.60, .55));
+          float returnLight = bottom * band(uv.x, .113, .125) * band(inside, 1.55, .53);
+          rgb = mix(rgb, vec3(.58, .80, .985), .139 * returnLight);
           reflectivity += (.205 - .074 * band(uv.x, .87, .18)) * bottom - .043 * top * band(uv.x, .28, .14);
         }
         if (finish == glassFeature) {
-          reflectivity = .60 + .19 * corner + .11 * bottom;
-          rgb = mix(rgb, ice, (.11 + .22 * corner + .10 * bottom) * band(inside, 3.2, 3.2));
+          reflectivity = .59 + .19 * corner + .09 * bottom;
+          rgb = mix(rgb, ice, (.12 + .22 * corner + .16 * bottom) * band(inside, 3.0, 3.2));
         }
-        if (finish == glassFeatureImage) reflectivity = .48 + .11 * corner + .13 * max(0.0, -normal.x);
+        if (finish == glassFeatureImage) reflectivity = .55 + .11 * corner + .20 * max(0.0, -normal.x);
         if (finish == glassSelection || finish == glassComposeButton) reflectivity += .20 * top + .13 * bottom;
         rgb = mix(rgb, vec3(.11, .59, .86), darkLine * (large ? .18 : .11));
         rgb = mix(rgb, ice, inner * (large ? .66 : finish == glassSearch ? .055 : .26) * (reflectivity + .12));
@@ -571,8 +621,11 @@ const fragmentShader = /* glsl */`
     }
     if (finish == glassSearch) {
       float rimSpill = max(normal.y, 0.0) * band(sdf, .40, .62);
-      shade = mix(shade, vec3(.39, .68, .96), rimSpill);
-      shadow = max(shadow, .18 * rimSpill);
+      float topGlint = max(-normal.y, 0.0) * band(sdf, .30, .70);
+      vec3 reflectedSky = mix(vec3(.37, .68, .78), vec3(.65, .68, .73), smoothstep(.28, .44, uv.x));
+      shade = mix(shade, reflectedSky, rimSpill);
+      shade = mix(shade, vec3(.41, .72, .97), topGlint);
+      shadow = max(shadow, .15 * rimSpill + .21 * topGlint);
     }
     float alpha = coverage + shadow * (1.0 - coverage);
     rgb = mix(shade, rgb, coverage / max(alpha, .001));

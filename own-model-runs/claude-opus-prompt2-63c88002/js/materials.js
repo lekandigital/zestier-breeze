@@ -22,16 +22,25 @@ export const BASE = D({
   bias: [0, 0, 0],
   sat: 1,              // saturation of the refracted background
   haze: [255, 255, 255], hazeA: 0, hazeAx: 0, hazeAy: 0,
-  lobe: [0, 0, 1, 0],  // haze lobe: u, v, radius (element units), amp
+  lobe: [0, 0, 1, 0],  // haze lobe: u, v (element coords -1..1), radius (CSS px), amp
+  lobe2: [0, 0, 1, 0],
   flare: 1,            // multiplier of the global flare light inside the frame
-  outer: [255, 255, 255], outerAmp: 0.7, outerA: 0, outerB: 1.1,
-  outerAng: [0, 0, 0, 0], outerFlare: 0,
+  outer: [255, 255, 255], outerAmp: 0.7, outerA: 0, outerB: 1.1, outerBx: 0, // width += outerBx * nx^2
+  outerAng: [0, 0, 0, 0], outerFlare: 0, outerU: 0, outerUN: 0, // along-edge: + outerU*u + outerUN*u*ny
   inner: [255, 255, 255], innerAmp: 0.08, innerPos: 4.5, innerSigma: 1.5,
-  innerAng: [0, 0, 0, 0], innerFlare: 0,
+  innerAng: [0, 0, 0, 0], innerFlare: 0, innerU: 0, innerUN: 0,
+  // second line (e.g. the dark gap between the outer and inner lines)
+  line2: [0, 0, 0], line2Amp: 0, line2Pos: 2, line2Sigma: 0.7, line2Ang: [0, 0, 0, 0], line2Flare: 0,
+  // glow: bottom inner glow by default (dir 90 = +y); profile rises over glowRise up to
+  // glowOffset, then exp(-((s-off)/decay)^shape); weighted by max(n.dir,0)^power
   glow: [255, 255, 255], glowAmp: 0, glowOffset: 1.5, glowDecay: 4, glowPower: 2,
-  dark: 0.06, darkW: 2,
+  glowShape: 1, glowRise: 0, glowDir: 90, glowFlare: 0, glowU: 0,
+  // glow2: top sheen by default (dir -90); amplitude may follow the flare and u
+  glow2: [255, 255, 255], glow2Amp: 0, glow2Offset: 0, glow2Decay: 8, glow2Power: 2,
+  glow2Shape: 2, glow2Rise: 0, glow2Dir: -90, glow2Flare: 0, glow2U: 0,
+  dark: 0.06, darkStart: 0, darkW: 2,
   oglow: [255, 255, 255], oglowAmp: 0, oglowDecay: 6,
-  blob1: [0, 0, 1, 0], blob2: [0, 0, 1, 0],  // u, v, width, amp (adds to outer intensity)
+  blob1: [0, 0, 1, 0], blob2: [0, 0, 1, 0],  // u, v, radius (CSS px), amp (adds to outer intensity)
   gloss: [0, 0, 0, 1],   // amp, v start (−1 top .. 1 bottom), v end, softness
   glossCol: [255, 255, 255],
   shadow: [0, 0, 6, 0],  // amp, dy (px), blur (px), unused
@@ -61,10 +70,13 @@ export const MATERIALS = {
     glow: [190, 230, 255], glowAmp: 0.35, glowDecay: 3,
     dark: 0.08, darkW: 1.6,
   },
-  // The big outer frame: clear glass; the flare light (LIGHT) does the rest.
+  // The big outer frame: clear glass with a top sheen that fades to the right; the flare
+  // light (LIGHT) does the rest. Fitted over the header strip (tools/fit.py frame).
   frame: { ...BASE,
     bevel: 10, refract: 8,
-    bias: [26.9, 37.1, 15.9], biasU: [5.9, -18.4, -8.3],
+    bias: [7.0, 28.9, 17.0], biasU: [-11.8, -24.2, -4.6],
+    glow2: [103, 187, 252], glow2Amp: 0.672, glow2U: -0.484,
+    glow2Offset: 0.5, glow2Decay: 6.88, glow2Shape: 1.075, glow2Power: 2,
     outer: [235, 248, 255], outerAmp: 0.65, outerB: 1.2,
     inner: [215, 238, 255], innerAmp: 0.18, innerPos: 4.5, innerSigma: 1.5,
     dark: 0.05, darkW: 2,
@@ -74,9 +86,9 @@ export const MATERIALS = {
 export const LIGHT = {
   // Global flare ("sun") on the frame's top rim; lights every glass surface inside the frame.
   // Fitted (tools/fit.py frame): elliptical falloff exp(-|d/L|^gamma) plus one soft ray.
-  flare: { x: 904, y: 16, amp: 0.85, lx: 190, ly: 75, gamma: 3.4 },
+  flare: { x: 906.6, y: 16.2, amp: 0.872, lx: 200.0, ly: 75.0, gamma: 3.325 },
   flareColor: [231, 251, 255],
-  ray: { angle: 67, width: 39, length: 135, amp: 0.2 },
+  ray: { angle: 69.2, width: 49.2, length: 158.8, amp: 0.191 },
 };
 
 // Dark theme (explicit ?theme=dark only). Filled in during the dark-theme phase.
@@ -84,7 +96,7 @@ export const MATERIALS_DARK = MATERIALS;
 export const LIGHT_DARK = LIGHT;
 export const BG_GRADE_DARK = { mul: [0.42, 0.48, 0.62], add: [0.0, 0.01, 0.05] };
 
-// Pack a material into 24 vec4 slots for `uniform vec4 uM[24]` (see the shader).
+// Pack a material into 36 vec4 slots for `uniform vec4 uM[36]` (see the shader).
 export function packMaterial(m) {
   const c = (v) => [v[0] / 255, v[1] / 255, v[2] / 255];
   const s = [
@@ -96,26 +108,34 @@ export function packMaterial(m) {
     [m.hazeAx, m.hazeAy, 0, 0],                             // 5
     m.lobe,                                                 // 6
     [...c(m.outer), m.outerAmp],                            // 7
-    [m.outerA, m.outerB, m.outerFlare, 0],                  // 8
+    [m.outerA, m.outerB, m.outerFlare, m.outerBx],          // 8
     m.outerAng,                                             // 9
     [...c(m.inner), m.innerAmp],                            // 10
     [m.innerPos, m.innerSigma, m.innerFlare, 0],            // 11
     m.innerAng,                                             // 12
     [...c(m.glow), m.glowAmp],                              // 13
-    [m.glowOffset, m.glowDecay, m.glowPower, 0],            // 14
+    [m.glowOffset, m.glowDecay, m.glowPower, m.glowShape],  // 14
     [m.dark, m.darkW, m.oglowAmp, m.oglowDecay],            // 15
     m.blob1,                                                // 16
     m.blob2,                                                // 17
     m.gloss,                                                // 18
     [...c(m.glossCol), 0],                                  // 19
     m.shadow,                                               // 20
-    [...c(m.oglow), 0],                                     // 21
+    [...c(m.oglow), m.darkStart],                           // 21
     m.sheen.map((v) => v / 255),                            // 22
-    [0, 0, 0, 0],                                           // 23 spare
+    [m.glowDir, m.glow2Dir, m.glowFlare, m.glow2Flare],     // 23
     [...m.gainU, 0],                                        // 24
     [...m.gainV, 0],                                        // 25
     [...c(m.biasU), 0],                                     // 26
     [...c(m.biasV), 0],                                     // 27
+    [...c(m.glow2), m.glow2Amp],                            // 28
+    [m.glow2Offset, m.glow2Decay, m.glow2Power, m.glow2Shape], // 29
+    m.lobe2,                                                // 30
+    [m.glow2U, m.glowRise, m.glow2Rise, 0],                 // 31
+    [...c(m.line2), m.line2Amp],                            // 32
+    [m.line2Pos, m.line2Sigma, m.line2Flare, m.glowU],      // 33
+    m.line2Ang,                                             // 34
+    [m.outerU, m.outerUN, m.innerU, m.innerUN],             // 35
   ];
   return s;
 }

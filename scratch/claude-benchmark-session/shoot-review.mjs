@@ -1,0 +1,10 @@
+process.env.PLAYWRIGHT_BROWSERS_PATH = '/Users/lekan/Dev/aero-glass-benchmark-2026-12-09/harness/browsers';
+const { chromium } = await import('/Users/lekan/Dev/aero-glass-benchmark-2026-12-09/harness/node_modules/playwright-core/index.mjs');
+const [url, out, scheme, h] = process.argv.slice(2);
+const b = await chromium.launch({ headless: true, channel: 'chromium' });
+const p = await b.newPage({ viewport: { width: 1280, height: Number(h || 900) }, colorScheme: scheme });
+const errs = []; p.on('pageerror', e => errs.push(String(e))); p.on('console', m => { if (m.type() === 'error') errs.push(m.text()); });
+await p.goto(url); await p.waitForTimeout(800);
+await p.screenshot({ path: out, fullPage: true });
+console.log(out, 'errors:', JSON.stringify(errs));
+await b.close();

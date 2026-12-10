@@ -4,7 +4,7 @@ Plan: `~/.claude/plans/pasted-content-id-f1d9-i-want-floofy-lagoon-of-14379f65-9
 Prompt: `~/Downloads/Aero Glass Prompt 1 concise - own model.md`.
 
 ## Status
-- Setup done. Measurements done (below). Next: corner radii, then v1 page, then the compare loop.
+- In the compare loop (see Log). Tools: iter.sh NN, compare.py, edges.py (rim lines), rimprof.py, fitpanel.py, fitband.py, setrect.py.
 
 ## Measurements (reference.png, 1535x1024; outer rim line positions)
 - Background floor: sky outside UI RMSE 7-11 vs wallpaper; grass 17-26 (reference painted over softer, different grass; blur sigma ~3 helps a little). Gap between left nav and shell (x 367-379) is brighter in the reference (glow).
@@ -34,3 +34,4 @@ Prompt: `~/Downloads/Aero Glass Prompt 1 concise - own model.md`.
 - 2026-12-10T02:39Z folder, copies, git init.
 - Measurement tools written (crop, profile, lines, iconbox, fit). Disk filled up mid-run (ENOSPC); resumed after the user freed space.
 - 2026-12-10T03:17:37Z iter 01 v1 dE 7.71; iter 02 fitted multi-stop frost + shell glow light: dE 5.63 (shell-top 18->6.8). Next: gear, search pill, top-right flare.
+- 2026-12-10T03:31:06Z iter 03: DOF background, measured rects (rim-line finder tools/edges.py), per-side outer/inner rim lines on an inner rect, fitted bevel band, 2 lights: dE 5.63 -> 5.31 (pill 11.9 -> 9.8, bg-bottom 13.1 -> 9.4). Shell top now too dark (base fill). Next: flares + haze, gear/pill, account, icon sizes.

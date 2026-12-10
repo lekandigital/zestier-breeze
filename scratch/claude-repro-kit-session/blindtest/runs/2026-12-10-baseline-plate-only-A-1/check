@@ -1,0 +1,67 @@
+#!/usr/bin/env bash
+# ./check — render this folder's index.html in Chrome on the scoring box and score it against the reference.
+#
+#   ./check            one scored check (8 per run; the box counts them)
+#   ./check --final    the last check: adds the twin-plate and grid captures and detail sheets, then freezes the run
+#   ./check --status   how many checks are used (free)
+#   ./check --ping     test the connection to the box (free)
+#
+# Sends only index.html, NOTES.md, run.json, rubric.json, assets/ and blender/. Results come back into
+# score/<iteration>/ here: summary.txt, metrics.json, main.png (your page as rendered), swap.png,
+# compare.png and crops.png (look at these two every time).
+set -uo pipefail
+cd "$(dirname "$0")" || exit 2
+BOX="${AERO_BOX:-box}"
+REMOTE='bash "$HOME/aero-glass-repro/kit/harness/box-check.sh"'
+ssh_box() { ssh -o BatchMode=yes -o ConnectTimeout=10 -o ServerAliveInterval=20 -o ServerAliveCountMax=9 "$BOX" "$@"; }
+
+id=$(python3 -c 'import json; print(json.load(open("run.json"))["id"])' 2>/dev/null)
+[ -n "$id" ] || { echo "check: run.json with an \"id\" is missing here ($(pwd))"; exit 2; }
+
+mode="${1:-}"
+case "$mode" in
+  --ping) ssh_box "$REMOTE ping"; exit $? ;;
+  --status) ssh_box "$REMOTE status $id"; exit $? ;;
+  ""|--final) ;;
+  *) echo "usage: ./check [--final | --status | --ping]"; exit 2 ;;
+esac
+
+[ -f index.html ] || { echo "check: no index.html in $(pwd)"; exit 2; }
+files=(index.html)
+for f in NOTES.md run.json rubric.json; do [ -f "$f" ] && files+=("$f"); done
+for d in assets blender; do [ -d "$d" ] && files+=("$d"); done
+
+mkdir -p score
+log="score/.last-check.txt"
+echo "check: sending ${files[*]} to the box and waiting for Chrome (usually 1-3 minutes)..."
+COPYFILE_DISABLE=1 tar --no-mac-metadata --no-xattrs -cf - "${files[@]}" | ssh_box "$REMOTE check $id $mode" > "$log" 2>&1
+rc=${PIPESTATUS[1]}
+cat "$log"
+iter=$(sed -n 's/^ITER=\([A-Za-z0-9-]*\) .*/\1/p' "$log" | tail -n 1)
+if [ "$rc" -ne 0 ] || [ -z "$iter" ]; then
+  echo "check: no score this time (exit $rc)"
+  [ "$rc" -ne 0 ] && exit "$rc"
+  exit 1
+fi
+
+rm -rf "score/$iter"
+if ! ssh_box "$REMOTE fetch $id $iter" | tar -xf - -C score; then
+  echo "check: scored on the box, but fetching score/$iter failed; run ./check --status"
+  exit 9
+fi
+used=$(sed -n 's/^ITER=[^ ]* USED=\([0-9]*\) .*/\1/p' "$log" | tail -n 1)
+python3 - "$used" "$iter" <<'PY' 2>/dev/null
+import json, sys, time
+r = json.load(open('run.json'))
+r['checks_used'] = int(sys.argv[1] or 0)
+r['last_check'] = {'iter': sys.argv[2], 'utc': time.strftime('%Y-%m-%dT%H:%M:%SZ', time.gmtime())}
+if sys.argv[2] == 'final':
+    r['finished_utc'] = r['last_check']['utc']
+json.dump(r, open('run.json', 'w'), indent=1)
+PY
+here=$(pwd)
+echo
+echo "LOOK AT: $here/score/$iter/compare.png"
+echo "         $here/score/$iter/crops.png"
+[ -f "score/$iter/sheet-light.png" ] && echo "         $here/score/$iter/sheet-light.png  $here/score/$iter/sheet-dark.png"
+echo "details: $here/score/$iter/summary.txt, metrics.json; your render: main.png (over the swapped plate: swap.png)"

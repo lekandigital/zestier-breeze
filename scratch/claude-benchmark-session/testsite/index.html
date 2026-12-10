@@ -1,0 +1,17 @@
+<!doctype html><html><head><meta charset="utf-8"><title>smoke</title>
+<style>html,body{margin:0;height:100%;overflow:hidden}#bg{position:fixed;inset:0;width:100%;height:100%}
+.pill{position:absolute;left:1046px;top:42px;width:348px;height:41px;border-radius:21px;border:1px solid rgba(255,255,255,.8);background:rgba(255,255,255,.08);backdrop-filter:blur(2px)}
+.pill input{all:unset;position:absolute;left:44px;right:12px;top:0;bottom:0;color:#fff}</style>
+<script type="importmap">{"imports":{"three":"./vendor/three-0.180.0/build/three.module.js","three/addons/":"./vendor/three-0.180.0/examples/jsm/"}}</script>
+</head><body><canvas id="bg"></canvas><div class="pill" data-bench="search-pill"><input type="search" aria-label="Search"></div>
+<script type="module">
+import * as THREE from 'three';
+const q=new URLSearchParams(location.search);
+const src=q.get('bg')==='checker'?'assets/checkerboard.png':'assets/wallpaper.png';
+let gl=null; try{gl=document.createElement('canvas').getContext('webgl2')}catch{}
+if(!gl||q.get('glass')==='css'){document.body.style.background=`url(${src}) center/cover`;document.getElementById('bg').remove();window.benchReady=true;}
+else{const r=new THREE.WebGLRenderer({canvas:document.getElementById('bg')});r.setSize(innerWidth,innerHeight,false);
+const tex=await new THREE.TextureLoader().loadAsync(src);tex.colorSpace=THREE.SRGBColorSpace;
+const s=new THREE.Scene();s.add(new THREE.Mesh(new THREE.PlaneGeometry(2,2),new THREE.MeshBasicMaterial({map:tex})));
+r.render(s,new THREE.Camera());window.benchReady=true;}
+</script></body></html>

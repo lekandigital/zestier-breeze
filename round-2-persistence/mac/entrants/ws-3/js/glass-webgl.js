@@ -12,7 +12,7 @@
 // Bubbles are drawn last; a light pass adds sun flares and sparkles.
 import * as THREE from '../vendor/three-0.180.0/build/three.module.min.js';
 import { materialFor } from './materials.js';
-import { FLARES, SPARKLES, ARCS } from './lights.js';
+import { LIGHTS, LIGHT_TINT } from './lights.js';
 
 const STAGE_W = 1535;
 const QUERY = new URLSearchParams(location.search);
@@ -20,13 +20,19 @@ const RAW_LEVEL = Number(QUERY.get('raw') || 0);       // debug: show raw see-th
 const NO_LIGHTS = QUERY.get('lights') === '0';
 
 function gridValues(grid) {
-  const out = Array.from({ length: 36 }, () => new THREE.Vector3());
+  const out = Array.from({ length: 64 }, () => new THREE.Vector3());
   if (!grid) return out;
   for (let j = 0; j < grid.ny; j++) for (let i = 0; i < grid.nx; i++) {
     const c = grid.c[j * grid.nx + i];
-    out[j * 6 + i].set(c[0], c[1], c[2]);
+    out[j * 8 + i].set(c[0], c[1], c[2]);
   }
   return out;
+}
+const uniformSteps = (n) => Array.from({ length: n }, (_, i) => (n > 1 ? i / (n - 1) : 0));
+function gridPositions(grid, axis) {
+  const n = grid ? (axis === 'x' ? grid.nx : grid.ny) : 0;
+  const p = (grid && grid[axis === 'x' ? 'px' : 'py']) || uniformSteps(n);
+  return Array.from({ length: 8 }, (_, i) => (i < p.length ? p[i] : 1));
 }
 const STAGE_H = 1024;
 
@@ -119,6 +125,7 @@ uniform float uFillMidPos;
 uniform vec4 uGloss; uniform vec3 uGlossColor;
 uniform vec4 uEdgeGlow; uniform vec3 uEdgeColor;
 uniform vec4 uRimO, uRimI; uniform float uRimIW; uniform vec3 uRimColor; uniform float uRing;
+uniform vec3 uBand;          // clear band between the rim lines: mix back to the see-through colour (top, bottom, sides)
 uniform vec4 uOutline; uniform vec3 uOutlineColor, uGlowColor;
 uniform vec4 uSpec;
 uniform vec4 uSpots[4]; uniform vec3 uSpotColor;
@@ -126,18 +133,39 @@ uniform float uHover;
 uniform float uRaw;          // 1 = show only what the glass sees (used to fit body fields)
 uniform vec3 uT;             // transmission (multiplies what is seen through)
 uniform vec2 uGridN;         // body light field: nx, ny control points (0 = none)
-uniform vec3 uGrid[36];      // additive light per control point (row-major, 6 wide)
+uniform float uGridPX[8];    // control point columns / rows (0..1, ascending)
+uniform float uGridPY[8];
+uniform vec3 uGrid[64];      // additive light per control point (row-major, 8 wide)
 
+// position (0..1) -> fractional control-point index along one axis
+float gridIndexX(float v) {
+  float idx = 0.0;
+  for (int i = 0; i < 7; i++) {
+    if (float(i + 1) >= uGridN.x) break;
+    float a = uGridPX[i], b = uGridPX[i + 1];
+    idx += clamp((v - a) / max(b - a, 1e-5), 0.0, 1.0);
+  }
+  return idx;
+}
+float gridIndexY(float v) {
+  float idx = 0.0;
+  for (int i = 0; i < 7; i++) {
+    if (float(i + 1) >= uGridN.y) break;
+    float a = uGridPY[i], b = uGridPY[i + 1];
+    idx += clamp((v - a) / max(b - a, 1e-5), 0.0, 1.0);
+  }
+  return idx;
+}
 vec3 bodyField(vec2 rel) {
+  vec2 gi = vec2(gridIndexX(rel.x), gridIndexY(rel.y));
   vec3 acc = vec3(0.0); float ws = 0.0;
-  float sx = 1.0 / max(uGridN.x - 1.0, 1.0), sy = 1.0 / max(uGridN.y - 1.0, 1.0);
-  for (int j = 0; j < 6; j++) {
+  for (int j = 0; j < 8; j++) {
     if (float(j) >= uGridN.y) break;
-    for (int i = 0; i < 6; i++) {
+    for (int i = 0; i < 8; i++) {
       if (float(i) >= uGridN.x) break;
-      vec2 dd = (rel - vec2(float(i) * sx, float(j) * sy)) / vec2(sx, sy);
+      vec2 dd = gi - vec2(float(i), float(j));
       float w = exp(-dot(dd, dd) * 1.39);   // sigma 0.6 cells
-      acc += uGrid[j * 6 + i] * w; ws += w;
+      acc += uGrid[j * 8 + i] * w; ws += w;
     }
   }
   return acc / max(ws, 1e-5);
@@ -181,27 +209,33 @@ vec4 sphere(vec2 p, vec2 hb) {
   float rr = length(q);
   float pw = 1.0 / (R * uDpr);
   float cover = clamp((1.0 - rr) / pw + 0.5, 0.0, 1.0);
-  // soft contact shadow / glow just outside
-  float outside = clamp(rr - 1.0, 0.0, 1.0);
-  vec4 halo = vec4(uOutlineColor, 1.0) * uOutline.x * exp(-outside * R / 1.5) * (1.0 - cover);
-  if (cover <= 0.0) return halo;
+  if (cover <= 0.0) return vec4(0.0);
   float z = sqrt(max(1.0 - rr * rr, 0.0));
   // refraction through a ball: strong pull toward the centre near the rim (magnified, inverted edge)
   vec2 off = -q * R * uRefr * (1.0 - z);
   vec3 col = sampleLevel(vP + off, uBlur);
   if (uRaw > 0.5) return vec4(col, 1.0) * cover;
   col *= uTint;
-  col = mix(col, uFillMid.rgb, uFillMid.a * (0.75 + 0.25 * q.y));
-  // dark refraction ring inside the rim, bright fresnel rim
-  float fres = pow(1.0 - z, 2.5);
-  col *= 1.0 - 0.25 * smoothstep(0.55, 0.9, rr) * (1.0 - smoothstep(0.9, 1.0, rr));
-  col = mix(col, uRimColor, clamp(fres * uRimO.x * 1.4, 0.0, 1.0));
-  // specular: crisp window highlight upper-left, soft caustic lower-right
-  vec2 h1 = (q - vec2(-0.32, -0.42)) * vec2(1.0, 1.4);
-  col += uSpotColor * uSpec.x * smoothstep(0.30, 0.12, length(h1));
-  vec2 h2 = q - vec2(0.38, 0.45);
-  col += uSpotColor * uSpec.x * 0.35 * exp(-dot(h2, h2) * 14.0);
-  return vec4(col, 1.0) * cover + halo;
+  // solid body for the blue orb
+  vec3 fill = mix(uFillTop.rgb, uFillBot.rgb, smoothstep(-0.95, 0.05, q.y));
+  col = mix(col, fill, uFillMid.a);
+  // light passing through brightens the lower right of the interior
+  col += uEdgeGlow.x * smoothstep(0.1, 0.9, dot(q, vec2(0.55, 0.83))) * (1.0 - smoothstep(0.8, 1.0, rr));
+  // thin soap-film edge: darker blue ring, then a light caustic crescent inside the lower rim
+  float edge = smoothstep(0.84, 0.985, rr);
+  col = mix(col, uOutlineColor, edge * uRimO.y);
+  float caustic = exp(-pow((rr - 0.84) / 0.07, 2.0)) * smoothstep(-0.3, 0.7, q.y - 0.3 * q.x);
+  col = mix(col, uRimColor, clamp(caustic * uRimO.x, 0.0, 1.0));
+  // window reflections near the rim
+  float sp = smoothstep(0.2, 0.08, length((q - vec2(0.36, -0.58)) * vec2(1.0, 1.25)));
+  sp += 0.8 * smoothstep(0.09, 0.03, length(q - vec2(-0.52, -0.36)));
+  sp += 0.7 * smoothstep(0.11, 0.04, length(q - vec2(-0.40, 0.62)));
+  sp += 0.55 * smoothstep(0.09, 0.03, length(q - vec2(0.50, 0.55)));
+  // crescent along the top (orb)
+  float ang = atan(q.y, q.x);
+  float cres = exp(-pow((rr - 0.80) / 0.09, 2.0)) * smoothstep(-2.35, -1.9, ang) * (1.0 - smoothstep(-1.2, -0.75, ang));
+  col = mix(col, uSpotColor, clamp(sp * uSpec.x + cres * uSpec.y, 0.0, 1.0));
+  return vec4(col, 1.0) * cover;
 }
 
 void main() {
@@ -245,6 +279,8 @@ void main() {
     col = sampleLevel(sp, uBlur);
   }
 
+  vec3 seen = col;
+
   // ---- body
   float yRel = clamp((vP.y - uRect.y) / uRect.w, 0.0, 1.0);
   float xRel = clamp((vP.x - uRect.x) / uRect.z, 0.0, 1.0);
@@ -282,14 +318,16 @@ void main() {
     }
   }
 
-  // ---- rims (thin double line), with a 1px darker seam either side
+  // ---- thin double rim: outer line | clear band | inner line | frosted body
   float aO = sideMix(uRimO.xyz, g);
   float aI = sideMix(uRimI.xyz, g);
+  float aB = sideMix(uBand, g);
+  float inBand = band(t, 0.0, uRimI.w, pw);
+  col = mix(col, seen, clamp(inBand * aB, 0.0, 1.0));
   float lineO = band(t, 0.0, uRimO.w, pw);
   float lineI = band(t, uRimI.w, uRimI.w + uRimIW, pw);
-  float seam = band(t, uRimO.w, uRimO.w + 1.0, pw) * aO
-             + (band(t, uRimI.w - 1.0, uRimI.w, pw) + band(t, uRimI.w + uRimIW, uRimI.w + uRimIW + 1.0, pw)) * aI * 0.6;
-  col *= 1.0 - uRing * clamp(seam, 0.0, 1.0);
+  float seam = band(t, uRimI.w - 1.0, uRimI.w, pw);
+  col *= 1.0 - uRing * clamp(seam * aI, 0.0, 1.0);
   col = mix(col, uRimColor, clamp(lineI * aI, 0.0, 1.0));
   col = mix(col, uRimColor, clamp(lineO * aO, 0.0, 1.0));
   col += uHover * 0.06 * (1.0 - u);
@@ -298,57 +336,61 @@ void main() {
   gl_FragColor = inside + outside * (1.0 - cover);
 }`;
 
-// Sun flares + sparkles + the faint arcs of two huge bubbles; added on top.
+// Light pass: sun glints, rays, sparkles and the edges of two huge off-screen
+// bubbles, added on top of the finished glass. Each primitive is two vec4s:
+//   A = (x, y, angle deg, length)   B = (width, intensity, mode, angle2 deg)
+// modes: 0 glow, 1 core, 2 ray, 3 beam, 4 arc, 5 disc, 6 sparkle  (see js/lights.js)
+const MAX_LIGHTS = 48;
 const LIGHT_FS = /* glsl */`
 precision highp float;
 varying vec2 vUv;
 uniform vec2 uView, uStage;
 uniform float uS;
-uniform vec4 uFlare[6];   // x, y, size, intensity
-uniform vec4 uSpark[24];  // x, y, size, intensity
-uniform vec4 uArc[3];     // cx, cy, radius, intensity
-uniform vec4 uArcB[3];    // width, angle0, angle1, inner fill
+uniform vec4 uLA[${MAX_LIGHTS}];
+uniform vec4 uLB[${MAX_LIGHTS}];
+uniform vec3 uTintL;
+float angMask(float ang, float a0, float a1) {
+  return clamp((ang - a0) / 8.0, 0.0, 1.0) * clamp((a1 - ang) / 8.0, 0.0, 1.0);
+}
 void main() {
   vec2 P = vec2(vUv.x, 1.0 - vUv.y) * uView;
   vec2 q = (P - uStage) / uS;            // stage px
-  vec3 add = vec3(0.0);
-  for (int i = 0; i < 6; i++) {
-    vec4 f = uFlare[i];
-    if (f.w <= 0.0) continue;
-    vec2 d = q - f.xy;
+  float add = 0.0;
+  for (int i = 0; i < ${MAX_LIGHTS}; i++) {
+    vec4 A = uLA[i], B = uLB[i];
+    if (B.y <= 0.0) continue;
+    vec2 d = q - A.xy;
     float r = length(d);
-    float core = exp(-r * r / (2.0 * f.z * f.z * 0.12));
-    float glow = exp(-r / (f.z * 1.1)) * 0.55;
-    float hs = exp(-abs(d.y) / (f.z * 0.05)) * exp(-abs(d.x) / (f.z * 5.0));
-    float vs = exp(-abs(d.x) / (f.z * 0.05)) * exp(-abs(d.y) / (f.z * 1.6)) * 0.55;
-    vec2 e = mat2(0.7071, 0.7071, -0.7071, 0.7071) * d;
-    float ds = (exp(-abs(e.y) / (f.z * 0.05)) * exp(-abs(e.x) / (f.z * 1.1))
-              + exp(-abs(e.x) / (f.z * 0.05)) * exp(-abs(e.y) / (f.z * 1.1))) * 0.35;
-    add += f.w * vec3(0.92, 0.97, 1.0) * (core + glow + hs + vs + ds);
+    int mode = int(B.z + 0.5);
+    float v = 0.0;
+    if (mode == 0) v = exp(-r / A.w);
+    else if (mode == 1) v = exp(-r * r / (2.0 * B.x * B.x));
+    else if (mode == 2 || mode == 3) {
+      float t = radians(A.z);
+      float a = d.x * cos(t) + d.y * sin(t);
+      float b = -d.x * sin(t) + d.y * cos(t);
+      float w = B.x;
+      if (mode == 2) {
+        float along = a >= 0.0 ? exp(-a / A.w) : exp(-(a / w) * (a / w));
+        v = along * exp(-(b / w) * (b / w));
+      } else {
+        float ww = w * (1.0 + max(a, 0.0) / A.w * 0.6);
+        float along = a >= 0.0 ? exp(-a / A.w) : exp(-(a / 4.0) * (a / 4.0));
+        v = along * exp(-(b / ww) * (b / ww));
+      }
+    } else if (mode == 4 || mode == 5) {
+      float ang = degrees(atan(d.y, d.x));
+      float m = angMask(ang, A.z, B.w);
+      if (mode == 4) v = exp(-pow((r - A.w) / B.x, 2.0)) * m;
+      else v = clamp((A.w - r) / 3.0 + 0.5, 0.0, 1.0) * exp(-max(A.w - r, 0.0) / B.x) * m;
+    } else {
+      float w = B.x;
+      float star = exp(-abs(d.y) / (w * 0.15)) * exp(-abs(d.x) / w) + exp(-abs(d.x) / (w * 0.15)) * exp(-abs(d.y) / w);
+      v = 0.6 * star + exp(-r * r / (w * w * 0.25));
+    }
+    add += B.y * v;
   }
-  for (int i = 0; i < 24; i++) {
-    vec4 s = uSpark[i];
-    if (s.w <= 0.0) continue;
-    vec2 d = q - s.xy;
-    float r = length(d);
-    float star = exp(-abs(d.y) / (s.z * 0.12)) * exp(-abs(d.x) / s.z)
-               + exp(-abs(d.x) / (s.z * 0.12)) * exp(-abs(d.y) / s.z);
-    float dot0 = exp(-r * r / (s.z * s.z * 0.15));
-    add += s.w * (0.6 * star + dot0);
-  }
-  for (int i = 0; i < 3; i++) {
-    vec4 a = uArc[i];
-    if (a.w <= 0.0) continue;
-    vec4 b = uArcB[i];
-    vec2 d = q - a.xy;
-    float r = length(d);
-    float ang = atan(d.y, d.x);
-    float m = smoothstep(b.y - 0.2, b.y + 0.15, ang) * (1.0 - smoothstep(b.z - 0.15, b.z + 0.2, ang));
-    float ring = exp(-pow((r - a.z) / b.x, 2.0));
-    float fill = b.w * smoothstep(a.z, a.z - 60.0, r) * smoothstep(a.z - 140.0, a.z - 20.0, r);
-    add += a.w * vec3(0.85, 0.93, 1.0) * (ring + fill) * m;
-  }
-  gl_FragColor = vec4(add, 0.0);
+  gl_FragColor = vec4(uTintL * add, 1.0);
 }`;
 
 // ---------------------------------------------------------------- helpers
@@ -405,14 +447,18 @@ export async function createGlass({ canvas, stage, bgUrl }) {
   const copyPass = pass(COPY_FS, { tSrc: { value: null }, uDither: { value: 0 } });
   const downPass = pass(DOWN_FS, { tSrc: { value: null } });
   const blurPass = pass(BLUR_FS, { tSrc: { value: null }, uStep: { value: new THREE.Vector2() }, uSigma: { value: 1 } });
+  const MODES = { glow: 0, core: 1, ray: 2, beam: 3, arc: 4, disc: 5, spark: 6 };
   const lightPass = pass(LIGHT_FS, {
     uView: { value: new THREE.Vector2() }, uStage: { value: new THREE.Vector2() }, uS: { value: 1 },
-    uFlare: { value: Array.from({ length: 6 }, (_, i) => vec4(FLARES[i] || [])) },
-    uSpark: { value: Array.from({ length: 24 }, (_, i) => vec4(SPARKLES[i] || [])) },
-    uArc: { value: Array.from({ length: 3 }, (_, i) => vec4(ARCS[i]?.a || [])) },
-    uArcB: { value: Array.from({ length: 3 }, (_, i) => vec4(ARCS[i]?.b || [])) },
-  }, THREE.AdditiveBlending);
-  lightPass.mat.transparent = true;
+    uLA: { value: Array.from({ length: MAX_LIGHTS }, (_, i) => { const l = LIGHTS[i]; return l ? new THREE.Vector4(l.x, l.y, l.a || 0, l.L || 10) : new THREE.Vector4(); }) },
+    uLB: { value: Array.from({ length: MAX_LIGHTS }, (_, i) => { const l = LIGHTS[i]; return l ? new THREE.Vector4(l.w || 2, l.I, MODES[l.mode], l.a2 || 0) : new THREE.Vector4(); }) },
+    uTintL: { value: vec3(LIGHT_TINT) },
+  }, THREE.CustomBlending);
+  Object.assign(lightPass.mat, {
+    transparent: true, blendEquation: THREE.AddEquation,
+    blendSrc: THREE.OneFactor, blendDst: THREE.OneFactor,
+    blendSrcAlpha: THREE.ZeroFactor, blendDstAlpha: THREE.OneFactor,
+  });
 
   function run(p, target) {
     renderer.setRenderTarget(target);
@@ -442,7 +488,7 @@ export async function createGlass({ canvas, stage, bgUrl }) {
       uGloss: { value: vec4(m.gloss) }, uGlossColor: { value: vec3(m.glossColor) },
       uEdgeGlow: { value: vec4(m.edgeGlow) }, uEdgeColor: { value: vec3(m.edgeColor) },
       uRimO: { value: vec4(m.rimO) }, uRimI: { value: vec4(m.rimI) }, uRimIW: { value: m.rimIW },
-      uRimColor: { value: vec3(m.rimColor) }, uRing: { value: m.ring },
+      uRimColor: { value: vec3(m.rimColor) }, uRing: { value: m.ring }, uBand: { value: vec3(m.band) },
       uOutline: { value: vec4(m.outline) }, uOutlineColor: { value: vec3(m.outlineColor) }, uGlowColor: { value: vec3(m.glowColor) },
       uSpec: { value: vec4(m.spec) }, uSpots: { value: spots }, uSpotColor: { value: vec3(m.spotColor) },
       uHover: { value: 0 },
@@ -450,6 +496,8 @@ export async function createGlass({ canvas, stage, bgUrl }) {
       uT: { value: vec3(m.T) },
       uGridN: { value: new THREE.Vector2(m.grid ? m.grid.nx : 0, m.grid ? m.grid.ny : 0) },
       uGrid: { value: gridValues(m.grid) },
+      uGridPX: { value: gridPositions(m.grid, 'x') },
+      uGridPY: { value: gridPositions(m.grid, 'y') },
     };
     const mat = new THREE.ShaderMaterial({
       vertexShader: GLASS_VS, fragmentShader: GLASS_FS, uniforms,

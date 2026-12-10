@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Aero glass: starter (plumbing only)</title>
+<!--
+  Known-good plumbing for the reproduction. It shows, and nothing more:
+    - the import map for the vendored three.js (WebGLRenderer only)
+    - the plate loaded from ./background.png at runtime and drawn 1:1 (exact pixels, no tone mapping)
+    - compositing in sRGB (gamma) space, as CSS blends and as the reference was painted (see "Colour" below)
+    - a pixel-space orthographic camera (1 unit = 1 reference pixel, y down)
+    - ONE example pane with a rounded-rect SDF, a flat tint and a 1 px rim (placeholder look)
+    - one inline SVG icon in the DOM layer above the canvas
+    - the ?still=1 / data-ready contract the scorer relies on
+  Replace the placeholder look with the real glass. Keep the plumbing rules.
+-->
+<style>
+  html, body { margin: 0; width: 1535px; height: 1024px; overflow: hidden; background: #000; }
+  #gl { position: absolute; left: 0; top: 0; width: 1535px; height: 1024px; display: block; }
+  #ui { position: absolute; left: 0; top: 0; width: 1535px; height: 1024px; pointer-events: none; }
+  #ui svg { position: absolute; overflow: visible; }
+</style>
+<script type="importmap">
+{ "imports": {
+    "three": "./vendor/three/build/three.module.js",
+    "three/addons/": "./vendor/three/examples/jsm/"
+} }
+</script>
+</head>
+<body>
+<canvas id="gl"></canvas>
+<div id="ui">
+  <!-- Example icon: the sidebar search icon at its layout.json centre (88, 201), 24 px box. -->
+  <svg width="24" height="24" viewBox="0 0 24 24" style="left:76px;top:189px" fill="none"
+       stroke="#fcfcfd" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>
+  </svg>
+</div>
+<script type="module">
+import * as THREE from 'three';
+
+const W = 1535, H = 1024;
+const STILL = new URLSearchParams(location.search).has('still');
+
+const renderer = new THREE.WebGLRenderer({
+  canvas: document.getElementById('gl'),
+  antialias: false,
+  alpha: false,
+  preserveDrawingBuffer: true,
+});
+renderer.setPixelRatio(1);                    // the scorer captures at DPR 1: 1 canvas px = 1 reference px
+renderer.setSize(W, H, false);
+renderer.toneMapping = THREE.NoToneMapping;   // any tone mapping changes the plate's pixels
+
+// Colour: this page works on the sRGB values exactly as stored in background.png, the way CSS blends and the way
+// every colour in inputs/ (hex values, fits.json, the hints) was measured. Three settings go together:
+//   ColorManagement off (hex colours are used as written), the plate sampled raw (NoColorSpace),
+//   and no conversion on output (LinearSRGBColorSpace = "leave the numbers alone").
+// The other consistent choice is SRGBColorSpace for both texture and output: three.js then blends in linear light,
+// where an 18% white tint over deep blue reads lavender instead of pale blue. Never change one without the other.
+THREE.ColorManagement.enabled = false;
+renderer.outputColorSpace = THREE.LinearSRGBColorSpace;
+
+// Pixel-space camera: x 0..W left to right, y 0..H top to bottom (world y = -pixel y).
+const camera = new THREE.OrthographicCamera(0, W, 0, -H, -100, 100);
+const scene = new THREE.Scene();
+
+// The plate MUST come from ./background.png at runtime: the scorer swaps that file to check the glass is live.
+const plate = await new THREE.TextureLoader().loadAsync('./background.png');
+plate.colorSpace = THREE.NoColorSpace;        // raw sRGB values (pairs with the output setting above)
+plate.generateMipmaps = false;
+plate.minFilter = THREE.LinearFilter;
+plate.magFilter = THREE.LinearFilter;
+
+function quad(x, y, w, h, material) {
+  const mesh = new THREE.Mesh(new THREE.PlaneGeometry(w, h), material);
+  mesh.position.set(x + w / 2, -(y + h / 2), 0);
+  scene.add(mesh);
+  return mesh;
+}
+
+// 1) Backdrop, drawn 1:1.
+quad(0, 0, W, H, new THREE.MeshBasicMaterial({ map: plate }));
+
+// 2) One example pane: the sidebar from inputs/layout.json (x 27, y 27, w 335, h 805, r 32).
+//    Placeholder look only: no blur, no refraction, no highlights. That is the job.
+const pane = { x: 27, y: 27, w: 335, h: 805, r: 32 };
+const paneMaterial = new THREE.ShaderMaterial({
+  uniforms: {
+    uPlate: { value: plate },
+    uRes: { value: new THREE.Vector2(W, H) },
+    uRect: { value: new THREE.Vector4(pane.x, pane.y, pane.w, pane.h) },
+    uRadius: { value: pane.r },
+  },
+  vertexShader: /* glsl */`
+    void main() { gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }
+  `,
+  fragmentShader: /* glsl */`
+    uniform sampler2D uPlate;
+    uniform vec2 uRes;
+    uniform vec4 uRect;     // x, y, w, h in reference px (top-left origin)
+    uniform float uRadius;
+
+    float sdRoundRect(vec2 p, vec2 halfSize, float r) {
+      vec2 q = abs(p) - halfSize + r;
+      return length(max(q, 0.0)) + min(max(q.x, q.y), 0.0) - r;
+    }
+
+    void main() {
+      vec2 px = vec2(gl_FragCoord.x, uRes.y - gl_FragCoord.y);   // pixel coords, top-left origin
+      vec2 centre = uRect.xy + uRect.zw * 0.5;
+      float d = sdRoundRect(px - centre, uRect.zw * 0.5, uRadius); // < 0 inside the pane
+      vec2 uv = vec2(px.x / uRes.x, 1.0 - px.y / uRes.y);        // three flips images: v = 1 is the top row
+      vec3 back = texture2D(uPlate, uv).rgb;                     // sRGB values as stored (sampled raw)
+
+      float inside = 1.0 - smoothstep(-0.5, 0.5, d);
+      vec3 col = mix(back, vec3(1.0), 0.18) + undefinedThing;                     // placeholder flat tint
+      float rim = 1.0 - smoothstep(0.0, 1.2, abs(d + 0.75));      // placeholder 1 px rim on the outer edge
+      col = mix(col, vec3(1.0), 0.65 * rim);
+
+      gl_FragColor = vec4(mix(back, col, max(inside, rim)), 1.0);
+      #include <colorspace_fragment>   // a no-op with LinearSRGBColorSpace output; correct if both switch to sRGB
+    }
+  `,
+});
+quad(pane.x - 4, pane.y - 4, pane.w + 8, pane.h + 8, paneMaterial);  // mesh covers the rect plus a margin
+
+// 3) Render, wait for the frame to reach the screen, then tell the scorer it is final.
+renderer.render(scene, camera);
+await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+document.documentElement.dataset.ready = '1';
+
+// Optional animation for live viewing. ?still=1 must NOT animate (the scorer compares two screenshots).
+if (!STILL) {
+  renderer.setAnimationLoop(() => renderer.render(scene, camera));
+}
+</script>
+</body>
+</html>

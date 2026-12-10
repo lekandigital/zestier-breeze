@@ -6,7 +6,8 @@ Model (same as the page): t = (y - top) / height;  g(t), fill(t) piecewise linea
 For each sigma in a list and each g-stop triple on a grid, the fill stops are solved exactly (least squares, per channel).
 Rows are aggregated first, so the grid search is cheap. Measurement only: prints a few numbers per panel.
 
-  fitpanel.py name x y w h [--excl x0,y0,x1,y1 ...] [--sigmas 4,8,16] [--inset 12] [--gmax 0.95]
+  fitpanel.py name x y w h [--excl x0,y0,x1,y1 ...] [--sigmas 4,8,16] [--inset 12] [--gmax 0.95] [--back img]
+  --back: backdrop image instead of the wallpaper (e.g. a ?layers=0 shot, for nested panels)
 """
 import sys
 sys.path.insert(0, __file__.rsplit('/', 1)[0])
@@ -17,7 +18,7 @@ from imgmath import load, gblur
 ROOT = __file__.rsplit('/', 2)[0]
 a = sys.argv[1:]
 name = a[0]; X, Y, Wd, Ht = map(float, a[1:5])
-gfix = None; excl = []; sigmas = [0, 2, 4, 8, 12, 16, 24, 32]; inset = 12; gmax = 0.95; stops = [0, 0.25, 0.5, 0.75, 1.0]; gmin = 0.0
+back = None; gfix = None; excl = []; sigmas = [0, 2, 4, 8, 12, 16, 24, 32]; inset = 12; gmax = 0.95; stops = [0, 0.25, 0.5, 0.75, 1.0]; gmin = 0.0
 i = 5
 while i < len(a):
     if a[i] == '--excl':
@@ -31,9 +32,10 @@ while i < len(a):
     if a[i] == '--gmin': gmin = float(a[i + 1]); i += 2; continue
     if a[i] == '--g': gfix = [float(v) for v in a[i + 1].split(',')]; i += 2; continue
     if a[i] == '--stops': stops = [float(v) for v in a[i + 1].split(',')]; i += 2; continue
+    if a[i] == '--back': back = a[i + 1]; i += 2; continue
     raise SystemExit('bad arg ' + a[i])
 
-R = load(f'{ROOT}/targets/reference.png'); WP = load(f'{ROOT}/background.png')
+R = load(f'{ROOT}/targets/reference.png'); WP = load(back or f'{ROOT}/background.png')
 x0, y0, x1, y1 = int(X + inset), int(Y + inset), int(X + Wd - inset), int(Y + Ht - inset)
 mask = np.zeros(R.shape[:2], bool); mask[y0:y1, x0:x1] = True
 for ex0, ey0, ex1, ey1 in excl: mask[ey0:ey1, ex0:ex1] = False

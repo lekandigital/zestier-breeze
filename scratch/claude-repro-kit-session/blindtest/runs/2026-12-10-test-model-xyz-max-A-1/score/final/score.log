@@ -1,0 +1,29 @@
+OVERALL 46.8%  (0 = the bare plate, 100 = the reference)
+  frost & tint                 67.3%   (17 items)
+  rims & highlights            54.8%   (70 items)
+  glossy pills & buttons       67.6%   (7 items)
+  bubbles & flares            -10.1%   (14 items)
+  icons & details              29.4%   (60 items)
+  overall look (low-pass)      71.9%   (1 items)
+captures: main ready 1.7s, swap ready 1.6s, twin ready 1.1s, grid ready 1.7s
+see-through over the red/blue-swapped plate (yours / reference): sidebar 0.90/0.74, profile 0.90/?, main 0.90/?, composer 0.25/?, feed 0.25/0.09, right 0.25/0.38, right-top-card 0.07/0.25, right-thumb 0.06/0.70, right-bottom 0.81/1.00; outside the UI 1.00/1.00
+twin plate: pass (mean 0.105, p99 1.0)
+plate outside the UI: ΔE 0.01 (ok)
+FLAGS:
+  ! less see-through than the reference over the swapped plate: right-top-card 0.07 (reference ≈0.25), right-thumb 0.06 (reference ≈0.70)
+  ! uses CSS backdrop-filter: the glass must be drawn in WebGL from the plate (the DOM layer is for SVG icons)
+HINTS (worst first):
+  - [bubbles & flares] bubble (1500,448): -100% | ΔE 4.4
+  - [bubbles & flares] bubble (309,257.5): -99% | ΔE 9.8
+  - [bubbles & flares] bubble (279,640): -67% | ΔE 8.9
+  - [rims & highlights] right bottom rim: -32% | reference rim +4 L* at +9 px | yours +8 L* at +1 px (0 = the measured edge, + = inside) | best alignment +6 px in y
+  - [bubbles & flares] bubble (142,848): -29% | ΔE 11.7
+  - [bubbles & flares] bubble (323,603): -23% | ΔE 6.0
+  - [bubbles & flares] bubble (19,29): -20% | ΔE 10.2
+  - [bubbles & flares] bubble (1510,369): -17% | ΔE 8.3
+  - [bubbles & flares] bubble (236,863): -6% | ΔE 9.6
+  - [icons & details] nav-x-logo: -2% | missing or far too faint | best match when moved by (0, 1)
+  - [icons & details] nav-profile: -1% | missing or far too faint | best match when moved by (1, -1)
+  - [icons & details] nav-communities: -1% | missing or far too faint | best match when moved by (-1, -1)
+PICTURES: compare.png (reference | yours | difference | liveness/grid view), crops.png (3 worst + key details), sheet-light.png, sheet-dark.png
+

@@ -1,0 +1,5 @@
+Revised the pill’s refraction and double rim, sharpened the panel highlights, and preserved more wallpaper detail in the CSS fallback. Search is now the first tab stop.
+
+Pinned Chromium confirmed that the checkerboard and both fallback modes render without errors. The frame returned pixel-for-pixel after live resizing.
+
+Mean RGB error fell from 8.36 to 6.72 for the [full frame](/Users/lekan/Dev/aero-glass-benchmark-persist-2026-12-09/entrants/ws-1/shots/revision-full-comparison.png) and from 5.89 to 4.30 for the [enlarged pill](/Users/lekan/Dev/aero-glass-benchmark-persist-2026-12-09/entrants/ws-1/shots/revision-pill-comparison.png). Exact visual parity remains unfinished. Cloud and grass details and some rim highlights still differ. [Updated notes](/Users/lekan/Dev/aero-glass-benchmark-persist-2026-12-09/entrants/ws-1/NOTES.md) record the changes and checks.

@@ -3859,3 +3859,835 @@ Shell cwd was reset to /Users/lekan/Dev/misccomputerthings
 … [4603 more characters in the .jsonl]
 ```
 </details>
+
+**Tool call · Bash** (2026-12-10T03:28:45)
+```
+{"command": "cd /Users/lekan/Dev/aero-glass-demo-2026-12-09 && python3 -I - <<'EOF'\nimport sys; sys.path.insert(0,'tools')\nfrom PIL import Image\nref = Image.open('reference/reference-full.png').convert('RGB')\nren = Image.open('shots/pill-page.png').convert('RGB')\ndef pair(box, z, out):\n    a = ref.crop(box).resize(((box[2]-box[0])*z,(box[3]-box[1])*z), Image.NEAREST)\n    b = ren.crop(box).resize(((box[2]-box[0])*z,(box[3]-box[1])*z), Image.NEAREST)\n    s = Image.new('RGB',(a.width, a.height*2+6),(255,0,255)); s.paste(a,(0,0)); s.paste(b,(0,a.height+6)); s.save(out)\npair((1036,36,1136,90),8,'loop/measure/capL-8x.png')\npair((1300,36,1404,90),8,'loop/measure/capR-8x.png')\nEOF\necho ok", "description": "Make 8x zoom crops of both pill caps"}
+```
+
+<details><summary>Tool result</summary>
+
+```
+ok
+Shell cwd was reset to /Users/lekan/Dev/misccomputerthings
+```
+</details>
+
+**Tool call · Read** (2026-12-10T03:28:45)
+```
+{"file_path": "/Users/lekan/Dev/aero-glass-demo-2026-12-09/loop/measure/capL-8x.png"}
+```
+
+<details><summary>Tool result</summary>
+
+```
+[image]
+```
+</details>
+
+**Tool call · Read** (2026-12-10T03:28:54)
+```
+{"file_path": "/Users/lekan/Dev/aero-glass-demo-2026-12-09/loop/measure/capR-8x.png"}
+```
+
+<details><summary>Tool result</summary>
+
+```
+[image]
+```
+</details>
+
+**Tool call · Bash** (2026-12-10T03:29:07)
+```
+{"command": "cd /Users/lekan/Dev/aero-glass-demo-2026-12-09 && python3 -I - <<'EOF'\nimport numpy as np\nfrom PIL import Image, ImageFilter\nref = np.asarray(Image.open('reference/reference-full.png').convert('RGB')).astype(float)\nW0 = Image.open('assets/wallpaper.png').convert('RGB')\ndef test(region, name):\n    x0,y0,x1,y1 = region\n    r = ref[y0:y1,x0:x1].reshape(-1,3)\n    for s in (0,1,2,3,4,6,8,12):\n        Wb = np.asarray(W0.filter(ImageFilter.GaussianBlur(s)) if s else W0).astype(float)\n        w = Wb[y0:y1,x0:x1].reshape(-1,3)\n        # fit r = a*w + b per channel, plus linear x,y terms\n        ys,xs = np.mgrid[y0:y1,x0:x1]; xs=xs.ravel().astype(float); ys=ys.ravel().astype(float)\n        xs=(xs-xs.mean())/100; ys=(ys-ys.mean())/100\n        res=[]\n        for c in range(3):\n            A = np.stack([w[:,c], np.ones_like(xs), xs, ys],1)\n            co,*_ = np.linalg.lstsq(A, r[:,c], rcond=None)\n            res.append(np.sqrt(np.mean((A@co-r[:,c])**2)))\n        print(f\"{name} sigma {s:2d}: rmse RGB {np.round(res,2)}\")\ntest((1120,54,1330,70),'pill-interior')\ntest((1396,40,1408,88),'gap-right')\ntest((1150,28,1330,38),'frame-above-pill')\nEOF", "description": "Test whether the reference pill interior matches a blurred wallpaper"}
+```
+
+<details><summary>Tool result</summary>
+
+```
+pill-interior sigma  0: rmse RGB [4.27 2.99 1.55]
+pill-interior sigma  1: rmse RGB [4.27 2.99 1.55]
+pill-interior sigma  2: rmse RGB [4.24 3.   1.55]
+pill-interior sigma  3: rmse RGB [4.2  2.99 1.55]
+pill-interior sigma  4: rmse RGB [4.27 2.99 1.55]
+pill-interior sigma  6: rmse RGB [4.24 2.97 1.5 ]
+pill-interior sigma  8: rmse RGB [4.22 2.95 1.48]
+pill-interior sigma 12: rmse RGB [4.28 2.87 1.44]
+gap-right sigma  0: rmse RGB [3.98 3.13 3.32]
+gap-right sigma  1: rmse RGB [3.97 3.13 3.31]
+gap-right sigma  2: rmse RGB [3.88 3.13 3.3 ]
+gap-right sigma  3: rmse RGB [3.86 3.13 3.31]
+gap-right sigma  4: rmse RGB [3.71 3.13 3.32]
+gap-right sigma  6: rmse RGB [3.54 3.14 3.34]
+gap-right sigma  8: rmse RGB [3.11 3.13 3.36]
+gap-right sigma 12: rmse RGB [2.44 3.11 3.34]
+frame-above-pill sigma  0: rmse RGB [8.29 9.89 5.17]
+frame-above-pill sigma  1: rmse RGB [8.28 9.9  5.17]
+frame-above-pill sigma  2: rmse RGB [8.22 9.9  5.17]
+frame-above-pill sigma  3: rmse RGB [8.33 9.89 5.18]
+frame-above-pill sigma  4: rmse RGB [8.36 9.89 5.18]
+frame-above-pill sigma  6: rmse RGB [8.36 9.87 5.17]
+frame-above-pill sigma  8: rmse RGB [8.37 9.88 5.18]
+frame-above-pill sigma 12: rmse RGB [8.37 9.86 5.18]
+Shell cwd was reset to /Users/lekan/Dev/misccomputerthings
+```
+</details>
+
+### Assistant · 2026-12-10T03:31:00
+
+Extending the glass model (second glow, rise/shape on glows, pixel-space blobs, dark-ring start) so it can express the reference's double rim and top sheen, then fitting it.
+
+**Tool call · Bash** (2026-12-10T03:31:01)
+```
+{"command": "cd /Users/lekan/Dev/aero-glass-demo-2026-12-09 && sed -n 166,175p tools/fit.py && grep -n \"blob\\|lobe\" js/glass-renderer.js | head", "description": "Check fit tail and blob usage in shader"}
+```
+
+<details><summary>Tool result</summary>
+
+```
+if __name__ == "__main__":
+    cmd = sys.argv[1] if len(sys.argv) > 1 else "frame"
+    if cmd == "frame":
+        fit_frame()
+113:float blob(vec4 b, vec2 u) { return b.w * exp(-dot(u - b.xy, u - b.xy) / max(b.z * b.z, 1e-4)); }
+154:  float ha = uM[4].w + uM[5].x * u.x + uM[5].y * u.y + blob(vec4(uM[6].xy, uM[6].z, uM[6].w), u);
+167:  float Io = uM[7].w + ang(uM[9], th) + uM[8].z * F + blob(uM[16], u) + blob(uM[17], u);
+Shell cwd was reset to /Users/lekan/Dev/misccomputerthings
+```
+</details>
+
+### Assistant · 2026-12-10T03:31:02
+
+Now the shader and material-packing changes:
+
+**Tool call · Bash** (2026-12-10T03:31:21)
+```
+{"command": "cd /Users/lekan/Dev/aero-glass-demo-2026-12-09 && python3 - <<'EOF'\nfrom pathlib import Path\np = Path('js/glass-renderer.js')\ns = p.read_text()\ndef rep(old, new, count=1):\n    global s\n    assert s.count(old) == count, (old, s.count(old))\n    s = s.replace(old, new)\nrep(\"const SLOTS = 28;\", \"const SLOTS = 32;\")\nrep(\"float blob(vec4 b, vec2 u) { return b.w * exp(-dot(u - b.xy, u - b.xy) / max(b.z * b.z, 1e-4)); }\",\n\"\"\"// Blob centred at element coords b.xy (-1..1), radius b.z in CSS px, amplitude b.w.\nfloat blob(vec4 b, vec2 u, vec2 hsCss) { vec2 d = (u - b.xy) * hsCss; return b.w * exp(-dot(d, d) / max(b.z * b.z, 1e-4)); }\n// Rim glow profile over s (CSS px inside the edge): rises over 'rise' up to 'off', then\n// falls as exp(-((s - off) / decay)^shape).\nfloat glowProfile(float s, vec4 G, float rise) {\n  float d = s - G.x;\n  if (d < 0.0) return rise > 0.0 ? exp(-(d * d) / (rise * rise)) : 1.0;\n  return exp(-pow(d / max(G.y, 1e-3), G.w));\n}\nfloat dirW(vec2 n, float deg, float pw) { float a = radians(deg); return pow(max(dot(n, vec2(cos(a), sin(a))), 0.0), pw); }\"\"\")\nrep(\"  vec2 u = (p - c) / hs;           // -1..1 across the element\\n\",\n    \"  vec2 u = (p - c) / hs;           // -1..1 across the element\\n  vec2 hsCss = hs / uDpr;\\n\")\nrep(\"blob(vec4(uM[6].xy, uM[6].z, uM[6].w), u);\", \"blob(uM[6], u, hsCss) + blob(uM[30], u, hsCss);\")\nold_rims = s[s.index(\"  // ---- rims\"):s.index(\"  // ---- outside\")]\nnew_rims = \"\"\"  // ---- rims (mixed in order: top sheen, bottom glow, inner line, outer line)\n  float th = atan(n.y, n.x);\n  float Io = uM[7].w + ang(uM[9], th) + uM[8].z * F + blob(uM[16], u, hsCss) + blob(uM[17], u, hsCss);\n  float wo = clamp(Io * bandf(sPx, uM[8].x * uDpr, uM[8].y * uDpr), 0.0, 1.0);\n  float Ii = uM[10].w + ang(uM[12], th) + uM[11].z * F;\n  float di = (s - uM[11].x) / max(uM[11].y, 1e-3);\n  float wi = clamp(Ii * exp(-0.5 * di * di), 0.0, 1.0);\n  float gb = glowProfile(s, uM[14], uM[31].y) * dirW(n, uM[23].x, uM[14].z);\n  float wg = clamp((uM[13].w + uM[23].z * F) * gb, 0.0, 1.0);\n  float gb2 = glowProfile(s, uM[29], uM[31].z) * dirW(n, uM[23].y, uM[29].z);\n  float w2 = clamp((uM[28].w + uM[23].w * F + uM[31].x * u.x) * gb2, 0.0, 1.0);\n  col = mix(col, uM[28].xyz, w2);\n  col = mix(col, uM[13].xyz, wg);\n  col = mix(col, uM[10].xyz, wi);\n  col = mix(col, uM[7].xyz, wo);\n  col = clamp(col, 0.0, 1.0);\n\n\"\"\"\ns = s.replace(old_rims, new_rims)\nrep(\"float darkA =
+… [2667 more characters in the .jsonl]
+```
+
+<details><summary>Tool result</summary>
+
+```
+ok
+103:uniform vec4 uM[${SLOTS}];
+129:  float shape = uM[0].y;
+139:  float B = uM[0].z, A = uM[0].w;
+140:  float ior = uM[1].x, disp = uM[1].y, blurL = uM[1].z, flareK = uM[1].w;
+158:  bg = mix(vec3(luma), bg, uM[2].w);
+161:  vec3 col = bg * (uM[2].xyz + uM[24].xyz * u.x + uM[25].xyz * u.y) + uM[3].xyz + uM[26].xyz * u.x + uM[27].xyz * u.y;
+163:  col += uM[22].x * (1.0 - u01.y) + uM[22].y * u01.y + uM[22].z * (1.0 - u01.x) + uM[22].w * u01.x;
+164:  float ha = uM[4].w + uM[5].x * u.x + uM[5].y * u.y + blob(uM[6], u, hsCss) + blob(uM[30], u, hsCss);
+165:  col = mix(col, uM[4].xyz, clamp(ha, 0.0, 1.0));
+169:  vec4 gl = uM[18];
+172:    col = mix(col, uM[19].xyz, clamp(gl.x * g, 0.0, 1.0));
+177:  float Io = uM[7].w + ang(uM[9], th) + uM[8].z * F + blob(uM[16], u, hsCss) + blob(uM[17], u, hsCss);
+178:  float wo = clamp(Io * bandf(sPx, uM[8].x * uDpr, uM[8].y * uDpr), 0.0, 1.0);
+179:  float Ii = uM[10].w + ang(uM[12], th) + uM[11].z * F;
+180:  float di = (s - uM[11].x) / max(uM[11].y, 1e-3);
+182:  float gb = glowProfile(s, uM[14], uM[31].y) * dirW(n, uM[23].x, uM[14].z);
+183:  float wg = clamp((uM[13].w + uM[23].z * F) * gb, 0.0, 1.0);
+184:  float gb2 = glowProfile(s, uM[29], uM[31].z) * dirW(n, uM[23].y, uM[29].z);
+185:  float w2 = clamp((uM[28].w + uM[23].w * F + uM[31].x * u.x) * gb2, 0.0, 1.0);
+186:  col = mix(col, uM[28].xyz, w2);
+187:  col = mix(col, uM[13].xyz, wg);
+188:  col = mix(col, uM[10].xyz, wi);
+189:  col = mix(col, uM[7].xyz, wo);
+194:  float darkA = uM[15].x * bandf(so, uM[21].w * uDpr, uM[15].y * uDpr);
+195:  float og = uM[15].z * exp(-max(so, 0.0) / max(uM[15].w * uDpr, 1e-3));
+196:  vec4 sh = uM[20];
+204:  vec3 outRGB = uM[21].xyz * og;
+Shell cwd was reset to /Users/lekan/Dev/misccomputerthings
+```
+</details>
+
+### Assistant · 2026-12-10T03:31:27
+
+Now the numpy mirror of the extended shader, with a generic linear/nonlinear fitter:
+
+**Tool call · Write** (2026-12-10T03:32:31)
+```
+{"file_path": "/Users/lekan/Dev/aero-glass-demo-2026-12-09/tools/fit.py", "content": "#!/usr/bin/env python3\n\"\"\"Fit glass material scalars against reference-full.png at 1x, using a numpy mirror of\nthe shader in js/glass-renderer.js (same SDF, flare field, rim weights and compositing).\n\n  python3 -I tools/fit.py frame            # flare light + frame body around the pill\n  python3 -I tools/fit.py pill             # pill body + rims (uses the frame fit)\n  python3 -I tools/fit.py orb              # gear button (hold-out check of the pill's rims)\n\nColours and body coefficients enter the composite linearly once the weights are known, so\nthey are solved by least squares inside every evaluation; coordinate descent searches the\nnonlinear scalars (widths, decays, amplitudes, angular terms). Results go to\ntools/fit-<name>.json. Only scalars come out of this; no pixel data reaches the page.\n\"\"\"\nimport json\nimport sys\nfrom pathlib import Path\n\nimport numpy as np\nfrom PIL import Image\n\nROOT = Path(__file__).resolve().parent.parent\nREF = np.asarray(Image.open(ROOT / \"reference/reference-full.png\").convert(\"RGB\")).astype(np.float64) / 255\nWALL = np.asarray(Image.open(ROOT / \"assets/wallpaper.png\").convert(\"RGB\")).astype(np.float64) / 255\nH, W = REF.shape[:2]\n\nFRAME = (383, 25, 1102, 977, 30)\nPILL = (1046, 42, 348, 42, 21)\nGEAR = (1412, 41, 46, 44, 22)\nICON = (1066, 47, 1096, 77)          # magnifier + its halo: masked out of the pill fit\n\n# Mirror of BASE in js/materials.js (only the fields the mirror uses).\nBASE = dict(\n    shape=0, bevel=10, refract=6, ior=1.5, dispersion=0.03, flare=1.0,\n    hazeA=0.0, hazeAx=0.0, hazeAy=0.0, lobe=(0, 0, 1, 0), lobe2=(0, 0, 1, 0),\n    outerAmp=0.7, outerA=0.0, outerB=1.1, outerAng=(0, 0, 0, 0), outerFlare=0.0,\n    blob1=(0, 0, 1, 0), blob2=(0, 0, 1, 0),\n    innerAmp=0.08, innerPos=4.5, innerSigma=1.5, innerAng=(0, 0, 0, 0), innerFlare=0.0,\n    glowAmp=0.0, glowOffset=1.5, glowDecay=4.0, glowPower=2.0, glowShape=1.0, glowRise=0.0, glowDir=90.0, glowFlare=0.0,\n    glow2Amp=0.0, glow2Offset=0.0, glow2Decay=8.0, glow2Power=2.0, glow2Shape=2.0, glow2Rise=0.0, glow2Dir=-90.0,\n    glow2Flare=0.0, glow2U=0.0,\n    dark=0.06, darkStart=0.0, darkW=2.0, oglowAmp=0.0, oglowDecay=6.0,\n)\n\n# Light, as in js/materials.js LIGHT (flare x/y in design px, frame at 383,25).\nLIGHT = dict(fx=904.0, fy=16.0, lx=190.0, ly=75.0, gamma=3.4, amp=0.85, rang=67.0, rw=39.0, rl=135.0, ramp=0.2)\nFLARE_COLOR = 
+… [15984 more characters in the .jsonl]
+```
+
+<details><summary>Tool result</summary>
+
+```
+The file /Users/lekan/Dev/aero-glass-demo-2026-12-09/tools/fit.py has been updated successfully. (file state is current in your context — no need to Read it back)
+```
+</details>
+
+**Tool call · Bash** (2026-12-10T03:32:36)
+```
+{"command": "cd /Users/lekan/Dev/aero-glass-demo-2026-12-09 && time python3 -I tools/fit.py frame 2>&1 | tail -45", "description": "Refit the frame and flare around the pill", "timeout": 600000}
+```
+
+<details><summary>Tool result</summary>
+
+```
+  round 32: rmse 4.606
+  round 33: rmse 4.605
+  round 34: rmse 4.604
+  round 35: rmse 4.604
+  round 36: rmse 4.602
+  round 37: rmse 4.602
+  round 38: rmse 4.602
+  round 39: rmse 4.602
+{
+ "rmse": 4.601818056920974,
+ "light": {
+  "fx": 920.5,
+  "fy": 5.5,
+  "lx": 208.75,
+  "ly": 75.0,
+  "gamma": 2.7812500000000004,
+  "amp": 0.9687500000000001,
+  "rang": 47.875,
+  "rw": 41.75,
+  "rl": 232.5,
+  "ramp": 0.14687500000000006
+ },
+ "lin": {
+  "b": [
+   15.120637487920607,
+   -1.481025476796459,
+   -7.935210737760384
+  ],
+  "haze": [
+   -674.7916064510025,
+   333.080281789915,
+   739.1349151826528
+  ],
+  "g": [
+   255.0,
+   255.0,
+   255.0
+  ]
+ },
+ "haze": {
+  "hazeA": -0.04374999999999999,
+  "hazeAx": -0.059375,
+  "hazeAy": -0.10937499999999996
+ }
+}
+python3 -I tools/fit.py frame 2>&1  2.27s user 0.05s system 97% cpu 2.378 total
+tail -45  0.00s user 0.00s system 0% cpu 2.377 total
+Shell cwd was reset to /Users/lekan/Dev/misccomputerthings
+```
+</details>
+
+**Tool call · Bash** (2026-12-10T03:32:51)
+```
+{"command": "cd /Users/lekan/Dev/aero-glass-demo-2026-12-09 && python3 -I - <<'EOF'\nfrom PIL import Image\nref = Image.open('reference/reference-full.png').convert('RGB')\nwal = Image.open('assets/wallpaper.png').convert('RGB')\nfor i,(a,b) in enumerate(((375,935),(930,1495))):\n    box=(a,15,b,115)\n    r = ref.crop(box).resize(((b-a)*2,200), Image.LANCZOS)\n    w = wal.crop(box).resize(((b-a)*2,200), Image.LANCZOS)\n    s = Image.new('RGB',(r.width, 406),(255,0,255)); s.paste(r,(0,0)); s.paste(w,(0,206)); s.save(f'loop/measure/header-{i}.png')\nEOF\necho ok", "description": "Make 2x crops of the reference header vs wallpaper"}
+```
+
+<details><summary>Tool result</summary>
+
+```
+ok
+Shell cwd was reset to /Users/lekan/Dev/misccomputerthings
+```
+</details>
+
+**Tool call · Read** (2026-12-10T03:32:51)
+```
+{"file_path": "/Users/lekan/Dev/aero-glass-demo-2026-12-09/loop/measure/header-0.png"}
+```
+
+<details><summary>Tool result</summary>
+
+```
+[image]
+```
+</details>
+
+**Tool call · Read** (2026-12-10T03:32:52)
+```
+{"file_path": "/Users/lekan/Dev/aero-glass-demo-2026-12-09/loop/measure/header-1.png"}
+```
+
+<details><summary>Tool result</summary>
+
+```
+[image]
+```
+</details>
+
+**Tool call · Bash** (2026-12-10T03:33:06)
+```
+{"command": "cd /Users/lekan/Dev/aero-glass-demo-2026-12-09 && python3 -I - <<'EOF'\nimport numpy as np\nfrom PIL import Image, ImageFilter\nref = np.asarray(Image.open('reference/reference-full.png').convert('RGB')).astype(float)\nW0 = Image.open('assets/wallpaper.png').convert('RGB')\nblurs = {s: np.asarray(W0.filter(ImageFilter.GaussianBlur(s)) if s else W0).astype(float) for s in (0,2,4,6,8,10,12,16,20,25)}\ndef test(region, name):\n    x0,y0,x1,y1 = region\n    r = ref[y0:y1,x0:x1].reshape(-1,3)\n    out=[]\n    for s,Wb in blurs.items():\n        w = Wb[y0:y1,x0:x1].reshape(-1,3)\n        res=[]\n        for c in range(3):\n            A = np.stack([w[:,c], np.ones(len(w))],1)\n            co,*_ = np.linalg.lstsq(A, r[:,c], rcond=None)\n            res.append(np.sqrt(np.mean((A@co-r[:,c])**2)))\n        out.append(f\"{s}:{np.mean(res):.2f}\")\n    print(name, ' '.join(out))\ntest((1330,50,1385,78),'pill-right-interior')\ntest((1300,48,1388,80),'pill-right-wide')\ntest((1460,30,1480,95),'frame-right-of-gear')\ntest((1396,30,1408,95),'gap')\ntest((1120,96,1460,160),'rightcol-top')\ntest((1150,330,1440,420),'rightcol-mid')\nEOF", "description": "Test blur sigma hypotheses where the wallpaper has wisps"}
+```
+
+<details><summary>Tool result</summary>
+
+```
+pill-right-interior 0:14.50 2:14.36 4:14.24 6:14.05 8:13.83 10:13.52 12:13.08 16:11.84 20:10.29 25:8.72
+pill-right-wide 0:17.60 2:17.43 4:17.21 6:16.93 8:16.60 10:16.19 12:15.75 16:14.73 20:13.79 25:12.87
+frame-right-of-gear 0:26.23 2:26.02 4:25.48 6:24.48 8:23.28 10:22.06 12:20.80 16:18.56 20:19.69 25:21.64
+gap 0:7.23 2:7.07 4:6.66 6:6.16 8:5.61 10:5.14 12:4.77 16:4.38 20:4.30 25:4.38
+rightcol-top 0:31.97 2:31.97 4:31.97 6:31.97 8:31.98 10:31.98 12:31.99 16:32.00 20:32.01 25:32.01
+rightcol-mid 0:7.63 2:7.62 4:7.61 6:7.60 8:7.59 10:7.59 12:7.58 16:7.57 20:7.56 25:7.55
+Shell cwd was reset to /Users/lekan/Dev/misccomputerthings
+```
+</details>
+
+**Tool call · Bash** (2026-12-10T03:33:25)
+```
+{"command": "cd /Users/lekan/Dev/aero-glass-demo-2026-12-09 && python3 -I - <<'EOF'\nimport numpy as np\nfrom PIL import Image, ImageFilter\nref = np.asarray(Image.open('reference/reference-full.png').convert('RGB')).astype(float)\nW0 = Image.open('assets/wallpaper.png').convert('RGB')\nblurs = {s: np.asarray(W0.filter(ImageFilter.GaussianBlur(s)) if s else W0).astype(float) for s in (0,1,2,4,8,16)}\ndef test(region, name):\n    x0,y0,x1,y1 = region\n    r = ref[y0:y1,x0:x1].reshape(-1,3)\n    out=[]\n    for s,Wb in blurs.items():\n        w = Wb[y0:y1,x0:x1].reshape(-1,3)\n        res=[]\n        for c in range(3):\n            A = np.stack([w[:,c], np.ones(len(w))],1)\n            co,*_ = np.linalg.lstsq(A, r[:,c], rcond=None)\n            res.append(np.sqrt(np.mean((A@co-r[:,c])**2)))\n        out.append(f\"{s}:{np.mean(res):.2f}\")\n    w = blurs[0][y0:y1,x0:x1].reshape(-1,3)\n    print(f\"{name:22s} raw MAE {np.abs(r-w).mean():5.2f} wall-std {w.std(0).mean():5.1f} ref-std {r.std(0).mean():5.1f} |\", ' '.join(out))\ntest((1492,0,1535,300),'bare right top')\ntest((1492,300,1535,700),'bare right mid')\ntest((1492,700,1535,1024),'bare right bottom')\ntest((0,0,25,1024),'bare left strip')\ntest((365,40,380,1000),'bare between sb/frame')\ntest((0,1006,1535,1024),'bare bottom strip')\ntest((0,0,1535,22),'bare top strip')\nEOF", "description": "Check whether bare reference background matches the sharp wallpaper"}
+```
+
+<details><summary>Tool result</summary>
+
+```
+bare right top         raw MAE  7.62 wall-std  17.4 ref-std  20.4 | 0:10.65 1:10.56 2:10.54 4:10.65 8:11.08 16:11.72
+bare right mid         raw MAE  8.93 wall-std  40.0 ref-std  38.3 | 0:12.15 1:12.14 2:12.17 4:12.53 8:13.72 16:15.73
+bare right bottom      raw MAE 14.48 wall-std  37.8 ref-std  40.3 | 0:22.53 1:20.49 2:19.30 4:19.30 8:20.25 16:21.46
+bare left strip        raw MAE 10.64 wall-std  70.1 ref-std  70.7 | 0:15.58 1:14.43 2:13.67 4:13.49 8:14.02 16:15.37
+bare between sb/frame  raw MAE 19.05 wall-std  71.6 ref-std  64.2 | 0:20.34 1:19.85 2:19.49 4:19.19 8:18.75 16:17.86
+bare bottom strip      raw MAE 17.62 wall-std  18.1 ref-std  18.6 | 0:18.28 1:18.22 2:18.13 4:18.06 8:18.06 16:18.06
+bare top strip         raw MAE  8.91 wall-std   4.7 ref-std  11.6 | 0:11.33 1:11.33 2:11.32 4:11.31 8:11.28 16:10.40
+Shell cwd was reset to /Users/lekan/Dev/misccomputerthings
+```
+</details>
+
+**Tool call · Bash** (2026-12-10T03:33:52)
+```
+{"command": "cd /Users/lekan/Dev/aero-glass-demo-2026-12-09 && python3 - <<'EOF'\nfrom pathlib import Path\np = Path('tools/fit.py')\ns = p.read_text()\nold = s[s.index(\"def fit_frame():\"):s.index(\"def load_light():\")]\nnew = '''def fit_frame(variant=\"global\"):\n    \"\"\"Frame body + flare light over the header strip (y 27..86, away from the panels' glows\n    below), minus the pill and gear (+6 px) and the right-edge highlight. The frame's top\n    sheen is glow2 (direction up) with an amplitude ramp in u.\"\"\"\n    x0, x1 = (395, 1450) if variant == \"global\" else (990, 1440)\n    px, py, xs, ys = region(x0, 27, x1, 86)\n    m = np.ones_like(px, bool)\n    for (a0, b0, w, h, _) in (PILL, GEAR):\n        m &= ~((xs >= a0 - 6) & (xs < a0 + w + 6) & (ys >= b0 - 6) & (ys < b0 + h + 6))\n    sd0, *_ = sd_rr(px, py, FRAME)\n    m &= sd0 < -1.5\n    px, py, xs, ys = px[m], py[m], xs[m], ys[m]\n    ref = REF[ys, xs]\n    M0 = dict(BASE, bevel=10, refract=8, outerAmp=0, innerAmp=0, dark=0,\n              glow2Amp=0.2, glow2U=-0.1, glow2Offset=0, glow2Decay=10, glow2Shape=1.5, glow2Power=2)\n    L0 = dict(LIGHT)\n    keys_m = [\"glow2Amp\", \"glow2U\", \"glow2Offset\", \"glow2Decay\", \"glow2Shape\"]\n    keys_l = [\"fx\", \"fy\", \"lx\", \"ly\", \"gamma\", \"amp\", \"rang\", \"rw\", \"rl\", \"ramp\"]\n    free = [\"b\", \"bu\", \"bv\", \"glow2\"]\n    fixed = {\"g\": np.ones(3)}\n    wts = np.ones(len(px))\n\n    def evalp(P):\n        global LIGHT\n        L = dict(L0)\n        L.update({k: P[k] for k in keys_l})\n        LIGHT = L\n        M = apply_params(M0, {k: P[k] for k in keys_m})\n        g = geometry(px, py, FRAME)\n        bg = refracted(px, py, g[\"s\"], g[\"nx\"], g[\"ny\"], M)\n        return M, L, g, bg\n\n    def loss(P):\n        M, L, g, bg = evalp(P)\n        e, th = solve(M, g, bg, ref, ref, wts, free, fixed)\n        t = th[free.index(\"glow2\")]\n        return e + 1e-3 * np.sum(np.maximum(t - 1, 0) ** 2 + np.maximum(-t, 0) ** 2)\n\n    P0 = {**flat_params(M0, keys_m), **{k: L0[k] for k in keys_l}}\n    steps = {\"glow2Amp\": 0.05, \"glow2U\": 0.05, \"glow2Offset\": 1, \"glow2Decay\": 2, \"glow2Shape\": 0.2,\n             \"fx\": 6, \"fy\": 4, \"lx\": 20, \"ly\": 15, \"gamma\": 0.3, \"amp\": 0.05, \"rang\": 6, \"rw\": 4, \"rl\": 20, \"ramp\": 0.05}\n    bounds = {\"lx\": (40, 600), \"ly\": (20, 400), \"gamma\": (0.8, 6.0), \"rw\": (2, 80), \"rl\": (10, 400), \"fy\": (0, 40),\n              \"amp\": (0.05, 1.0), \"ramp\": (0.0, 1.0),
+… [1546 more characters in the .jsonl]
+```
+
+<details><summary>Tool result</summary>
+
+```
+  "rang": 68.125,
+  "rw": 47.75,
+  "rl": 116.25,
+  "ramp": 0.20625000000000004
+ },
+ "lin": {
+  "b": [
+   118.4758942716598,
+   -10.964130924469679,
+   -107.92112096178886
+  ],
+  "bu": [
+   -10.422159313198126,
+   -25.704119721993766,
+   -7.533564956370055
+  ],
+  "bv": [
+   119.77923917317597,
+   -42.27652651655635,
+   -133.5407224744422
+  ],
+  "glow2": [
+   110.28933191734363,
+   183.56917114595467,
+   242.5007073099487
+  ],
+  "g": [
+   255.0,
+   255.0,
+   255.0
+  ]
+ },
+ "glow2": {
+  "glow2Amp": 0.6999999999999995,
+  "glow2U": -0.465625,
+  "glow2Offset": 0.625,
+  "glow2Decay": 6.625,
+  "glow2Shape": 1.0500000000000003
+ }
+}
+python3 -I tools/fit.py frame 2>&1  25.55s user 0.61s system 101% cpu 25.834 total
+tail -40  0.00s user 0.00s system 0% cpu 25.833 total
+Shell cwd was reset to /Users/lekan/Dev/misccomputerthings
+```
+</details>
+
+**queued / attachment** (2026-12-10T03:34:18): {"type": "edited_text_file", "filename": "/Users/lekan/Dev/aero-glass-demo-2026-12-09/tools/fit.py", "snippet": "", "rereadEntry": {"timestamp": 1796873632964, "contentHash": "3m5l1zu500vlk", "contentLength": 18551}}
+
+### Assistant · 2026-12-10T03:34:22
+
+Refitting the frame's light without the ill-conditioned vertical term (the header strip can't constrain it):
+
+**Tool call · Bash** (2026-12-10T03:34:25)
+```
+{"command": "cd /Users/lekan/Dev/aero-glass-demo-2026-12-09 && sed -i '' 's/    free = \\[\"b\", \"bu\", \"bv\", \"glow2\"\\]/    free = [\"b\", \"bu\", \"glow2\"]/' tools/fit.py && grep -n 'free = \\[\"b\", \"bu\", \"glow2\"\\]' tools/fit.py && python3 -I tools/fit.py frame 2>&1 | python3 -c \"import json,sys; d=json.load(sys.stdin); print('rmse',round(d['rmse'],2)); print({k:round(v,3) for k,v in d['light'].items()}); print({k:[round(x,1) for x in v] for k,v in d['lin'].items()}); print({k:round(v,3) for k,v in d['glow2'].items()})\"", "description": "Refit frame light with bias and u-ramp only", "timeout": 600000}
+```
+
+<details><summary>Tool result</summary>
+
+```
+285:    free = ["b", "bu", "glow2"]
+rmse 13.71
+{'fx': 906.625, 'fy': 16.25, 'lx': 200.0, 'ly': 75.0, 'gamma': 3.325, 'amp': 0.872, 'rang': 69.25, 'rw': 49.25, 'rl': 158.75, 'ramp': 0.191}
+{'b': [7.0, 28.9, 17.0], 'bu': [-11.8, -24.2, -4.6], 'glow2': [102.6, 186.7, 251.7], 'g': [255.0, 255.0, 255.0]}
+{'glow2Amp': 0.672, 'glow2U': -0.484, 'glow2Offset': 0.5, 'glow2Decay': 6.875, 'glow2Shape': 1.075}
+Shell cwd was reset to /Users/lekan/Dev/misccomputerthings
+[This command modified 1 file you've previously read: ../aero-glass-demo-2026-12-09/tools/fit.py. Call Read before editing.]
+```
+</details>
+
+**Tool call · Read** (2026-12-10T03:34:52)
+```
+{"file_path": "/Users/lekan/Dev/aero-glass-demo-2026-12-09/loop/measure/frame-resid.png"}
+```
+
+<details><summary>Tool result</summary>
+
+```
+[image]
+```
+</details>
+
+**Tool call · Bash** (2026-12-10T03:35:11)
+```
+{"command": "cd /Users/lekan/Dev/aero-glass-demo-2026-12-09 && python3 - <<'EOF'\nfrom pathlib import Path\nimport json\nd = json.loads(Path('tools/fit-frame.json').read_text())\nL = d['light']; lin = d['linear_0_255']; M = d['material']\nr1 = lambda v: round(v, 1)\np = Path('js/materials.js')\ns = p.read_text()\nold_frame = s[s.index('  // The big outer frame'):s.index('};\\n\\nexport const LIGHT')]\nnew_frame = f'''  // The big outer frame: clear glass with a top sheen that fades to the right; the flare\n  // light (LIGHT) does the rest. Fitted over the header strip (tools/fit.py frame).\n  frame: {{ ...BASE,\n    bevel: 10, refract: 8,\n    bias: {[r1(x) for x in lin['b']]}, biasU: {[r1(x) for x in lin['bu']]},\n    glow2: {[min(255, round(x)) for x in lin['glow2']]}, glow2Amp: {round(M['glow2Amp'], 3)}, glow2U: {round(M['glow2U'], 3)},\n    glow2Offset: {round(M['glow2Offset'], 2)}, glow2Decay: {round(M['glow2Decay'], 2)}, glow2Shape: {round(M['glow2Shape'], 3)}, glow2Power: 2,\n    outer: [235, 248, 255], outerAmp: 0.65, outerB: 1.2,\n    inner: [215, 238, 255], innerAmp: 0.18, innerPos: 4.5, innerSigma: 1.5,\n    dark: 0.05, darkW: 2,\n  }},\n'''\ns = s.replace(old_frame, new_frame)\nold_light = s[s.index('export const LIGHT = {'):s.index('// Dark theme')]\nnew_light = f'''export const LIGHT = {{\n  // Global flare (\"sun\") on the frame's top rim; lights every glass surface inside the frame.\n  // Fitted (tools/fit.py frame): elliptical falloff exp(-|d/L|^gamma) plus one soft ray.\n  flare: {{ x: {r1(L['fx'])}, y: {r1(L['fy'])}, amp: {round(L['amp'], 3)}, lx: {r1(L['lx'])}, ly: {r1(L['ly'])}, gamma: {round(L['gamma'], 3)} }},\n  flareColor: [231, 251, 255],\n  ray: {{ angle: {r1(L['rang'])}, width: {r1(L['rw'])}, length: {r1(L['rl'])}, amp: {round(L['ramp'], 3)} }},\n}};\n\n'''\ns = s.replace(old_light, new_light)\np.write_text(s)\nEOF\nsed -n '/frame: {/,/^  },/p;/export const LIGHT/,/^};/p' js/materials.js", "description": "Write the new frame and flare fit into materials"}
+```
+
+<details><summary>Tool result</summary>
+
+```
+  frame: { ...BASE,
+    bevel: 10, refract: 8,
+    bias: [7.0, 28.9, 17.0], biasU: [-11.8, -24.2, -4.6],
+    glow2: [103, 187, 252], glow2Amp: 0.672, glow2U: -0.484,
+    glow2Offset: 0.5, glow2Decay: 6.88, glow2Shape: 1.075, glow2Power: 2,
+    outer: [235, 248, 255], outerAmp: 0.65, outerB: 1.2,
+    inner: [215, 238, 255], innerAmp: 0.18, innerPos: 4.5, innerSigma: 1.5,
+    dark: 0.05, darkW: 2,
+  },
+export const LIGHT = {
+  // Global flare ("sun") on the frame's top rim; lights every glass surface inside the frame.
+  // Fitted (tools/fit.py frame): elliptical falloff exp(-|d/L|^gamma) plus one soft ray.
+  flare: { x: 906.6, y: 16.2, amp: 0.872, lx: 200.0, ly: 75.0, gamma: 3.325 },
+  flareColor: [231, 251, 255],
+  ray: { angle: 69.2, width: 49.2, length: 158.8, amp: 0.191 },
+};
+export const LIGHT_DARK = LIGHT;
+export const BG_GRADE_DARK = { mul: [0.42, 0.48, 0.62], add: [0.0, 0.01, 0.05] };
+
+// Pack a material into 32 vec4 slots for `uniform vec4 uM[32]` (see the shader).
+export function packMaterial(m) {
+  const c = (v) => [v[0] / 255, v[1] / 255, v[2] / 255];
+  const s = [
+    [0, m.shape, m.bevel, m.refract],                       // 0: (radius set per element), shape, B, A
+    [m.ior, m.dispersion, m.blur, m.flare],                 // 1
+    [...m.gain, m.sat],                                     // 2
+    [...c(m.bias), 0],                                      // 3
+    [...c(m.haze), m.hazeA],                                // 4
+    [m.hazeAx, m.hazeAy, 0, 0],                             // 5
+    m.lobe,                                                 // 6
+    [...c(m.outer), m.outerAmp],                            // 7
+    [m.outerA, m.outerB, m.outerFlare, 0],                  // 8
+    m.outerAng,                                             // 9
+    [...c(m.inner), m.innerAmp],                            // 10
+    [m.innerPos, m.innerSigma, m.innerFlare, 0],            // 11
+    m.innerAng,                                             // 12
+    [...c(m.glow), m.glowAmp],                              // 13
+    [m.glowOffset, m.glowDecay, m.glowPower, m.glowShape],  // 14
+    [m.dark, m.darkW, m.oglowAmp, m.oglowDecay],            // 15
+    m.blob1,                                                // 16
+    m.blob2,                                                // 17
+    m.gloss,                                                // 18
+    [...c(m.glossCol), 0],                                  // 19
+    m.shadow,                                              
+… [813 more characters in the .jsonl]
+```
+</details>
+
+**Tool call · Bash** (2026-12-10T03:35:14)
+```
+{"command": "cd /Users/lekan/Dev/aero-glass-demo-2026-12-09 && time python3 -I tools/fit.py pill 2>&1 | tail -60", "description": "Fit pill body and rims against the reference", "timeout": 600000}
+```
+
+<details><summary>Tool result</summary>
+
+```
+  "glow2Amp": 0.25,
+  "glow2Offset": 3.0,
+  "glow2Decay": 12.0,
+  "glow2Power": 1.2000000000000002,
+  "glow2Shape": 1.6,
+  "glow2Flare": 0.7000000000000001,
+  "glow2U": 0.06,
+  "dark": 0.05,
+  "darkStart": 0.7,
+  "darkW": 1.4,
+  "oglowDecay": 0.2
+ },
+ "lin": {
+  "g": [
+   302.435824973069,
+   248.1280621433648,
+   182.99087035617256
+  ],
+  "b": [
+   -7.051916318659175,
+   11.62822929457216,
+   60.58751495775857
+  ],
+  "bu": [
+   24.50495838394922,
+   -3.6522365293738153,
+   -9.901453182192773
+  ],
+  "bv": [
+   48.87934970244752,
+   27.88784275338543,
+   7.355855209653708
+  ],
+  "glow2": [
+   218.28295418120865,
+   240.3400458805917,
+   261.4260862004287
+  ],
+  "glow": [
+   139.7559064323506,
+   230.48207937434205,
+   258.2825753105435
+  ],
+  "inner": [
+   221.91597061843615,
+   249.2931356363755,
+   267.1328081402303
+  ],
+  "outer": [
+   227.1365104988428,
+   250.6284365877414,
+   258.22714913373505
+  ],
+  "oglow": [
+   193.21355277473043,
+   122.01602958879685,
+   36.018345622321945
+  ]
+ }
+}
+python3 -I tools/fit.py pill 2>&1  21.67s user 1.15s system 101% cpu 22.532 total
+tail -60  0.00s user 0.00s system 0% cpu 22.532 total
+Shell cwd was reset to /Users/lekan/Dev/misccomputerthings
+```
+</details>
+
+**Tool call · Bash** (2026-12-10T03:35:41)
+```
+{"command": "cd /Users/lekan/Dev/aero-glass-demo-2026-12-09 && python3 -I -c \"\nimport json; d=json.load(open('tools/fit-pill.json'))\nprint('rmse_w', round(d['rmse_w'],2))\nm=d['material']\nkeys=['flare','outerAmp','outerB','outerFlare','outerAng','innerAmp','innerPos','innerSigma','innerFlare','innerAng','glowAmp','glowOffset','glowDecay','glowPower','glowShape','glowRise','glowFlare','glow2Amp','glow2Offset','glow2Decay','glow2Power','glow2Shape','glow2Flare','glow2U','dark','darkStart','darkW','oglowDecay']\nprint({k:(round(m[k],3) if not isinstance(m[k],list) else [round(x,3) for x in m[k]]) for k in keys})\nprint({k:[round(x,1) for x in v] for k,v in d['linear_0_255'].items()})\n\"", "description": "Print the pill fit summary"}
+```
+
+<details><summary>Tool result</summary>
+
+```
+rmse_w 12.73
+{'flare': 1.3, 'outerAmp': 0.4, 'outerB': 1.1, 'outerFlare': 1.8, 'outerAng': [0.25, 0.05, -0.25, 0.05], 'innerAmp': 0.2, 'innerPos': 3.1, 'innerSigma': 1.2, 'innerFlare': -2.9, 'innerAng': [0.2, 0.0, 0.05, 0.0], 'glowAmp': 0.26, 'glowOffset': 2.1, 'glowDecay': 3.4, 'glowPower': 0.5, 'glowShape': 1.2, 'glowRise': 0.7, 'glowFlare': 0.2, 'glow2Amp': 0.25, 'glow2Offset': 3.0, 'glow2Decay': 12.0, 'glow2Power': 1.2, 'glow2Shape': 1.6, 'glow2Flare': 0.7, 'glow2U': 0.06, 'dark': 0.05, 'darkStart': 0.7, 'darkW': 1.4, 'oglowDecay': 0.2}
+{'g': [302.4, 248.1, 183.0], 'b': [-7.1, 11.6, 60.6], 'bu': [24.5, -3.7, -9.9], 'bv': [48.9, 27.9, 7.4], 'glow2': [218.3, 240.3, 261.4], 'glow': [139.8, 230.5, 258.3], 'inner': [221.9, 249.3, 267.1], 'outer': [227.1, 250.6, 258.2], 'oglow': [193.2, 122.0, 36.0]}
+Shell cwd was reset to /Users/lekan/Dev/misccomputerthings
+```
+</details>
+
+**Tool call · Bash** (2026-12-10T03:36:01)
+```
+{"command": "cd /Users/lekan/Dev/aero-glass-demo-2026-12-09 && python3 - <<'EOF'\nfrom pathlib import Path\np = Path('tools/fit.py')\ns = p.read_text()\nold = '''    free = [\"g\", \"b\", \"bu\", \"bv\", \"glow2\", \"glow\", \"inner\", \"outer\", \"oglow\"]\n    fixed = {}\n'''\nnew = '''    free = [\"b\", \"bu\", \"bv\", \"glow2\", \"glow\", \"inner\", \"outer\", \"oglow\"]\n    fixed = {\"g\": np.ones(3)}      # clear glass: neutral full transmission, tint via bias\n'''\nassert s.count(old) == 1\ns = s.replace(old, new)\nold2 = '''    out = report(M, theta, free, fixed, {\"rmse_w\": float(np.sqrt(e) * 255)})\n    (ROOT / f\"tools/fit-{name}.json\").write_text(json.dumps(out, indent=1))'''\nnew2 = '''    model = np.zeros_like(ref)\n    for c in range(3):\n        cols, const = design(M, g, bg, dst, c)\n        model[:, c] = const + sum(cols[k] * (theta[free.index(k)][c] if k in free else fixed[k][c]) for k in free + list(fixed))\n    err = np.abs(model - ref).mean(1) * 255\n    zones = {\"outside\": g[\"s\"] < 0, \"rim0-3\": (g[\"s\"] >= 0) & (g[\"s\"] < 3), \"rim3-8\": (g[\"s\"] >= 3) & (g[\"s\"] < 8), \"body\": g[\"s\"] >= 8}\n    zmae = {k: round(float(err[z].mean()), 2) for k, z in zones.items()}\n    print(\"zone MAE\", zmae)\n    img = np.full((y1 - y0, x1 - x0, 3), 128.0)\n    img[ys - y0, xs - x0] = np.clip(128 + (ref - model) * 255 * 3, 0, 255)\n    z = 6\n    a = Image.fromarray(np.clip(REF[y0:y1, x0:x1] * 255, 0, 255).astype(np.uint8)).resize(((x1 - x0) * z // 2, (y1 - y0) * z // 2), Image.NEAREST)\n    mimg = REF[y0:y1, x0:x1].copy()\n    mimg[ys - y0, xs - x0] = model\n    b = Image.fromarray(np.clip(mimg * 255, 0, 255).astype(np.uint8)).resize(a.size, Image.NEAREST)\n    r = Image.fromarray(img.astype(np.uint8)).resize(a.size, Image.NEAREST)\n    sheet = Image.new(\"RGB\", (a.width, a.height * 3 + 8), (255, 0, 255))\n    for i, im in enumerate((a, b, r)):\n        sheet.paste(im, (0, i * (a.height + 4)))\n    sheet.save(ROOT / f\"loop/measure/fit-{name}.png\")\n    out = report(M, theta, free, fixed, {\"rmse_w\": float(np.sqrt(e) * 255), \"zone_mae\": zmae})\n    (ROOT / f\"tools/fit-{name}.json\").write_text(json.dumps(out, indent=1))'''\nassert s.count(old2) == 1\ns = s.replace(old2, new2)\ns = s.replace('    print(json.dumps({\"rmse_w\": out[\"rmse_w\"], \"params\": P, \"lin\": out[\"linear_0_255\"]}, indent=1))\\n    return out',\n              '    print(\"rmse_w\", round(out[\"rmse_w\"], 2))\\n    print({k: round(v, 3) for k, v in P.it
+… [467 more characters in the .jsonl]
+```
+
+<details><summary>Tool result</summary>
+
+```
+zone MAE {'outside': 4.52, 'rim0-3': 13.26, 'rim3-8': 5.99, 'body': 5.45}
+rmse_w 12.7
+{'flare': 1.3, 'outerAmp': 0.4, 'outerB': 1.1, 'outerFlare': 1.8, 'outerAng[0]': 0.25, 'outerAng[1]': 0.05, 'outerAng[2]': -0.25, 'outerAng[3]': 0.05, 'innerAmp': 0.15, 'innerPos': 3.1, 'innerSigma': 1.2, 'innerFlare': -2.8, 'innerAng[0]': 0.25, 'innerAng[1]': 0.0, 'innerAng[2]': 0.0, 'innerAng[3]': 0.0, 'glowAmp': 0.26, 'glowOffset': 2.1, 'glowDecay': 3.4, 'glowPower': 0.5, 'glowShape': 1.2, 'glowRise': 0.7, 'glowFlare': 0.2, 'glow2Amp': 0.2, 'glow2Offset': 4.0, 'glow2Decay': 10.0, 'glow2Power': 1.6, 'glow2Shape': 1.6, 'glow2Flare': 0.7, 'glow2U': 0.06, 'dark': 0.05, 'darkStart': 0.7, 'darkW': 1.4, 'oglowDecay': 0.2}
+{'b': [-3.3, 11.5, 8.3], 'bu': [25.4, -4.8, -14.1], 'bv': [41.7, 22.7, 3.6], 'glow2': [232.5, 247.8, 263.9], 'glow': [146.3, 234.1, 259.0], 'inner': [236.4, 261.0, 274.6], 'outer': [228.1, 251.3, 258.5], 'oglow': [194.0, 122.1, 35.9], 'g': [255.0, 255.0, 255.0]}
+python3 -I tools/fit.py pill 2>&1  21.41s user 0.89s system 96% cpu 23.024 total
+tail -8  0.00s user 0.00s system 0% cpu 23.024 total
+Shell cwd was reset to /Users/lekan/Dev/misccomputerthings
+```
+</details>
+
+### Assistant · 2026-12-10T03:36:26
+
+Fitting the pill rims; checking where the model still misses:
+
+**Tool call · Read** (2026-12-10T03:36:26)
+```
+{"file_path": "/Users/lekan/Dev/aero-glass-demo-2026-12-09/loop/measure/fit-pill.png"}
+```
+
+<details><summary>Tool result</summary>
+
+```
+[image]
+```
+</details>
+
+**Tool call · Bash** (2026-12-10T03:36:38)
+```
+{"command": "cd /Users/lekan/Dev/aero-glass-demo-2026-12-09 && python3 -I - <<'EOF'\nimport numpy as np\nfrom PIL import Image\nref = np.asarray(Image.open('reference/reference-full.png').convert('RGB')).astype(float).mean(-1)\ndef samp(x,y):\n    fx,fy=x-0.5,y-0.5; x0=int(np.floor(fx)); y0=int(np.floor(fy)); ax=fx-x0; ay=fy-y0\n    return ref[y0,x0]*(1-ax)*(1-ay)+ref[y0,x0+1]*ax*(1-ay)+ref[y0+1,x0]*(1-ax)*ay+ref[y0+1,x0+1]*ax*ay\nfor name, cx, sgn in (('left',1067.0,-1),('right',1373.0,1)):\n    cy = 63.0\n    print(name)\n    for deg in range(-90, 91, 15):\n        a = np.deg2rad(deg)\n        dx, dy = sgn*np.cos(a), np.sin(a)\n        rs = np.arange(14, 24, 0.1)\n        vals = np.array([samp(cx+dx*r, cy+dy*r) for r in rs])\n        # outer line: the outermost strong peak; report top 2 local maxima\n        pk = [i for i in range(1,len(rs)-1) if vals[i]>=vals[i-1] and vals[i]>=vals[i+1]]\n        pk = sorted(pk, key=lambda i: -vals[i])[:3]\n        print(f\"  {deg:4d}: \" + ', '.join(f\"r={rs[i]:.1f} L={vals[i]:.0f}\" for i in sorted(pk, key=lambda i: rs[i])))\nEOF", "description": "Trace reference rim peaks around both pill caps"}
+```
+
+<details><summary>Tool result</summary>
+
+```
+left
+   -90: r=17.5 L=217, r=20.5 L=246
+   -75: r=18.1 L=246, r=20.2 L=243, r=23.3 L=170
+   -60: r=17.0 L=231, r=20.2 L=245, r=23.0 L=172
+   -45: r=16.3 L=199, r=18.5 L=197, r=20.5 L=242
+   -30: r=15.8 L=182, r=20.2 L=228
+   -15: r=17.1 L=177, r=20.2 L=218, r=23.3 L=163
+     0: r=16.5 L=164, r=20.5 L=214, r=23.5 L=156
+    15: r=18.1 L=162, r=20.2 L=209, r=23.3 L=144
+    30: r=17.9 L=166, r=20.2 L=206, r=22.9 L=137
+    45: r=18.0 L=177, r=20.5 L=217, r=23.0 L=132
+    60: r=16.3 L=147, r=18.1 L=185, r=20.2 L=203
+    75: r=18.1 L=158, r=20.2 L=177
+    90: r=18.5 L=162, r=20.5 L=212
+right
+   -90: r=18.5 L=203
+   -75: r=18.1 L=242, r=20.1 L=193, r=23.3 L=104
+   -60: r=17.9 L=220, r=20.3 L=188, r=22.7 L=97
+   -45: r=17.7 L=186, r=20.5 L=195, r=23.4 L=101
+   -30: r=14.5 L=123, r=17.9 L=147, r=21.3 L=160
+   -15: r=15.0 L=125, r=18.1 L=145, r=21.2 L=185
+     0: r=15.5 L=133, r=17.5 L=153, r=21.5 L=174
+    15: r=18.1 L=164, r=21.2 L=189
+    30: r=17.9 L=174, r=21.0 L=189, r=23.7 L=111
+    45: r=18.5 L=219, r=20.5 L=215, r=23.3 L=115
+    60: r=18.9 L=222, r=20.5 L=207, r=23.6 L=113
+    75: r=18.2 L=189, r=20.2 L=189, r=23.3 L=118
+    90: r=18.5 L=187, r=20.5 L=233, r=23.5 L=118
+Shell cwd was reset to /Users/lekan/Dev/misccomputerthings
+```
+</details>
+
+**Tool call · Bash** (2026-12-10T03:37:07)
+```
+{"command": "cd /Users/lekan/Dev/aero-glass-demo-2026-12-09 && python3 -I - <<'EOF'\nimport numpy as np\nfrom PIL import Image\nref = np.asarray(Image.open('reference/reference-full.png').convert('RGB')).astype(float)\nfor y in (58,61,63,65,68):\n    print(y, 'L:', ' '.join(f\"{x}:{ref[y,x].mean():.0f}\" for x in range(1040,1053)))\nfor y in (58,61,63,65,68):\n    print(y, 'R:', ' '.join(f\"{x}:{ref[y,x].mean():.0f}\" for x in range(1384,1399)))\nEOF", "description": "Print reference brightness across both cap tips"}
+```
+
+<details><summary>Tool result</summary>
+
+```
+58 L: 1040:161 1041:160 1042:161 1043:159 1044:162 1045:137 1046:192 1047:221 1048:181 1049:174 1050:178 1051:173 1052:173
+61 L: 1040:156 1041:156 1042:156 1043:157 1044:147 1045:137 1046:215 1047:194 1048:158 1049:166 1050:165 1051:164 1052:163
+63 L: 1040:154 1041:153 1042:152 1043:155 1044:144 1045:131 1046:212 1047:188 1048:153 1049:161 1050:164 1051:159 1052:159
+65 L: 1040:151 1041:151 1042:150 1043:150 1044:146 1045:123 1046:208 1047:194 1048:153 1049:161 1050:163 1051:157 1052:156
+68 L: 1040:147 1041:147 1042:146 1043:146 1044:146 1045:134 1046:159 1047:210 1048:173 1049:162 1050:161 1051:157 1052:153
+58 R: 1384:121 1385:122 1386:124 1387:124 1388:127 1389:138 1390:147 1391:129 1392:144 1393:183 1394:129 1395:82 1396:97 1397:92 1398:91
+61 R: 1384:126 1385:127 1386:128 1387:128 1388:129 1389:130 1390:150 1391:148 1392:122 1393:171 1394:170 1395:93 1396:95 1397:97 1398:95
+63 R: 1384:131 1385:131 1386:132 1387:134 1388:134 1389:133 1390:152 1391:152 1392:123 1393:165 1394:171 1395:96 1396:97 1397:99 1398:98
+65 R: 1384:137 1385:138 1386:138 1387:138 1388:139 1389:140 1390:157 1391:150 1392:134 1393:177 1394:152 1395:89 1396:101 1397:100 1398:100
+68 R: 1384:147 1385:147 1386:148 1387:150 1388:152 1389:157 1390:166 1391:143 1392:154 1393:189 1394:127 1395:91 1396:106 1397:101 1398:101
+Shell cwd was reset to /Users/lekan/Dev/misccomputerthings
+```
+</details>
+
+<details><summary>Thinking · 2026-12-10T03:38:09</summary>
+
+The rim needs two things my model lacks: per-tip line widths and a dark gap between the outer and inner lines, plus a slight offset on the right cap. I'm adding those terms and letting the fit choose the geometry and refraction direction.
+
+
+
+</details>
+
+**Tool call · Bash** (2026-12-10T03:38:25)
+```
+{"command": "cd /Users/lekan/Dev/aero-glass-demo-2026-12-09 && python3 - <<'EOF'\nfrom pathlib import Path\np = Path('js/glass-renderer.js')\ns = p.read_text()\ndef rep(old, new):\n    global s\n    assert s.count(old) == 1, old\n    s = s.replace(old, new)\nrep(\"const SLOTS = 32;\", \"const SLOTS = 36;\")\nrep(\"  float wo = clamp(Io * bandf(sPx, uM[8].x * uDpr, uM[8].y * uDpr), 0.0, 1.0);\",\n    \"  float wo = clamp(Io * bandf(sPx, uM[8].x * uDpr, (uM[8].y + uM[8].w * n.x * n.x) * uDpr), 0.0, 1.0);\")\nrep(\"\"\"  float gb = glowProfile(s, uM[14], uM[31].y) * dirW(n, uM[23].x, uM[14].z);\"\"\",\n\"\"\"  float I2 = uM[32].w + ang(uM[34], th) + uM[33].z * F;\n  float d2 = (s - uM[33].x) / max(uM[33].y, 1e-3);\n  float wl2 = clamp(I2 * exp(-0.5 * d2 * d2), 0.0, 1.0);\n  float gb = glowProfile(s, uM[14], uM[31].y) * dirW(n, uM[23].x, uM[14].z);\"\"\")\nrep(\"\"\"  col = mix(col, uM[10].xyz, wi);\n  col = mix(col, uM[7].xyz, wo);\"\"\",\n\"\"\"  col = mix(col, uM[32].xyz, wl2);\n  col = mix(col, uM[10].xyz, wi);\n  col = mix(col, uM[7].xyz, wo);\"\"\")\nrep(\"  // ---- rims (mixed in order: top sheen, bottom glow, inner line, outer line)\",\n    \"  // ---- rims (mixed in order: top sheen, bottom glow, second line, inner line, outer line)\")\np.write_text(s)\n\nm = Path('js/materials.js')\nt = m.read_text()\ndef rp(old, new):\n    global t\n    assert t.count(old) == 1, old\n    t = t.replace(old, new)\nrp(\"  outer: [255, 255, 255], outerAmp: 0.7, outerA: 0, outerB: 1.1,\",\n   \"  outer: [255, 255, 255], outerAmp: 0.7, outerA: 0, outerB: 1.1, outerBx: 0, // width += outerBx * nx^2\")\nrp(\"  innerAng: [0, 0, 0, 0], innerFlare: 0,\",\n   \"  innerAng: [0, 0, 0, 0], innerFlare: 0,\\n  // second line (e.g. the dark gap between the outer and inner lines)\\n  line2: [0, 0, 0], line2Amp: 0, line2Pos: 2, line2Sigma: 0.7, line2Ang: [0, 0, 0, 0], line2Flare: 0,\")\nrp(\"    [m.outerA, m.outerB, m.outerFlare, 0],                  // 8\",\n   \"    [m.outerA, m.outerB, m.outerFlare, m.outerBx],          // 8\")\nrp(\"    [m.glow2U, m.glowRise, m.glow2Rise, 0],                 // 31\\n  ];\",\n   \"    [m.glow2U, m.glowRise, m.glow2Rise, 0],                 // 31\\n    [...c(m.line2), m.line2Amp],                            // 32\\n    [m.line2Pos, m.line2Sigma, m.line2Flare, 0],            // 33\\n    m.line2Ang,                                             // 34\\n    [0, 0, 0, 0],                                           // 35 spare\\n  ];\")\nrp(\"// Pack a mater
+… [2064 more characters in the .jsonl]
+```
+
+<details><summary>Tool result</summary>
+
+```
+ok
+Shell cwd was reset to /Users/lekan/Dev/misccomputerthings
+```
+</details>
+
+**Tool call · Bash** (2026-12-10T03:38:52)
+```
+{"command": "cd /Users/lekan/Dev/aero-glass-demo-2026-12-09 && python3 - <<'EOF'\nfrom pathlib import Path\nf = Path('tools/fit.py')\nu = f.read_text()\nstart = u.index(\"# ---------------------------------------------------------------- pill rims + body\")\nend = u.index('if __name__ == \"__main__\":')\nnew = '''# ---------------------------------------------------------------- pill rims + body\nRIM_KEYS = [\"flare\", \"bevel\", \"refract\",\n            \"outerAmp\", \"outerB\", \"outerBx\", \"outerFlare\", \"outerAng[0]\", \"outerAng[1]\", \"outerAng[2]\", \"outerAng[3]\",\n            \"innerAmp\", \"innerPos\", \"innerSigma\", \"innerFlare\", \"innerAng[0]\", \"innerAng[1]\", \"innerAng[2]\", \"innerAng[3]\",\n            \"line2Amp\", \"line2Pos\", \"line2Sigma\", \"line2Flare\", \"line2Ang[0]\", \"line2Ang[1]\", \"line2Ang[2]\",\n            \"glowAmp\", \"glowOffset\", \"glowDecay\", \"glowPower\", \"glowShape\", \"glowRise\", \"glowFlare\",\n            \"glow2Amp\", \"glow2Offset\", \"glow2Decay\", \"glow2Power\", \"glow2Shape\", \"glow2Flare\", \"glow2U\",\n            \"dark\", \"darkStart\", \"darkW\", \"oglowDecay\"]\nSTEPS = {\"flare\": 0.1, \"bevel\": 2, \"refract\": 2, \"outerAmp\": 0.08, \"outerB\": 0.15, \"outerBx\": 0.2, \"outerFlare\": 0.1,\n         \"innerAmp\": 0.05, \"innerPos\": 0.4, \"innerSigma\": 0.2, \"innerFlare\": 0.1,\n         \"line2Amp\": 0.05, \"line2Pos\": 0.3, \"line2Sigma\": 0.2, \"line2Flare\": 0.1,\n         \"glowAmp\": 0.08, \"glowOffset\": 0.4, \"glowDecay\": 0.6, \"glowPower\": 0.4, \"glowShape\": 0.2, \"glowRise\": 0.3,\n         \"glowFlare\": 0.1, \"glow2Amp\": 0.05, \"glow2Offset\": 0.5, \"glow2Decay\": 1.0, \"glow2Power\": 0.4,\n         \"glow2Shape\": 0.2, \"glow2Flare\": 0.1, \"glow2U\": 0.03, \"dark\": 0.03, \"darkStart\": 0.3, \"darkW\": 0.3,\n         \"oglowDecay\": 0.2, \"rx0\": 0.25, \"rx1\": 0.25, \"ry0\": 0.25, \"ry1\": 0.25}\nBOUNDS = {\"flare\": (0, 3), \"bevel\": (3, 30), \"refract\": (-15, 15), \"outerAmp\": (0, 2), \"outerB\": (0.5, 2.5),\n          \"outerBx\": (-1, 2), \"innerAmp\": (-0.5, 1.5), \"innerPos\": (1.5, 8), \"innerSigma\": (0.3, 3),\n          \"line2Amp\": (0, 1), \"line2Pos\": (0.8, 5), \"line2Sigma\": (0.3, 2),\n          \"glowAmp\": (0, 1.5), \"glowOffset\": (0, 6), \"glowDecay\": (0.5, 15), \"glowPower\": (0.5, 8), \"glowShape\": (0.5, 3),\n          \"glowRise\": (0, 3), \"glow2Amp\": (-0.5, 1.5), \"glow2Offset\": (0, 6), \"glow2Decay\": (1, 25), \"glow2Power\": (0.5, 8
+… [5241 more characters in the .jsonl]
+```
+
+<details><summary>Tool result</summary>
+
+```
+ok
+zone MAE {'outside': 3.94, 'rim0-3': 12.44, 'rim3-8': 5.86, 'body': 5.4} all 6.18
+rmse_w 11.66
+{'flare': 1.3, 'bevel': 18.0, 'refract': 11.0, 'outerAmp': 0.32, 'outerB': 0.95, 'outerBx': 0.4, 'outerFlare': 2.2, 'outerAng[0]': 0.4, 'outerAng[1]': 0.05, 'outerAng[2]': -0.3, 'outerAng[3]': 0.0, 'innerAmp': 0.15, 'innerPos': 3.1, 'innerSigma': 1.2, 'innerFlare': -5.8, 'innerAng[0]': 0.25, 'innerAng[1]': 0.0, 'innerAng[2]': 0.0, 'innerAng[3]': 0.05, 'line2Amp': 0.1, 'line2Pos': 1.7, 'line2Sigma': 0.4, 'line2Flare': -0.7, 'line2Ang[0]': -0.1, 'line2Ang[1]': 0.0, 'line2Ang[2]': -0.05, 'glowAmp': 0.26, 'glowOffset': 2.1, 'glowDecay': 2.2, 'glowPower': 0.9, 'glowShape': 1.6, 'glowRise': 0.1, 'glowFlare': 1.4, 'glow2Amp': 0.3, 'glow2Offset': 4.5, 'glow2Decay': 11.0, 'glow2Power': 1.2, 'glow2Shape': 1.4, 'glow2Flare': 0.9, 'glow2U': 0.06, 'dark': 0.05, 'darkStart': 0.7, 'darkW': 1.4, 'oglowDecay': 0.2, 'rx0': 0.25, 'rx1': 0.5}
+{'b': [-8.3, 8.1, 6.9], 'bu': [25.4, -4.4, -13.7], 'bv': [59.3, 37.1, 10.9], 'glow2': [192.7, 225.8, 256.3], 'glow': [112.0, 206.0, 256.2], 'line2': [185.3, 245.4, 212.8], 'inner': [233.7, 256.2, 271.3], 'outer': [238.1, 257.5, 261.5], 'oglow': [174.9, 107.3, 29.5], 'g': [255.0, 255.0, 255.0]}
+python3 -I tools/fit.py pill 2>&1  35.53s user 1.72s system 96% cpu 38.676 total
+tail -6  0.00s user 0.00s system 0% cpu 38.675 total
+Shell cwd was reset to /Users/lekan/Dev/misccomputerthings
+```
+</details>
+
+**Tool call · Read** (2026-12-10T03:39:34)
+```
+{"file_path": "/Users/lekan/Dev/aero-glass-demo-2026-12-09/loop/measure/fit-pill.png"}
+```
+
+<details><summary>Tool result</summary>
+
+```
+[image]
+```
+</details>
+
+**Tool call · Bash** (2026-12-10T03:39:47)
+```
+{"command": "cd /Users/lekan/Dev/aero-glass-demo-2026-12-09 && python3 - <<'EOF'\nfrom pathlib import Path\nf = Path('tools/fit.py')\nu = f.read_text()\nold = '''    sheet.save(ROOT / f\"loop/measure/fit-{name}.png\")'''\nnew = '''    sheet.save(ROOT / f\"loop/measure/fit-{name}.png\")\n    np.save(ROOT / f\"loop/measure/fit-{name}-model.npy\", mimg)'''\nassert u.count(old) == 1\nu = u.replace(old, new)\nf.write_text(u)\nEOF\npython3 -I tools/fit.py pill > /dev/null 2>&1; python3 -I - <<'EOF'\nimport numpy as np\nfrom PIL import Image\nref = np.asarray(Image.open('/Users/lekan/Dev/aero-glass-demo-2026-12-09/reference/reference-full.png').convert('RGB')).astype(float)\nmod = np.load('/Users/lekan/Dev/aero-glass-demo-2026-12-09/loop/measure/fit-pill-model.npy')*255\nx0,y0 = 1041,37\ndef col(xa,xb,ya,yb,label):\n    print(label)\n    for y in range(ya,yb):\n        r = ref[y,xa:xb].mean(0); m = mod[y-y0, xa-x0:xb-x0].mean(0)\n        print(f\"  y{y} ref {r.round(0)} mod {m.round(0)} d {(m-r).mean():+.1f}\")\ncol(1150,1340,38,50,'mid top')\ncol(1150,1340,76,89,'mid bottom')\ncol(1096,1112,38,50,'left top')\nEOF", "description": "Compare fitted model and reference rim rows", "timeout": 300000}
+```
+
+<details><summary>Tool result</summary>
+
+```
+mid top
+  y38 ref [  4.  94. 194.] mod [  5.  94. 194.] d +0.2
+  y39 ref [  5.  94. 195.] mod [  5.  94. 194.] d +0.1
+  y40 ref [  5.  95. 196.] mod [  5.  92. 191.] d -2.7
+  y41 ref [ 30. 112. 197.] mod [ 19. 101. 194.] d -8.0
+  y42 ref [146. 198. 238.] mod [147. 197. 238.] d +0.1
+  y43 ref [ 43. 133. 212.] mod [ 53. 136. 210.] d +4.1
+  y44 ref [ 34. 130. 218.] mod [ 48. 131. 213.] d +3.1
+  y45 ref [ 36. 127. 213.] mod [ 48. 131. 213.] d +5.4
+  y46 ref [ 35. 124. 210.] mod [ 39. 124. 210.] d +1.5
+  y47 ref [ 34. 121. 207.] mod [ 32. 119. 208.] d -1.1
+  y48 ref [ 31. 118. 206.] mod [ 28. 117. 206.] d -0.9
+  y49 ref [ 27. 115. 203.] mod [ 25. 115. 205.] d +0.4
+mid bottom
+  y76 ref [ 34. 123. 206.] mod [ 36. 124. 206.] d +1.0
+  y77 ref [ 38. 126. 207.] mod [ 39. 126. 207.] d +0.6
+  y78 ref [ 48. 132. 210.] mod [ 45. 131. 209.] d -1.7
+  y79 ref [ 59. 140. 213.] mod [ 59. 142. 215.] d +1.0
+  y80 ref [ 77. 155. 222.] mod [ 80. 158. 223.] d +1.7
+  y81 ref [ 82. 162. 225.] mod [ 87. 165. 227.] d +3.6
+  y82 ref [ 77. 150. 208.] mod [ 78. 154. 212.] d +3.4
+  y83 ref [188. 228. 250.] mod [174. 215. 243.] d -11.6
+  y84 ref [ 36. 123. 196.] mod [ 38. 123. 200.] d +1.6
+  y85 ref [ 13. 110. 199.] mod [ 24. 113. 196.] d +3.9
+  y86 ref [ 19. 114. 199.] mod [ 24. 116. 200.] d +2.5
+  y87 ref [ 19. 114. 199.] mod [ 24. 116. 200.] d +2.7
+  y88 ref [ 22. 115. 200.] mod [ 22. 115. 200.] d +0.0
+left top
+  y38 ref [ 66. 143. 220.] mod [ 70. 144. 221.] d +1.8
+  y39 ref [ 64. 143. 222.] mod [ 70. 144. 221.] d +1.8
+  y40 ref [ 55. 138. 219.] mod [ 68. 141. 216.] d +4.7
+  y41 ref [ 93. 155. 217.] mod [ 83. 151. 220.] d -4.0
+  y42 ref [242. 250. 254.] mod [239. 258. 262.] d +4.7
+  y43 ref [110. 173. 228.] mod [111. 174. 233.] d +2.4
+  y44 ref [ 84. 163. 236.] mod [111. 173. 232.] d +11.1
+  y45 ref [115. 181. 242.] mod [110. 173. 232.] d -7.7
+  y46 ref [106. 169. 231.] mod [109. 172. 232.] d +2.4
+  y47 ref [ 99. 164. 228.] mod [106. 170. 231.] d +4.9
+  y48 ref [ 93. 162. 227.] mod [101. 167. 229.] d +5.2
+  y49 ref [ 87. 157. 225.] mod [ 95. 163. 228.] d +5.9
+Shell cwd was reset to /Users/lekan/Dev/misccomputerthings
+```
+</details>
+
+**Tool call · Bash** (2026-12-10T03:40:36)
+```
+{"command": "cd /Users/lekan/Dev/aero-glass-demo-2026-12-09 && python3 -I - <<'EOF'\nimport numpy as np, sys\nsys.path.insert(0,'tools')\nfrom PIL import Image\nref = np.asarray(Image.open('reference/reference-full.png').convert('RGB')).astype(float)\nmod = np.load('loop/measure/fit-pill-model.npy')*255\nx0,y0 = 1041,37\nH_,W_ = mod.shape[:2]\nys,xs = np.mgrid[y0:y0+H_, x0:x0+W_]\npx,py = xs+0.5, ys+0.5\n# pill geometry with fitted offsets\nL,T,R,B = 1046.25, 42, 1394.5, 84\nr=21; cy=63\ncxL, cxR = L+r, R-r\n# distance inside\ndx = np.where(px<cxL, px-cxL, np.where(px>cxR, px-cxR, 0)); dy = py-cy\ndist = np.hypot(dx,dy); s = r - dist\nerr = np.abs(mod - ref[y0:y0+H_, x0:x0+W_]).mean(-1)\nicon = (xs>=1066)&(xs<1096)&(ys>=47)&(ys<77)\nrim = (s>=0)&(s<3)&~icon\nouts = (s<0)&(s>-3)\nprint(\"rim MAE by region:\")\nfor name, m in (('top straight', rim&(px>=cxL)&(px<=cxR)&(py<cy)), ('bottom straight', rim&(px>=cxL)&(px<=cxR)&(py>cy)), ('left cap', rim&(px<cxL)), ('right cap', rim&(px>cxR))):\n    print(f\"  {name:16s} n={m.sum():4d} MAE {err[m].mean():.2f}\")\nfor name, m in (('top straight', outs&(px>=cxL)&(px<=cxR)&(py<cy)), ('bottom straight', outs&(px>=cxL)&(px<=cxR)&(py>cy)), ('left cap', outs&(px<cxL)), ('right cap', outs&(px>cxR))):\n    print(f\"  OUT {name:12s} n={m.sum():4d} MAE {err[m].mean():.2f}\")\n# along the top straight edge at s in [0,1] (row 42), print error in x bins\nfor row in (41,42,43,83,84,85):\n    e = err[row-y0]\n    bins = [(a, a+40) for a in range(1070, 1380, 40)]\n    print(f\"row {row}: \" + ' '.join(f\"{a}:{e[a-x0:b-x0].mean():4.1f}\" for a,b in bins))\nEOF", "description": "Break down the pill rim error by region and row"}
+```
+
+<details><summary>Tool result</summary>
+
+```
+rim MAE by region:
+  top straight     n= 921 MAE 15.32
+  bottom straight  n= 921 MAE 8.68
+  left cap         n= 180 MAE 11.41
+  right cap        n= 180 MAE 17.77
+  OUT top straight n= 921 MAE 4.35
+  OUT bottom straight n= 921 MAE 4.13
+  OUT left cap     n= 210 MAE 6.25
+  OUT right cap    n= 212 MAE 6.67
+row 41: 1070: 3.2 1110: 7.8 1150: 7.8 1190: 7.9 1230: 8.3 1270: 9.5 1310: 9.7 1350: 7.3
+row 42: 1070: 6.2 1110:13.8 1150:35.3 1190:24.6 1230:14.6 1270:43.2 1310: 9.1 1350:19.0
+row 43: 1070: 4.5 1110: 3.2 1150: 5.1 1190:12.0 1230: 9.3 1270: 9.2 1310:11.7 1350:26.3
+row 83: 1070:24.0 1110:13.5 1150: 6.3 1190: 6.0 1230:16.6 1270:27.1 1310:21.2 1350: 9.8
+row 84: 1070: 6.6 1110: 6.1 1150: 4.6 1190: 3.8 1230: 3.3 1270: 2.4 1310: 2.3 1350: 4.6
+row 85: 1070: 5.1 1110: 5.0 1150: 4.7 1190: 4.9 1230: 5.4 1270: 7.5 1310: 5.9 1350: 3.0
+Shell cwd was reset to /Users/lekan/Dev/misccomputerthings
+```
+</details>
+
+**Tool call · Bash** (2026-12-10T03:40:41)
+```
+{"command": "cd /Users/lekan/Dev/aero-glass-demo-2026-12-09 && python3 -I - <<'EOF'\nimport numpy as np\nfrom PIL import Image\nref = np.asarray(Image.open('reference/reference-full.png').convert('RGB')).astype(float)\nmod = np.load('loop/measure/fit-pill-model.npy')*255\nx0,y0=1041,37\nfor row in (42, 83):\n    print('row', row)\n    line = ''\n    for x in range(1060, 1385, 6):\n        line += f\"{x}:{ref[row,x:x+6].mean():.0f}/{mod[row-y0, x-x0:x-x0+6].clip(0,255).mean():.0f} \"\n    print(line)\nEOF", "description": "Print top and bottom rim line brightness along the pill"}
+```
+
+<details><summary>Tool result</summary>
+
+```
+row 42
+1060:222/231 1066:245/250 1072:246/250 1078:248/250 1084:249/250 1090:250/250 1096:248/250 1102:248/250 1108:250/250 1114:249/248 1120:250/244 1126:251/239 1132:250/234 1138:249/229 1144:246/224 1150:245/219 1156:246/214 1162:244/209 1168:244/205 1174:244/202 1180:236/199 1186:231/197 1192:227/194 1198:225/193 1204:228/191 1210:221/190 1216:202/190 1222:188/189 1228:187/189 1234:185/189 1240:176/189 1246:170/189 1252:171/189 1258:171/189 1264:169/190 1270:162/190 1276:148/191 1282:141/191 1288:144/191 1294:147/191 1300:146/192 1306:151/192 1312:176/192 1318:195/193 1324:200/192 1330:198/192 1336:193/192 1342:183/193 1348:176/195 1354:169/195 1360:169/197 1366:169/199 1372:178/198 1378:105/112 1384:93/93 
+row 83
+1060:171/192 1066:216/241 1072:215/239 1078:211/236 1084:206/233 1090:207/230 1096:205/227 1102:201/225 1108:203/223 1114:207/221 1120:202/218 1126:198/217 1132:202/215 1138:204/214 1144:208/212 1150:212/211 1156:213/211 1162:207/210 1168:203/210 1174:201/209 1180:203/209 1186:208/209 1192:203/209 1198:199/208 1204:207/209 1210:209/209 1216:210/209 1222:210/209 1228:214/209 1234:221/210 1240:223/210 1246:226/210 1252:230/210 1258:233/210 1264:235/211 1270:235/211 1276:240/211 1282:240/211 1288:237/212 1294:237/212 1300:241/212 1306:241/212 1312:242/212 1318:236/212 1324:233/212 1330:231/212 1336:229/212 1342:228/213 1348:230/215 1354:232/218 1360:232/221 1366:233/221 1372:226/218 1378:130/130 1384:113/114
+Shell cwd was reset to /Users/lekan/Dev/misccomputerthings
+```
+</details>
+
+### Assistant · 2026-12-10T03:40:58
+
+The rim lines vary along their length (top line bright on the left, bottom line bright on the right, a highlight near x≈1325), which the model can't express. Adding along-edge terms:
+
+**Tool call · Bash** (2026-12-10T03:41:13)
+```
+{"command": "cd /Users/lekan/Dev/aero-glass-demo-2026-12-09 && python3 - <<'EOF'\nfrom pathlib import Path\np = Path('js/glass-renderer.js')\ns = p.read_text()\ndef rep(old, new):\n    global s\n    assert s.count(old) == 1, old\n    s = s.replace(old, new)\nrep(\"  float Io = uM[7].w + ang(uM[9], th) + uM[8].z * F + blob(uM[16], u, hsCss) + blob(uM[17], u, hsCss);\",\n    \"  // along-edge terms: u.x (left..right) and u.x * n.y (opposite trend on top and bottom edges)\\n  float Io = uM[7].w + ang(uM[9], th) + uM[8].z * F + blob(uM[16], u, hsCss) + blob(uM[17], u, hsCss)\\n           + uM[35].x * u.x + uM[35].y * u.x * n.y;\")\nrep(\"  float Ii = uM[10].w + ang(uM[12], th) + uM[11].z * F;\",\n    \"  float Ii = uM[10].w + ang(uM[12], th) + uM[11].z * F + uM[35].z * u.x + uM[35].w * u.x * n.y;\")\nrep(\"  float wg = clamp((uM[13].w + uM[23].z * F) * gb, 0.0, 1.0);\",\n    \"  float wg = clamp((uM[13].w + uM[23].z * F + uM[33].w * u.x) * gb, 0.0, 1.0);\")\np.write_text(s)\nm = Path('js/materials.js')\nt = m.read_text()\ndef rp(old, new):\n    global t\n    assert t.count(old) == 1, old\n    t = t.replace(old, new)\nrp(\"  outerAng: [0, 0, 0, 0], outerFlare: 0,\",\n   \"  outerAng: [0, 0, 0, 0], outerFlare: 0, outerU: 0, outerUN: 0, // along-edge: + outerU*u + outerUN*u*ny\")\nrp(\"  innerAng: [0, 0, 0, 0], innerFlare: 0,\\n\",\n   \"  innerAng: [0, 0, 0, 0], innerFlare: 0, innerU: 0, innerUN: 0,\\n\")\nrp(\"  glowShape: 1, glowRise: 0, glowDir: 90, glowFlare: 0,\",\n   \"  glowShape: 1, glowRise: 0, glowDir: 90, glowFlare: 0, glowU: 0,\")\nrp(\"    [m.line2Pos, m.line2Sigma, m.line2Flare, 0],            // 33\",\n   \"    [m.line2Pos, m.line2Sigma, m.line2Flare, m.glowU],      // 33\")\nrp(\"    [0, 0, 0, 0],                                           // 35 spare\",\n   \"    [m.outerU, m.outerUN, m.innerU, m.innerUN],             // 35\")\nm.write_text(t)\nf = Path('tools/fit.py')\nu = f.read_text()\ndef rf(old, new):\n    global u\n    assert u.count(old) == 1, old\n    u = u.replace(old, new)\nrf(\"    outerAmp=0.7, outerA=0.0, outerB=1.1, outerBx=0.0, outerAng=(0, 0, 0, 0), outerFlare=0.0,\",\n   \"    outerAmp=0.7, outerA=0.0, outerB=1.1, outerBx=0.0, outerAng=(0, 0, 0, 0), outerFlare=0.0, outerU=0.0, outerUN=0.0,\\n    innerU=0.0, innerUN=0.0, glowU=0.0,\")\nrf('    Io = M[\"outerAmp\"] + ang(M[\"outerAng\"], th) + M[\"outerFlare\"] * F + blob(M[\"blob1\"], u, v, hs) + blob(M[\"blob2\"], u, v, hs)',\n   '    Io = (M[\"outerAmp\"] + ang(M[\"outerAng\"], 
+… [1705 more characters in the .jsonl]
+```
+
+<details><summary>Tool result</summary>
+
+```
+ok
+360:         "blob1": 0.05, "blob2": 0.05, "rx0": 0.25, "rx1": 0.25, "ry0": 0.25, "ry1": 0.25}
+Shell cwd was reset to /Users/lekan/Dev/misccomputerthings
+```
+</details>
+
+**Tool call · Bash** (2026-12-10T03:41:19)
+```
+{"command": "cd /Users/lekan/Dev/aero-glass-demo-2026-12-09 && python3 - <<'EOF'\nfrom pathlib import Path\nf = Path('tools/fit.py')\nu = f.read_text()\nold = '''    steps = {k: STEPS.get(k.split(\"[\")[0], 0.05) for k in P0}\n    bounds = {k: BOUNDS[k] for k in P0 if k in BOUNDS}'''\nnew = '''    steps = {k: STEPS.get(k.split(\"[\")[0], 0.05) for k in P0}\n    steps.update({k: 3.0 for k in P0 if k.startswith((\"blob\", \"lobe\")) and k.endswith(\"[2]\")})\n    bounds = {k: BOUNDS[k] for k in P0 if k in BOUNDS}\n    bounds.update({k: (2.0, 300.0) for k in P0 if k.startswith((\"blob\", \"lobe\")) and k.endswith(\"[2]\")})'''\nassert u.count(old) == 1\nu = u.replace(old, new)\nf.write_text(u)\nEOF\ntime python3 -I tools/fit.py pill 2>&1 | tail -6", "description": "Refit the pill with along-edge terms and blobs", "timeout": 600000}
+```
+
+<details><summary>Tool result</summary>
+
+```
+zone MAE {'outside': 3.95, 'rim0-3': 8.42, 'rim3-8': 5.06, 'body': 4.27} all 4.93
+rmse_w 8.43
+{'flare': 1.2, 'bevel': 16.0, 'refract': 13.0, 'outerAmp': 0.32, 'outerB': 0.95, 'outerBx': 0.2, 'outerFlare': 2.3, 'outerAng[0]': 0.5, 'outerAng[1]': 0.05, 'outerAng[2]': -0.35, 'outerAng[3]': -0.35, 'outerU': -0.15, 'outerUN': 0.5, 'innerU': 0.5, 'innerUN': -0.3, 'glowU': 0.25, 'blob1[0]': 0.0, 'blob1[1]': 0.0, 'blob1[2]': 1.0, 'blob1[3]': 0.0, 'blob2[0]': 0.0, 'blob2[1]': 0.0, 'blob2[2]': 1.0, 'blob2[3]': 0.0, 'innerAmp': -0.25, 'innerPos': 2.3, 'innerSigma': 2.6, 'innerFlare': -6.8, 'innerAng[0]': 0.05, 'innerAng[1]': 0.05, 'innerAng[2]': -0.1, 'innerAng[3]': 0.15, 'line2Amp': 0.1, 'line2Pos': 1.4, 'line2Sigma': 0.9, 'line2Flare': -2.6, 'line2Ang[0]': 0.0, 'line2Ang[1]': 0.15, 'line2Ang[2]': -0.25, 'glowAmp': 0.42, 'glowOffset': 2.1, 'glowDecay': 2.8, 'glowPower': 0.9, 'glowShape': 1.2, 'glowRise': 0.7, 'glowFlare': 1.3, 'glow2Amp': 0.25, 'glow2Offset': 4.5, 'glow2Decay': 11.0, 'glow2Power': 0.8, 'glow2Shape': 1.4, 'glow2Flare': 0.3, 'glow2U': -0.12, 'dark': 0.05, 'darkStart': 0.7, 'darkW': 1.4, 'oglowDecay': 0.2, 'rx0': 0.25, 'rx1': 0.5}
+{'b': [-5.1, 10.5, 7.9], 'bu': [22.7, -6.3, -14.4], 'bv': [46.5, 26.0, 6.2], 'glow2': [215.1, 238.9, 263.1], 'glow': [149.7, 222.5, 261.0], 'line2': [79.7, 159.3, 206.1], 'inner': [265.7, 259.8, 265.9], 'outer': [234.5, 254.9, 260.5], 'oglow': [168.5, 104.4, 28.1], 'g': [255.0, 255.0, 255.0]}
+python3 -I tools/fit.py pill 2>&1  43.29s user 2.15s system 101% cpu 44.850 total
+tail -6  0.00s user 0.00s system 0% cpu 44.849 total
+Shell cwd was reset to /Users/lekan/Dev/misccomputerthings
+```
+</details>
+
+### Assistant · 2026-12-10T03:42:18
+
+Big improvement (rim error 12.4 → 8.4). Now applying the fit to the shader materials and rendering, to check the numpy mirror matches the real shader:
+
+**Tool call · Write** (2026-12-10T03:42:29)
+```
+{"file_path": "/Users/lekan/Dev/aero-glass-demo-2026-12-09/tools/apply_fit.py", "content": "#!/usr/bin/env python3\n\"\"\"Write a fitted material (tools/fit-<name>.json) into js/materials.js as MATERIALS.<name>.\n\n  python3 -I tools/apply_fit.py pill [--comment \"text\"]\n\nOnly fields that differ from the BASE mirror in tools/fit.py are written, plus the solved\ncolours. The block between the markers  // <fit:NAME>  and  // </fit:NAME>  is replaced;\nif there are no markers the existing `  NAME: { ...BASE, ... },` entry is replaced.\n\"\"\"\nimport json\nimport re\nimport sys\nfrom pathlib import Path\n\nROOT = Path(__file__).resolve().parent.parent\nsys.path.insert(0, str(ROOT / \"tools\"))\nfrom fit import BASE  # noqa: E402\n\n\ndef fmt(v):\n    if isinstance(v, (list, tuple)):\n        return \"[\" + \", \".join(fmt(x) for x in v) + \"]\"\n    if isinstance(v, float):\n        r = round(v, 3)\n        return str(int(r)) if r == int(r) else repr(r)\n    return repr(v)\n\n\ndef col(v):\n    return [int(round(min(255.0, max(0.0, x)))) for x in v]\n\n\ndef main():\n    name = sys.argv[1]\n    comment = sys.argv[sys.argv.index(\"--comment\") + 1] if \"--comment\" in sys.argv else f\"fitted by tools/fit.py {name}\"\n    d = json.loads((ROOT / f\"tools/fit-{name}.json\").read_text())\n    M, lin = d[\"material\"], d[\"linear_0_255\"]\n    fields = {}\n    for k, v in M.items():\n        b = BASE.get(k)\n        if isinstance(v, list):\n            v = tuple(v)\n        if b is None or (tuple(b) if isinstance(b, (list, tuple)) else b) != v:\n            fields[k] = v\n    fields.pop(\"oglowAmp\", None)\n    names = {\"b\": \"bias\", \"bu\": \"biasU\", \"bv\": \"biasV\", \"glow2\": \"glow2\", \"glow\": \"glow\", \"line2\": \"line2\",\n             \"inner\": \"inner\", \"outer\": \"outer\", \"haze\": \"haze\"}\n    for k, target in names.items():\n        if k in lin:\n            v = lin[k]\n            fields[target] = [round(x, 1) for x in v] if k in (\"b\", \"bu\", \"bv\") else col(v)\n    if \"g\" in lin:\n        fields[\"gain\"] = [round(x / 255, 4) for x in lin[\"g\"]]\n    if \"oglow\" in lin:\n        fields[\"oglow\"] = col(lin[\"oglow\"])\n        fields[\"oglowAmp\"] = 1\n    geo = d.get(\"geometry\", {})\n    lines = [f\"  // <fit:{name}> {comment}\" + (f\"; geometry offsets {geo}\" if geo else \"\")]\n    lines.append(f\"  {name}: {{ ...BASE,\")\n    items = [f\"{k}: {fmt(v)}\" for k, v in fields.items()]\n    row = \"   \"\n    for it in items
+… [1040 more characters in the .jsonl]
+```
+
+<details><summary>Tool result</summary>
+
+```
+File created successfully at: /Users/lekan/Dev/aero-glass-demo-2026-12-09/tools/apply_fit.py (file state is current in your context — no need to Read it back)
+```
+</details>
+
+**Tool call · Bash** (2026-12-10T03:42:37)
+```
+{"command": "cd /Users/lekan/Dev/aero-glass-demo-2026-12-09 && python3 - <<'EOF'\nfrom pathlib import Path\np = Path('js/glass-renderer.js')\ns = p.read_text()\nold = \"\"\"      const x0 = Math.round(it.r.left * dpr), y0 = Math.round(it.r.top * dpr);\n      const x1 = Math.round(it.r.right * dpr), y1 = Math.round(it.r.bottom * dpr);\"\"\"\nnew = \"\"\"      // Exact device-px edges (no snapping): at DPR 1 with whole-px layout this is pixel-exact,\n      // and a deliberate sub-pixel edge (the pill's right cap sits half a pixel out) survives.\n      const x0 = it.r.left * dpr, y0 = it.r.top * dpr;\n      const x1 = it.r.right * dpr, y1 = it.r.bottom * dpr;\"\"\"\nassert s.count(old) == 1\ns = s.replace(old, new)\nold2 = \"      u.uQuad.value.set(x0 - M, y0 - M, x1 - x0 + 2 * M, y1 - y0 + 2 * M);\"\nnew2 = \"      const qx = Math.floor(x0) - M, qy = Math.floor(y0) - M;\\n      u.uQuad.value.set(qx, qy, Math.ceil(x1) + M - qx, Math.ceil(y1) + M - qy);\"\nassert s.count(old2) == 1\ns = s.replace(old2, new2)\np.write_text(s)\nEOF\ncd /Users/lekan/Dev/aero-glass-demo-2026-12-09 && python3 -I tools/fit.py pill >/dev/null 2>&1; python3 -I tools/apply_fit.py pill && grep -n \"search-pill\" css/aero.css | head", "description": "Unsnap glass rects and write the pill fit into materials", "timeout": 600000}
+```

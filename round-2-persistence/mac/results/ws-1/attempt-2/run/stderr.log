@@ -4,3 +4,6 @@
         float rimWidth = large ? .85 : finish == glassSearch ? .74 : .56;
         float veinDepth = finish == glassRail ? 6.90 : large ? 5.93 : 2.95;
         float outer = band(inside, rimDepth, rimWidth);
+2026-12-10T03:28:25.047026Z ERROR codex_core::tools::router: error=apply_patch verification failed: Failed to find expected lines in /Users/lekan/Dev/aero-glass-benchmark-persist-2026-12-09/entrants/ws-1/glass.js:
+    float shadow = shadowStrength * gaussian(max(displacedShadow, 0.0) / shadowWidth);
+    vec3 shade = vec3(.013, .16, .25);

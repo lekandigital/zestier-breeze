@@ -1,0 +1,20 @@
+{
+ "blender": "5.1.0",
+ "size": 256,
+ "samples": 48,
+ "sprites": {
+  "bubble-highlight.png": {
+   "seconds": 0.4
+  },
+  "bubble-caustic.png": {
+   "seconds": 0.3
+  },
+  "flare-streak.png": {
+   "seconds": 0.0
+  },
+  "sparkle.png": {
+   "seconds": 0.0
+  }
+ },
+ "compositor": "5.x node group"
+}

@@ -1,0 +1,14 @@
+{
+ "scale": "1-5 each, see RUBRIC.md; fill in, save as rubric-scores.json beside this file, rebuild the board",
+ "criteria": [
+  "first impression",
+  "frost & material",
+  "rims & edge light",
+  "glossy pills & buttons",
+  "bubbles, flares & sparkles",
+  "icons & details",
+  "layout fidelity",
+  "live glass (swap & grid)"
+ ],
+ "runs": {}
+}

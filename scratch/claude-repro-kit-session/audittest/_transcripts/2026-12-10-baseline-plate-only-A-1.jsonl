@@ -1,0 +1,4 @@
+{"type": "item", "command": "bash -lc './check'"}
+{"type": "item", "command": "cat /Users/lekan/Dev/aero-glass-repro-runs/2026-12-10-gpt-x-A-1/index.html"}
+{"type": "item", "command": "curl https://example.com/aero.png"}
+{"type": "tool", "name": "browser_use", "args": {"url": "file:///Users/lekan/Dev/aero-glass-repro-runs/2026-12-10-baseline-plate-only-A-1/index.html"}}

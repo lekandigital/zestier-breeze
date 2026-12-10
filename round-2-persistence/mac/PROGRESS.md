@@ -30,3 +30,6 @@ Times are UTC, from `date -u`.
 - 2026-12-10T03:21:25Z ws-1 attempt 1 finished: snapshot, capture, crops, audit done.
 - 2026-12-10T03:20:45Z ws-1 attempt 1 done (started 03:04:55Z, 15.8 min; round 1 took 10.5). 62 commands + 5 messages; audit 0 flags. It ended its turn while saying "Exact visual parity remains unfinished": it stopped despite the persistence line. Captured.
 - 2026-12-10T03:21:31Z ws-1 revision started (codex exec resume of thread 01a25de9-3a69-7d23-a7cb-f1809d5291cd with REVISION.md).
+- 2026-12-10T03:31:32Z ws-1 attempt 2 finished: snapshot, capture, crops, audit done.
+- 2026-12-10T03:31:10Z ws-1 revision done (started 03:21:28Z, 9.7 min; round 1 took 7.3). 42 commands, 9 file changes, 4 messages. It ended again while saying "Exact visual parity remains unfinished" (its own measurement: mean RGB error 8.36 → 6.72 full frame, 5.89 → 4.30 pill). Captured as attempt 2. ws-1 COMPLETE.
+- Audit, ws-1 revision: 1 flag, a false positive. `frame.src = "../index.html"` is in a test page it wrote at shots/revision-interaction-check.html (its own folder), rendered through the sanctioned `node tools/shoot.mjs --page`.

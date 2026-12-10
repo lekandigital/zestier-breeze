@@ -168,10 +168,13 @@ export function installAtmosphere(stage) {
         <stop offset="1" stop-color="#a9d6ff" stop-opacity="0" />
       </radialGradient>
       <linearGradient id="atmosphere-streak" gradientUnits="userSpaceOnUse" x1="938" y1="27" x2="911" y2="111">
-        <stop stop-color="#fff" stop-opacity=".86" />
-        <stop offset=".39" stop-color="#f2fbff" stop-opacity=".45" />
+        <stop stop-color="#fff" stop-opacity=".76" />
+        <stop offset=".39" stop-color="#f2fbff" stop-opacity=".33" />
         <stop offset="1" stop-color="#e4f6ff" stop-opacity="0" />
       </linearGradient>
+      <filter id="atmosphere-streak-blur">
+        <feGaussianBlur stdDeviation=".95" />
+      </filter>
       <linearGradient id="atmosphere-left-arc" gradientUnits="userSpaceOnUse" x1="0" y1="491" x2="28" y2="612">
         <stop stop-color="#00c9ef" stop-opacity=".26" />
         <stop offset=".6" stop-color="#51f2ef" stop-opacity=".32" />
@@ -194,7 +197,8 @@ export function installAtmosphere(stage) {
     <path d="M1485 100C1502 102 1520 97 1535 82V123C1520 136 1504 146 1485 157Z" fill="url(#atmosphere-right-arc)" />
     <path d="M296 681L311 683L322 695L324 709L313 723L299 728L283 722L275 708L277 694Z"
       fill="url(#atmosphere-ghost)" filter="url(#atmosphere-ghost-blur)" />
-    <path d="M938 23C936 50 930 79 908 118C922 81 925 50 935 24Z" fill="url(#atmosphere-streak)" />
+    <path d="M938 23C936 50 930 79 908 118C922 81 925 50 935 24Z"
+      fill="url(#atmosphere-streak)" filter="url(#atmosphere-streak-blur)" />
     ${bubbles.map(drawBubble).join('')}
     ${glints.map(drawGlint).join('')}
   `;

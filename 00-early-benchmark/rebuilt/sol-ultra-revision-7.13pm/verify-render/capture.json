@@ -1,0 +1,159 @@
+{
+  "browser": "Chromium 141.0.7390.37",
+  "viewport": {
+    "width": 1535,
+    "height": 1024
+  },
+  "deviceScaleFactor": 1,
+  "launchArgs": [
+    "--force-color-profile=srgb",
+    "--use-angle=swiftshader",
+    "--enable-unsafe-swiftshader"
+  ],
+  "pillSize": {
+    "width": 1024,
+    "height": 162
+  },
+  "crop": {
+    "x": 1034.5,
+    "y": 34.4,
+    "width": 372.5,
+    "height": 59.1
+  },
+  "cropSource": "matching area in the reference frame",
+  "variants": {
+    "wallpaper": {
+      "viewport": {
+        "width": 1535,
+        "height": 1024
+      },
+      "deviceScaleFactor": 1,
+      "renderer": "webgl",
+      "background": "wallpaper",
+      "visibleCanvases": 1,
+      "parameters": {},
+      "fullFile": "wallpaper.png",
+      "pillFile": "wallpaper-pill.png",
+      "pillBounds": {
+        "x": 1046,
+        "y": 42,
+        "width": 349,
+        "height": 42
+      },
+      "networkSettled": true,
+      "errors": [],
+      "failedResponses": [],
+      "blockedRequests": [],
+      "keyboard": {
+        "htmlInputFound": true,
+        "tabReached": true,
+        "acceptsTyping": true,
+        "formSubmitObserved": true,
+        "urlChanged": false,
+        "pageTextChanged": true
+      },
+      "resize": [
+        {
+          "viewport": {
+            "width": 800,
+            "height": 900
+          },
+          "horizontalOverflow": false,
+          "inputInViewport": true,
+          "inputBounds": {
+            "x": 535.546875,
+            "y": 37.078125,
+            "width": 166,
+            "height": 36.90625
+          }
+        },
+        {
+          "viewport": {
+            "width": 390,
+            "height": 844
+          },
+          "horizontalOverflow": false,
+          "inputInViewport": true,
+          "inputBounds": {
+            "x": 64,
+            "y": 24,
+            "width": 236,
+            "height": 46
+          }
+        }
+      ]
+    },
+    "checkerboard": {
+      "viewport": {
+        "width": 1535,
+        "height": 1024
+      },
+      "deviceScaleFactor": 1,
+      "renderer": "webgl",
+      "background": "checkerboard",
+      "visibleCanvases": 1,
+      "parameters": {
+        "background": "checkerboard"
+      },
+      "fullFile": "checkerboard.png",
+      "pillFile": "checkerboard-pill.png",
+      "pillBounds": {
+        "x": 1046,
+        "y": 42,
+        "width": 349,
+        "height": 42
+      },
+      "networkSettled": true,
+      "errors": [],
+      "failedResponses": [],
+      "blockedRequests": [],
+      "changedPixelFraction": 0.9799349806596092
+    },
+    "css-fallback": {
+      "viewport": {
+        "width": 1535,
+        "height": 1024
+      },
+      "deviceScaleFactor": 1,
+      "renderer": "css",
+      "background": "wallpaper",
+      "visibleCanvases": 0,
+      "parameters": {
+        "renderer": "css"
+      },
+      "fullFile": "css-fallback.png",
+      "pillFile": "css-fallback-pill.png",
+      "pillBounds": {
+        "x": 1046,
+        "y": 42,
+        "width": 349,
+        "height": 42
+      },
+      "networkSettled": true,
+      "errors": [],
+      "failedResponses": [],
+      "blockedRequests": [],
+      "changedPixelFraction": 0.8382863395765472,
+      "keyboard": {
+        "htmlInputFound": true,
+        "tabReached": true,
+        "acceptsTyping": true,
+        "formSubmitObserved": true,
+        "urlChanged": false,
+        "pageTextChanged": true
+      }
+    }
+  },
+  "withoutWebGL": {
+    "viewport": {
+      "width": 1535,
+      "height": 1024
+    },
+    "deviceScaleFactor": 1,
+    "renderer": "css",
+    "background": "wallpaper",
+    "visibleCanvases": 0,
+    "searchInputVisible": true,
+    "errors": []
+  }
+}

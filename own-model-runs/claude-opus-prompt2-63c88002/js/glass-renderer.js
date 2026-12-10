@@ -13,7 +13,7 @@ import { MATERIALS, MATERIALS_DARK, LIGHT, LIGHT_DARK, BG_GRADE_DARK, packMateri
 
 THREE.ColorManagement.enabled = false;
 
-const SLOTS = 28;
+const SLOTS = 36;
 const VERT_FULL = /* glsl */`void main(){ gl_Position = vec4(position.xy * 2.0, 0.0, 1.0); }`;
 
 const FRAG_BG = /* glsl */`
@@ -110,7 +110,16 @@ vec3 level(vec2 q, float l) {
   return mix(bgAt(tBlur1, q), bgAt(tBlur2, q), min(l - 1.0, 1.0));
 }
 float ang(vec4 k, float th) { return k.x * cos(th) + k.y * sin(th) + k.z * cos(2.0 * th) + k.w * sin(2.0 * th); }
-float blob(vec4 b, vec2 u) { return b.w * exp(-dot(u - b.xy, u - b.xy) / max(b.z * b.z, 1e-4)); }
+// Blob centred at element coords b.xy (-1..1), radius b.z in CSS px, amplitude b.w.
+float blob(vec4 b, vec2 u, vec2 hsCss) { vec2 d = (u - b.xy) * hsCss; return b.w * exp(-dot(d, d) / max(b.z * b.z, 1e-4)); }
+// Rim glow profile over s (CSS px inside the edge): rises over 'rise' up to 'off', then
+// falls as exp(-((s - off) / decay)^shape).
+float glowProfile(float s, vec4 G, float rise) {
+  float d = s - G.x;
+  if (d < 0.0) return rise > 0.0 ? exp(-(d * d) / (rise * rise)) : 1.0;
+  return exp(-pow(d / max(G.y, 1e-3), G.w));
+}
+float dirW(vec2 n, float deg, float pw) { float a = radians(deg); return pow(max(dot(n, vec2(cos(a), sin(a))), 0.0), pw); }
 
 void main() {
   vec2 p = vec2(gl_FragCoord.x, uRes.y - gl_FragCoord.y);
@@ -124,6 +133,7 @@ void main() {
   float s = sPx / uDpr;            // CSS px inside the edge
   float cov = clamp(sPx + 0.5, 0.0, 1.0);
   vec2 u = (p - c) / hs;           // -1..1 across the element
+  vec2 hsCss = hs / uDpr;
 
   // ---- refraction: circular bevel + Snell, shift inward (convex lens)
   float B = uM[0].z, A = uM[0].w;
@@ -151,7 +161,7 @@ void main() {
   vec3 col = bg * (uM[2].xyz + uM[24].xyz * u.x + uM[25].xyz * u.y) + uM[3].xyz + uM[26].xyz * u.x + uM[27].xyz * u.y;
   vec2 u01 = u * 0.5 + 0.5;
   col += uM[22].x * (1.0 - u01.y) + uM[22].y * u01.y + uM[22].z * (1.0 - u01.x) + uM[22].w * u01.x;
-  float ha = uM[4].w + uM[5].x * u.x + uM[5].y * u.y + blob(vec4(uM[6].xy, uM[6].z, uM[6].w), u);
+  float ha = uM[4].w + uM[5].x * u.x + uM[5].y * u.y + blob(uM[6], u, hsCss) + blob(uM[30], u, hsCss);
   col = mix(col, uM[4].xyz, clamp(ha, 0.0, 1.0));
   float F = flareRaw(p);
   col = mix(col, uFlareColor, clamp(flareK * F, 0.0, 1.0));
@@ -162,23 +172,32 @@ void main() {
     col = mix(col, uM[19].xyz, clamp(gl.x * g, 0.0, 1.0));
   }
 
-  // ---- rims
+  // ---- rims (mixed in order: top sheen, bottom glow, second line, inner line, outer line)
   float th = atan(n.y, n.x);
-  float Io = uM[7].w + ang(uM[9], th) + uM[8].z * F + blob(uM[16], u) + blob(uM[17], u);
-  float wo = clamp(Io * bandf(sPx, uM[8].x * uDpr, uM[8].y * uDpr), 0.0, 1.0);
-  float Ii = uM[10].w + ang(uM[12], th) + uM[11].z * F;
+  // along-edge terms: u.x (left..right) and u.x * n.y (opposite trend on top and bottom edges)
+  float Io = uM[7].w + ang(uM[9], th) + uM[8].z * F + blob(uM[16], u, hsCss) + blob(uM[17], u, hsCss)
+           + uM[35].x * u.x + uM[35].y * u.x * n.y;
+  float wo = clamp(Io * bandf(sPx, uM[8].x * uDpr, (uM[8].y + uM[8].w * n.x * n.x) * uDpr), 0.0, 1.0);
+  float Ii = uM[10].w + ang(uM[12], th) + uM[11].z * F + uM[35].z * u.x + uM[35].w * u.x * n.y;
   float di = (s - uM[11].x) / max(uM[11].y, 1e-3);
   float wi = clamp(Ii * exp(-0.5 * di * di), 0.0, 1.0);
-  float gb = exp(-max(s - uM[14].x, 0.0) / max(uM[14].y, 1e-3)) * pow(max(n.y, 0.0), uM[14].z);
-  float wg = clamp(uM[13].w * gb, 0.0, 1.0);
+  float I2 = uM[32].w + ang(uM[34], th) + uM[33].z * F;
+  float d2 = (s - uM[33].x) / max(uM[33].y, 1e-3);
+  float wl2 = clamp(I2 * exp(-0.5 * d2 * d2), 0.0, 1.0);
+  float gb = glowProfile(s, uM[14], uM[31].y) * dirW(n, uM[23].x, uM[14].z);
+  float wg = clamp((uM[13].w + uM[23].z * F + uM[33].w * u.x) * gb, 0.0, 1.0);
+  float gb2 = glowProfile(s, uM[29], uM[31].z) * dirW(n, uM[23].y, uM[29].z);
+  float w2 = clamp((uM[28].w + uM[23].w * F + uM[31].x * u.x) * gb2, 0.0, 1.0);
+  col = mix(col, uM[28].xyz, w2);
   col = mix(col, uM[13].xyz, wg);
+  col = mix(col, uM[32].xyz, wl2);
   col = mix(col, uM[10].xyz, wi);
   col = mix(col, uM[7].xyz, wo);
   col = clamp(col, 0.0, 1.0);
 
   // ---- outside: dark ring, soft glow, drop shadow
   float so = sd;  // device px outside
-  float darkA = uM[15].x * bandf(so, 0.0, uM[15].y * uDpr);
+  float darkA = uM[15].x * bandf(so, uM[21].w * uDpr, uM[15].y * uDpr);
   float og = uM[15].z * exp(-max(so, 0.0) / max(uM[15].w * uDpr, 1e-3));
   vec4 sh = uM[20];
   float shA = 0.0;

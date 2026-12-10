@@ -1,0 +1,9 @@
+{
+  "name": "aero-bench-tools",
+  "private": true,
+  "type": "module",
+  "description": "Benchmark browser tool (same for every entrant)",
+  "dependencies": {
+    "playwright-core": "1.65.2"
+  }
+}

@@ -1,0 +1,24 @@
+{
+  "ws": "ws-1",
+  "attempt": 2,
+  "tool_calls": {
+    "agent_message": 4,
+    "command_execution": 42,
+    "file_change": 9
+  },
+  "usage": {
+    "input_tokens": 15888314,
+    "cached_input_tokens": 15644160,
+    "cache_write_input_tokens": 0,
+    "output_tokens": 62656,
+    "reasoning_output_tokens": 18167
+  },
+  "flags_for_review": [
+    {
+      "where": "command",
+      "match": "../",
+      "context": "on) throw new Error(message);   };   try {     frame.src = \"../index.html\";     await loaded;     const { contentDocument: "
+    }
+  ],
+  "flag_count": 1
+}

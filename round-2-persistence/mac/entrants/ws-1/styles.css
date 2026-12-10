@@ -35,6 +35,12 @@ button { cursor: pointer; }
   transform: translate(-50%, -50%) scale(var(--desktop-scale, 1));
   background: #0768a4 var(--wallpaper) center / 100% 100%;
 }
+@media (min-aspect-ratio: 1536/1024) {
+  .desktop { mask-image: linear-gradient(90deg, transparent, #000 14px, #000 calc(100% - 14px), transparent); }
+}
+@media (max-aspect-ratio: 1534/1024) {
+  .desktop { mask-image: linear-gradient(180deg, transparent, #000 12px, #000 calc(100% - 12px), transparent); }
+}
 #optics { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 1; }
 .atmosphere { z-index: 2; }
 .desktop > :is(nav, form, section, aside, div, button) { z-index: 3; }
@@ -84,7 +90,7 @@ button { cursor: pointer; }
 .profile-more { position: absolute; left: 266px; top: 37px; width: 41px; height: 30px; }
 .frame { left: 382px; top: 24px; width: 1105px; height: 979px; --radius: 34px; pointer-events: none; }
 .search { left: 1046.4px; top: 41.9px; width: 347.7px; height: 42px; --radius: 21px; margin: 0; }
-.search-icon { position: absolute; top: 10px; left: 25px; color: #f5fcff; pointer-events: none; filter: drop-shadow(0 1px 0.7px #1466a9a8); }
+.search-icon { position: absolute; top: 10.3px; left: 24.72px; color: #f5fcff; pointer-events: none; filter: drop-shadow(0 1px 0.7px #1466a9a8); }
 .search input {
   position: absolute;
   inset: 0;
@@ -172,7 +178,7 @@ button { cursor: pointer; }
 
 .right { left: 1108px; top: 101px; width: 359px; height: 733px; --radius: 25px; color: #4277b0; overflow: hidden; }
 .feature { left: 22px; top: 76px; width: 314px; height: 132px; --radius: 23px; }
-.feature-image { left: 11px; top: 14px; width: 107px; height: 109px; --radius: 16px; }
+.feature-image { left: 11px; top: 13px; width: 106px; height: 108px; --radius: 16px; }
 .right-rows { position: absolute; left: 27px; top: 221px; width: 303px; }
 .right-row { position: relative; height: 105px; border-top: 1px solid #f6ffff70; box-shadow: inset 0 1px #2c7faa20; }
 .right-row:first-child { height: 100px; }
@@ -264,28 +270,31 @@ button { cursor: pointer; }
     inset 0 0 0 5px #f9fcffe5, inset 0 1px 13px #eaf6ffa9, 0 2px 9px #377da83d;
 }
 .desktop:not([data-renderer="webgl"]) .composer {
+  --surface: #edf4fcf1;
   --light: radial-gradient(ellipse 145px 111px at 76% 1%, #ffffffe6, transparent),
-    radial-gradient(ellipse 145px 146px at 97% 100%, #91ccf85c, transparent),
+    radial-gradient(ellipse 199px 146px at 97% 100%, #91ccf865, transparent),
     linear-gradient(150deg, #edf7ff67, transparent 55%, #9bccf633);
 }
 .desktop:not([data-renderer="webgl"]) .feed {
-  --surface: linear-gradient(180deg, #edf4fdec, #e0edf9db 57%, #daf4efbc 91%, #bee8dfad);
-  --light: radial-gradient(ellipse at 92% 27%, #bce6fd91, transparent 65%),
+  --surface: linear-gradient(180deg, #eff5fdf7, #e8f1fbed 57%, #e6f5fddd 74%, #d9f7fae0 83%, #d0f6fcc9 93%, #bde6e7a8);
+  --light: radial-gradient(ellipse at 92% 28%, #b6e3f89b, transparent 65%),
     radial-gradient(ellipse 210px 115px at 100% 3%, #c9ecf76b, transparent);
   backdrop-filter: blur(2px);
 }
 .desktop:not([data-renderer="webgl"]) .right {
   --surface: linear-gradient(180deg, #cde6fae4, #bfe5f9cc 38%, #e0f1f7ce 85%, #d8ece2b9);
-  --light: linear-gradient(90deg, #effaff9e, transparent 41%, transparent 79%, #effbff79);
+  --light: radial-gradient(ellipse 208px 313px at 52% 65%, #eff8ff60, transparent),
+    radial-gradient(ellipse 152px 237px at 11% 61%, #f4fcff69, transparent),
+    linear-gradient(90deg, #effaff89, transparent 41%, transparent 79%, #effbff64);
 }
 .desktop:not([data-renderer="webgl"]) .feature {
-  --surface: #a4daef92;
+  --surface: #95d4ee8a;
   --light: radial-gradient(ellipse 72px 27px at 92% 2%, #f6fcffd9, transparent),
     linear-gradient(170deg, #e6f8ffca, transparent 55%, #d5f2ff58);
 }
 .desktop:not([data-renderer="webgl"]) .feature-image {
-  --surface: #d1eafa8c;
-  --light: linear-gradient(180deg, #ebf6ff8f, #a8d3eda6);
+  --surface: #cae6f7a5;
+  --light: linear-gradient(180deg, #e1f2fc75, #a1d3ed8f);
 }
 .desktop:not([data-renderer="webgl"]) .selection {
   --surface: linear-gradient(#359cff, #0051e3 62%, #008df1);
@@ -324,5 +333,10 @@ button { cursor: pointer; }
 .desktop:not([data-renderer="webgl"]) .profile-avatar {
   --surface: #93bda39e;
   --light: linear-gradient(#d9efe482, #8fb99d72);
+}
+.desktop:not([data-renderer="webgl"]) .right-bottom {
+  --surface: #9acc9d3c;
+  --light: radial-gradient(ellipse 162px 149px at 0% 0%, #d9f5d957, transparent),
+    linear-gradient(0deg, #d7f9f160, #6c9d6040 22%, transparent 71%);
 }
 .desktop:not([data-renderer="webgl"]) .right-next { --surface: #c7efe59e; }
