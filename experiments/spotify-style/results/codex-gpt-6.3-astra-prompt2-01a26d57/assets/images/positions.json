@@ -1,0 +1,68 @@
+{
+ "album-cover.png": {
+  "x": 608,
+  "y": 213,
+  "width": 399,
+  "height": 406
+ },
+ "artist-photo.png": {
+  "x": 1078,
+  "y": 497,
+  "width": 61,
+  "height": 61
+ },
+ "profile-photo.png": {
+  "x": 1896,
+  "y": 57,
+  "width": 58,
+  "height": 58
+ },
+ "now-playing-cover.png": {
+  "x": 55,
+  "y": 1575,
+  "width": 130,
+  "height": 129
+ },
+ "playlist-liked-songs.png": {
+  "x": 49,
+  "y": 567,
+  "width": 98,
+  "height": 106
+ },
+ "playlist-discover-weekly.png": {
+  "x": 49,
+  "y": 701,
+  "width": 99,
+  "height": 107
+ },
+ "playlist-chill-vibes.png": {
+  "x": 50,
+  "y": 837,
+  "width": 98,
+  "height": 106
+ },
+ "playlist-workout.png": {
+  "x": 49,
+  "y": 974,
+  "width": 99,
+  "height": 106
+ },
+ "playlist-2000s-hits.png": {
+  "x": 49,
+  "y": 1108,
+  "width": 99,
+  "height": 107
+ },
+ "playlist-focus-flow.png": {
+  "x": 49,
+  "y": 1241,
+  "width": 99,
+  "height": 108
+ },
+ "playlist-summer-drive.png": {
+  "x": 49,
+  "y": 1377,
+  "width": 99,
+  "height": 106
+ }
+}

@@ -1,0 +1,13 @@
+#!/bin/bash
+set -e
+cd "$(dirname "$0")"
+export PATH=~/.nvm/versions/node/v22.23.1/bin:~/.local/bin:$PATH
+export PYTHONDONTWRITEBYTECODE=1 TMPDIR="$PWD/tmp"
+export VK_ICD_FILENAMES=/usr/share/vulkan/icd.d/nvidia_icd.json
+if [[ -e "$HOME/model-lab-labeler/HOLD" ]]; then
+    echo "GPU reserved by another task."
+    exit 2
+fi
+trap 'gpu-release' EXIT
+gpu-claim 'Aero glass Chromium capture'
+"$@"

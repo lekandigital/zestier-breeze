@@ -1,0 +1,126 @@
+"""Interaction, resizing and fallback checks using the same browser as captures."""
+from capture import *
+from io import BytesIO
+from functools import partial
+from http.server import SimpleHTTPRequestHandler,ThreadingHTTPServer
+import threading
+class Quiet(SimpleHTTPRequestHandler):
+    def log_message(self,*args): pass
+def check(b):
+    page=openPage(b)
+    errors=[]
+    page.on("pageerror", lambda e: errors.append(str(e)))
+    def test(condition):
+        assert page.evaluate('() => !!('+condition+')'), condition
+    def wait(condition): page.wait_for_function('() => !!('+condition+')',timeout=8000)
+    test('document.body.dataset.renderer==="webgl"')
+    test('document.querySelectorAll("canvas").length===1')
+    test('document.querySelectorAll("button svg").length===6')
+    test('!performance.getEntriesByType("resource").some(e=>e.name.includes("references/"))')
+    test('document.fonts.check("700 64px Glacial")')
+    test('document.querySelector("#elapsed").textContent==="0:54"')
+    page.click('#pause')
+    test('document.querySelector("#pause").ariaLabel==="Play"')
+    page.wait_for_timeout(300)
+    test('document.querySelector("#seek").value==="54"')
+    page.click('#pause')
+    wait('+document.querySelector("#seek").value>54')
+    page.click('#next')
+    test('document.querySelector("#title").textContent==="blade bird"')
+    test('document.querySelector("#duration").textContent==="3:18"')
+    test('document.querySelector("#verse").hidden')
+    page.click('#previous')
+    test('!document.querySelector("#verse").hidden')
+    page.click('#pause')
+    page.click('#shuffle')
+    test('document.querySelector("#shuffle").ariaPressed==="false"')
+    page.click('#previous')
+    test('document.querySelector("#title").textContent==="harvest sky"')
+    page.click('#next')
+    test('document.querySelector("#seek").value==="0"')
+    page.click('#seek',position={'x':298,'y':14})
+    test('Math.abs(document.querySelector("#seek").value-83)<=1')
+    page.keyboard.press("ArrowLeft")
+    test('Math.abs(document.querySelector("#seek").value-82)<=1')
+    page.click('#repeat')
+    test('document.querySelector("#repeat").ariaPressed==="true"')
+    page.click('#pause')
+    page.eval_on_selector('#seek', 'el=>{el.value=165;el.dispatchEvent(new Event("input"));}')
+    wait('+document.querySelector("#seek").value<10')
+    test('document.querySelector("#title").textContent==="want to wanna come back"')
+    page.click('#repeat')
+    page.eval_on_selector('#seek', 'el=>{el.value=165;el.dispatchEvent(new Event("input"));}')
+    wait('document.querySelector("#title").textContent==="blade bird"')
+    page.click('.track:nth-child(4)')
+    test('document.querySelector("#title").textContent==="want to wanna come back"')
+    page.click('#mic')
+    test('document.querySelector("#lyrics").hidden')
+    page.click('#mic')
+    test('!document.querySelector("#lyrics").hidden')
+    page.keyboard.press('c')
+    wait('document.body.dataset.wallpaper==="checkerboard"')
+    page.wait_for_timeout(200)
+    def grid():
+        box={'x':490,'y':838,'width':590,'height':206}
+        return np.array(Image.open(BytesIO(page.screenshot(clip=box))))
+    a=grid()
+    page.mouse.move(1600,975)
+    page.mouse.down()
+    page.mouse.move(1611,981,steps=4)
+    page.mouse.up()
+    page.wait_for_timeout(200)
+    changed=np.abs(grid().astype(float)-a)
+    assert changed.mean()>10, changed.mean()
+    print('Moving grid mean absolute change',round(changed.mean(),2))
+    page.keyboard.press('g')
+    wait('document.body.dataset.renderer==="css"')
+    page.click('#next')
+    test('document.querySelector("#title").textContent==="blade bird"')
+    page.keyboard.press('g')
+    wait('document.body.dataset.renderer==="webgl"')
+    page.keyboard.press('c')
+    wait('document.body.dataset.wallpaper==="background"')
+    print('Clock, seek, playlist, transports, shuffle, repeat, song end, lyrics, CSS and grid passed')
+    for w,h in [(1280,720),(1600,700),(800,900),(414,896)]:
+        page.set_viewport_size({'width':w,'height':h})
+        wait(f'document.querySelector("canvas").width==={2*w} && document.querySelector("canvas").height==={2*h}')
+        buttons=page.locator('#pause').bounding_box()
+        scale=min(w/3840,h/2160)
+        assert abs(buttons['x']+buttons['width']/2-(w/2+(1558.5-1920)*scale))<1
+        assert abs(buttons['y']+buttons['height']/2-(h/2+(1881-1080)*scale))<1
+        page.click('#pause')
+        page.screenshot(path=root/f'resize-{w}.png')
+    print('Resize and hit-testing passed')
+    page.evaluate('''()=>{window.ext=document.querySelector("canvas").getContext("webgl2").getExtension("WEBGL_lose_context");window.ext.loseContext()}''')
+    wait('document.body.dataset.renderer==="css"')
+    page.wait_for_timeout(400)
+    page.evaluate('window.ext.restoreContext()')
+    wait('document.body.dataset.renderer==="webgl"')
+    assert not errors,errors
+    print('Context loss and recovery passed')
+    page.close()
+    page=b.new_page()
+    page.add_init_script("""const old=HTMLCanvasElement.prototype.getContext;
+        HTMLCanvasElement.prototype.getContext=function(type,...args){return type.startsWith('webgl')?null:old.call(this,type,...args)};""")
+    page.goto((base/'index.html').as_uri())
+    page.wait_for_selector('body[data-renderer="css"]',timeout=6000)
+    page.click('#pause')
+    assert page.get_by_label('Play',exact=True).is_visible()
+    print('Automatic no-WebGL fallback passed')
+    page.close()
+    # Verify regular HTTP serving uses original PNGs without offline data URIs.
+    with ThreadingHTTPServer(('127.0.0.1',0),partial(Quiet,directory=base)) as server:
+        threading.Thread(target=server.serve_forever,daemon=True).start()
+        page=b.new_page()
+        page.goto('http://127.0.0.1:'+str(server.server_port)+'/index.html')
+        page.wait_for_selector('body[data-renderer="webgl"]',timeout=8000)
+        urls=page.evaluate('performance.getEntriesByType("resource").map(e=>e.name)')
+        assert not any('references/' in s or 'file-textures' in s for s in urls),urls
+        page.close()
+        server.shutdown()
+        print('Local HTTP loading passed')
+if __name__=='__main__':
+    with sync_playwright() as pl:
+        browser=launch(pl)
+        try: check(browser)
+        finally: browser.close()

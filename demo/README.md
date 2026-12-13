@@ -1,8 +1,8 @@
 # Every output over a moving background
 
-Live versions you can use, with more backgrounds and side-by-side compare: **https://aero-glass-compare.vercel.app**
+Live versions you can use, with more backgrounds and side-by-side compare: **https://zestier-breeze-experiments-demo.vercel.app**
 
-Each GIF is the page itself, captured in headless Chromium, over *Aero bubbles*: the benchmark wallpaper with glass bubbles rising over it, rendered in Blender. The pages' code is unchanged; a small script ([`../site/src/motion.js`](../site/src/motion.js)) swaps the wallpaper for the moving picture and asks the page to redraw. How the GIFs are made: [`../site/README.md`](../site/README.md).
+Each GIF is the page itself, captured in headless Chromium, over *Hawaii*, one of the Apple TV Aerial screensavers (footage by Apple). The pages' code is unchanged; a small script ([`../site/src/motion.js`](../site/src/motion.js)) swaps the wallpaper for the moving picture and asks the page to redraw. How the GIFs are made: [`../site/README.md`](../site/README.md).
 
 Times are US Eastern on 2026-12-09. Runs marked *still running* are snapshots from 12:03 AM US Eastern on 2026-12-10.
 
@@ -40,6 +40,12 @@ Times are US Eastern on 2026-12-09. Runs marked *still running* are snapshots fr
 | <img src="gifs/o-claude-p1.gif" width="420" alt="Claude Opus 5.5, prompt 1, own model"><br>**Claude Opus 5.5** · Claude Code · prompt 1, own model · from 9:30 PM<br>*still running; snapshot of 12:03 AM on 10 December* | <img src="gifs/o-claude-p2.gif" width="420" alt="Claude Opus 5.5, prompt 2, own model"><br>**Claude Opus 5.5** · Claude Code · prompt 2, own model · from 9:31 PM<br>*still running; snapshot of 12:03 AM on 10 December* |
 | <img src="gifs/o-agy-p1.gif" width="420" alt="Gemini 4 Hydrogen xhigh, prompt 1, own model"><br>**Gemini 4 Hydrogen xhigh** · Antigravity · prompt 1, own model · 9:34–10:21 PM | <img src="gifs/o-agy-p2.gif" width="420" alt="Gemini 4 Hydrogen xhigh, prompt 2, own model"><br>**Gemini 4 Hydrogen xhigh** · Antigravity · prompt 2, own model · 9:34–10:20 PM |
 | <img src="gifs/o-gemweb-945.gif" width="420" alt="Gemini web, download"><br>**Gemini web** · owner, in the browser · download · 9:45 PM | <img src="gifs/o-gemweb-948.gif" width="420" alt="Gemini web, download"><br>**Gemini web** · owner, in the browser · download · 9:48 PM<br>*WebGL fails at start; shows its CSS fallback* |
+
+## One page over 30 backgrounds
+
+GPT-6.3 Astra's page (prompt 2, 12 December) over 22 Aerial screensavers (footage by Apple) and 8 test patterns, to show how the glass handles different colours, shapes, text, near white and near black.
+
+<picture><source media="(prefers-color-scheme: dark)" srcset="backgrounds-dark.gif"><img src="backgrounds-light.gif" alt="The same Aero glass page over 30 different moving backgrounds"></picture>
 
 ## The grid
 

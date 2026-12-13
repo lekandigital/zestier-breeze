@@ -1,0 +1,18 @@
+#!/bin/bash
+set -eo pipefail
+export PATH=~/.nvm/versions/node/v22.23.1/bin:~/.local/bin:$PATH
+cd "$(dirname "$0")/.."
+export XDG_CACHE_HOME="$PWD/.cache" PLAYWRIGHT_BROWSERS_PATH="$HOME/.cache/ms-playwright" TMPDIR="$PWD/.cache" OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=2
+export VK_ICD_FILENAMES=/usr/share/vulkan/icd.d/nvidia_icd.json VK_DRIVER_FILES=/usr/share/vulkan/icd.d/nvidia_icd.json
+# Serialize local tests so simultaneous checks cannot steal each other’s claim.
+exec 9>"$PWD/.cache/gpu.lock"
+flock 9
+tag="aero-$$"
+cleanup() {
+  if grep -qs "^$tag " "$HOME/model-lab-labeler/HOLD"; then gpu-release; fi
+}
+trap cleanup EXIT
+trap 'exit 130' INT
+trap 'exit 143' TERM HUP
+gpu-claim "$tag"
+"$@"

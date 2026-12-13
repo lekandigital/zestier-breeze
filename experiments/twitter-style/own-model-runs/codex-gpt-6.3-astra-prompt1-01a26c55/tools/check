@@ -1,0 +1,24 @@
+#!/bin/bash
+# Capture the full scene twice and run the offline reports.
+set -euo pipefail
+export PATH=~/.nvm/versions/node/v22.23.1/bin:~/.local/bin:$PATH
+cd "$(dirname "$0")/.."
+export XDG_CACHE_HOME="$PWD/.cache" TMPDIR="$PWD/.cache" OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=2
+name="${1:-$(date +check-%Y%m%d-%H%M%S)}"
+[[ "$name" =~ ^[a-zA-Z0-9][a-zA-Z0-9_-]*$ ]]
+out="artifacts/$name"
+node --check public/main.js
+tools/run "$name" --reload
+python3 tools/verify.py "$name"
+python3 tools/strips.py "$name"
+python3 tools/details.py "$name"
+python3 tools/close.py "$name" > "$out/locations.txt"
+python3 tools/field_study.py "$name" > "$out/field.txt"
+python3 tools/search/check.py "$out/browser.png" "$name" > "$out/search.txt"
+python3 tools/pills/check.py "$out/browser.png" "$name" > "$out/pills.txt"
+python3 tools/small/inspect_regions.py "$name" > "$out/controls.txt"
+python3 tools/icons/check.py "$out/browser.png" "$name" --scale 4 > "$out/glyphs.txt"
+python3 tools/accents/check.py "$name" > "$out/accents.txt"
+cp artifacts/accents/{sky,lights,spheres}.png "$out/"
+tar -cf "$out/source.tar" public
+printf 'Open %s/%s/side.png for the full comparison.\n' "$PWD" "$out"

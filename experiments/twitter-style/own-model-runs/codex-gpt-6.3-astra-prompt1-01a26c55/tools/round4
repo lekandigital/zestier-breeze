@@ -1,0 +1,17 @@
+#!/bin/bash
+set -euo pipefail
+export PATH=~/.nvm/versions/node/v22.23.1/bin:~/.local/bin:$PATH
+cd "$(dirname "$0")/.."
+export PYTHONDONTWRITEBYTECODE=1 OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=2
+test "$(df --output=avail -BG ~ | tail -1 | tr -dc '0-9')" -gt 21
+df -h ~
+[[ "$1" =~ ^[a-zA-Z0-9_-]+$ ]]
+dest="fix4/$1"
+tools/with-gpu python3 tools/capture.py "$dest"
+python3 tools/compare.py "$dest" >"artifacts/$dest/summary.log" &
+stats=$!
+tools/with-gpu python3 tools/interaction.py "$dest" native
+cmp "artifacts/$dest/browser.png" "artifacts/$dest/native/interactions/browser.png"
+wait "$stats"
+head -2 "artifacts/$dest/summary.log"
+if test -f tools/report4.py; then python3 tools/report4.py "$dest" "${2:-base}"; fi

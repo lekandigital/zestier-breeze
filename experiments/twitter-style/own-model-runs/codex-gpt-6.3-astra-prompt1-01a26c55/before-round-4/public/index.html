@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>Aero</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="./ui.css">
+<link rel="stylesheet" href="./composer.css">
+</head>
+<body>
+<main aria-label="Aero">
+  <div class="art" id="art">
+    <nav aria-label="Main"></nav>
+    <form role="search" id="search">
+      <button aria-label="Submit search" type="submit"></button>
+      <input type="search" aria-label="Search posts" autocomplete="off" spellcheck="false">
+    </form>
+    <section id="feed" aria-label="Feed" tabindex="0"></section>
+    <aside aria-label="Discover"></aside>
+  </div>
+  <input type="file" accept="image/*,video/*" id="file" aria-label="Choose background image or video" hidden>
+  <div id="notice" role="status"></div>
+</main>
+<script type="module" src="./main.js"></script>
+</body></html>

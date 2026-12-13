@@ -1,0 +1,51 @@
+* {box-sizing:border-box}
+html,body {margin:0; width:100%;height:100%;overflow:hidden}
+body{background:linear-gradient(#0660b2 0%,#0c4d9c 50%,#224f0c 60%,#163d07 100%);color:white;font:16px Arial,sans-serif}
+#artboard {position:absolute;width:1535px;height:1024px;left:0;top:0;transform-origin:0 0;isolation:isolate}
+#lens,#sky,#fallback,#controls,#sparkles {position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#sky {background-size:100% 100%}
+#controls button, #controls a {pointer-events:auto}
+#controls,#sparkles {overflow:hidden}
+body.isolated #fallback .glass:not(.search,.shell){display:none}
+body.grid .fine-accents{display:none}
+[hidden],body[data-mode="webgl"] #fallback,body[data-mode="css"] #lens,body.isolated :is(#controls,#sparkles){display:none !important}
+button,input {margin:0;padding:0;appearance:none;border:none;color:inherit;background:transparent;font:inherit}
+button{cursor:pointer}
+button:focus-visible{outline:2px solid #fff;outline-offset:2px}
+#searchform{display:flex;align-items:center;position:absolute;top:42px;left:1046px;width:349px;height:42px;padding:0 16px;border-radius:22px}
+#query {height:100%;flex:1;min-width:0;outline:none;padding:0 4px;caret-color:white;font-size:18px;text-shadow:0 1px 2px #003773}
+#query::-webkit-search-cancel-button{filter:brightness(0) invert(1);cursor:pointer}
+#searchform:focus-within{box-shadow:0 0 0 1px #fff9,0 0 12px #b3eeff9e}
+#magnify {width:38px;height:100%;display:grid;place-items:center;border-radius:50%;filter:drop-shadow(0 1px 1.12px #014c9e92)}
+#magnify svg{transform:translate(-.39px,-1px)}
+#status{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(100%)}
+#options{position:fixed;z-index:5;width:192px;background:#083e6eec;border:1px solid #ffffff96;backdrop-filter:blur(16px);box-shadow:0 6px 20px #00457740;border-radius:16px;padding:8px;line-height:1.4;font-size:15px}
+#options label{display:flex;gap:10px;padding:8px;border-radius:9px;align-items:center;cursor:pointer}
+#options label:hover{background:#ffffff20}
+#options input{appearance:auto;width:16px;height:16px;accent-color:#0af;cursor:pointer}
+
+/* Extend the exact top, bottom, or side of the image. The photograph remains
+   registered with the glass even on very wide and very tall screens. */
+#bleed{position:absolute;inset:0;pointer-events:none}
+#bleed>div{position:absolute;top:0;height:100%;width:var(--extra);transform:scaleX(-1);background-size:calc(1535px * var(--stretch)) 100%;background-position:left top}
+#bleed>div:first-child{right:calc(100% - 1px)}
+#bleed>div+div{left:calc(100% - 1px);background-position:right top}
+#bleed.vertical>div{width:100%;height:var(--extra);left:0;right:auto;transform:scaleY(-1);background-size:100% calc(1024px * var(--stretch))}
+#bleed.vertical>div:first-child{top:auto;bottom:100%}
+#bleed.vertical>div+div{top:100%;background-position:center bottom}
+#bleed.vertical>div{filter:blur(16px);clip-path:inset(0 -5px);mask-image:linear-gradient(black,transparent 96%)}
+#bleed.vertical>div+div{mask-image:linear-gradient(transparent,black 92%);filter:blur(22px)}
+#bleed:not(.vertical)>div{overflow:hidden}
+#bleed:not(.vertical)>div::after{content:"";position:absolute;inset:0;background:inherit;filter:blur(6px);mask-image:linear-gradient(90deg,transparent,#000) }
+#bleed:not(.vertical)>div+div::after{mask-image:linear-gradient(90deg,#000,transparent)}
+body:is(.grid,.isolated) #bleed{display:none}
+
+/* Center the live search controls when using the inspection view. */
+body.isolated #matte{position:fixed;inset:0;background:radial-gradient(ellipse 765px 430px at calc(50% - 697px) calc(50% - 112px),#bddefa 0,#588ed29c 59%,transparent 96%),linear-gradient(#03336f,#065fbd 46%,#3098e0 68%,#7fceef)}
+body.isolated.grid #matte{display:none}
+body.isolated #artboard{
+  mask-image:linear-gradient(transparent 31px,#000 41px 88px,transparent 130px),
+             linear-gradient(90deg,transparent 930px,#000 1039px 1401px,transparent 1459px);
+  mask-composite:intersect
+}
+body.isolated>#settings{position:fixed;top:14px !important;right:15px !important;left:auto !important;border-radius:100%;background:#00488388;box-shadow:inset 0 0 0 1px #fff7}

@@ -1,0 +1,9 @@
+#!/bin/bash
+set -e
+export PATH=~/.nvm/versions/node/v22.23.1/bin:~/.local/bin:$PATH
+cd "$(dirname "$0")/.."
+df -h ~
+test "$(df --output=avail -BG ~ | tail -1 | tr -dc '0-9')" -gt 21
+tools/with-gpu python3 tools/capture.py "$@"
+python3 tools/compare.py "$1"
+if [[ " $* " == *" --reload "* ]]; then python3 tools/compare.py "$1/reload"; fi

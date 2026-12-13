@@ -13,7 +13,7 @@ lines = [
     '',
     f'Live versions you can use, with more backgrounds and side-by-side compare: **{SITE}**',
     '',
-    'Each GIF is the page itself, captured in headless Chromium, over *Aero bubbles*: the benchmark wallpaper with glass bubbles rising over it, rendered in Blender. '
+    'Each GIF is the page itself, captured in headless Chromium, over *Hawaii*, one of the Apple TV Aerial screensavers (footage by Apple). '
     'The pages\' code is unchanged; a small script ([`../site/src/motion.js`](../site/src/motion.js)) swaps the wallpaper for the moving picture and asks the page to redraw. '
     'How the GIFs are made: [`../site/README.md`](../site/README.md).',
     '',
@@ -35,6 +35,12 @@ for key, title in GROUPS:
         lines.append('| ' + ' | '.join(cells) + ' |')
     lines.append('')
 lines += [
+    '## One page over 30 backgrounds',
+    '',
+    'GPT-6.3 Astra\'s page (prompt 2, 12 December) over 22 Aerial screensavers (footage by Apple) and 8 test patterns, to show how the glass handles different colours, shapes, text, near white and near black.',
+    '',
+    '<picture><source media="(prefers-color-scheme: dark)" srcset="backgrounds-dark.gif"><img src="backgrounds-light.gif" alt="The same Aero glass page over 30 different moving backgrounds"></picture>',
+    '',
     '## The grid',
     '',
     'All of them at once, as in the main README: [`grid-light.gif`](grid-light.gif) and [`grid-dark.gif`](grid-dark.gif).',

@@ -1,0 +1,275 @@
+/* The same positioned shapes also drive the WebGL pass. Backdrop blur samples
+   the wallpaper and any panel lower in the stack, leaving all HTML crisp. */
+#fallback .glass {
+  position: absolute;
+  pointer-events: none;
+  -webkit-backdrop-filter: blur(var(--blur, 3px));
+  backdrop-filter: blur(var(--blur, 3px));
+  box-shadow: 0 1px 2px #00478840, 0 3px 8px #094f9326;
+}
+
+/* Cut a one-pixel annulus from each gradient. A separate inner reflection
+   leaves a narrow, darker channel between the two ridges. */
+#fallback .glass::before,
+#fallback :is(.search, .gear, .active, .post, .badge)::after {
+  content: "";
+  position: absolute;
+  box-sizing: border-box;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1px;
+  background: var(--rim, linear-gradient(162deg, #fff, #d5f0ffc2 42%, #c0edff5e 70%, #fff9));
+  mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  mask-composite: exclude;
+}
+#fallback :is(.search, .gear, .active, .post, .badge)::after {
+  inset: 2px;
+  border-radius: 99px;
+  background: var(--reflection, linear-gradient(#ffffffda, #efffff33 30%, #efffff10 70%, #adeaff77));
+}
+
+/* Clear capsule. The two most luminous edges face opposite directions. */
+#fallback .search {
+  --blur: 1.2px;
+  --rim:
+    radial-gradient(ellipse 22px 25px at 0 50%, #d2f4ff8f, #d2f4ff00),
+    radial-gradient(ellipse 22px 25px at 100% 50%, #cdf1ff6b, #cdf1ff00),
+    linear-gradient(90deg, #dbf2ff75, #f3fbffed 6%, #f4fcffff 21%, #f2fcffe6 38%, #e3f7ffb3 46%, #d1efff69 57%, #9feaff42 71%, #d4f4ffb5 81%, #b6dfffa1 92%, #bedfff67) top/100% 51% no-repeat,
+    linear-gradient(90deg, #dbf3ff66, #ccf4ffad 11%, #cef5ffa1 41%, #ebfcffee 73%, #defbffcb 84%, #d1f9ffcd 94%, #b3eaff7a) bottom/100% 50% no-repeat;
+  --reflection:
+    radial-gradient(ellipse 16px 11px at 3.5% 0, #fff9 6%, #fcffff70 40%, #e8faff00),
+    radial-gradient(ellipse 16px 10px at 96% 0, #fff 4%, #f1ffff9e 41%, #dcf6ff00),
+    radial-gradient(ellipse 12px 9px at 97% 93%, #eaffffbd, #c1edff00),
+    radial-gradient(ellipse 12px 8px at 2% 93%, #cbf5ffaf, #c1edff00),
+    linear-gradient(90deg, #d0eaff45, #c9efff04 13%, #d7f2ff04 87%, #cbecff55);
+  background:
+    radial-gradient(ellipse 10px 6px at 4.5% 8%, #f6fcff6b, #f6fcff00),
+    radial-gradient(ellipse 106px 22px at 7% 19%, #90d4ff60, #90d4ff00),
+    radial-gradient(ellipse 48px 4px at 92% 5%, #e1f4ffb8 12%, #c2e4ff00),
+    radial-gradient(ellipse 61px 10px at 87% 4%, #cceeff52, #cceeff00),
+    radial-gradient(ellipse 11px 14px at 99% 54%, #b3efff61, #b3efff00),
+    radial-gradient(ellipse 90px 32px at 102% 100%, #d8f6ff72, #c8efff00),
+    radial-gradient(ellipse 252px 17px at 71% 108%, #d6ecff9e, #a6ddff42 45%, #9ddcff00),
+    linear-gradient(#52cdff08, #2abaff27 2px, #86d6ff37 5px, #87ccff00 17px, #87ccff00 55%, #6bd4ff13 75%, #82d6ff4b 94%, #1f63a32e 97%, #64c7ff00);
+  box-shadow:
+    inset 0 0 0 1px #00448844, inset 0 1px 3px #84d6ff3b,
+    0 1px 0 #a5d8ff2e, 0 -1px 0 #b3d8ff38,
+    1px 0 1px #00245950, -1px 0 1px #00245950, 0 2px 5px #01397322;
+}
+#fallback .search::after { inset: 3px; }
+
+/* A wide softbox on the shared shell continues behind the search capsule. */
+#fallback .shell {
+  --blur: 1.55px;
+  --rim:
+    linear-gradient(167deg, #fff, #b3dcffa3 12%, #aff1ff18 37%, #aadfff44 73%, #fff7);
+  background:
+    radial-gradient(ellipse 148px 104px at 530px 39px, #f8fcff7d, #d0f3ff5d 39%, #deefff00),
+    radial-gradient(ellipse 191px 125px at 750px 26px, #2fa7ff59, #22b3ff39 55%, #009fff00),
+    radial-gradient(ellipse 60px 54px at 989px 36px, #004db38c, #004db300),
+    radial-gradient(ellipse 178px 36px at 86px 2px, #d2f2ff66, #d2f2ff00),
+    radial-gradient(ellipse 282px 32px at 188px 77px, #a8dfff57, #b3eaff00),
+    radial-gradient(ellipse 50px 48px at 553px 0, #fff, #fcffff21 45%, #fbffff00),
+    radial-gradient(ellipse 303px 90px at 525px 0, #fbfbfffa, #e3effa98 42%, #b4dcff26 78%, #b4dcff00),
+    radial-gradient(ellipse 102px 160px at 100% 37px, #acbef4a8, #aecaf700 85%),
+    radial-gradient(ellipse 205px 59px at 246px 0, #0ca5f5ac, #0ca8f500),
+    radial-gradient(ellipse 520px 130px at 124px 0, #0b80cda0, #0e8fd638 77%, #0e8fd600),
+    radial-gradient(ellipse 640px 450px at 265px 252px, #d1ecff4f, #d1ecff00),
+    radial-gradient(ellipse 530px 78px at 67% 97%, #b4e9cd29, #b4e9cd00),
+    linear-gradient(#159cfc10, #0085df0a 38px, #b5e6fb34 103px, #a0dafe36 47%, #bef4ff21 75%, #9bdcc812);
+  box-shadow: inset 1px 0 1px #e7faff99, inset -1px 0 2px #ceeeffc7, 0 1px 3px #00263c69;
+}
+#fallback :is(.shell, .rail, .profile, .composer, .feed, .aside, .base)::after {
+  content: "";
+  position: absolute;
+  inset: var(--bevel, 5px);
+  border-radius: var(--round, 20px);
+  box-shadow: inset 0 0 0 1px #dff5ff90, 0 0 2px #004f8e47;
+}
+#fallback .shell::after {
+  --round: 27px;
+  box-shadow: inset 0 1px 0 #d2f0ff60, inset 0 0 1px 1px #ccecff40, 0 0 2px #003e8047;
+}
+
+/* The navigation retains the wallpaper across its full height. */
+#fallback .rail {
+  --blur: 1.7px;
+  --bevel: 6px;
+  --round: 29px;
+  --rim: linear-gradient(165deg, #dcf6ff, #ffffff8f 24%, #c9efffa8 70%, #eaffff80);
+  background:
+    radial-gradient(ellipse 32px 98px at 100% 5%, #fff, #b3e1ff50 40%, #abdbff00),
+    radial-gradient(ellipse 275px 78px at 82% 0, #cdeaffee 11%, #abdfff00),
+    radial-gradient(ellipse 300px 109px at 21% 0, #9ed5f5b5 13%, #80cdf500),
+    radial-gradient(ellipse 105px 242px at 0 13%, #5fb0e9a1, #59b9ff00),
+    radial-gradient(ellipse 90px 250px at 0 65%, #b0eaff7d, #b0eaff00),
+    radial-gradient(ellipse 162px 245px at 95% 67%, #aaedff7a, #9deaff00),
+    radial-gradient(ellipse 90px 195px at 98% 100%, #f1ffdc59, #f1ffdc00),
+    linear-gradient(90deg, #aff4ff47, #65ceff00 11%, #65ceff00 91%, #c4ebff6e),
+    linear-gradient(#38b4f066, #0589dfab 12%, #0084df78 25%, #0093e994 35%, #1eabf04d 45%,
+      #51caff06 56%, #0095ca48 73%, #05a8a04a 85%, #57b38b54);
+  box-shadow: inset 0 0 2px 2px #f9ffff4d, 0 0 1px 1px #002f5366, 0 4px 9px #164c791a;
+}
+#fallback .rail::after {
+  background: radial-gradient(ellipse 330px 61px at 63% 0, #f6ffff34, #f6ffff00);
+  box-shadow: inset 0 1px 0 #fff, inset 0 0 0 1px #d4efff91, inset 0 0 12px #fff2, 0 0 2px #00539391;
+}
+#fallback .profile,
+#fallback .base {
+  --blur: 3.4px;
+  --rim: linear-gradient(165deg, #e7ffff80, #fff 23%, #d0efdf83 58%, #dcfffeb3);
+  background:
+    radial-gradient(ellipse 64% 110% at 0 0, #f3faff74, #dbf8ff00),
+    radial-gradient(ellipse 28% 93% at 100% 8%, #f2ffff42, #dcf9ff00),
+    linear-gradient(#69aba359, #53bcb440 64%, #91e2db48);
+  box-shadow: inset 0 0 3px 1px #c0ebeb5c, 0 1px 3px #002e1759, 0 4px 12px #002e172e;
+}
+#fallback .profile {
+  --round: 23px;
+  background-color: #83ce7a30;
+}
+#fallback .base {
+  --round: 16px;
+  --bevel: 4px;
+  --blur: 2.2px;
+  background:
+    radial-gradient(ellipse 61% 93% at 0 0, #fffbda5e, #ffffdb00),
+    radial-gradient(ellipse 17% 91% at 100% 8%, #fffedb36, #fffedb00),
+    linear-gradient(#4f9d5444, #79b88044 57%, #b2f1c950);
+}
+#fallback :is(.base, .profile)::after {
+  box-shadow: inset 0 1px 0 #f4ffffae, inset 0 0 0 1px #defff67a, inset 0 0 10px #a8fafa1f, 0 0 2px #123e3077;
+}
+
+/* Frosted faces sit inside translucent blue channels. */
+#fallback .composer,
+#fallback .feed,
+#fallback .aside {
+  --blur: 2.4px;
+  --rim: linear-gradient(121deg, #fff, #f2fcff95 47%, #f6fdffcf 73%, #defaff88);
+  --round: 17px;
+  background: linear-gradient(145deg, #c3ddffb5, #cae7ffc9 50%, #bfdfff82);
+  box-shadow: inset 0 0 1px 1px #e0f3ff7d, 0 1px 2px #00427242, 0 4px 11px #0084c845;
+}
+#fallback .composer {
+  background:
+    radial-gradient(ellipse 210px 100px at 77% 0, #fbfcffe6, #fbfcff00),
+    linear-gradient(154deg, #bcdcfacf, #84c3ff83 39%, #c0deffbd);
+}
+#fallback .composer::after {
+  --bevel: 5px 5px 3px;
+  background:
+    radial-gradient(ellipse 180px 135px at 76% 0, #fcfcffeb, #fcfcff00),
+    radial-gradient(ellipse 460px 199px at 38% 75%, #f5fbff98, #f5fbff00),
+    linear-gradient(105deg, #f1f6facc, #f2f6fab9 51%, #ddeefb99);
+  box-shadow: inset 0 0 0 1px #ffffffc4, inset 0 0 10px #fff6, 0 -1px 2px #186fb54f;
+}
+#fallback .feed {
+  --bevel: 3px 5px 5px;
+  --blur: 1.35px;
+  background: linear-gradient(#c6e3ffbc, #bbdefba1 48%, #ddf2ff8a 72%, #96d2d444);
+  box-shadow: inset 0 0 1px 1px #eaf8ff99, 0 1px 4px #01375944;
+}
+#fallback .feed::after {
+  background:
+    radial-gradient(ellipse 88% 70% at 9% 10%, #fcfcffad, #f5faff00),
+    radial-gradient(ellipse 29% 58% at 45% 28%, #f4f9ff6b, #f5faff00),
+    radial-gradient(ellipse 36% 54% at 108% 25%, #fff8, #fff0),
+    linear-gradient(#e9f4fda6, #dceaf47e 18%, #e2f2f782 39%, #e0eff7af 61%, #e0eff5cf 76%, #d4eff6c5 88%, #bde5ed98);
+  box-shadow: inset 0 2px 0 #ffffffc2, inset 0 0 0 1px #f6ffff66, 0 0 2px #3185c142;
+}
+#fallback .aside {
+  --bevel: 8px 7px 9px;
+  --round: 18px;
+  background: linear-gradient(#c0dff83d, #bce4ff65 24%, #e6f6ff99 58%, #ddeffd91 79%, #c4f1ef73);
+}
+#fallback .aside::after {
+  background:
+    radial-gradient(ellipse 125% 31% at 34% 0, #e8efffbf, #c5e6ff00),
+    radial-gradient(ellipse 49% 68% at 0 42%, #fff7, #fff0),
+    linear-gradient(97deg, #fcfcff7d, #fcfcff00 54%, #fff6),
+    linear-gradient(#c4e2fb3b, #8ed4ff33 13%, #9fd5f662 31%, #c9e8f780 52%, #d9edf5a5 76%, #cfecf28a);
+  box-shadow: inset 0 1px 0 #fff, inset 0 0 0 1px #eafaffae, inset 0 0 17px #fff5, 0 0 3px #4a8eb960;
+}
+#fallback .promo {
+  background:
+    radial-gradient(ellipse 11% 80% at 99% 100%, #f5ffffaa, #f5ffff00),
+    radial-gradient(ellipse 17% 63% at 90% 0, #f8fdffae, #f4fcff00),
+    linear-gradient(106deg, #d7edff3f, #b5ddf435 60%, #82d2f54d),
+    linear-gradient(#dcf2fe9e, #a8dff348 40%, #51bbf061 87%, #bde6ff59);
+  box-shadow: inset 0 1px 8px #ffffff9e, 0 0 2px #006abc95, 0 4px 9px #0079bc47;
+}
+#fallback .tile {
+  background: linear-gradient(#b7daf641, #8bcbf223);
+  box-shadow: 0 1px 4px #145da341;
+}
+
+/* Glossy blue actions and the smaller nested controls. */
+#fallback .active,
+#fallback .post,
+#fallback .badge {
+  --rim: linear-gradient(180deg, #d9f8ff, #c5f3ff9e 18%, #9de4ff59 71%, #59d9ff7a);
+  --reflection: linear-gradient(#eafffff2, #a0eeff77 15%, #9adfff21 52%, #66d5ff3d 92%, #90e8ff9e);
+  box-shadow: inset 0 0 2px 1px #0032ae6e, 0 2px 4px #00459638;
+}
+#fallback .active {
+  --reflection:
+    radial-gradient(ellipse 18px 8px at 3% 9%, #fff, #fff0),
+    radial-gradient(ellipse 16px 10px at 97% 9%, #fff, #fff0),
+    linear-gradient(#eaffffd6, #99d9ff69 17%, #ccecff30 60%, #6ce5ff29);
+  background:
+    radial-gradient(ellipse 53px 94px at 100% 49%, #644eff78, #617bff00),
+    radial-gradient(ellipse 83% 52% at 5% 0, #aee6ff9e, #aee6ff30 66%, #53dfff00),
+    linear-gradient(#72caff, #228eed 16%, #0065eb 31%, #0151df 55%, #0060e5 74%, #0094f8 96%, #1689e3);
+}
+#fallback .active::after { inset: 2.4px; }
+#fallback .post {
+  --rim: linear-gradient(#e6ffff4d, #85eaff80 38%, #43c9ec80);
+  --reflection:
+    radial-gradient(ellipse 24px 12px at 95% 9%, #fff, #fff0 84%),
+    radial-gradient(ellipse 19px 11px at 4% 9%, #fff, #fff0),
+    linear-gradient(#ecfffff2, #caf8ff47 18%, #6ce5ff20 45%, #6ce5ff22 75%, #72edff96);
+  background:
+    radial-gradient(ellipse 63% 63% at 8% 0, #74b9ef, #6db4f09d 49%, #6db4f000),
+    radial-gradient(ellipse 12% 46% at 98% 0, #bdeeff83, #bef5ff00),
+    radial-gradient(ellipse 42px 35px at 1% 78%, #09b3f08f, #09b3f000),
+    radial-gradient(ellipse 40px 35px at 99% 78%, #09b3f0a6, #09b3f000),
+    linear-gradient(#45d7ff, #13c8fb 9%, #00afef 24%, #0086e1 52%, #0073d7 75%, #008ee4 91%, #089adc 94%, #21b9ee 98%, #0ca6d8);
+  box-shadow: inset 0 0 3px #0062c299, 0 4px 8px #0058694d;
+}
+#fallback .post::after { inset: 1px; }
+#fallback .badge {
+  background: linear-gradient(#84ccff, #52aafc 20%, #2183f5 64%, #1c87fb);
+}
+#fallback .world {
+  background: linear-gradient(#fcfdff, #ecf5ffac 44%, #cedff5a6 76%, #e4f0ffba);
+}
+#fallback .send {
+  --rim: linear-gradient(#feffff, #94c1fdd4 50%, #5999eb99);
+  background: linear-gradient(#e7f7ff, #b1dcff 9%, #86b6fa 68%, #86b3fb 80%, #a4cafa);
+  box-shadow: inset 0 1px 2px #448decbd, inset 0 -1px 3px #e7faffaa, 0 3px 7px #1660ae29;
+}
+#fallback .avatar {
+  --rim: linear-gradient(147deg, #80bafa, #a4d2f8 40%, #8dc2f988);
+  background: linear-gradient(#83c7f63d, #93d5ea28);
+  box-shadow: 0 0 1px 1px #ffffff75;
+}
+#fallback .userpic,
+#fallback .down {
+  --rim: linear-gradient(138deg, #fff, #dafeff9c 55%, #edfaffdb);
+  background: linear-gradient(#f2fcff66, #b9dcee43 61%, #cde5ed37);
+  box-shadow: 0 2px 4px #16362e48;
+}
+#fallback .down {
+  background:
+    radial-gradient(ellipse 5px 3px at 30% 14%, white 15%, #fff0),
+    linear-gradient(#eff7f4a6, #d1eff340 67%, #ccf4ed36);
+}
+#fallback .gear {
+  --rim: linear-gradient(150deg, #fff, #d3edff95 33%, #b7edffd0 86%);
+  --reflection: linear-gradient(165deg, #fff, #a8d5ff44 46%, #cfffff7f);
+  background:
+    radial-gradient(ellipse 9px 5px at 74% 10%, #fff9, #fff0),
+    linear-gradient(#bfe0ff7d, #0091f627 54%, #68d5ff39 75%, #b3eaff9e);
+  box-shadow: inset 0 1px 4px #efffff61, 0 1px 1px #003e734d, 0 3px 8px #004f812e;
+}

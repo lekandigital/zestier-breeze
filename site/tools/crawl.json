@@ -1,10 +1,10 @@
 {
  "e-codex-exec": {
   "got": [
-   "scratch/tmp/aero-codex.1LPt0OFK/assets/aero-bg.png",
-   "scratch/tmp/aero-codex.1LPt0OFK/glass.css",
-   "scratch/tmp/aero-codex.1LPt0OFK/index.html",
-   "scratch/tmp/aero-codex.1LPt0OFK/renderer.js"
+   "archive/scratch/tmp/aero-codex.1LPt0OFK/assets/aero-bg.png",
+   "archive/scratch/tmp/aero-codex.1LPt0OFK/glass.css",
+   "archive/scratch/tmp/aero-codex.1LPt0OFK/index.html",
+   "archive/scratch/tmp/aero-codex.1LPt0OFK/renderer.js"
   ],
   "missing": [
    "scratch/tmp/aero-codex.1LPt0OFK/app.js",
@@ -13,141 +13,141 @@
  },
  "e-chat-first": {
   "got": [
-   "00-early-benchmark/snapshots/first/assets/aero-bg.png",
-   "00-early-benchmark/snapshots/first/demo.js",
-   "00-early-benchmark/snapshots/first/glass.js",
-   "00-early-benchmark/snapshots/first/index.html",
-   "00-early-benchmark/snapshots/first/style.css",
-   "00-early-benchmark/snapshots/first/vendor/three/three.core.js",
-   "00-early-benchmark/snapshots/first/vendor/three/three.module.js"
+   "experiments/twitter-style/00-early-benchmark/snapshots/first/assets/aero-bg.png",
+   "experiments/twitter-style/00-early-benchmark/snapshots/first/demo.js",
+   "experiments/twitter-style/00-early-benchmark/snapshots/first/glass.js",
+   "experiments/twitter-style/00-early-benchmark/snapshots/first/index.html",
+   "experiments/twitter-style/00-early-benchmark/snapshots/first/style.css",
+   "experiments/twitter-style/00-early-benchmark/snapshots/first/vendor/three/three.core.js",
+   "experiments/twitter-style/00-early-benchmark/snapshots/first/vendor/three/three.module.js"
   ],
   "missing": []
  },
  "e-chat-rev": {
   "got": [
-   "00-early-benchmark/demo/assets/aero-bg.png",
-   "00-early-benchmark/demo/demo.js",
-   "00-early-benchmark/demo/glass.js",
-   "00-early-benchmark/demo/index.html",
-   "00-early-benchmark/demo/style.css",
-   "00-early-benchmark/demo/vendor/three/three.core.js",
-   "00-early-benchmark/demo/vendor/three/three.module.js"
+   "experiments/twitter-style/00-early-benchmark/demo/assets/aero-bg.png",
+   "experiments/twitter-style/00-early-benchmark/demo/demo.js",
+   "experiments/twitter-style/00-early-benchmark/demo/glass.js",
+   "experiments/twitter-style/00-early-benchmark/demo/index.html",
+   "experiments/twitter-style/00-early-benchmark/demo/style.css",
+   "experiments/twitter-style/00-early-benchmark/demo/vendor/three/three.core.js",
+   "experiments/twitter-style/00-early-benchmark/demo/vendor/three/three.module.js"
   ],
   "missing": []
  },
  "e-sol-1": {
   "got": [
-   "00-early-benchmark/rebuilt/sol-ultra-attempt-1-7.07pm/app.js",
-   "00-early-benchmark/rebuilt/sol-ultra-attempt-1-7.07pm/assets/aero-bg.png",
-   "00-early-benchmark/rebuilt/sol-ultra-attempt-1-7.07pm/glass.js",
-   "00-early-benchmark/rebuilt/sol-ultra-attempt-1-7.07pm/index.html",
-   "00-early-benchmark/rebuilt/sol-ultra-attempt-1-7.07pm/styles.css"
+   "experiments/twitter-style/00-early-benchmark/rebuilt/sol-ultra-attempt-1-7.07pm/app.js",
+   "experiments/twitter-style/00-early-benchmark/rebuilt/sol-ultra-attempt-1-7.07pm/assets/aero-bg.png",
+   "experiments/twitter-style/00-early-benchmark/rebuilt/sol-ultra-attempt-1-7.07pm/glass.js",
+   "experiments/twitter-style/00-early-benchmark/rebuilt/sol-ultra-attempt-1-7.07pm/index.html",
+   "experiments/twitter-style/00-early-benchmark/rebuilt/sol-ultra-attempt-1-7.07pm/styles.css"
   ],
   "missing": []
  },
  "e-sol-2": {
   "got": [
-   "00-early-benchmark/rebuilt/sol-ultra-revision-7.13pm/app.js",
-   "00-early-benchmark/rebuilt/sol-ultra-revision-7.13pm/assets/aero-bg.png",
-   "00-early-benchmark/rebuilt/sol-ultra-revision-7.13pm/glass.js",
-   "00-early-benchmark/rebuilt/sol-ultra-revision-7.13pm/index.html",
-   "00-early-benchmark/rebuilt/sol-ultra-revision-7.13pm/styles.css"
+   "experiments/twitter-style/00-early-benchmark/rebuilt/sol-ultra-revision-7.13pm/app.js",
+   "experiments/twitter-style/00-early-benchmark/rebuilt/sol-ultra-revision-7.13pm/assets/aero-bg.png",
+   "experiments/twitter-style/00-early-benchmark/rebuilt/sol-ultra-revision-7.13pm/glass.js",
+   "experiments/twitter-style/00-early-benchmark/rebuilt/sol-ultra-revision-7.13pm/index.html",
+   "experiments/twitter-style/00-early-benchmark/rebuilt/sol-ultra-revision-7.13pm/styles.css"
   ],
   "missing": []
  },
  "r1-gpt-1": {
   "got": [
-   "round-1/results/ws-1/attempt-1/snapshot/app.js",
-   "round-1/results/ws-1/attempt-1/snapshot/assets/checkerboard.png",
-   "round-1/results/ws-1/attempt-1/snapshot/assets/wallpaper.png",
-   "round-1/results/ws-1/attempt-1/snapshot/glass.js",
-   "round-1/results/ws-1/attempt-1/snapshot/icons.js",
-   "round-1/results/ws-1/attempt-1/snapshot/index.html",
-   "round-1/results/ws-1/attempt-1/snapshot/style.css"
+   "experiments/twitter-style/round-1/results/ws-1/attempt-1/snapshot/app.js",
+   "experiments/twitter-style/round-1/results/ws-1/attempt-1/snapshot/assets/checkerboard.png",
+   "experiments/twitter-style/round-1/results/ws-1/attempt-1/snapshot/assets/wallpaper.png",
+   "experiments/twitter-style/round-1/results/ws-1/attempt-1/snapshot/glass.js",
+   "experiments/twitter-style/round-1/results/ws-1/attempt-1/snapshot/icons.js",
+   "experiments/twitter-style/round-1/results/ws-1/attempt-1/snapshot/index.html",
+   "experiments/twitter-style/round-1/results/ws-1/attempt-1/snapshot/style.css"
   ],
   "missing": []
  },
  "r1-gpt-2": {
   "got": [
-   "round-1/results/ws-1/attempt-2/snapshot/app.js",
-   "round-1/results/ws-1/attempt-2/snapshot/assets/checkerboard.png",
-   "round-1/results/ws-1/attempt-2/snapshot/assets/wallpaper.png",
-   "round-1/results/ws-1/attempt-2/snapshot/glass.js",
-   "round-1/results/ws-1/attempt-2/snapshot/icons.js",
-   "round-1/results/ws-1/attempt-2/snapshot/index.html",
-   "round-1/results/ws-1/attempt-2/snapshot/style.css"
+   "experiments/twitter-style/round-1/results/ws-1/attempt-2/snapshot/app.js",
+   "experiments/twitter-style/round-1/results/ws-1/attempt-2/snapshot/assets/checkerboard.png",
+   "experiments/twitter-style/round-1/results/ws-1/attempt-2/snapshot/assets/wallpaper.png",
+   "experiments/twitter-style/round-1/results/ws-1/attempt-2/snapshot/glass.js",
+   "experiments/twitter-style/round-1/results/ws-1/attempt-2/snapshot/icons.js",
+   "experiments/twitter-style/round-1/results/ws-1/attempt-2/snapshot/index.html",
+   "experiments/twitter-style/round-1/results/ws-1/attempt-2/snapshot/style.css"
   ],
   "missing": []
  },
  "r1-gemini-1": {
   "got": [
-   "round-1/results/ws-2/attempt-1/snapshot/assets/checkerboard.png",
-   "round-1/results/ws-2/attempt-1/snapshot/assets/wallpaper.png",
-   "round-1/results/ws-2/attempt-1/snapshot/index.html",
-   "round-1/results/ws-2/attempt-1/snapshot/src/glass-gl.js",
-   "round-1/results/ws-2/attempt-1/snapshot/src/main.js",
-   "round-1/results/ws-2/attempt-1/snapshot/styles.css",
-   "round-1/results/ws-2/attempt-1/snapshot/vendor/three-0.180.0/build/three.core.js",
-   "round-1/results/ws-2/attempt-1/snapshot/vendor/three-0.180.0/build/three.module.js"
+   "experiments/twitter-style/round-1/results/ws-2/attempt-1/snapshot/assets/checkerboard.png",
+   "experiments/twitter-style/round-1/results/ws-2/attempt-1/snapshot/assets/wallpaper.png",
+   "experiments/twitter-style/round-1/results/ws-2/attempt-1/snapshot/index.html",
+   "experiments/twitter-style/round-1/results/ws-2/attempt-1/snapshot/src/glass-gl.js",
+   "experiments/twitter-style/round-1/results/ws-2/attempt-1/snapshot/src/main.js",
+   "experiments/twitter-style/round-1/results/ws-2/attempt-1/snapshot/styles.css",
+   "experiments/twitter-style/round-1/results/ws-2/attempt-1/snapshot/vendor/three-0.180.0/build/three.core.js",
+   "experiments/twitter-style/round-1/results/ws-2/attempt-1/snapshot/vendor/three-0.180.0/build/three.module.js"
   ],
   "missing": []
  },
  "r1-gemini-2": {
   "got": [
-   "round-1/results/ws-2/attempt-2/snapshot/assets/checkerboard.png",
-   "round-1/results/ws-2/attempt-2/snapshot/assets/wallpaper.png",
-   "round-1/results/ws-2/attempt-2/snapshot/index.html",
-   "round-1/results/ws-2/attempt-2/snapshot/src/glass-gl.js",
-   "round-1/results/ws-2/attempt-2/snapshot/src/main.js",
-   "round-1/results/ws-2/attempt-2/snapshot/styles.css",
-   "round-1/results/ws-2/attempt-2/snapshot/vendor/three-0.180.0/build/three.core.js",
-   "round-1/results/ws-2/attempt-2/snapshot/vendor/three-0.180.0/build/three.module.js"
+   "experiments/twitter-style/round-1/results/ws-2/attempt-2/snapshot/assets/checkerboard.png",
+   "experiments/twitter-style/round-1/results/ws-2/attempt-2/snapshot/assets/wallpaper.png",
+   "experiments/twitter-style/round-1/results/ws-2/attempt-2/snapshot/index.html",
+   "experiments/twitter-style/round-1/results/ws-2/attempt-2/snapshot/src/glass-gl.js",
+   "experiments/twitter-style/round-1/results/ws-2/attempt-2/snapshot/src/main.js",
+   "experiments/twitter-style/round-1/results/ws-2/attempt-2/snapshot/styles.css",
+   "experiments/twitter-style/round-1/results/ws-2/attempt-2/snapshot/vendor/three-0.180.0/build/three.core.js",
+   "experiments/twitter-style/round-1/results/ws-2/attempt-2/snapshot/vendor/three-0.180.0/build/three.module.js"
   ],
   "missing": []
  },
  "r1-claude-1": {
   "got": [
-   "round-1/results/ws-3/attempt-1/snapshot/assets/checkerboard.png",
-   "round-1/results/ws-3/attempt-1/snapshot/assets/wallpaper.png",
-   "round-1/results/ws-3/attempt-1/snapshot/css/style.css",
-   "round-1/results/ws-3/attempt-1/snapshot/index.html",
-   "round-1/results/ws-3/attempt-1/snapshot/js/glass-webgl.js",
-   "round-1/results/ws-3/attempt-1/snapshot/js/main.js",
-   "round-1/results/ws-3/attempt-1/snapshot/js/materials.js",
-   "round-1/results/ws-3/attempt-1/snapshot/vendor/three-0.180.0/build/three.core.js",
-   "round-1/results/ws-3/attempt-1/snapshot/vendor/three-0.180.0/build/three.module.js"
+   "experiments/twitter-style/round-1/results/ws-3/attempt-1/snapshot/assets/checkerboard.png",
+   "experiments/twitter-style/round-1/results/ws-3/attempt-1/snapshot/assets/wallpaper.png",
+   "experiments/twitter-style/round-1/results/ws-3/attempt-1/snapshot/css/style.css",
+   "experiments/twitter-style/round-1/results/ws-3/attempt-1/snapshot/index.html",
+   "experiments/twitter-style/round-1/results/ws-3/attempt-1/snapshot/js/glass-webgl.js",
+   "experiments/twitter-style/round-1/results/ws-3/attempt-1/snapshot/js/main.js",
+   "experiments/twitter-style/round-1/results/ws-3/attempt-1/snapshot/js/materials.js",
+   "experiments/twitter-style/round-1/results/ws-3/attempt-1/snapshot/vendor/three-0.180.0/build/three.core.js",
+   "experiments/twitter-style/round-1/results/ws-3/attempt-1/snapshot/vendor/three-0.180.0/build/three.module.js"
   ],
   "missing": []
  },
  "r1-claude-2": {
   "got": [
-   "round-1/results/ws-3/attempt-2/snapshot/assets/checkerboard.png",
-   "round-1/results/ws-3/attempt-2/snapshot/assets/wallpaper.png",
-   "round-1/results/ws-3/attempt-2/snapshot/css/style.css",
-   "round-1/results/ws-3/attempt-2/snapshot/index.html",
-   "round-1/results/ws-3/attempt-2/snapshot/js/glass-webgl.js",
-   "round-1/results/ws-3/attempt-2/snapshot/js/main.js",
-   "round-1/results/ws-3/attempt-2/snapshot/js/materials.js",
-   "round-1/results/ws-3/attempt-2/snapshot/vendor/three-0.180.0/build/three.core.js",
-   "round-1/results/ws-3/attempt-2/snapshot/vendor/three-0.180.0/build/three.module.js"
+   "experiments/twitter-style/round-1/results/ws-3/attempt-2/snapshot/assets/checkerboard.png",
+   "experiments/twitter-style/round-1/results/ws-3/attempt-2/snapshot/assets/wallpaper.png",
+   "experiments/twitter-style/round-1/results/ws-3/attempt-2/snapshot/css/style.css",
+   "experiments/twitter-style/round-1/results/ws-3/attempt-2/snapshot/index.html",
+   "experiments/twitter-style/round-1/results/ws-3/attempt-2/snapshot/js/glass-webgl.js",
+   "experiments/twitter-style/round-1/results/ws-3/attempt-2/snapshot/js/main.js",
+   "experiments/twitter-style/round-1/results/ws-3/attempt-2/snapshot/js/materials.js",
+   "experiments/twitter-style/round-1/results/ws-3/attempt-2/snapshot/vendor/three-0.180.0/build/three.core.js",
+   "experiments/twitter-style/round-1/results/ws-3/attempt-2/snapshot/vendor/three-0.180.0/build/three.module.js"
   ],
   "missing": []
  },
  "r1-gemweb-orig": {
   "got": [
-   "round-1/gemini-web/frutiger_aero_optical_glass_search_pill_webgl2_dom.original-gemini-download.html"
+   "experiments/twitter-style/round-1/gemini-web/frutiger_aero_optical_glass_search_pill_webgl2_dom.original-gemini-download.html"
   ],
   "missing": []
  },
  "r1-gemweb-fixed": {
   "got": [
-   "round-1/gemini-web/frutiger_aero_optical_glass_search_pill_webgl2_dom.html"
+   "experiments/twitter-style/round-1/gemini-web/frutiger_aero_optical_glass_search_pill_webgl2_dom.html"
   ],
   "missing": []
  },
  "r1-gemweb-code": {
   "got": [
-   "round-1/gemini-web/gemini-code-1796862194625.html"
+   "experiments/twitter-style/round-1/gemini-web/gemini-code-1796862194625.html"
   ],
   "missing": [
    "round-1/gemini-web/aero-bg.png"
@@ -155,162 +155,240 @@
  },
  "r2-gemini-1": {
   "got": [
-   "round-2-persistence/mac/results/ws-2/attempt-1/snapshot/app.js",
-   "round-2-persistence/mac/results/ws-2/attempt-1/snapshot/assets/checkerboard.png",
-   "round-2-persistence/mac/results/ws-2/attempt-1/snapshot/assets/wallpaper.png",
-   "round-2-persistence/mac/results/ws-2/attempt-1/snapshot/glass-renderer.js",
-   "round-2-persistence/mac/results/ws-2/attempt-1/snapshot/index.html",
-   "round-2-persistence/mac/results/ws-2/attempt-1/snapshot/styles.css",
-   "round-2-persistence/mac/results/ws-2/attempt-1/snapshot/vendor/three-0.180.0/build/three.core.js",
-   "round-2-persistence/mac/results/ws-2/attempt-1/snapshot/vendor/three-0.180.0/build/three.module.js"
+   "experiments/twitter-style/round-2-persistence/mac/results/ws-2/attempt-1/snapshot/app.js",
+   "experiments/twitter-style/round-2-persistence/mac/results/ws-2/attempt-1/snapshot/assets/checkerboard.png",
+   "experiments/twitter-style/round-2-persistence/mac/results/ws-2/attempt-1/snapshot/assets/wallpaper.png",
+   "experiments/twitter-style/round-2-persistence/mac/results/ws-2/attempt-1/snapshot/glass-renderer.js",
+   "experiments/twitter-style/round-2-persistence/mac/results/ws-2/attempt-1/snapshot/index.html",
+   "experiments/twitter-style/round-2-persistence/mac/results/ws-2/attempt-1/snapshot/styles.css",
+   "experiments/twitter-style/round-2-persistence/mac/results/ws-2/attempt-1/snapshot/vendor/three-0.180.0/build/three.core.js",
+   "experiments/twitter-style/round-2-persistence/mac/results/ws-2/attempt-1/snapshot/vendor/three-0.180.0/build/three.module.js"
   ],
   "missing": []
  },
  "r2-gemini-2": {
   "got": [
-   "round-2-persistence/mac/results/ws-2/attempt-2/snapshot/app.js",
-   "round-2-persistence/mac/results/ws-2/attempt-2/snapshot/assets/checkerboard.png",
-   "round-2-persistence/mac/results/ws-2/attempt-2/snapshot/assets/wallpaper.png",
-   "round-2-persistence/mac/results/ws-2/attempt-2/snapshot/glass-renderer.js",
-   "round-2-persistence/mac/results/ws-2/attempt-2/snapshot/index.html",
-   "round-2-persistence/mac/results/ws-2/attempt-2/snapshot/styles.css",
-   "round-2-persistence/mac/results/ws-2/attempt-2/snapshot/vendor/three-0.180.0/build/three.core.js",
-   "round-2-persistence/mac/results/ws-2/attempt-2/snapshot/vendor/three-0.180.0/build/three.module.js"
+   "experiments/twitter-style/round-2-persistence/mac/results/ws-2/attempt-2/snapshot/app.js",
+   "experiments/twitter-style/round-2-persistence/mac/results/ws-2/attempt-2/snapshot/assets/checkerboard.png",
+   "experiments/twitter-style/round-2-persistence/mac/results/ws-2/attempt-2/snapshot/assets/wallpaper.png",
+   "experiments/twitter-style/round-2-persistence/mac/results/ws-2/attempt-2/snapshot/glass-renderer.js",
+   "experiments/twitter-style/round-2-persistence/mac/results/ws-2/attempt-2/snapshot/index.html",
+   "experiments/twitter-style/round-2-persistence/mac/results/ws-2/attempt-2/snapshot/styles.css",
+   "experiments/twitter-style/round-2-persistence/mac/results/ws-2/attempt-2/snapshot/vendor/three-0.180.0/build/three.core.js",
+   "experiments/twitter-style/round-2-persistence/mac/results/ws-2/attempt-2/snapshot/vendor/three-0.180.0/build/three.module.js"
   ],
   "missing": []
  },
  "r2-gpt-1": {
   "got": [
-   "round-2-persistence/mac/results/ws-1/attempt-1/snapshot/app.js",
-   "round-2-persistence/mac/results/ws-1/attempt-1/snapshot/assets/checkerboard.png",
-   "round-2-persistence/mac/results/ws-1/attempt-1/snapshot/assets/wallpaper.png",
-   "round-2-persistence/mac/results/ws-1/attempt-1/snapshot/atmosphere.js",
-   "round-2-persistence/mac/results/ws-1/attempt-1/snapshot/glass.js",
-   "round-2-persistence/mac/results/ws-1/attempt-1/snapshot/icons.js",
-   "round-2-persistence/mac/results/ws-1/attempt-1/snapshot/index.html",
-   "round-2-persistence/mac/results/ws-1/attempt-1/snapshot/styles.css",
-   "round-2-persistence/mac/results/ws-1/attempt-1/snapshot/vendor/three-0.180.0/build/three.core.js",
-   "round-2-persistence/mac/results/ws-1/attempt-1/snapshot/vendor/three-0.180.0/build/three.module.js"
+   "experiments/twitter-style/round-2-persistence/mac/results/ws-1/attempt-1/snapshot/app.js",
+   "experiments/twitter-style/round-2-persistence/mac/results/ws-1/attempt-1/snapshot/assets/checkerboard.png",
+   "experiments/twitter-style/round-2-persistence/mac/results/ws-1/attempt-1/snapshot/assets/wallpaper.png",
+   "experiments/twitter-style/round-2-persistence/mac/results/ws-1/attempt-1/snapshot/atmosphere.js",
+   "experiments/twitter-style/round-2-persistence/mac/results/ws-1/attempt-1/snapshot/glass.js",
+   "experiments/twitter-style/round-2-persistence/mac/results/ws-1/attempt-1/snapshot/icons.js",
+   "experiments/twitter-style/round-2-persistence/mac/results/ws-1/attempt-1/snapshot/index.html",
+   "experiments/twitter-style/round-2-persistence/mac/results/ws-1/attempt-1/snapshot/styles.css",
+   "experiments/twitter-style/round-2-persistence/mac/results/ws-1/attempt-1/snapshot/vendor/three-0.180.0/build/three.core.js",
+   "experiments/twitter-style/round-2-persistence/mac/results/ws-1/attempt-1/snapshot/vendor/three-0.180.0/build/three.module.js"
   ],
   "missing": []
  },
  "r2-gpt-2": {
   "got": [
-   "round-2-persistence/mac/results/ws-1/attempt-2/snapshot/app.js",
-   "round-2-persistence/mac/results/ws-1/attempt-2/snapshot/assets/checkerboard.png",
-   "round-2-persistence/mac/results/ws-1/attempt-2/snapshot/assets/wallpaper.png",
-   "round-2-persistence/mac/results/ws-1/attempt-2/snapshot/atmosphere.js",
-   "round-2-persistence/mac/results/ws-1/attempt-2/snapshot/glass.js",
-   "round-2-persistence/mac/results/ws-1/attempt-2/snapshot/icons.js",
-   "round-2-persistence/mac/results/ws-1/attempt-2/snapshot/index.html",
-   "round-2-persistence/mac/results/ws-1/attempt-2/snapshot/styles.css",
-   "round-2-persistence/mac/results/ws-1/attempt-2/snapshot/vendor/three-0.180.0/build/three.core.js",
-   "round-2-persistence/mac/results/ws-1/attempt-2/snapshot/vendor/three-0.180.0/build/three.module.js"
+   "experiments/twitter-style/round-2-persistence/mac/results/ws-1/attempt-2/snapshot/app.js",
+   "experiments/twitter-style/round-2-persistence/mac/results/ws-1/attempt-2/snapshot/assets/checkerboard.png",
+   "experiments/twitter-style/round-2-persistence/mac/results/ws-1/attempt-2/snapshot/assets/wallpaper.png",
+   "experiments/twitter-style/round-2-persistence/mac/results/ws-1/attempt-2/snapshot/atmosphere.js",
+   "experiments/twitter-style/round-2-persistence/mac/results/ws-1/attempt-2/snapshot/glass.js",
+   "experiments/twitter-style/round-2-persistence/mac/results/ws-1/attempt-2/snapshot/icons.js",
+   "experiments/twitter-style/round-2-persistence/mac/results/ws-1/attempt-2/snapshot/index.html",
+   "experiments/twitter-style/round-2-persistence/mac/results/ws-1/attempt-2/snapshot/styles.css",
+   "experiments/twitter-style/round-2-persistence/mac/results/ws-1/attempt-2/snapshot/vendor/three-0.180.0/build/three.core.js",
+   "experiments/twitter-style/round-2-persistence/mac/results/ws-1/attempt-2/snapshot/vendor/three-0.180.0/build/three.module.js"
   ],
   "missing": []
  },
  "r2-claude-1": {
   "got": [
-   "round-2-persistence/mac/entrants/ws-3/assets/checkerboard.png",
-   "round-2-persistence/mac/entrants/ws-3/assets/wallpaper.png",
-   "round-2-persistence/mac/entrants/ws-3/css/aero.css",
-   "round-2-persistence/mac/entrants/ws-3/index.html",
-   "round-2-persistence/mac/entrants/ws-3/js/body.js",
-   "round-2-persistence/mac/entrants/ws-3/js/glass-webgl.js",
-   "round-2-persistence/mac/entrants/ws-3/js/lights.js",
-   "round-2-persistence/mac/entrants/ws-3/js/main.js",
-   "round-2-persistence/mac/entrants/ws-3/js/materials.js",
-   "round-2-persistence/mac/entrants/ws-3/js/rims.js",
-   "round-2-persistence/mac/entrants/ws-3/vendor/three-0.180.0/build/three.core.min.js",
-   "round-2-persistence/mac/entrants/ws-3/vendor/three-0.180.0/build/three.module.min.js"
+   "experiments/twitter-style/round-2-persistence/box/entrants/ws-3/assets/checkerboard.png",
+   "experiments/twitter-style/round-2-persistence/box/entrants/ws-3/assets/wallpaper.png",
+   "experiments/twitter-style/round-2-persistence/box/entrants/ws-3/css/aero.css",
+   "experiments/twitter-style/round-2-persistence/box/entrants/ws-3/index.html",
+   "experiments/twitter-style/round-2-persistence/box/entrants/ws-3/js/body.js",
+   "experiments/twitter-style/round-2-persistence/box/entrants/ws-3/js/bubbles.js",
+   "experiments/twitter-style/round-2-persistence/box/entrants/ws-3/js/glass-webgl.js",
+   "experiments/twitter-style/round-2-persistence/box/entrants/ws-3/js/grade.js",
+   "experiments/twitter-style/round-2-persistence/box/entrants/ws-3/js/lights.js",
+   "experiments/twitter-style/round-2-persistence/box/entrants/ws-3/js/main.js",
+   "experiments/twitter-style/round-2-persistence/box/entrants/ws-3/js/materials.js",
+   "experiments/twitter-style/round-2-persistence/box/entrants/ws-3/js/rims.js",
+   "experiments/twitter-style/round-2-persistence/box/entrants/ws-3/vendor/three-0.180.0/build/three.core.min.js",
+   "experiments/twitter-style/round-2-persistence/box/entrants/ws-3/vendor/three-0.180.0/build/three.module.min.js"
   ],
   "missing": []
  },
  "o-codex-chat2": {
   "got": [
-   "00-early-benchmark/rebuilt/codex-own-model-9.31pm/iteration-03-9.42pm/app.js",
-   "00-early-benchmark/rebuilt/codex-own-model-9.31pm/iteration-03-9.42pm/assets/aero-bg.png",
-   "00-early-benchmark/rebuilt/codex-own-model-9.31pm/iteration-03-9.42pm/glass.js",
-   "00-early-benchmark/rebuilt/codex-own-model-9.31pm/iteration-03-9.42pm/index.html",
-   "00-early-benchmark/rebuilt/codex-own-model-9.31pm/iteration-03-9.42pm/styles.css"
+   "experiments/twitter-style/00-early-benchmark/rebuilt/codex-own-model-9.31pm/iteration-03-9.42pm/app.js",
+   "experiments/twitter-style/00-early-benchmark/rebuilt/codex-own-model-9.31pm/iteration-03-9.42pm/assets/aero-bg.png",
+   "experiments/twitter-style/00-early-benchmark/rebuilt/codex-own-model-9.31pm/iteration-03-9.42pm/glass.js",
+   "experiments/twitter-style/00-early-benchmark/rebuilt/codex-own-model-9.31pm/iteration-03-9.42pm/index.html",
+   "experiments/twitter-style/00-early-benchmark/rebuilt/codex-own-model-9.31pm/iteration-03-9.42pm/styles.css"
   ],
   "missing": []
  },
  "o-codex-chat1": {
   "got": [
-   "00-early-benchmark/sol-ultra-demo/app.js",
-   "00-early-benchmark/sol-ultra-demo/assets/aero-bg-graded.png",
-   "00-early-benchmark/sol-ultra-demo/glass.js",
-   "00-early-benchmark/sol-ultra-demo/index.html",
-   "00-early-benchmark/sol-ultra-demo/styles.css"
+   "experiments/twitter-style/00-early-benchmark/sol-ultra-demo/app.js",
+   "experiments/twitter-style/00-early-benchmark/sol-ultra-demo/assets/aero-bg-graded.png",
+   "experiments/twitter-style/00-early-benchmark/sol-ultra-demo/glass.js",
+   "experiments/twitter-style/00-early-benchmark/sol-ultra-demo/index.html",
+   "experiments/twitter-style/00-early-benchmark/sol-ultra-demo/styles.css"
   ],
   "missing": []
  },
  "o-claude-p1": {
   "got": [
-   "own-model-runs/claude-opus-prompt1-14379f65/background.png",
-   "own-model-runs/claude-opus-prompt1-14379f65/index.html",
-   "own-model-runs/claude-opus-prompt1-14379f65/vendor/three/build/three.core.js",
-   "own-model-runs/claude-opus-prompt1-14379f65/vendor/three/build/three.module.js"
+   "experiments/twitter-style/own-model-runs/claude-opus-prompt1-14379f65/background.png",
+   "experiments/twitter-style/own-model-runs/claude-opus-prompt1-14379f65/index.html",
+   "experiments/twitter-style/own-model-runs/claude-opus-prompt1-14379f65/vendor/three/build/three.core.js",
+   "experiments/twitter-style/own-model-runs/claude-opus-prompt1-14379f65/vendor/three/build/three.module.js"
   ],
   "missing": []
  },
  "o-claude-p2": {
   "got": [
-   "own-model-runs/claude-opus-prompt2-63c88002/assets/checkerboard.png",
-   "own-model-runs/claude-opus-prompt2-63c88002/assets/wallpaper.png",
-   "own-model-runs/claude-opus-prompt2-63c88002/css/aero.css",
-   "own-model-runs/claude-opus-prompt2-63c88002/index.html",
-   "own-model-runs/claude-opus-prompt2-63c88002/js/boot.js",
-   "own-model-runs/claude-opus-prompt2-63c88002/js/glass-renderer.js",
-   "own-model-runs/claude-opus-prompt2-63c88002/js/main.js",
-   "own-model-runs/claude-opus-prompt2-63c88002/js/materials.js",
-   "own-model-runs/claude-opus-prompt2-63c88002/js/search.js",
-   "own-model-runs/claude-opus-prompt2-63c88002/vendor/three-0.180.0/build/three.core.js",
-   "own-model-runs/claude-opus-prompt2-63c88002/vendor/three-0.180.0/build/three.module.js"
+   "experiments/twitter-style/own-model-runs/claude-opus-prompt2-63c88002/assets/checkerboard.png",
+   "experiments/twitter-style/own-model-runs/claude-opus-prompt2-63c88002/assets/wallpaper.png",
+   "experiments/twitter-style/own-model-runs/claude-opus-prompt2-63c88002/css/aero.css",
+   "experiments/twitter-style/own-model-runs/claude-opus-prompt2-63c88002/index.html",
+   "experiments/twitter-style/own-model-runs/claude-opus-prompt2-63c88002/js/boot.js",
+   "experiments/twitter-style/own-model-runs/claude-opus-prompt2-63c88002/js/glass-renderer.js",
+   "experiments/twitter-style/own-model-runs/claude-opus-prompt2-63c88002/js/main.js",
+   "experiments/twitter-style/own-model-runs/claude-opus-prompt2-63c88002/js/materials.js",
+   "experiments/twitter-style/own-model-runs/claude-opus-prompt2-63c88002/js/search.js",
+   "experiments/twitter-style/own-model-runs/claude-opus-prompt2-63c88002/vendor/three-0.180.0/build/three.core.js",
+   "experiments/twitter-style/own-model-runs/claude-opus-prompt2-63c88002/vendor/three-0.180.0/build/three.module.js"
   ],
   "missing": []
  },
  "o-agy-p1": {
   "got": [
-   "own-model-runs/antigravity-gemini-4ce8423a/app.js",
-   "own-model-runs/antigravity-gemini-4ce8423a/assets/aero-bg.png",
-   "own-model-runs/antigravity-gemini-4ce8423a/glass-engine.js",
-   "own-model-runs/antigravity-gemini-4ce8423a/index.html",
-   "own-model-runs/antigravity-gemini-4ce8423a/styles.css",
-   "own-model-runs/antigravity-gemini-4ce8423a/vendor/three/three.core.js",
-   "own-model-runs/antigravity-gemini-4ce8423a/vendor/three/three.module.js"
+   "experiments/twitter-style/own-model-runs/antigravity-gemini-4ce8423a/app.js",
+   "experiments/twitter-style/own-model-runs/antigravity-gemini-4ce8423a/assets/aero-bg.png",
+   "experiments/twitter-style/own-model-runs/antigravity-gemini-4ce8423a/glass-engine.js",
+   "experiments/twitter-style/own-model-runs/antigravity-gemini-4ce8423a/index.html",
+   "experiments/twitter-style/own-model-runs/antigravity-gemini-4ce8423a/styles.css",
+   "experiments/twitter-style/own-model-runs/antigravity-gemini-4ce8423a/vendor/three/three.core.js",
+   "experiments/twitter-style/own-model-runs/antigravity-gemini-4ce8423a/vendor/three/three.module.js"
   ],
   "missing": []
  },
  "o-agy-p2": {
   "got": [
-   "own-model-runs/antigravity-gemini-d16f55e8/assets/aero-bg.png",
-   "own-model-runs/antigravity-gemini-d16f55e8/assets/checkerboard.png",
-   "own-model-runs/antigravity-gemini-d16f55e8/index.html",
-   "own-model-runs/antigravity-gemini-d16f55e8/src/glass-renderer.js",
-   "own-model-runs/antigravity-gemini-d16f55e8/src/glass-shaders.js",
-   "own-model-runs/antigravity-gemini-d16f55e8/src/icons.js",
-   "own-model-runs/antigravity-gemini-d16f55e8/src/layout-ui.js",
-   "own-model-runs/antigravity-gemini-d16f55e8/src/main.js",
-   "own-model-runs/antigravity-gemini-d16f55e8/styles.css",
-   "own-model-runs/antigravity-gemini-d16f55e8/vendor/three/three.core.js",
-   "own-model-runs/antigravity-gemini-d16f55e8/vendor/three/three.module.js"
+   "experiments/twitter-style/own-model-runs/antigravity-gemini-d16f55e8/assets/aero-bg.png",
+   "experiments/twitter-style/own-model-runs/antigravity-gemini-d16f55e8/assets/checkerboard.png",
+   "experiments/twitter-style/own-model-runs/antigravity-gemini-d16f55e8/index.html",
+   "experiments/twitter-style/own-model-runs/antigravity-gemini-d16f55e8/src/glass-renderer.js",
+   "experiments/twitter-style/own-model-runs/antigravity-gemini-d16f55e8/src/glass-shaders.js",
+   "experiments/twitter-style/own-model-runs/antigravity-gemini-d16f55e8/src/icons.js",
+   "experiments/twitter-style/own-model-runs/antigravity-gemini-d16f55e8/src/layout-ui.js",
+   "experiments/twitter-style/own-model-runs/antigravity-gemini-d16f55e8/src/main.js",
+   "experiments/twitter-style/own-model-runs/antigravity-gemini-d16f55e8/styles.css",
+   "experiments/twitter-style/own-model-runs/antigravity-gemini-d16f55e8/vendor/three/three.core.js",
+   "experiments/twitter-style/own-model-runs/antigravity-gemini-d16f55e8/vendor/three/three.module.js"
   ],
   "missing": []
  },
  "o-gemweb-945": {
   "got": [
-   "own-model-runs/gemini-web/frutiger_aero_optical_glass_studio.html"
+   "experiments/twitter-style/own-model-runs/gemini-web/frutiger_aero_optical_glass_studio.html"
   ],
   "missing": []
  },
  "o-gemweb-948": {
   "got": [
-   "own-model-runs/gemini-web/gemini-code-1796870891121.html"
+   "experiments/twitter-style/own-model-runs/gemini-web/gemini-code-1796870891121.html"
   ],
   "missing": [
    "own-model-runs/gemini-web/aero-bg.png"
+  ]
+ },
+ "o-astra-p2": {
+  "got": [
+   "experiments/twitter-style/own-model-runs/codex-gpt-6.3-astra-prompt2-01a26c5d/index.html"
+  ],
+  "missing": []
+ },
+ "o-astra-p1": {
+  "got": [
+   "experiments/twitter-style/own-model-runs/codex-gpt-6.3-astra-prompt1-01a26c55/public/accents.glsl",
+   "experiments/twitter-style/own-model-runs/codex-gpt-6.3-astra-prompt1-01a26c55/public/assets/aero-bg.png",
+   "experiments/twitter-style/own-model-runs/codex-gpt-6.3-astra-prompt1-01a26c55/public/assets/checkerboard.png",
+   "experiments/twitter-style/own-model-runs/codex-gpt-6.3-astra-prompt1-01a26c55/public/assets/icons.png",
+   "experiments/twitter-style/own-model-runs/codex-gpt-6.3-astra-prompt1-01a26c55/public/backgrounds.js",
+   "experiments/twitter-style/own-model-runs/codex-gpt-6.3-astra-prompt1-01a26c55/public/bevel.glsl",
+   "experiments/twitter-style/own-model-runs/codex-gpt-6.3-astra-prompt1-01a26c55/public/common.glsl",
+   "experiments/twitter-style/own-model-runs/codex-gpt-6.3-astra-prompt1-01a26c55/public/composer.css",
+   "experiments/twitter-style/own-model-runs/codex-gpt-6.3-astra-prompt1-01a26c55/public/composer.js",
+   "experiments/twitter-style/own-model-runs/codex-gpt-6.3-astra-prompt1-01a26c55/public/controls.glsl",
+   "experiments/twitter-style/own-model-runs/codex-gpt-6.3-astra-prompt1-01a26c55/public/controls.js",
+   "experiments/twitter-style/own-model-runs/codex-gpt-6.3-astra-prompt1-01a26c55/public/corners.glsl",
+   "experiments/twitter-style/own-model-runs/codex-gpt-6.3-astra-prompt1-01a26c55/public/extend.glsl",
+   "experiments/twitter-style/own-model-runs/codex-gpt-6.3-astra-prompt1-01a26c55/public/feed.js",
+   "experiments/twitter-style/own-model-runs/codex-gpt-6.3-astra-prompt1-01a26c55/public/frost.json",
+   "experiments/twitter-style/own-model-runs/codex-gpt-6.3-astra-prompt1-01a26c55/public/glass.glsl",
+   "experiments/twitter-style/own-model-runs/codex-gpt-6.3-astra-prompt1-01a26c55/public/highlights.json",
+   "experiments/twitter-style/own-model-runs/codex-gpt-6.3-astra-prompt1-01a26c55/public/index.html",
+   "experiments/twitter-style/own-model-runs/codex-gpt-6.3-astra-prompt1-01a26c55/public/landscape.glsl",
+   "experiments/twitter-style/own-model-runs/codex-gpt-6.3-astra-prompt1-01a26c55/public/lighting.glsl",
+   "experiments/twitter-style/own-model-runs/codex-gpt-6.3-astra-prompt1-01a26c55/public/live.glsl",
+   "experiments/twitter-style/own-model-runs/codex-gpt-6.3-astra-prompt1-01a26c55/public/main.js",
+   "experiments/twitter-style/own-model-runs/codex-gpt-6.3-astra-prompt1-01a26c55/public/materials.json",
+   "experiments/twitter-style/own-model-runs/codex-gpt-6.3-astra-prompt1-01a26c55/public/meadow.glsl",
+   "experiments/twitter-style/own-model-runs/codex-gpt-6.3-astra-prompt1-01a26c55/public/overlay.glsl",
+   "experiments/twitter-style/own-model-runs/codex-gpt-6.3-astra-prompt1-01a26c55/public/panels.glsl",
+   "experiments/twitter-style/own-model-runs/codex-gpt-6.3-astra-prompt1-01a26c55/public/pills.glsl",
+   "experiments/twitter-style/own-model-runs/codex-gpt-6.3-astra-prompt1-01a26c55/public/rails.glsl",
+   "experiments/twitter-style/own-model-runs/codex-gpt-6.3-astra-prompt1-01a26c55/public/search.glsl",
+   "experiments/twitter-style/own-model-runs/codex-gpt-6.3-astra-prompt1-01a26c55/public/small.glsl",
+   "experiments/twitter-style/own-model-runs/codex-gpt-6.3-astra-prompt1-01a26c55/public/ui.css",
+   "experiments/twitter-style/own-model-runs/codex-gpt-6.3-astra-prompt1-01a26c55/public/ui.js",
+   "experiments/twitter-style/own-model-runs/codex-gpt-6.3-astra-prompt1-01a26c55/public/vendor/three.core.min.js",
+   "experiments/twitter-style/own-model-runs/codex-gpt-6.3-astra-prompt1-01a26c55/public/vendor/three.module.min.js",
+   "experiments/twitter-style/own-model-runs/codex-gpt-6.3-astra-prompt1-01a26c55/public/wall.glsl"
+  ],
+  "missing": []
+ },
+ "player-astra-p2": {
+  "got": [
+   "experiments/music-player/results/codex-gpt-6.3-astra-prompt2-01a26d3f/assets/GlacialRound-600.woff2",
+   "experiments/music-player/results/codex-gpt-6.3-astra-prompt2-01a26d3f/assets/GlacialRound-700.woff2",
+   "experiments/music-player/results/codex-gpt-6.3-astra-prompt2-01a26d3f/assets/GlacialRound-800.woff2",
+   "experiments/music-player/results/codex-gpt-6.3-astra-prompt2-01a26d3f/assets/album-cover.png",
+   "experiments/music-player/results/codex-gpt-6.3-astra-prompt2-01a26d3f/assets/background.png",
+   "experiments/music-player/results/codex-gpt-6.3-astra-prompt2-01a26d3f/glass.js",
+   "experiments/music-player/results/codex-gpt-6.3-astra-prompt2-01a26d3f/glyphs.js",
+   "experiments/music-player/results/codex-gpt-6.3-astra-prompt2-01a26d3f/index.html",
+   "experiments/music-player/results/codex-gpt-6.3-astra-prompt2-01a26d3f/player.css",
+   "experiments/music-player/results/codex-gpt-6.3-astra-prompt2-01a26d3f/player.js",
+   "experiments/music-player/results/codex-gpt-6.3-astra-prompt2-01a26d3f/vendor/three-0.180.0.js"
+  ],
+  "missing": []
+ },
+ "player-astra-p1": {
+  "got": [
+   "experiments/music-player/results/codex-gpt-6.3-astra-prompt1-01a26d41/index.html"
+  ],
+  "missing": []
+ },
+ "spotify-astra-p1": {
+  "got": []
+ },
+ "spotify-astra-p2": {
+  "got": [
+   "experiments/spotify-style/results/codex-gpt-6.3-astra-prompt2-01a26d57/vendor/glass.min.js"
   ]
  }
 }

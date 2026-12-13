@@ -1,0 +1,11 @@
+#!/bin/bash
+set -e
+export PATH=~/.nvm/versions/node/v22.23.1/bin:~/.local/bin:$PATH
+cd "$(dirname "$0")/.."
+name="$1"
+tools/with-gpu python3 tools/layers.py "$name" wall
+python3 tools/lighting.py "$name" > artifacts/"$name"/wall-fit.txt
+tools/with-gpu python3 tools/layers.py "$name" frame
+python3 tools/lighting.py "$name" > artifacts/"$name"/frame-fit.txt
+tools/with-gpu python3 tools/layers.py "$name" panels
+python3 tools/lighting.py "$name" > artifacts/"$name"/panels-fit.txt

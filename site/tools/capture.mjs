@@ -34,6 +34,7 @@ async function worker(n) {
         await page.screenshot({ path: origPath, type: 'jpeg', quality: 92 });
       }
       const st = await page.evaluate((bg) => window.__motion.set(bg), bg);
+      if (st && st.error) throw new Error(st.error);
       for (let i = 0; i < FRAMES; i += STEP) {
         await page.evaluate((i) => window.__motion.seek(i), i);
         await page.screenshot({ path: `${dir}/${String(i).padStart(3, '0')}.jpg`, type: 'jpeg', quality: 92 });

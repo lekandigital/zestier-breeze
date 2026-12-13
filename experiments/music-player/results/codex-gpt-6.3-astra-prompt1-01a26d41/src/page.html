@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Oklou · choke enough</title>
+<style>/*STYLES*/</style>
+</head>
+<body>
+<canvas id="optics" aria-hidden="true"></canvas>
+<main id="stage" aria-label="Music player" aria-keyshortcuts="B">
+ <div id="content"></div>
+ <div id="seek" role="slider" aria-label="Playback position" aria-valuemin="0" tabindex="0"></div>
+ <div id="transport" role="group" aria-label="Playback controls">
+  <button id="shuffle" aria-label="Shuffle" aria-pressed="true"></button>
+  <button id="previous" aria-label="Previous track"></button>
+  <button id="play" aria-label="Play"></button>
+  <button id="next" aria-label="Next track"></button>
+  <button id="repeat" aria-label="Repeat current track" aria-pressed="false"></button>
+  <button id="mic" aria-label="Show lyrics" aria-controls="lyrics" aria-pressed="true"></button>
+ </div>
+</main>
+<dialog id="background-menu" aria-labelledby="bg-heading">
+ <h2 id="bg-heading">Background</h2>
+ <button data-bg="original"><span class="swatch original"></span>Original wallpaper</button>
+ <button data-bg="white"><span class="swatch white"></span>White</button>
+ <button data-bg="black"><span class="swatch black"></span>Black</button>
+ <button data-bg="color"><span class="swatch color"></span>Spectrum</button>
+ <hr>
+ <button id="choose"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M3 6a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"/><path d="M12 9v8m-4-4h8"/></svg>Choose image or video…</button>
+</dialog>
+<input hidden type="file" id="file" accept="image/*,video/*">
+<div id="notice" role="status" hidden></div>
+<script>/*SCRIPT*/</script>
+</body>
+</html>

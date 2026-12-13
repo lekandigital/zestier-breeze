@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Oklou — choke enough</title>
+    <link rel="icon" href="data:," />
+    <link rel="stylesheet" href="player.css" />
+    <script defer src="vendor/three-0.180.0.js"></script>
+    <script defer src="glass.js"></script>
+    <script defer src="glyphs.js"></script>
+    <script defer src="player.js"></script>
+  </head>
+  <body class="css">
+    <canvas aria-hidden="true" hidden></canvas>
+    <main id="stage" aria-label="Music player">
+      <aside id="lyrics" aria-label="Lyrics">
+        <div class="glass lyrics-glass"></div>
+        <div class="glass lyrics-well"></div>
+        <div id="verse">
+          <div class="selection"></div>
+          <p class="distant first">I love the city and the<br />friends I got</p>
+          <p class="fading second">Somedays, I’m sitting<br />on a rock</p>
+          <p class="before">Hm, yeah</p>
+          <p class="active">I want to wanna want<br /><span>to wanna come back</span></p>
+          <p class="after">I took a walk through<br />my neighborhood<br />street</p>
+          <p class="fading last">To take a break from<br />my bedroom sleep</p>
+        </div>
+        <p id="unavailable" hidden>No lyrics available</p>
+      </aside>
+      <div class="glass main-glass"></div>
+      <div class="glass list-well"></div>
+      <header>
+        <h1 id="title">want to wanna come back</h1>
+        <div class="meta">Oklou<i aria-hidden="true"></i>choke enough</div>
+      </header>
+      <section id="tracks" aria-label="Album tracks"></section>
+      <div class="cover">
+        <div class="reflection"></div>
+        <img src="assets/album-cover.png" width="647" height="651" alt="Oklou, choke enough album cover" />
+      </div>
+      <div class="glass mic-glass"></div>
+      <button id="mic" aria-label="Show lyrics" aria-controls="lyrics" aria-pressed="true">
+        <span></span>
+      </button>
+      <section class="time" aria-label="Timeline">
+        <output id="elapsed" for="seek" aria-live="off">0:54</output>
+        <div id="rail"></div>
+        <input type="range" aria-label="Seek" id="seek" min="0" max="166" value="54" step="1" />
+        <div id="duration">2:46</div>
+      </section>
+      <section class="controls" aria-label="Playback">
+        <div class="glass outer"></div>
+        <div class="glass inner"></div>
+        <div class="glass disc"></div>
+        <button id="shuffle" aria-label="Shuffle" aria-pressed="true"><span></span></button>
+        <button id="previous" aria-label="Previous track"><span></span></button>
+        <button id="pause" aria-label="Pause"><span></span></button>
+        <button id="next" aria-label="Next track"><span></span></button>
+        <button id="repeat" aria-label="Repeat" aria-pressed="false"><span></span></button>
+      </section>
+    </main>
+  </body>
+</html>

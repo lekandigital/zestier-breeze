@@ -2,7 +2,8 @@
 """Builds the comparison site's output copies: www/o/<id>/ for every entry in manifest.json.
 
 Copies only what each page loads (crawl.json) plus its own code and assets, never screenshots, tools or notes,
-and injects motion.js as the first script in <head>.
+and injects motion.js as the first script in <head>. Also writes outputs.json: the designs (designs.json) and every
+version with its difference from the original (diffs.json, from stills.py).
 Usage: python3 -I build_site.py <repo> <manifest.json> <crawl.json> <www> <snapshot label>
 """
 import html as htmlmod, json, os, re, shutil, sys
@@ -10,9 +11,14 @@ import html as htmlmod, json, os, re, shutil, sys
 repo, manifest_path, crawl_path, www, snap = sys.argv[1:6]
 manifest = json.load(open(manifest_path))
 crawl = json.load(open(crawl_path))
+tools = os.path.dirname(os.path.abspath(manifest_path))
+diffs = json.load(open(os.path.join(tools, 'diffs.json')))
+offs = json.load(open(os.path.join(tools, 'offs.json')))
+designs = json.load(open(os.path.join(tools, 'designs.json')))
 
-SKIP_DIRS = {'shots', 'tools', 'loop', 'iterations', 'analysis', 'targets', 'review-1', 'verify-render',
-             'vendor', 'reference', 'references', 'node_modules', '.git', '__pycache__'}
+SKIP_DIRS = {'shots', 'tools', 'loop', 'iterations', 'analysis', 'targets', 'review-1', 'verify-render', 'checks',
+             'vendor', 'reference', 'references', 'node_modules', '.git', '__pycache__',
+             'work', 'captures', 'first-version', 'before-round-4', 'round-4-checks', 'comparisons', 'artifacts', 'experiments', 'out', 'prompts', 'licenses'}  # notes, screenshots and earlier copies the page never loads
 CODE_EXT = {'.html', '.js', '.mjs', '.css', '.png', '.jpg', '.jpeg', '.webp', '.svg', '.json', '.woff', '.woff2', '.glsl', '.wgsl'}
 NUDGE = {  # pages whose only redraw path is a user action
     'r2-gpt-1': 'click:#nav-items [aria-current]',
@@ -20,11 +26,15 @@ NUDGE = {  # pages whose only redraw path is a user action
     'o-agy-p2': 'click:[data-set-bg="{background}"]',  # its blur is rebuilt only by setBackground
     'o-claude-p2': 'jiggle',  # caches its blurred background until the canvas size changes
 }
-WALL_FOR_GEMINI_WEB = os.path.join(repo, 'prompts/gemini-web-upload-images/aero-bg.png')
+HOOK = {'o-astra-p1': 'setAeroBackground', 'player-astra-p1': 'setAeroBackground', 'spotify-astra-p1': 'setAeroBackground'}  # pages with their own function for changing the background
+HOOK_RESET = {'player-astra-p1': 'button.original'}  # the page's own button for going back to its wallpaper
+FROST = {'player-astra-p2': '480x270:10'}  # pages that blur the wallpaper once in their own code: the size of that copy and its blur
+EMBEDDED = {'o-astra-p2'}  # pages that carry the wallpaper inside their own file
+WALL_FOR_GEMINI_WEB = os.path.join(repo, 'experiments/twitter-style/prompts/gemini-web-upload-images/aero-bg.png')
 
 
-def inject(html, nudge):
-    tag = '<script src="/motion.js"%s></script>' % (f' data-nudge="{htmlmod.escape(nudge)}"' if nudge else '')
+def inject(html, nudge, embedded=False, hook=None, frost=None, hook_id=None):
+    tag = '<script src="/motion.js"%s></script>' % ((f' data-nudge="{htmlmod.escape(nudge)}"' if nudge else '') + (' data-embedded' if embedded else '') + (f' data-hook="{hook}"' if hook else '') + (f' data-hook-reset="{HOOK_RESET[hook_id]}"' if hook_id in HOOK_RESET else '') + (f' data-frost="{frost}"' if frost else ''))
     tag += '<script src="/posthog-static.js" defer></script>'  # counts only when the page is opened on its own
     m = re.search(r'<meta[^>]+charset[^>]*>', html[:2048], re.I)
     if m:
@@ -78,19 +88,16 @@ for m in manifest:
             files.add('aero-bg.png')
     page = os.path.join(dest, 'index.html')
     html = open(page, encoding='utf-8', errors='replace').read()
-    open(page, 'w', encoding='utf-8').write(inject(html, NUDGE.get(m['id'])))
+    open(page, 'w', encoding='utf-8').write(inject(html, NUDGE.get(m['id']), m['id'] in EMBEDDED, HOOK.get(m['id']), FROST.get(m['id']), m['id']))
     size = sum(os.path.getsize(os.path.join(dp, f)) for dp, _, fs in os.walk(dest) for f in fs)
     total += size
-    entry = {k: m[k] for k in ('id', 'group', 'model', 'runner', 'attempt', 'time')}
-    note = m.get('note', '')
-    if note.startswith('still running'):
-        note = f'still running; snapshot of {snap}'
-    if m['id'] == 'e-codex-exec':
-        note = 'unfinished: app.js and layout.css were never written'
-    entry['note'] = note
+    entry = {k: m[k] for k in ('id', 'design', 'group', 'model', 'runner', 'attempt', 'label', 'time', 'when', 'end', 'note', 'onMain', 'made', 'how')}
+    entry['diff'] = diffs.get(m['id']); entry['off'] = offs.get(m['id'])
     entry['source'] = rel
     out.append(entry)
     print(f"{m['id']:16} {len(files):4} files {size / 1e6:6.1f} MB")
 
-json.dump({'snapshot': snap, 'outputs': out}, open(os.path.join(www, 'outputs.json'), 'w'), indent=1)
+for d in designs:  # the pictures themselves are made by stills.py
+    d.update(ref=f"ref/{d['id']}.webp", refThumb=f"ref/{d['id']}.thumb.webp", wall=f"ref/{d['id']}-wall.webp")
+json.dump({'snapshot': snap, 'designs': designs, 'outputs': out}, open(os.path.join(www, 'outputs.json'), 'w'), indent=1)
 print(f'total {total / 1e6:.1f} MB')

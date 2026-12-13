@@ -1,0 +1,26 @@
+Before SHA-256 53c689611eee4e58089c3ab8ba79875cdef404c5a313302e4fd714e1a030b84d
+After  SHA-256 25cb1c4708e912e1f7f1450b4a7b04adde954053d3f63601c34495148723c4ec
+All 28 filled paths removed from source and bundle. All 16 flare definitions intact.
+All other source files, assets, vendor files and README are byte-identical.
+1535 x 1024 at DPR 1. Using /home/o/.cache/ms-playwright/chromium-1228/chrome-linux64/chrome
+The control is the saved page with only the two groups of filled paths removed in the browser.
+Plain (#fafaf9) and synthetic rainbow frames replace the active image after load without a settings change.
+Chromium 149.0.7827.55
+ANGLE (NVIDIA, Vulkan 1.4.312 (NVIDIA NVIDIA GeForce RTX 3090 Ti (0x00002203)), NVIDIA)
+webgl-wallpaper baseline and control captured
+webgl-plain baseline and control captured
+webgl-rainbow baseline and control captured
+webgl-wallpaper | changed pixels 22168 | bounds (0, 781, 1534, 1023) | pixels different from control 0
+webgl-plain | changed pixels 20688 | bounds (0, 781, 1534, 1023) | pixels different from control 0
+webgl-rainbow | changed pixels 22310 | bounds (0, 780, 1534, 1023) | pixels different from control 0
+webgl-checkerboard baseline and control captured
+webgl-checkerboard | changed pixels 0 | bounds None | pixels different from control 0
+css-wallpaper baseline and control captured
+css-plain baseline and control captured
+css-rainbow baseline and control captured
+css-wallpaper | changed pixels 22171 | bounds (0, 781, 1534, 1023) | pixels different from control 0
+css-plain | changed pixels 20864 | bounds (0, 781, 1534, 1023) | pixels different from control 0
+css-rainbow | changed pixels 22030 | bounds (0, 780, 1534, 1023) | pixels different from control 0
+css-checkerboard baseline and control captured
+css-checkerboard | changed pixels 0 | bounds None | pixels different from control 0
+PASS. Each after image equals the blade-free control pixel for pixel. Both checkerboards are unchanged.

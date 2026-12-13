@@ -1,0 +1,5 @@
+Chromium 149.0.7827.55 direct file load of the isolated pill
+DPR 1 wallpaper matched the switched view exactly. {'surface': 2, 'limits': [6, 26, 29, 33], 'glowShape[0]': 33, 'glowColor[0]': 33, 'glowEnd': 1}
+DPR 1 checkerboard matched the switched view exactly. {'surface': 2, 'limits': [6, 26, 29, 33], 'glowShape[0]': 33, 'glowColor[0]': 33, 'glowEnd': 1}
+DPR 2 wallpaper matched the switched view exactly. {'surface': 2, 'limits': [6, 26, 29, 33], 'glowShape[0]': 33, 'glowColor[0]': 33, 'glowEnd': 1}
+DPR 2 checkerboard matched the switched view exactly. {'surface': 2, 'limits': [6, 26, 29, 33], 'glowShape[0]': 33, 'glowColor[0]': 33, 'glowEnd': 1}

@@ -1,0 +1,163 @@
+/* Coordinates are in the stage's 2x artwork space. */
+#player {
+  position:absolute;
+  inset:0;
+  pointer-events:none;
+  color:white;
+  font-family:Figtree, sans-serif;
+}
+#player > * {position:absolute}
+#now-cover {
+  left:55px;
+  top:1575px;
+  width:130px;
+  height:129px;
+  border-radius:12px;
+  box-shadow:0 -1px 0 2px #00253983, 1px 1px 2px 3px #9ed5d93b, 0 5px 10px #00253180;
+}
+#player span {
+  white-space:nowrap;
+  text-shadow:0 1px 4px #00333273;
+}
+#now-title, #now-artist {
+  left:215px;
+  max-width:160px;
+  overflow:hidden;
+  text-overflow:ellipsis;
+  display:block;
+}
+#now-title {left:216px; top:1598px; font-size:33px; font-weight:665; line-height:40px; letter-spacing:-.625px; color:#f0fafd}
+#now-artist {top:1643px; font-size:30px; font-weight:500; line-height:38px; letter-spacing:-.5px; color:#bce5e9}
+#player button {
+  width:78px;
+  height:78px;
+  display:grid;
+  place-items:center;
+  padding:0;
+  margin:0;
+  color:#cceef8;
+  border-radius:50%;
+  filter:drop-shadow(0 1px 2px #00131e55);
+  pointer-events:auto;
+  cursor:pointer;
+}
+#player button:hover {color:white; filter:drop-shadow(0 0 10px #bcefffaa) brightness(1.12)}
+#player button:active {scale:.95}
+#player button[aria-pressed="true"] {color:#83f541}
+#player :is(button,input):focus-visible {outline:3px solid white; outline-offset:2px}
+#player svg {display:block}
+#player #like {left:369.5px; top:1600.5px}
+#like svg path {visibility:hidden}
+#like[aria-pressed="true"] svg {
+  background:linear-gradient(#88f44c,#70e237 70%,#70e13a);
+  width:42.5px;
+  height:42.5px;
+  border-radius:50%;
+  box-shadow:inset 0 1px 2px #e5ffa766;
+}
+#like[aria-pressed="true"] svg circle {visibility:hidden}
+#like[aria-pressed="true"] svg path {visibility:visible; stroke:#02401e; stroke-width:5.7}
+#player #add {left:477.5px; top:1601px}
+#add[aria-pressed="false"] svg {color:#d6faffb0}
+#add svg path {color:#defafae8}
+#player #shuffle {left:829px; top:1577px}
+#player #prev {left:984px; top:1576px}
+#player #next {left:1304px; top:1576px}
+#next svg {transform:translateX(.5px) scaleX(-1)}
+#player #repeat {left:1460px; top:1577px}
+#player #device {left:1814px; top:1601px}
+#player #mute {left:1933px; top:1602px}
+#mute[aria-pressed="false"] .no-sound, #mute[aria-pressed="true"] .sound-waves {display:none}
+#player #fullscreen {left:2228px; top:1601px}
+#player #play {
+  left:1137px;
+  top:1568px;
+  width:92px;
+  height:93px;
+  overflow:hidden;
+  background:
+    radial-gradient(ellipse 19px 7px at 49% 100%,#faffff 1%,transparent),
+    linear-gradient(90deg,#aee0f4,#d3e3eb 17%,#deeaf4 48%,#d3e1ef 75%,#cee6f4);
+  box-shadow:
+    inset 0 -1px 2px 2px #ffffffba,
+    inset 0 -4px 7px #e3ffff8a,
+    0 2px 1px 1px #78a7b9,
+    0 4px 2px #9ed0e3,
+    0 5px 8px #a4dcea53,
+    0 9px 13px 2px #03253785;
+}
+#play::before {
+  position:absolute;
+  content:"";
+  inset:-3px 6px 46px;
+  background:white;
+  border-radius:50% 50% 36% 36% / 72% 72% 28% 28%;
+  filter:blur(4px);
+}
+#play svg {transform:translate(-.2px,-.53px); fill:#060b0c; stroke:none; filter:drop-shadow(0 1px 1px white)}
+#play:not(.paused) .start-symbol, #play.paused .stop-symbol {display:none}
+#elapsed, #duration {top:1677px; transform:translate(-.25px,-.45px); font-family:"Aero Numeral",Figtree,sans-serif; font-size:27px; font-weight:475; line-height:34px; letter-spacing:-.5px}
+#elapsed {right:1657px; font-weight:445; letter-spacing:-.8px; color:#dcfafc}
+#duration {left:1657px; letter-spacing:-.2px; color:#c9efff}
+#player input[type=range] {
+  --track-height:12px;
+  --thumb-size:25px;
+  --thumb:linear-gradient(#fff 20%,#f1f9ff 36%,#c8dfec 75%,#d3eaf6);
+  --track:
+    linear-gradient(90deg,transparent var(--fill),#d9effb64 var(--fill)),
+    linear-gradient(#a5e886,#9deb60 33%,#60cb29 58%,#4fc315 82%,#43a246)
+      0 0/var(--fill) 100% no-repeat;
+  appearance:none;
+  pointer-events:auto;
+  cursor:pointer;
+  padding:0;
+  margin:0;
+  height:40px;
+  border:none;
+  border-radius:20px;
+  background:transparent;
+}
+#player #seek {transform:translateY(-.31px);top:1672.5px; left:730.5px; width:907px}
+#player #volume {
+  --thumb-size:22px;
+  --track-height:10.5px;
+  --track:
+    linear-gradient(90deg,transparent var(--fill),#d9edff64 var(--fill)),
+    linear-gradient(#adf486,#a6fa6c 41%,#73dc3e 63%,#47b321 82%,#358e3b)
+      0 0/var(--fill) 100% no-repeat;
+  transform:translateY(.34px);
+  top:1620.5px;
+  left:2025.5px;
+  width:159.5px;
+}
+#player input::-webkit-slider-runnable-track {
+  height:var(--track-height);
+  border-radius:8px;
+  background:var(--track);
+  box-shadow:0 1px 3px #00182855, inset 0 3px 2px #ddf6ff25, inset 0 -3px 2px #ddf6ff1e;
+}
+#player input::-moz-range-track {
+  height:var(--track-height);
+  border-radius:8px;
+  background:var(--track);
+  box-shadow:0 1px 3px #00182855, inset 0 3px 2px #ddf6ff25, inset 0 -3px 2px #ddf6ff1e;
+}
+#player input::-webkit-slider-thumb {
+  appearance:none;
+  margin-top:calc((var(--track-height) - var(--thumb-size)) / 2);
+  transform:translateX(calc(var(--fill) - 50% + var(--initial-offset,0px)));
+  width:var(--thumb-size);
+  height:var(--thumb-size);
+  border-radius:50%;
+  background:var(--thumb);
+  box-shadow:inset 0 0 2px #fff,0 2px 4px #00162677;
+}
+#player input::-moz-range-thumb {
+  transform:translateX(calc(var(--fill) - 50% + var(--initial-offset,0px)));
+  width:var(--thumb-size);
+  height:var(--thumb-size);
+  border-radius:50%;
+  border:none;
+  background:var(--thumb);
+  box-shadow:inset 0 0 2px #fff,0 2px 4px #00162677;
+}

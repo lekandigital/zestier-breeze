@@ -1,0 +1,49 @@
+/* Fine kerning and optical sizing for the native view */
+#upgrade{transform:translate(-0.5px,0.5px);scale:0.99 1;letter-spacing:-0.68px;font-weight:633}
+#profile span{transform:translate(-1px,0px);scale:0.99 1;letter-spacing:-0.63px;font-weight:644}
+#home{transform:translate(-1px,0px);letter-spacing:-0.53px;font-weight:659}
+#searchNav{transform:translate(-1px,0px);scale:1 1.055;letter-spacing:-0.45px;font-weight:631}
+#library{scale:1.01 1;letter-spacing:-0.37px;font-weight:641}
+#playlistRegion h2{letter-spacing:-0.58px;font-weight:640}
+#kind{transform:translate(-0.5px,0px);scale:1 0.97;letter-spacing:-0.62px;font-weight:656}
+#metadata{transform:translate(-0.5px,0px);scale:1 1.03;letter-spacing:-0.99px;font-weight:523}
+#nowSong{transform:translate(0.5px,0px);scale:1 0.97;letter-spacing:-0.32px;font-weight:647;word-spacing:-0.4px}
+#nowArtist{letter-spacing:0.03px;font-weight:528}
+#elapsed{transform:translate(-1px,0px);scale:1 1.03;letter-spacing:-0.9px;font-weight:513}
+#duration{transform:translate(1px,0px);scale:0.98 1;letter-spacing:-0.04px;font-weight:492}
+#columns{letter-spacing:-0.46px;font-weight:670}
+.list:nth-child(1) .listTitle{scale:1 1.03;letter-spacing:-0.79px;font-weight:647}
+.list:nth-child(1) .listMeta{transform:translate(0px,-0.5px);scale:1 1.03;letter-spacing:-0.39px;font-weight:496}
+.list:nth-child(2) .listTitle{transform:translate(-0.5px,0px);scale:1 0.97;letter-spacing:-0.54px;font-weight:633}
+.list:nth-child(2) .listMeta{scale:0.99 1;letter-spacing:-0.51px;font-weight:496}
+.list:nth-child(3) .listTitle{transform:translate(-0.5px,0px);scale:1 1.03;letter-spacing:-0.79px;font-weight:675;word-spacing:-0.4px}
+.list:nth-child(3) .listMeta{transform:translate(1px,0px);scale:1 1.03;letter-spacing:-0.51px;font-weight:485}
+.list:nth-child(4) .listTitle{letter-spacing:-0.3px;font-weight:647}
+.list:nth-child(4) .listMeta{transform:translate(1px,0px);scale:1.01 1.04;letter-spacing:-0.51px;font-weight:485;word-spacing:-0.4px}
+.list:nth-child(5) .listTitle{transform:translate(0.5px,0.5px);scale:1.01 1;letter-spacing:-0.37px;font-weight:675}
+.list:nth-child(5) .listMeta{scale:0.99 1;letter-spacing:-0.51px;font-weight:496}
+.list:nth-child(6) .listTitle{scale:1.01 1;letter-spacing:-0.44px;font-weight:633}
+.list:nth-child(6) .listMeta{scale:1 0.97;letter-spacing:-0.51px;font-weight:510;word-spacing:-0.4px}
+.list:nth-child(7) .listTitle{scale:1.01 1;letter-spacing:-0.54px;font-weight:647}
+.list:nth-child(7) .listMeta{transform:translate(0.5px,0px);scale:1 0.97;letter-spacing:-0.43px;font-weight:457}
+.track:nth-child(1) .trackTitle{scale:1 1.055;letter-spacing:-0.66px;font-weight:615}
+.track:nth-child(1) .plays{transform:translate(-0.5px,0px);scale:1.01 1;letter-spacing:-0.62px;font-weight:524}
+.track:nth-child(1) .time{transform:translate(0.5px,0px);letter-spacing:-0.38px;font-weight:497}
+.track:nth-child(2) .trackTitle{transform:translate(0px,-0.5px);scale:1 1.03;letter-spacing:-0.79px;font-weight:623}
+.track:nth-child(2) .plays{transform:translate(-0.5px,0px);scale:1.02 1;letter-spacing:-0.54px;font-weight:524}
+.track:nth-child(2) .time{scale:1 1.03;letter-spacing:-0.3px;font-weight:525}
+.track:nth-child(3) .trackTitle{letter-spacing:-0.57px;font-weight:643}
+.track:nth-child(3) .plays{transform:translate(-0.5px,0.5px);scale:1.02 1;letter-spacing:-0.88px;font-weight:524}
+.track:nth-child(3) .time{transform:translate(-0.5px,0px);scale:0.99 1;letter-spacing:-0.12px;font-weight:539}
+.track:nth-child(4) .trackTitle{transform:translate(0.5px,-0.5px);scale:1.01 1;letter-spacing:-0.805px;font-weight:615}
+.track:nth-child(4) .plays{transform:translate(-0.5px,0px);scale:1.02 1;letter-spacing:-0.54px;font-weight:482}
+.track:nth-child(4) .time{transform:translate(0.5px,0.5px);scale:1.02 1;letter-spacing:-0.3px;font-weight:511}
+.track:nth-child(5) .trackTitle{transform:translate(-0.5px,0px);letter-spacing:-0.66px;font-weight:615}
+.track:nth-child(5) .plays{transform:translate(0.5px,0px);scale:1 0.97;letter-spacing:-0.62px;font-weight:496}
+.track:nth-child(5) .time{transform:translate(0.5px,0px);scale:1.02 1;letter-spacing:-0.3px;font-weight:497}
+.track .rowArtist{transform:translate(0px,1px);scale:1 1.03;letter-spacing:-0.47px;font-weight:524}
+.track:nth-child(1) .num{transform:translate(0.5px,0.5px);scale:1.01 1;letter-spacing:-0.55px;font-weight:510}
+.track:nth-child(2) .num{transform:translate(0px,-1px);scale:0.99 1;letter-spacing:-0.55px;font-weight:524}
+.track:nth-child(3) .num{transform:translate(0px,-1px);scale:1.02 1;letter-spacing:-0.55px;font-weight:482}
+.track:nth-child(4) .num{transform:translate(0px,-1px);scale:1.01 1.04;letter-spacing:-0.63px;font-weight:496}
+.track:nth-child(5) .num{transform:translate(0px,-1px);scale:0.985 1.04;letter-spacing:-0.55px;font-weight:510}

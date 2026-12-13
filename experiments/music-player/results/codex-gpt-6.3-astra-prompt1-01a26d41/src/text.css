@@ -1,0 +1,82 @@
+@font-face{font-family:GlassRound;src:url('../assets/glass-round.woff2') format('woff2');font-weight:200 1000;font-style:normal;font-display:block}
+#stage{font:595 57px/96px GlassRound,sans-serif;text-rendering:geometricPrecision}
+#title,.metadata,.clock,#tracks,#lyrics{position:absolute;z-index:1;color:#fff;white-space:nowrap;text-shadow:0 0 6.3px rgb(0 0 0/.39)}
+#title{margin:0;left:1301.05px;top:362px;max-width:942px;font-size:65.1px;line-height:96px;font-weight:750;letter-spacing:.725px}
+.metadata{left:1302px;top:445px;font-weight:595;letter-spacing:.8px}
+.metadata span{position:absolute;opacity:.5}
+.metadata .middot{left:185.6px;top:-3px;font-size:44px;opacity:.25}
+.metadata .album-name{left:236.2px;letter-spacing:.8px}
+.clock,.track-number,.track-length{font-feature-settings:'ss01'}
+.narrow{display:inline-block;width:.43em;text-align:left;text-indent:-.094em}
+.clock{top:1653px;font-size:53px;letter-spacing:.5px}
+#elapsed{right:2928.6px;font-weight:730;letter-spacing:1.08px}
+#duration{left:2212.2px;opacity:.5;font-weight:600}
+#tracks,#lyrics{overflow:hidden auto;pointer-events:auto;overscroll-behavior:contain;scrollbar-width:none;overflow-anchor:none;touch-action:pan-y}
+#tracks{left:771px;top:575px;width:1579px;height:1049px;border-radius:36px;padding-top:280px;scroll-padding-top:280px;mask-image:linear-gradient(rgb(0 0 0/.49),rgb(0 0 0/.64) 24%,black 50%),radial-gradient(ellipse 447px 67px at 50px 233px,#0009 44%,black 100%);mask-composite:intersect}
+.track,.cue{position:relative;width:100%;isolation:isolate;text-align:left;text-shadow:inherit;transition:background-color 100ms}
+.track{height:216px;font-weight:707;letter-spacing:.801px}
+.track>span{position:absolute;top:25px}
+.track .track-number{top:26px;left:66px;opacity:.5;font-weight:775;letter-spacing:.51px}
+.track-name,.track-artist{left:222px}
+.track .track-artist{top:102px;left:222.85px;opacity:.5;font-weight:595;letter-spacing:.8px}
+.track .track-length{right:66px;top:26px;opacity:.5;font-weight:600;letter-spacing:.66px}
+.track-length .inner-one{width:.392em;text-indent:-.116em}
+.track-number,.track-artist,.track-length,.metadata span,#duration,.cue:not([aria-current=true]) .cue-body{text-shadow:0 0 6.3px rgb(0 0 0/.76)}
+
+/* A small tint fills the well between the two bright lips. Keep the
+   reflective edges independent of the moving text and karaoke mask. */
+.track[aria-current=true]::before,.track[aria-current=true]::after,
+.cue[aria-current=true]::before,.cue[aria-current=true]::after{
+  position:absolute;content:"";inset:3px 0 -4px;pointer-events:none;z-index:-1
+}
+.track[aria-current=true]::before,.cue[aria-current=true]::before{
+  background:linear-gradient(165deg,#c7ecff42 15%,#a8d8fb42 55%,#81b4d638 88%);
+  mask-image:linear-gradient(90deg,transparent,black,transparent)
+}
+.track[aria-current=true]::after{
+  background:
+    linear-gradient(90deg,transparent,#d2eafe51 15%,#bde3ff89 26%,#b8e2ffca 38%,#afdcfd 50%,#acdbfd77 75%,#a8d9fd2d 87.5%,transparent) top/100% 5px no-repeat,
+    linear-gradient(90deg,transparent,#acd4f278 25%,#a7cfee 50%,#8ab5d872 75%,#799ec52e 87.5%,transparent) bottom/100% 5px no-repeat;
+  mask-image:linear-gradient(transparent,black 1.5px,black 3.65px,transparent 5px,transparent calc(100% - 5px),black calc(100% - 3.6px),black calc(100% - 1.47px),transparent)
+}
+#lyrics{left:2428px;top:481px;width:811px;height:1248px;border-radius:20px 42px 42px 20px;padding-block:620px}
+.cue,.cue-tail{padding:0 55px;font-weight:770;font-size:57.25px;letter-spacing:.04px;line-height:69px}
+.cue{height:calc(var(--lines)*69px + 57px)}
+.cue-body,.lyric-line{display:block;width:max-content}
+.cue-body{position:relative;top:3px;opacity:.5}
+.cue[data-distance="2"] .cue-body{filter:blur(3.66px);opacity:.21}
+.cue:has(~.cue[aria-current=true]) .cue-body{top:8.5px}
+.cue[aria-current=true]~.cue[data-distance="2"] .cue-body{top:.5px;opacity:.205}
+.cue[data-distance="3"] .cue-body,.cue-tail{filter:blur(7.65px);opacity:.225}
+/* The blurred lead-in catches more light where it crosses the glass lip. */
+.cue-tail{
+  height:33px;margin-bottom:-33px;position:relative;top:23px;transform:scaleX(.927);
+  transform-origin:55px 0;pointer-events:none;opacity:1;
+  mask:linear-gradient(#0003 var(--lip,80px),#0007 calc(var(--lip,80px) + 1px)) 0 -24px / 100% 57px no-repeat
+}
+.cue[aria-current=true]{height:calc(var(--lines)*81px + 64px);font-weight:765;font-size:67.5px;line-height:81px;letter-spacing:.70px}
+.cue[aria-current=true]::before,.cue[aria-current=true]::after{inset:-1px 0 0}
+.cue[aria-current=true]::before{inset:0;background:linear-gradient(90deg,#71b9e42e,#9fcbe032,#d2daeb32)}
+.cue[aria-current=true]::after{
+  background:
+    linear-gradient(90deg,transparent,#78b5e05b 25%,#8ac0dfbf 50%,#b3cae465 75%,transparent) top/100% 5px no-repeat,
+    linear-gradient(90deg,transparent,#70b1d662 25%,#96bfdabb 50%,#c9d5e15d 75%,transparent) bottom/100% 4px no-repeat;
+  mask-image:linear-gradient(transparent .18px,black 1.5px,black 4.31px,transparent 5px,transparent calc(100% - 4px),black calc(100% - 3.43px))
+}
+.cue[aria-current=true] .lyric-line{transform:scaleY(1.03)}
+.cue[aria-current=true] .cue-body{color:#ffffff42;opacity:1;top:-1px;left:.15px}
+.lyric-line{position:relative}
+.cue[aria-current=true] .lyric-line::after{
+  position:absolute;inset:0;content:attr(data-text);color:white;text-shadow:none;
+  mask-image:linear-gradient(90deg,black calc(var(--edge) - 43px),transparent calc(var(--edge) + 43px))
+}
+.moved :is(.cue,.track):hover{background-color:#96dfff17}
+.cue:focus-visible,.track:focus-visible{outline-offset:-9px;outline:5px solid #c2f6ff;background-color:#91d9ff1a}
+.moved .cue:hover .cue-body, .cue:focus-visible .cue-body{opacity:.92;filter:none}
+.cue:active,.track:active{background-color:#c8efff32}
+@media(prefers-reduced-motion:reduce){.track,.cue{transition:none}}
+
+.cue[data-distance="2"] .cue-body{letter-spacing:-.08px}
+.cue[data-distance="2"]:has(~.cue[aria-current=true]) .lyric-line:first-child{letter-spacing:.125px}
+.cue[aria-current=true]~.cue[data-distance="2"] .lyric-line:first-child{letter-spacing:-.235px}
+.cue[aria-current=true]~.cue[data-distance="2"] .lyric-line+ .lyric-line{letter-spacing:.012px}

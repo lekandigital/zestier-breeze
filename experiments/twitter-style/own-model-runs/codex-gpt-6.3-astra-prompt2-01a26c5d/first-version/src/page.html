@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Aero Glass</title>
+<link rel="icon" href="data:,">
+<!--LICENSE-->
+<style>/*STYLES*/</style>
+</head>
+<body>
+<div id="matte" aria-hidden="true"></div>
+<main id="artboard" aria-label="Aero glass demo">
+  <div id="sky"></div>
+  <div id="bleed" aria-hidden="true"><div></div><div></div></div>
+  <canvas id="lens" aria-hidden="true"></canvas>
+  <div id="fallback" aria-hidden="true"></div>
+  <div id="sparkles" aria-hidden="true"></div>
+  <div id="controls"></div>
+  <form role="search" id="searchform" autocomplete="off">
+    <button type="submit" aria-label="Submit search" id="magnify">
+      <svg width="24" height="24" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="2.015" stroke-linecap="round" aria-hidden="true">
+        <circle cx="11.54" cy="11.013" r="7.294" fill="#037fd7" fill-opacity=".186" stroke-width="3.18" stroke-opacity=".248"/>
+        <circle cx="11.54" cy="11.013" r="7.294" stroke-width="1.78"/>
+        <path d="M16.75 16.34 21.09 20.75" stroke-width="3" opacity=".2"/>
+        <path d="M16.75 16.34 21.09 20.75" stroke-width="1.96"/>
+      </svg>
+    </button>
+    <input id="query" type="search" aria-label="Search" aria-keyshortcuts="/" enterkeyhint="search" spellcheck="false">
+  </form>
+  <div role="status" aria-live="polite" id="status"></div>
+</main>
+<div id="options" role="group" aria-label="Glass settings" hidden>
+  <label><input type="checkbox" id="grid">Checkerboard</label>
+  <label><input type="checkbox" id="css">CSS fallback</label>
+  <label><input type="checkbox" id="solo">Isolate search</label>
+</div>
+<script>/*APP*/</script>
+</body>
+</html>

@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>One page, every background</title>
+<script src="/posthog-static.js" defer></script>
+<style>
+:root { --bg: #eef3f8; --bg2: #fff; --ink: #0f1d2b; --ink2: #4a5b6c; --line: #d6e0ea; --accent: #1f7ae0; --shadow: 0 1px 2px rgba(15,29,43,.06), 0 6px 18px rgba(15,29,43,.07); --stage: #dfe7ef; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --bg: #0c1218; --bg2: #141c25; --ink: #e8eef5; --ink2: #a8b6c6; --line: #253342; --accent: #4aa3ff; --shadow: 0 8px 24px rgba(0,0,0,.35); --stage: #070b10; } }
+:root[data-theme="dark"] { --bg: #0c1218; --bg2: #141c25; --ink: #e8eef5; --ink2: #a8b6c6; --line: #253342; --accent: #4aa3ff; --shadow: 0 8px 24px rgba(0,0,0,.35); --stage: #070b10; }
+* { box-sizing: border-box; }
+html { background: var(--bg); color: var(--ink); }
+body { margin: 0; font: 15px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; -webkit-font-smoothing: antialiased; }
+a { color: var(--accent); } button, select { font: inherit; color: inherit; }
+header { position: sticky; top: 0; z-index: 5; background: var(--bg2); border-bottom: 1px solid var(--line); }
+.bar, main { max-width: 1680px; margin: 0 auto; padding: 12px 24px; }
+.bar { display: flex; flex-wrap: wrap; gap: 10px 14px; align-items: center; }
+h1 { font-size: 18px; margin: 0 auto 0 0; letter-spacing: -.01em; }
+select, .b { border: 1px solid var(--line); background: var(--bg2); border-radius: 9px; padding: 6px 10px; font-size: 14px; max-width: 100%; }
+.b { cursor: pointer; text-decoration: none; color: var(--ink); }
+h2 { font-size: 18px; margin: 18px 0 10px; } main > p { margin: 6px 0 0; color: var(--ink2); }
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 380px), 1fr)); gap: 16px; }
+.t { border: 1px solid var(--line); background: var(--bg2); border-radius: 12px; overflow: hidden; padding: 0; cursor: pointer; text-align: left; box-shadow: var(--shadow); }
+.t:focus-visible, .b:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.t .v { position: relative; aspect-ratio: 1535 / 1024; background: var(--stage) center / cover; }
+.t video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity .2s; } .t video.ready { opacity: 1; }
+.t .n { padding: 8px 12px 10px; font-weight: 620; display: flex; justify-content: space-between; gap: 8px; } .t .n small { font-weight: 400; color: var(--ink2); }
+dialog { width: 100vw; height: 100vh; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; background: var(--stage); color: var(--ink); overflow: hidden; }
+dialog .bar { max-width: none; background: var(--bg2); border-bottom: 1px solid var(--line); position: relative; z-index: 2; padding: 9px 14px; } dialog b { margin-right: auto; }
+#stage { position: absolute; left: 50%; overflow: hidden; border-radius: 10px; box-shadow: 0 10px 40px rgba(0,0,0,.35); background: #000; }
+#stage iframe { border: 0; width: 1535px; height: 1024px; transform-origin: 0 0; display: block; }
+</style>
+</head>
+<body>
+<header><div class="bar">
+  <h1>One page, every background</h1>
+  <label for="out">Page</label> <select id="out"></select>
+  <button class="b" id="theme">Theme: auto</button>
+  <a class="b" href="/">Compare with the original</a>
+</div></header>
+<main id="main"><p>Each tile is the real page, recorded over that moving background. Click one to open it live at full size, then use ← and → to go through the rest.</p></main>
+<dialog id="dlg" aria-label="Live page"><div class="bar">
+  <button class="b" id="x">✕ Close</button><button class="b" id="prev" aria-label="Previous background">◀</button><button class="b" id="next" aria-label="Next background">▶</button>
+  <b id="name"></b><select id="bg" aria-label="Background"></select><a class="b" id="full" target="_blank" rel="noopener">Open on its own ↗</a>
+</div><div id="stage"></div></dialog>
+<script src="bg/list.js"></script>
+<script>
+(() => {
+  const $ = (s) => document.querySelector(s), B = window.AERO_BACKGROUNDS, q = new URLSearchParams(location.search);
+  const EXT = document.createElement('video').canPlayType('video/mp4; codecs="avc1.42E01E"') ? 'mp4' : 'webm';
+  const root = document.documentElement, themes = ['auto', 'light', 'dark']; let th = 'auto';
+  try { th = localStorage.getItem('aero-theme') || 'auto'; } catch (e) {}
+  const theme = () => { if (th === 'auto') delete root.dataset.theme; else root.dataset.theme = th; $('#theme').textContent = 'Theme: ' + th; try { localStorage.setItem('aero-theme', th); } catch (e) {} };
+  $('#theme').onclick = () => { th = themes[(themes.indexOf(th) + 1) % 3]; theme(); }; theme();
+  let id = q.get('o') || 'o-astra-p2', cur = 0;
+  const io = new IntersectionObserver((es) => es.forEach(({ target: v, isIntersecting: on }) => { if (on) { if (!v.src) v.src = v.dataset.src; v.play().catch(() => {}); } else v.pause(); }), { rootMargin: '300px' });
+  function render() {
+    for (const s of document.querySelectorAll('main section')) s.remove();
+    io.disconnect();
+    for (const g of [...new Set(B.map((b) => b.group))]) {
+      const sec = document.createElement('section'); sec.innerHTML = '<h2></h2><div class="grid"></div>'; sec.firstChild.textContent = g;
+      B.forEach((b, i) => {
+        if (b.group !== g) return;
+        const t = document.createElement('button'); t.className = 't'; t.dataset.bg = b.id;
+        t.innerHTML = '<div class="v"><video muted loop playsinline preload="none"></video></div><div class="n"><span></span><small></small></div>';
+        t.querySelector('.n span').textContent = b.name; t.querySelector('.v').style.backgroundImage = `url(bg/${b.id}.jpg)`;
+        const v = t.querySelector('video'); v.dataset.src = `previews/${b.id}/${id}.${EXT}`;
+        v.onloadeddata = () => v.classList.add('ready'); v.onerror = () => (t.querySelector('small').textContent = 'no recording: click to see it live');
+        t.onclick = () => open(i); io.observe(v); sec.lastChild.appendChild(t);
+      });
+      $('#main').appendChild(sec);
+    }
+  }
+  const dlg = $('#dlg');
+  function open(i) {
+    cur = (i + B.length) % B.length; const b = B[cur], src = `o/${id}/?bg=${b.id}`;
+    if (!dlg.open) { dlg.showModal(); document.querySelectorAll('main video').forEach((v) => v.pause()); }
+    $('#name').textContent = b.name; $('#bg').value = b.id; $('#full').href = src;
+    let f = $('#stage iframe');
+    if (!f || f.dataset.o !== id) { f = document.createElement('iframe'); f.title = 'Live page'; f.dataset.o = id; f.src = src; $('#stage').replaceChildren(f); f.onload = () => (f.ok = true); }
+    else if (f.ok) f.contentWindow.postMessage({ aeroMotion: { bg: b.id } }, location.origin); else f.src = src;
+    fit();
+  }
+  function fit() { const top = dlg.querySelector('.bar').offsetHeight, s = Math.min((innerWidth - 24) / 1535, (innerHeight - top - 24) / 1024), e = $('#stage'); e.style.width = 1535 * s + 'px'; e.style.height = 1024 * s + 'px'; e.style.marginLeft = -1535 * s / 2 + 'px'; e.style.top = top + (innerHeight - top - 1024 * s) / 2 + 'px'; if (e.firstChild) e.firstChild.style.transform = `scale(${s})`; }
+  addEventListener('resize', () => dlg.open && fit());
+  dlg.onclose = () => { $('#stage').replaceChildren(); document.querySelectorAll('main video').forEach((v) => { const r = v.getBoundingClientRect(); if (r.bottom > 0 && r.top < innerHeight && v.src) v.play().catch(() => {}); }); };
+  dlg.onkeydown = (e) => { if (e.target.closest('select')) return; if (e.key === 'ArrowLeft') open(cur - 1); if (e.key === 'ArrowRight') open(cur + 1); };
+  $('#x').onclick = () => dlg.close(); $('#prev').onclick = () => open(cur - 1); $('#next').onclick = () => open(cur + 1);
+  for (const g of [...new Set(B.map((b) => b.group))]) { const o = document.createElement('optgroup'); o.label = g; B.filter((b) => b.group === g).forEach((b) => o.append(new Option(b.name, b.id))); $('#bg').append(o); }
+  $('#bg').onchange = (e) => open(B.findIndex((b) => b.id === e.target.value));
+  fetch('outputs.json').then((r) => r.json()).then((j) => {
+    const outputs = j.outputs.filter((o) => !o.design || o.design === 'twitter'); // only these were recorded over every background
+    for (const o of outputs) $('#out').append(new Option(o.label ? `${o.model}, ${o.label}` : o.model, o.id));
+    if (!outputs.some((o) => o.id === id)) id = outputs[0].id;
+    $('#out').value = id; $('#out').onchange = (e) => { id = e.target.value; history.replaceState(null, '', '?o=' + id); render(); };
+    render(); if (q.get('bg')) open(Math.max(0, B.findIndex((b) => b.id === q.get('bg'))));
+  });
+})();
+</script>
+</body>
+</html>

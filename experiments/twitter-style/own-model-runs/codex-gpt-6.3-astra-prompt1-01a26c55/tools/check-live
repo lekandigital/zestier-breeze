@@ -1,0 +1,29 @@
+#!/bin/bash
+export PATH=~/.nvm/versions/node/v22.23.1/bin:~/.local/bin:$PATH
+set -euo pipefail
+cd "$(dirname "$0")/.."
+export PYTHONDONTWRITEBYTECODE=1 OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=2
+df -h ~
+test "$(df --output=avail -BG ~ | tail -1 | tr -dc '0-9')" -gt 21
+node --check public/main.js
+node --check public/backgrounds.js
+
+media=artifacts/fix1/media
+mkdir -p "$media"
+if ! test -s "$media/motion.webm"; then
+  ffmpeg -hide_banner -loglevel error -f lavfi -i 'testsrc2=size=1920x1080:rate=24:duration=3' \
+    -vf 'hue=H=2*PI*t/3,drawbox=x=0:y=0:w=iw:h=ih:color=white@0.08:t=fill' \
+    -pix_fmt yuv420p -c:v libvpx-vp9 -threads 6 -row-mt 1 -tile-columns 2 -speed 5 -g 24 -b:v 4M -an -y "$media/motion.webm"
+fi
+if ! test -s "$media/still.png"; then
+  ffmpeg -hide_banner -loglevel error -f lavfi -i 'testsrc=size=1280x720:duration=1' -frames:v 1 -y "$media/still.png"
+fi
+if [[ $# == 0 ]]; then
+  tools/with-gpu bash -ec '
+    python3 tools/fix1.py layers native mac-size retina portrait phone small wide
+    python3 tools/host-test.py
+  '
+  python3 tools/live-report.py
+else
+  tools/with-gpu python3 tools/fix1.py "$@"
+fi

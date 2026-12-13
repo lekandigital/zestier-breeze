@@ -1,0 +1,8 @@
+// Screenshots of every page, untouched, at its design's own size. usage: CHROME=<path> node stills.mjs <list.json> <out folder>   list: [{id,url,w,h,dpr,wait}]
+import {spawn} from 'child_process'; import fs from 'fs';
+const L=JSON.parse(fs.readFileSync(process.argv[2])),out=process.argv[3]; const u=fs.mkdtempSync(process.cwd()+'/prof-'); const p=spawn(process.env.CHROME||'/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',['--headless=new','--user-data-dir='+u,'--no-first-run',...(process.platform==='darwin'?['--use-angle=metal']:[]),'--hide-scrollbars','--remote-debugging-port=9379','about:blank'],{stdio:'ignore'});
+const sl=ms=>new Promise(r=>setTimeout(r,ms)); let t; for(let i=0;i<40&&!t;i++){await sl(500);try{t=(await (await fetch('http://127.0.0.1:9379/json')).json()).find(x=>x.type==='page')}catch{}}
+const ws=new WebSocket(t.webSocketDebuggerUrl); await new Promise(r=>ws.onopen=r); let n=0; const cb={}; ws.onmessage=m=>{const d=JSON.parse(m.data); if(cb[d.id]){cb[d.id](d.result||{});delete cb[d.id]}};
+const c=(m,params={},to=60000)=>new Promise(r=>{const i=++n;cb[i]=r;ws.send(JSON.stringify({id:i,method:m,params}));setTimeout(()=>{if(cb[i]){delete cb[i];r({timeout:true})}},to)});
+await c('Page.enable'); for(const x of L){await c('Emulation.setDeviceMetricsOverride',{width:x.w,height:x.h,deviceScaleFactor:x.dpr||1,mobile:false}); await c('Page.navigate',{url:x.url}); await sl(x.wait||7000); const s=await c('Page.captureScreenshot',{format:'png'}); if(s.data){fs.writeFileSync(`${out}/${x.id}.png`,Buffer.from(s.data,'base64'));console.log('ok',x.id)}else console.log('FAILED',x.id)}
+ws.close();p.kill();await sl(1200);fs.rmSync(u,{recursive:true,force:true});

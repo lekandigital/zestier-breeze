@@ -1,0 +1,32 @@
+[
+ {
+  "id": "twitter",
+  "name": "Twitter-style page",
+  "w": 1535,
+  "h": 1024,
+  "dpr": 1,
+  "source": "experiments/twitter-style/round-1/starter/reference/reference-full.png",
+  "wall": "experiments/twitter-style/prompts/gemini-web-upload-images/aero-bg.png",
+  "previews": true
+ },
+ {
+  "id": "player",
+  "name": "Music player",
+  "w": 1920,
+  "h": 1080,
+  "dpr": 2,
+  "source": "experiments/music-player/references/reference.png",
+  "wall": "experiments/music-player/references/background.png",
+  "previews": false
+ },
+ {
+  "id": "spotify",
+  "name": "Spotify-style page",
+  "w": 1184,
+  "h": 875,
+  "dpr": 2,
+  "source": "experiments/spotify-style/references/reference.jpeg",
+  "wall": "experiments/spotify-style/references/background.jpeg",
+  "previews": false
+ }
+]

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Static server with HTTP Range support (videos need it to seek). Usage: serve.py <dir> <port>"""
+"""Static server with HTTP Range support (videos need it to seek). Usage: serve.py <dir> <port> [address, default 127.0.0.1]"""
 import os, re, sys
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from functools import partial
@@ -37,4 +37,4 @@ class H(SimpleHTTPRequestHandler):
         self.send_header('Cache-Control', 'no-cache')
         super().end_headers()
 
-ThreadingHTTPServer(('127.0.0.1', int(sys.argv[2])), partial(H, directory=sys.argv[1])).serve_forever()
+ThreadingHTTPServer((sys.argv[3] if len(sys.argv) > 3 else '127.0.0.1', int(sys.argv[2])), partial(H, directory=sys.argv[1])).serve_forever()

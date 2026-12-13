@@ -1,12 +1,16 @@
 /* motion.js: moving backgrounds for the Aero glass comparison site.
  *
  * Injected as the first script of every output page. It does nothing until a background is chosen,
- * either with ?bg=earth|bubbles|checker on the page URL or with a postMessage from the comparison page.
+ * either with ?bg=<name from bg/list.js> on the page URL or with a postMessage from the comparison page.
  *
  *  - WebGL pages: the page's wallpaper texture is overwritten with the current video frame
  *    (same size, same unpack settings, mipmaps regenerated), then the page is nudged to redraw:
  *    by replaying the last animation-frame callback that drew, a synthetic resize, synthetic
  *    ResizeObserver entries, or a configured click, whichever makes the page draw.
+ *  - Pages with their own background function (data-hook="<global function>") are handed the video or frame instead.
+ *    Going back to the original calls it with null, or clicks data-hook-reset="<selector>" where the page has its own button for that.
+ *  - Pages that blur the wallpaper once, in their own code (data-frost="<width>x<height>:<blur in px>"), also get a
+ *    blurred frame in every texture made from pixels of that size.
  *  - CSS pages: background layers, <img> and SVG <image> that show the wallpaper get the frame instead.
  *
  * The pages' own code is not changed. A page that draws nothing on any nudge keeps its still wallpaper,
@@ -20,9 +24,20 @@
   const params = new URLSearchParams(location.search);
   if (params.get('nudge')) conf.nudge = params.get('nudge');
 
+  // A page that has its own function for changing the background. Its textures and images are then left alone.
+  const hookName = script && script.dataset.hook, hook = () => (hookName && typeof window[hookName] === 'function' ? window[hookName] : null);
+  let hooked = null;
+  const giveHook = (x) => { try { Promise.resolve(hook()(x)).catch(() => {}); } catch (e) {} };
+  const resetHook = () => { const b = script.dataset.hookReset && document.querySelector(script.dataset.hookReset); if (b) b.click(); else giveHook(null); };
+
+  const frost = ((m) => m && { w: +m[1], h: +m[2], px: +m[3] })(/^(\d+)x(\d+):([\d.]+)$/.exec((script && script.dataset.frost) || ''));
+
   const WALL_RE = /(aero[-_]?bg|wallpaper|background|bg-layer)[^/"')]*\.(png|jpe?g|webp|avif)/i;
   const NOT_RE = /checker/i;
-  const isWallUrl = (u) => !!u && !u.startsWith('blob:') && WALL_RE.test(u) && !NOT_RE.test(u);
+  // A page that carries its wallpaper inside its own file (data-embedded on the script tag) has no file name to go by:
+  // there, a large colourful data: image is the wallpaper.
+  const embedded = !!(script && 'embedded' in script.dataset), dataWalls = new Set();
+  const isWallUrl = (u) => !!u && (dataWalls.has(u) || (!u.startsWith('blob:') && !u.startsWith('data:') && WALL_RE.test(u) && !NOT_RE.test(u)));
 
   const oRAF = window.requestAnimationFrame.bind(window);
   const frames = (n = 1) => new Promise((res) => { const step = () => (--n <= 0 ? res() : oRAF(step)); oRAF(step); });
@@ -89,9 +104,25 @@
       return sat / 256 > 40 && alpha / 256 > 240;
     } catch (e) { return false; }
   }
+  function learnEmbedded(img) {
+    const u = img.currentSrc || img.src;
+    if (embedded && u.startsWith('data:image') && !dataWalls.has(u) && img.naturalWidth * img.naturalHeight >= 1.0e6 && colourful(img)) dataWalls.add(u);
+  }
+  // The same for CSS: decode each large data: background once.
+  async function learnEmbeddedCss() {
+    if (!embedded) return;
+    const seen = new Set();
+    for (const el of document.querySelectorAll('*')) {
+      const m = getComputedStyle(el).backgroundImage.match(/^url\("(data:image[^"]{100000,})"\)$/);
+      if (m) seen.add(m[1]);
+    }
+    for (const u of seen) { const i = new Image(); i.src = u; try { await i.decode(); learnEmbedded(i); } catch (e) {} }
+  }
   function wallSource(src) {
     if (!src || typeof src !== 'object' || src.__motionOwn) return null;
+    if (src instanceof ImageData) return frost && src.width === frost.w && src.height === frost.h ? { w: src.width, h: src.height, frost: true } : null;
     if (window.HTMLImageElement && src instanceof HTMLImageElement) {
+      learnEmbedded(src);
       return isWallUrl(src.currentSrc || src.src) ? { w: src.naturalWidth, h: src.naturalHeight } : null;
     }
     const big = (w, h) => w * h >= 1.0e6;
@@ -125,7 +156,7 @@
         const tex = gl.getParameter(gl.TEXTURE_BINDING_2D);
         if (!tex) return;
         const r = {
-          gl, tex, x, y, format, type, w: ws.w, h: ws.h, src, gl2: !!(window.WebGL2RenderingContext && gl instanceof WebGL2RenderingContext),
+          gl, tex, x, y, format, type, w: ws.w, h: ws.h, src, frost: !!ws.frost, gl2: !!(window.WebGL2RenderingContext && gl instanceof WebGL2RenderingContext),
           flipY: gl.getParameter(gl.UNPACK_FLIP_Y_WEBGL), premul: gl.getParameter(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL),
           csc: gl.getParameter(gl.UNPACK_COLORSPACE_CONVERSION_WEBGL), oTS,
         };
@@ -135,10 +166,10 @@
     };
     // While a moving background is on, the page's own uploads of the wallpaper get the current frame instead.
     const swap = (a) => {
-      if (!M.active || M.pushing || a.length < 6) return a;
+      if (hookName || !M.active || M.pushing || a.length < 6) return a;
       const ws = wallSource(a[a.length - 1]);
       if (!ws || ws.drawn) return a;
-      const f = frameFor(ws.w, ws.h);
+      const f = ws.frost ? frostFrame() : frameFor(ws.w, ws.h);
       if (!f) return a;
       const b = a.slice(); b[b.length - 1] = f; return b;
     };
@@ -194,11 +225,24 @@
     }
     return c;
   }
+  // The same frame, blurred, for pages that bake their own frosted copy of the wallpaper.
+  let frostCanvas = null;
+  function frostFrame() {
+    const f = frameFor(frost.w, frost.h);
+    if (!f) return null;
+    if (!frostCanvas) { frostCanvas = document.createElement('canvas'); frostCanvas.width = frost.w; frostCanvas.height = frost.h; frostCanvas.__motionOwn = true; }
+    if (frostCanvas.__stamp !== M.frameStamp) {
+      const c = frostCanvas.getContext('2d');
+      c.filter = 'none'; c.drawImage(f, 0, 0); c.filter = `blur(${frost.px}px)`; c.drawImage(f, 0, 0);
+      frostCanvas.__stamp = M.frameStamp;
+    }
+    return frostCanvas;
+  }
   // Pages that paint the wallpaper image into their own 2D canvas paint the frame instead.
   for (const C of [window.CanvasRenderingContext2D, window.OffscreenCanvasRenderingContext2D].filter(Boolean)) {
     const oDI = C.prototype.drawImage;
     C.prototype.drawImage = function (src, ...rest) {
-      if (M.active && this.canvas && !this.canvas.__motionOwn && src && typeof src === 'object') {
+      if (!hookName && M.active && this.canvas && !this.canvas.__motionOwn && src && typeof src === 'object') {
         let url = null, w = 0, h = 0;
         if (window.HTMLImageElement && src instanceof HTMLImageElement) { url = src.currentSrc || src.src; w = src.naturalWidth; h = src.naturalHeight; }
         else if (window.ImageBitmap && src instanceof ImageBitmap && src.__from) { url = src.__from; w = src.width; h = src.height; }
@@ -219,7 +263,6 @@
   }
 
   // ---------------------------------------------------------------- sources: video, GIF (ImageDecoder or <img>), original
-  const BUILTIN = { earth: 'bg/earth', bubbles: 'bg/bubbles', checker: 'bg/checker' };
   function videoSource(urls) {
     const v = document.createElement('video');
     Object.assign(v, { muted: true, loop: true, playsInline: true, autoplay: !M.capture, preload: 'auto' });
@@ -437,7 +480,7 @@
   }
 
   // ---------------------------------------------------------------- the loop
-  let lastStamp = null, loopOn = false, gen = 0;
+  let lastStamp = null, gen = 0, asked = 0;
   function pushAll(force) {
     const s = M.source;
     if (!s) return false;
@@ -449,8 +492,14 @@
     if (!force && M.nudgedAt && M.draws === M.drawsAtNudge && performance.now() - M.nudgedAt < 300) return false;
     lastStamp = stamp;
     M.frameStamp = (M.frameStamp || 0) + 1;
+    if (hookName) {
+      const isVideo = d instanceof HTMLVideoElement;
+      // The page follows a playing video by itself, so it gets each video once. Frames of a GIF are handed over one by one.
+      if (hook() && (force || !isVideo || hooked !== d)) { M.drawsAtNudge = M.draws; hooked = d; giveHook(isVideo ? d : frameFor(...s.size())); }
+      return true;
+    }
     let any = false;
-    for (const r of M.tex) any = pushTexture(r, frameFor(r.w, r.h)) || any;
+    for (const r of M.tex) any = pushTexture(r, r.frost ? frostFrame() : frameFor(r.w, r.h)) || any;
     const cssDone = pushCss();
     if (any && M.nudge) {
       M.drawsAtNudge = M.draws;
@@ -460,15 +509,15 @@
     return cssDone;
   }
   function loop(g) {
-    if (!M.active || g !== gen) { loopOn = false; return; }
+    if (!M.active || g !== gen) return; // each new background starts its own loop
     if (!M.capture) pushAll(false);
     oRAF(() => loop(g));
   }
 
   function report() {
     M.status = Object.assign(M.status || {}, {
-      kind: M.kind, glTextures: M.tex.length, cssTargets: M.css.length, nudge: M.nudge ? M.nudge.name : null,
-      moving: M.kind === 'original' ? null : (M.tex.length > 0 && M.nudge && M.nudge.name !== 'none') || M.css.length > 0,
+      kind: M.kind, glTextures: M.tex.length, cssTargets: M.css.length, nudge: hookName ? 'hook' : M.nudge ? M.nudge.name : null,
+      moving: M.kind === 'original' ? null : !!hook() || (M.tex.length > 0 && M.nudge && M.nudge.name !== 'none') || M.css.length > 0,
     });
     try { if (window.parent !== window) window.parent.postMessage({ aeroMotionStatus: M.status }, '*'); } catch (e) {}
     return M.status;
@@ -478,9 +527,10 @@
     M.active = false;
     gen++;
     M.nudgedAt = 0;
+    if (hookName) { hooked = null; if (hook()) resetHook(); }
     if (M.source) { try { M.source.stop(); } catch (e) {} M.source = null; }
     clearCss();
-    for (const r of M.tex) pushTexture(r, r.src);
+    if (!hookName) for (const r of M.tex) pushTexture(r, r.src);
     if (M.nudge) try { M.nudge.fn(); } catch (e) {}
     M.kind = 'original';
     lastStamp = null;
@@ -488,15 +538,17 @@
   }
 
   async function setBackground(spec) {
-    // spec: 'earth' | 'bubbles' | 'checker' | 'original' | { blob, type } | { url, type }
+    // spec: a name from bg/list.js | 'original' | { blob, type } | { url, type }
+    const mine = ++asked; // quick changes: only the last one asked for counts
     await loaded;
+    if (mine !== asked) return M.status;
     if (!spec || spec === 'original') return restoreOriginal();
     const prev = M.source;
     let src;
     try {
-      if (typeof spec === 'string' && BUILTIN[spec]) {
-        const b = new URL(BUILTIN[spec], ROOT).href;
-        src = videoSource([b + '.webm', b + '.mp4']);
+      if (typeof spec === 'string' && /^[a-z-]+$/.test(spec)) {  // a name from bg/list.js
+        const b = new URL('bg/' + spec, ROOT).href;
+        src = videoSource([b + '.mp4', b + '.webm']);
       } else if (spec.blob) {
         src = /gif/.test(spec.blob.type) ? await gifSource(spec.blob) : videoSource([URL.createObjectURL(spec.blob)]);
       } else if (spec.url) {
@@ -504,21 +556,23 @@
       } else return report();
       await src.ready;
     } catch (e) {
+      if (mine !== asked) return M.status;
       M.status.error = 'Could not load that background: ' + (e && e.message || e);
       return report();
     }
+    if (mine !== asked) { try { src.stop(); } catch (e) {} return M.status; }
     if (prev) try { prev.stop(); } catch (e) {}
     M.source = src;
     M.kind = typeof spec === 'string' ? spec : 'custom';
     M.status.error = null;
-    if (!M.css.length || !M.active) scanCss();
+    if (!hookName && (!M.css.length || !M.active)) { await learnEmbeddedCss(); scanCss(); }
     M.active = true;
     lastStamp = null;
     M.nudgedAt = 0;
     await pushAll(true);
-    if (!M.nudge && M.tex.length) M.nudge = await calibrate();
-    gen++;
-    if (!loopOn) { loopOn = true; loop(gen); }
+    if (!hookName && !M.nudge && M.tex.length) M.nudge = await calibrate();
+    if (mine !== asked) return M.status;
+    loop(++gen);
     return report();
   }
 

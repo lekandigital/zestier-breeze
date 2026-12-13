@@ -1,0 +1,14 @@
+#!/bin/bash
+set -euo pipefail
+cd "$(dirname "$0")"/..
+export PATH=~/.nvm/versions/node/v22.23.1/bin:~/.local/bin:$PATH
+export TMPDIR="$PWD/tmp" XDG_CACHE_HOME="$PWD/cache" XDG_CONFIG_HOME="$PWD/cache" PYTHONDONTWRITEBYTECODE=1 OMP_NUM_THREADS=4 OPENBLAS_NUM_THREADS=2
+name=${1:-"run-$(date +%Y%m%d-%H%M%S)"}
+mkdir -p "artifacts/$name"
+if [[ ! -s tools/media/moving.webm || ! -s tools/media/colorful.png ]]; then bash tools/media/generate.sh; fi
+tools/gpu python3 -u tools/check.py "$name" full 2>&1 | tee "artifacts/$name/verification.log"
+python3 tools/compare.py "$name"
+python3 tools/controls_compare.py "artifacts/$name"
+python3 tools/contact.py "$name"
+sha256sum index.html > "artifacts/$name/build.sha256"
+python3 tools/report.py "$name"

@@ -1,0 +1,27 @@
+{
+  "image_sources": {
+    "47308fc4d61de1fc7fef9d65d251edd76ba699fec899471b80d98a0988c87844": "background.jpeg",
+    "ecee4d05551c5ad448799e57754d3ede19a7ffcb0a41318a91055ced02ffa668": "images/album-cover.png",
+    "9133ed09a01c697ec50948229a48f59b06669d64d5cbcaac2784749de79e368c": "images/artist-photo.png",
+    "09550622e34c1184e5d058cf49596a188a407f75fc580111ae8be93b8da70763": "images/now-playing-cover.png",
+    "4a760004430a5a55381156d4d871f7561b6dd09b0a99f77be1bf93f90d59470e": "images/playlist-2000s-hits.png",
+    "57fd63ba6a45f62f2c6aa358d09bf49dad7b9fb161bde9d04fd675cb4f94e6d0": "images/playlist-chill-vibes.png",
+    "bc1de471f27a2e8289758a48bda4e0ff20c725f368e4aeea780373a274693bae": "images/playlist-discover-weekly.png",
+    "b306a3a6e5969782c7e2de072d547f352d33826602f873e93cd8f59365251146": "images/playlist-focus-flow.png",
+    "b399e6976cee08820b242f33bfde20b8c50978b9b899f91401f951c25f825afc": "images/playlist-liked-songs.png",
+    "dcab99d3916872aed99a171b8ff861296725221d630c83bb0feae6b650c4b6b2": "images/playlist-summer-drive.png",
+    "80d60f587622cf1deb4a8967a36064d77a8a03398691166832ce3e4d4a6ad29f": "images/playlist-workout.png",
+    "83f029578a637774848c43ec572c0f22485b35d2e62eaf92ca49a03468272186": "images/profile-photo.png"
+  },
+  "images": 12,
+  "reference_files_embedded": false,
+  "runtime": {
+    "dist/aero.js": "a925051c0a9b5a0c4a3335480352ce228d8e5508eb2c4c369cb03b567827f072",
+    "dist/index.html": "01a84e3e8e51f0a53e353077533f1051872d15e196bbe9e0d24c82f746565b41",
+    "dist/licenses/inter.txt": "3b0a5fca3d17942cde889069889dedbbbd075e9b599968c82a95f4d944e9b345",
+    "dist/licenses/three.txt": "8b378ebe60e2fe500158cb0ac71cb5e8b7d92953c2abcc63a0eb90499653b5bc",
+    "dist/licenses/albert-sans.txt": "0f39abdc3bf858f48853e1e63f1124c9660c8cd8b77d2c9a641b30bcd53f8c64",
+    "dist/licenses/fflate.txt": "0a1df3a083d0c010560aa342e87959c8c1070e6fd54545741f083f22d0c8b551",
+    "dist/licenses/figtree.txt": "ee23e6c84000126692e112ff067b456470493349f993ceaa8b4d3766dd6fad5d"
+  }
+}

@@ -1,0 +1,16 @@
+#!/bin/bash
+export PATH=~/.nvm/versions/node/v22.23.1/bin:~/.local/bin:$PATH
+set -euo pipefail
+cd "$(dirname "$0")/.."
+export PYTHONDONTWRITEBYTECODE=1
+df -h ~
+test "$(df --output=avail -BG ~ | tail -1 | tr -dc '0-9')" -gt 21
+media=artifacts/fix1/media
+# Use one continuous stream so no playback loop can occur during measurement.
+if ! test -s "$media/long.webm"; then
+  ffmpeg -hide_banner -loglevel error -stream_loop 5 -i "$media/motion.webm" -c copy -y "$media/long.webm"
+fi
+tools/with-gpu bash -ec '
+  python3 tools/stream.py continuous/native 1535 1024 1 240 long.webm
+  python3 tools/stream.py continuous/mac-size 1800 1001 2 240 long.webm
+'

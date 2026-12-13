@@ -1,0 +1,649 @@
+* {
+  box-sizing: border-box;
+}
+html,
+body {
+  margin: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+}
+body {
+  background: #186a96 url(assets/background.png) center/cover no-repeat;
+  color: #fff;
+  user-select: none;
+}
+body.checker {
+  background-image: url(assets/checkerboard.png);
+}
+canvas {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+#stage {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 3840px;
+  height: 2160px;
+  transform-origin: top left;
+  transform: scale(var(--scale, 0.5)) translate(-50%, -50%);
+}
+button {
+  position: absolute;
+  margin: 0;
+  padding: 0;
+  color: inherit;
+  font: inherit;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+button:focus-visible,
+input:focus-visible {
+  outline: 4px solid #83f8ff;
+  outline-offset: -8px;
+}
+button span {
+  position: absolute;
+  pointer-events: none;
+  transition:
+    filter 0.12s,
+    transform 0.12s;
+}
+button svg {
+  display: block;
+  overflow: visible;
+}
+button:hover span {
+  filter: brightness(1.14);
+}
+button:active span {
+  transform: translateY(2px) scale(0.96);
+}
+#shuffle[aria-pressed='false'] span {
+  filter: brightness(0.62);
+}
+#repeat[aria-pressed='true'] span {
+  filter: brightness(1.65) saturate(1.5);
+}
+.controls {
+  position: absolute;
+  left: 1050px;
+  top: 1730px;
+  width: 1020px;
+  height: 300px;
+}
+#shuffle {
+  left: 29px;
+  top: 89px;
+  width: 170px;
+  height: 124px;
+  border-radius: 46px 0 0 46px;
+}
+#shuffle span {
+  left: 58.25px;
+  top: 30.8px;
+  width: 70.3px;
+  height: 62.4px;
+}
+#previous {
+  left: 197px;
+  top: 73px;
+  width: 193px;
+  height: 156px;
+  border-radius: 50px 0 0 50px;
+}
+#previous span {
+  left: 69.75px;
+  top: 46.8px;
+  width: 54.85px;
+  height: 62.4px;
+}
+#pause {
+  left: 383.7px;
+  top: 26.2px;
+  width: 249.6px;
+  height: 249.6px;
+  border-radius: 50%;
+  z-index: 2;
+}
+#pause span {
+  left: 85.8px;
+  top: 78.05px;
+  width: 75.35px;
+  height: 93.5px;
+}
+#next {
+  left: 627px;
+  top: 73px;
+  width: 193px;
+  height: 156px;
+  border-radius: 0 50px 50px 0;
+}
+#next span {
+  left: 60.95px;
+  top: 46.8px;
+  width: 54.85px;
+  height: 62.4px;
+}
+#repeat {
+  left: 819px;
+  top: 89px;
+  width: 169px;
+  height: 124px;
+  border-radius: 0 46px 46px 0;
+}
+#repeat span {
+  left: 44.35px;
+  top: 30.3px;
+  width: 62.4px;
+  height: 63.4px;
+}
+.glass {
+  position: absolute;
+  pointer-events: none;
+  display: none;
+}
+.css .glass {
+  display: block;
+  border: 4px solid #020407;
+  box-shadow:
+    0 9px 24px #0008,
+    0 3px 60px #0005;
+  backdrop-filter: blur(70px);
+  background: #0004;
+}
+.css .glass::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  corner-shape: inherit;
+  padding: 4px;
+  background: linear-gradient(#70e5ffb8, #64ceff70 45%, #009dff14);
+  mask:
+    linear-gradient(#fff 0 0) content-box,
+    linear-gradient(#fff 0 0);
+  mask-composite: exclude;
+}
+.main-glass {
+  left: 720px;
+  top: 321px;
+  width: 1677px;
+  height: 1568px;
+  border-radius: 80px;
+}
+.css .controls .glass {
+  left: 508.5px;
+  top: 151px;
+  transform: translate(-50%, -50%);
+  backdrop-filter: blur(15px);
+  background: linear-gradient(#105b85fa, #0a3349fa 50%, #16618cfa);
+  box-shadow:
+    0 12px 32px #0004,
+    0 20px 74px #0005;
+}
+.css .controls .outer {
+  width: 959.4px;
+  height: 124.8px;
+  border-radius: 46px;
+  background:
+    linear-gradient(90deg, #223e50aa, #161f23c9), linear-gradient(#2f4c5eee, #152431ed 50%, #4080aaef);
+}
+.css .controls .inner {
+  width: 624px;
+  height: 156px;
+  border-radius: 53px;
+  corner-shape: superellipse(1.24);
+  background:
+    linear-gradient(90deg, #03467344, #142a3b99), linear-gradient(#16517aff, #0e4461f9 50%, #1b709efc);
+}
+.css .controls .glass::before {
+  background: linear-gradient(#23afff, #1c82bd60 50%, transparent);
+}
+.css .controls .outer::before {
+  background: linear-gradient(100deg, #4c87ac, #2d4e63 50%, #324e55);
+  mask-image: linear-gradient(black 0 0), linear-gradient(black 0 0);
+  opacity: 0.85;
+}
+.css .controls .inner::before {
+  background: linear-gradient(140deg, #29b1ed, #1a80b9 60%, #206598);
+  opacity: 0.86;
+}
+.css .controls :is(.inner, .outer)::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  corner-shape: inherit;
+  background: linear-gradient(transparent 10%, #132e4077 50%, #12384f 100%);
+  padding: 4px;
+  mask:
+    linear-gradient(#fff 0 0) content-box,
+    linear-gradient(#fff 0 0);
+  mask-composite: exclude;
+}
+.css .controls .disc {
+  width: 249.6px;
+  height: 249.6px;
+  border-radius: 50%;
+}
+
+@font-face {
+  font-family: Glacial;
+  src: url(assets/GlacialRound-600.woff2) format('woff2');
+  font-weight: 600;
+}
+@font-face {
+  font-family: Glacial;
+  src: url(assets/GlacialRound-700.woff2) format('woff2');
+  font-weight: 700;
+}
+@font-face {
+  font-family: Glacial;
+  src: url(assets/GlacialRound-800.woff2) format('woff2');
+  font-weight: 800;
+}
+body {
+  font:
+    600 56px/1 Glacial,
+    sans-serif;
+  text-rendering: geometricPrecision;
+  --shadow: 0 0 7px #0008;
+}
+header,
+.time,
+.track,
+#verse,
+#unavailable {
+  text-shadow: var(--shadow);
+}
+header {
+  position: absolute;
+  left: 1301px;
+  top: 381px;
+}
+h1 {
+  position: relative;
+  left: 0.7px;
+  font-size: 64px;
+  font-weight: 700;
+  line-height: 1;
+  white-space: nowrap;
+  max-width: 1040px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  padding: 8px;
+  margin: -8px;
+}
+.meta {
+  position: absolute;
+  top: 87px;
+  opacity: 0.52;
+  white-space: nowrap;
+}
+.meta i {
+  display: inline-block;
+  width: 15.6px;
+  height: 15.6px;
+  margin: 0 31.75px 12px 31px;
+  background: white;
+  box-shadow: var(--shadow);
+  opacity: 0.5;
+  border-radius: 50%;
+}
+#tracks {
+  position: absolute;
+  left: 770px;
+  top: 574px;
+  width: 1580px;
+  height: 1049px;
+  overflow: hidden;
+  border-radius: 40px;
+}
+.track {
+  position: absolute;
+  left: 0;
+  width: 100%;
+  height: 216px;
+  text-align: left;
+}
+.track:hover {
+  background: linear-gradient(90deg, transparent, #9bcfff20, transparent);
+}
+.track .number,
+.track .name,
+.track .length,
+.track .artist {
+  position: absolute;
+  top: 44px;
+  left: 222.5px;
+  font-style: normal;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.track .number {
+  left: 65px;
+  font-weight: 800;
+}
+.track .length {
+  left: auto;
+  right: 66px;
+  font-weight: 600;
+}
+.track:nth-child(2) .length {
+  right: 65px;
+  opacity: 0.47;
+}
+.track:nth-child(4) .length {
+  top: 43px;
+}
+.track:nth-child(5) .length {
+  right: 66.75px;
+}
+.track:nth-child(2) .name {
+  opacity: 0.6;
+}
+.track .artist {
+  font-weight: 600;
+  top: 121px;
+}
+.track :is(.artist, .number, .length),
+#duration {
+  opacity: 0.52;
+}
+.track:first-child {
+  opacity: 0.48;
+}
+.track:nth-child(2) {
+  opacity: 0.71;
+}
+.track:nth-child(3) {
+  opacity: 0.96;
+}
+.selection,
+.track[aria-current='true']::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  --accent: #a7d7fd;
+  --wash: #91b7d3;
+  background:
+    linear-gradient(to right, transparent, var(--accent), transparent) top/100% 4px no-repeat,
+    linear-gradient(to right, transparent, var(--accent), transparent) bottom/100% 4px no-repeat,
+    linear-gradient(to right, transparent, color-mix(in srgb, var(--wash) 31%, transparent), transparent);
+}
+.cover {
+  position: absolute;
+  left: 580px;
+  top: 181px;
+  width: 663px;
+  height: 663px;
+  border-radius: 91.5px;
+  overflow: hidden;
+  corner-shape: superellipse(1.29);
+  background: #000;
+  box-shadow:
+    -2px 7px 32px #0005,
+    -23px 0 88px #00192382;
+}
+body:not(.css) .cover {
+  box-shadow: none;
+}
+.cover::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  corner-shape: inherit;
+  background: url(assets/album-cover.png) center/100% 100%;
+  filter: brightness(0.66) contrast(3);
+}
+.cover .reflection {
+  position: absolute;
+  inset: 4px;
+  border-radius: 87px;
+  corner-shape: inherit;
+  background: url(assets/album-cover.png) center/100% 100%;
+  filter: brightness(1.92);
+  overflow: hidden;
+}
+.cover .reflection::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(transparent, #0008);
+}
+.cover img {
+  position: absolute;
+  left: 8px;
+  top: 8px;
+  border-radius: 82px;
+  corner-shape: inherit;
+}
+#mic,
+.mic-glass {
+  position: absolute;
+  left: 2248.8px;
+  top: 282px;
+  width: 187.2px;
+  height: 187.2px;
+  border-radius: 50%;
+}
+#mic span {
+  left: 46.95px;
+  top: 46.85px;
+  width: 93.4px;
+  height: 93.5px;
+}
+#mic[aria-pressed='false'] span {
+  filter: saturate(0.2) brightness(0.8);
+}
+.time {
+  position: absolute;
+  left: 798px;
+  top: 1677px;
+  width: 1524px;
+  height: 56px;
+  font-size: 52px;
+}
+#elapsed {
+  font-weight: 800;
+}
+#duration {
+  position: absolute;
+  top: 0;
+  right: -0.6px;
+  transform: translateY(-0.5px);
+}
+#rail {
+  --played: 35.32%;
+  position: absolute;
+  left: 168px;
+  top: 12.5px;
+  width: 1189.5px;
+  height: 23.4px;
+  padding: 3.9px;
+  background: #ffffff1a;
+  box-shadow: inset 0 0 0 3.9px #0008;
+  border-radius: 20px;
+}
+#rail::before {
+  content: '';
+  display: block;
+  height: 100%;
+  width: var(--played);
+  border-radius: 14px;
+  background: white;
+  box-shadow: 0 0 14px 3px #000b;
+}
+#seek {
+  appearance: none;
+  position: absolute;
+  left: 167.6px;
+  top: -5px;
+  width: 1189.5px;
+  height: 60px;
+  margin: 0;
+  cursor: pointer;
+  background: none;
+  border-radius: 22px;
+}
+#seek::-webkit-slider-thumb {
+  appearance: none;
+  width: 0;
+  height: 0;
+}
+#seek::-moz-range-thumb {
+  border: 0;
+  width: 0;
+  height: 0;
+}
+#seek:hover + div {
+  opacity: 0.75;
+}
+#verse {
+  position: absolute;
+  left: 2428px;
+  top: 481px;
+  width: 811px;
+  height: 1244px;
+  overflow: hidden;
+  border-radius: 36px;
+  font-weight: 800;
+}
+#verse p {
+  position: absolute;
+  left: 55px;
+  margin: 0;
+  opacity: 0.5;
+  white-space: nowrap;
+  line-height: 69px;
+}
+#verse .selection {
+  top: 510.5px;
+  height: 226.5px;
+  --accent: #6f9fb8;
+  --wash: #698ea2;
+}
+#verse .first {
+  top: 35px;
+}
+#verse .second {
+  top: 230px;
+}
+#verse .before {
+  top: 425px;
+}
+#verse .active {
+  top: 545px;
+  opacity: 1;
+  font-size: 68px;
+  line-height: 81px;
+  filter: drop-shadow(0 0 3.4px #0007);
+  text-shadow: none;
+}
+#verse .active span {
+  display: inline-block;
+  mask-image: linear-gradient(to right, #000 50%, #0000003b 63.8%);
+  width: 99.5%;
+  transform: translateX(1.75px) scaleX(0.992);
+  transform-origin: left;
+}
+#verse .after {
+  top: 772px;
+}
+#verse .last {
+  top: 1033px;
+  letter-spacing: -0.26px;
+}
+#verse .distant {
+  opacity: 0.245;
+  filter: blur(8.15px);
+}
+#verse .fading {
+  opacity: 0.26;
+  filter: blur(4.35px);
+}
+#unavailable {
+  position: absolute;
+  top: 1030px;
+  left: 2480px;
+  color: #fff8;
+}
+#verse::after {
+  content: '';
+  position: absolute;
+  left: 56px;
+  bottom: -14px;
+  height: 24px;
+  width: 520px;
+  opacity: 0.19;
+  filter: blur(8px);
+  background: repeating-linear-gradient(90deg, #bbcace 0 23px, transparent 23px 35px);
+}
+.lyrics-glass {
+  left: 2290px;
+  top: 446px;
+  width: 984px;
+  height: 1310px;
+  border-radius: 85px;
+}
+.lyrics-well {
+  left: 2424px;
+  top: 477px;
+  width: 819px;
+  height: 1252px;
+  border-radius: 29px 55px 55px 29px;
+}
+.list-well {
+  left: 767px;
+  top: 570.5px;
+  width: 1587px;
+  height: 1057px;
+  border-radius: 43px;
+}
+.css .main-glass {
+  background: #0000004d;
+}
+.css .lyrics-glass {
+  background: #00000038;
+}
+.css .glass:is(.list-well, .lyrics-well) {
+  border-color: transparent;
+  background: #0003;
+  box-shadow: inset 0 7px 21px #0005;
+  backdrop-filter: none;
+}
+.css .glass:is(.list-well, .lyrics-well)::before {
+  inset: -4px;
+  background: linear-gradient(155deg, #85d9ed88, #3779a444);
+}
+.css.checker .glass:not(.list-well, .lyrics-well) {
+  backdrop-filter: blur(5px);
+}
+.css .mic-glass {
+  background: linear-gradient(#42acfa, #255581 50%, #399de3);
+  border-color: #002776;
+}
+@supports not (backdrop-filter: blur(2px)) {
+  .css .main-glass,
+  .css .lyrics-glass {
+    background: linear-gradient(135deg, #286887ed, #0c2231f2);
+  }
+}
+
+body.checker {
+  cursor: grab;
+  touch-action: none;
+  background-repeat: repeat;
+}
+body.dragging {
+  cursor: grabbing;
+}

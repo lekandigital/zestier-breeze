@@ -1,0 +1,9 @@
+search    33 rows checked against before-fix2, group ends [6, 26, 29, 33]
+shell     26 rows checked against before-fix2, group ends [7, 17, 21, 26]
+rail      25 rows checked against before-fix2, group ends [7, 9, 15, 25]
+feed       5 rows checked against before-fix2, group ends [3, 5]
+aside      9 rows checked against before-fix2, group ends [3, 9]
+All 98 rows preserve the original centers, signed RGB coefficients, tint weights and order.
+Each stored inverse spread matches the float32 reciprocal of the original float32 spread.
+Identical SURFACE_COPY, texture handling and render passes. All HTML, CSS, control and overlay sources unchanged.
+Embedded CSS is identical in both pages.

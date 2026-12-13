@@ -1,0 +1,7 @@
+#albumView h1{
+  left:522px;top:204px;
+  font:700 125px/125px "Aero Title",Inter,sans-serif;
+  font-kerning:none;letter-spacing:normal;
+  transform:none;filter:blur(.72px);
+  text-shadow:0 8px 18px #00356574,0 0 4px #00345668
+}

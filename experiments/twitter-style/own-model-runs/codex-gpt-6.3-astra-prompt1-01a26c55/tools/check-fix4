@@ -1,0 +1,42 @@
+#!/bin/bash
+export PATH=~/.nvm/versions/node/v22.23.1/bin:~/.local/bin:$PATH
+set -euo pipefail
+cd "$(dirname "$0")/.."
+export PYTHONDONTWRITEBYTECODE=1 OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=2
+df -h ~
+test "$(df --output=avail -BG ~ | tail -1 | tr -dc '0-9')" -gt 21
+for f in public/*.js; do node --check "$f"; done
+name="${1:-$(date +review-%Y%m%d-%H%M%S)}"
+[[ "$name" =~ ^[a-zA-Z0-9][a-zA-Z0-9_-]*$ ]]
+export dest="fix4/$name"
+
+media=artifacts/fix1/media
+mkdir -p "$media"
+if ! test -s "$media/motion.webm"; then
+  ffmpeg -hide_banner -loglevel error -f lavfi -i 'testsrc2=size=1920x1080:rate=24:duration=3' \
+    -vf 'hue=H=2*PI*t/3,drawbox=x=0:y=0:w=iw:h=ih:color=white@0.08:t=fill' \
+    -pix_fmt yuv420p -c:v libvpx-vp9 -threads 6 -row-mt 1 -tile-columns 2 -speed 5 -g 24 -b:v 4M -an -y "$media/motion.webm"
+fi
+if ! test -s "$media/still.png"; then
+  ffmpeg -hide_banner -loglevel error -f lavfi -i 'testsrc=size=1280x720:duration=1' -frames:v 1 -y "$media/still.png"
+fi
+
+# Use one continuous stream so no playback loop can occur during measurement.
+if ! test -s "$media/long.webm"; then
+  ffmpeg -hide_banner -loglevel error -stream_loop 5 -i "$media/motion.webm" -c copy -y "$media/long.webm"
+fi
+tools/with-gpu python3 tools/interaction.py "$dest" all-media
+tools/with-gpu python3 tools/host-test.py "$dest"
+tools/with-gpu python3 tools/active-video.py "$dest"
+tools/with-gpu python3 tools/composer-test.py "$dest"
+tools/with-gpu python3 tools/interaction.py "$dest" native small portrait mac-size
+tools/with-gpu python3 tools/edge-cases.py "$dest"
+tools/with-gpu python3 tools/secondary-test.py "$dest"
+tools/with-gpu python3 tools/pointer-test.py "$dest"
+tools/run "$dest" --reload
+python3 tools/verify.py "$dest"
+python3 tools/search/check.py "artifacts/$dest/browser.png" "fix4-$name"
+python3 tools/icons/check.py "artifacts/$dest/browser.png" "fix4-$name" --scale 4 > "artifacts/$dest/glyphs.txt"
+tools/with-gpu python3 tools/focus4.py "$dest"
+python3 tools/show4.py "$dest"
+echo "Inspect $PWD/artifacts/$dest/REPORT.md and $PWD/artifacts/$dest/proof/"

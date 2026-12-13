@@ -1,0 +1,31 @@
+GPU is yours (1 MiB in use). Run gpu-release when done.
+All embedded bitmaps match the supplied wallpaper and checkerboard.
+ANGLE (NVIDIA, Vulkan 1.4.312 (NVIDIA NVIDIA GeForce RTX 3090 Ti (0x00002203)), NVIDIA)
+Keyboard search, typing, local submit, clearing and sidebar search passed.
+Grid positions in center and at bevel [1104, 1120, 1136, 1152, 1168, 1184, 1200, 1216, 1232, 1248, 1264, 1280, 1296, 1312, 1328, 1344] [1101, 1117, 1134, 1150, 1167, 1183, 1200, 1216, 1232, 1249, 1265, 1282, 1298, 1314, 1331]
+Wallpaper, CSS and pill switches passed.
+Scaling, alignment and hit testing passed.
+Context loss, recovery and no WebGL passed. No external requests or page errors.
+Chromium 149.0.7827.55
+warning [.WebGL-0x3c5c00170e00]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels
+final webgl
+ANGLE (NVIDIA, Vulkan 1.4.312 (NVIDIA NVIDIA GeForce RTX 3090 Ti (0x00002203)), NVIDIA)
+final-pill RGB RMSE 4.859 MAE 3.407 SSIM 0.9496
+final RGB RMSE 11.530 MAE 6.316 SSIM 0.8891
+warning [.WebGL-0x3c5c00167c00]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels
+grid webgl
+ANGLE (NVIDIA, Vulkan 1.4.312 (NVIDIA NVIDIA GeForce RTX 3090 Ti (0x00002203)), NVIDIA)
+css css
+css-pill RGB RMSE 10.309 MAE 7.699 SSIM 0.9169
+css RGB RMSE 14.337 MAE 7.603 SSIM 0.8716
+css-grid css
+warning [.WebGL-0x3c5c00177c00]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels
+solo webgl
+ANGLE (NVIDIA, Vulkan 1.4.312 (NVIDIA NVIDIA GeForce RTX 3090 Ti (0x00002203)), NVIDIA)
+solo-pill RGB RMSE 5.920 MAE 3.843 SSIM 0.9452
+warning [.WebGL-0x3c5c0017bc00]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels (this message will no longer repeat)
+solo-grid webgl
+ANGLE (NVIDIA, Vulkan 1.4.312 (NVIDIA NVIDIA GeForce RTX 3090 Ti (0x00002203)), NVIDIA)
+solo-css css
+solo-css-pill RGB RMSE 11.489 MAE 8.108 SSIM 0.8976
+released; labelling resumes within a few seconds

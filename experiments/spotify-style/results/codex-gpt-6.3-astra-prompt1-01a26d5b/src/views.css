@@ -1,0 +1,86 @@
+/* Dynamic player and navigation feedback */
+#tracks .track:hover .rowSave,#tracks .track:focus-within .rowSave{opacity:1}
+.scroll.grabbing i{background:white;box-shadow:0 0 16px white}
+#collapse svg{transition:transform .15s}
+.collapsed #collapse svg{transform:rotate(90deg)}
+#stage footer .active{color:#86f94f;filter:drop-shadow(0 0 8px #50ee52a0)}
+#stage footer .active::after{content:"";position:absolute;width:7px;height:7px;background:currentColor;bottom:0;border-radius:50%}
+.playing .current .num rect{transform-origin:50% 100%;animation:aeroBeat .48s alternate infinite ease-in-out}
+.playing .current .num rect:nth-child(2){animation-delay:-.25s;animation-duration:.38s}
+.playing .current .num rect:nth-child(3){animation-delay:-.48s;animation-duration:.33s}
+.playing .current .num rect:nth-child(4){animation-delay:-.1s;animation-duration:.4s}
+@keyframes aeroBeat{0%{transform:scaleY(.28)}100%{transform:scaleY(1)}}
+#statusMessage,.viewButton,#restore,#popup{
+  color:white;border:2px solid #d8fbff9e;
+  background:linear-gradient(140deg,#3584abd9,#003863e8 82%);
+  box-shadow:inset 0 2px 12px #b4eaff6b,inset 0 -4px 6px #1b567b77,0 15px 48px #00192963;
+  -webkit-backdrop-filter:blur(24px);backdrop-filter:blur(24px);text-shadow:0 2px 8px #00234572
+}
+#statusMessage{position:absolute;z-index:23;left:50%;bottom:245px;transform:translateX(-50%);max-width:1360px;padding:18px 39px;border-radius:48px;pointer-events:none;opacity:0;transition:opacity .12s;text-align:center;overflow-wrap:anywhere}
+#statusMessage.show{opacity:1}
+#stage.closed,#stage.minimized{visibility:hidden}
+#restore{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);padding:10px 20px 10px 12px;border-radius:60px;font-size:18px;gap:10px;white-space:nowrap}
+#restore svg{width:36px;height:36px}
+#stage.maximized #maximize svg{transform:scale(.73) translate(12%,-10%);filter:drop-shadow(-7px 7px 0 #d6e9f9)}
+#stage.theater #windows{display:none}
+
+/* Artist, playlist, album, profile, library and search views */
+#other{
+  position:absolute;inset:20px 17px 20px 20px;padding:45px 55px 55px;overflow:auto;
+  scrollbar-color:#e3faffab #acd1fa24;border-radius:31px;overscroll-behavior:contain;
+  text-shadow:0 2px 6px #01305788;background:linear-gradient(150deg,#0a558131,#03253652)
+}
+.viewHead,.mediaCard,.resultRow,.emptyView{
+  border-radius:30px;border:2px solid #e7f9ff4d;
+  box-shadow:inset 0 1px 8px #d8f8ff32,0 8px 16px #02456725;
+  background:linear-gradient(155deg,#e4f9ff26,#00274817 36%),#032c5387
+}
+.viewHead{display:flex;align-items:center;gap:44px;margin-bottom:36px;padding:35px}
+.heroArt{border-radius:22px}.heroArt>img{height:244px;width:244px;object-fit:cover;border-radius:22px;box-shadow:0 4px 22px #00224266}
+.viewHead>div,.mediaCard span{min-width:0}
+#other h1{font:760 70px/1.1 Inter,sans-serif;letter-spacing:-2px;transform:none;white-space:normal;overflow-wrap:anywhere;margin:8px 0}
+#other p{margin:0;color:#dcf6ff}
+.viewActions{display:flex;gap:18px;margin-top:22px}
+.viewButton,#popup .popActions button{display:inline-flex;border-radius:55px;padding:15px 38px;min-height:63px;font-weight:680}
+.viewButton.mainAction,#popup .popActions .mainAction{background:linear-gradient(#c8ff98,#73ec4b 62%,#8beb57);color:#063618;text-shadow:none;border:2px solid #d4ffba60}
+.cardGrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px;margin-bottom:32px}
+.mediaCard{justify-content:flex-start;padding:20px;gap:25px;width:100%;overflow:hidden}
+.mediaCard img{width:122px;height:122px;border-radius:14px;object-fit:cover;box-shadow:0 4px 12px #00264366;flex-shrink:0}
+.mediaCard strong,.mediaCard small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mediaCard strong{font-size:31px}
+.mediaCard small{margin-top:8px;color:#d2ebf4;font-size:24px}
+.resultRow{position:relative;height:111px;margin-bottom:8px;border-radius:19px}
+.resultRow.current{background:linear-gradient(#b6eaff80,#2f9cd67d 50%),#004472ae;border-color:#c9f0ff8e}
+.resultRow button{position:absolute;border-radius:18px}
+.resultRow .rowPlay{inset:0;justify-content:start;padding:0 12px}
+.resultRow .rowPlay img{width:80px;height:80px;border-radius:9px;margin:0 22px 0 10px;object-fit:cover}
+.resultRow .rowPlay .num{width:82px;text-align:center;display:grid;place-items:center}
+.resultRow .trackTitle{position:static;align-self:start;margin-top:19px;max-width:1030px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.resultRow .rowArtist{left:206px;top:58px;font-size:24px;color:#dff4ff}
+.resultRow .time{position:absolute;right:110px}
+.resultRow .rowMore,.resultRow .rowSave{top:22px;width:64px;height:64px;right:23px;padding:15px;border-radius:50%}
+.resultRow .rowSave{right:240px;padding:11px}
+.emptyView{text-align:center;padding:56px}
+.emptyView h2{margin:0 0 8px}
+.emptyView button{margin-top:32px}
+#loadMore{display:flex;margin:24px auto}
+.mediaCard:hover,.viewButton:hover{background-color:#3477a5c4}
+.resultRow .rowArtist:hover,.track .rowArtist:hover,#nowArtist:hover,#nowSong:hover,#artist:hover{text-decoration:underline}
+
+/* Keyboard-navigable menus, forms and art viewer */
+#popupShield{position:absolute;inset:0;background:#00193568;z-index:25}
+#popup{position:absolute;z-index:26;padding:18px;border-radius:29px;max-height:1100px;overflow:auto;overscroll-behavior:contain;scrollbar-color:#d6f4ff97 transparent}
+#popup .popTitle{display:block;padding:15px 22px 22px;color:#d3effc;font-size:24px}
+#popup[role=menu]{width:max-content;min-width:385px;max-width:740px}
+#popup[role=menu] button{padding:15px 24px;justify-content:start;gap:16px;width:100%;border-radius:15px;overflow-wrap:anywhere}
+#popup button:hover{background-color:#ccf9ff26}
+#popup [aria-checked=true]::after{content:"✓";margin-left:auto;color:#a9ff77}
+#popup[role=dialog]{left:50%;top:50%;transform:translate(-50%,-50%);width:810px;padding:52px}
+#popup h2{font-size:50px;letter-spacing:-1.35px;margin:0 0 28px}
+#popup label{display:block;color:#d3effc;font-size:25px;margin-bottom:12px}
+#popup input{width:100%;font-size:36px;background:#062f4d6e;border:2px solid #eeffff7d;border-radius:18px;cursor:text;padding:18px 24px}
+#popup .popActions{display:flex;gap:12px;justify-content:flex-end;margin-top:42px}
+#popup.lightbox{width:max-content;max-height:none;padding:12px}
+#popup.lightbox img{width:1030px;height:auto;border-radius:18px}
+#popup.lightbox button{position:absolute;right:30px;top:30px;width:70px;height:70px;border-radius:50%;font-size:46px;background:#062844ae}
+

@@ -1,0 +1,110 @@
+#controls {
+  pointer-events: none;
+}
+
+.aero-control-group {
+  display: contents;
+}
+
+.aero-control {
+  position: absolute;
+  pointer-events: auto;
+  cursor: pointer;
+  border-radius: 999px;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.aero-control > svg {
+  position: absolute;
+  display: block;
+  pointer-events: none;
+  overflow: visible;
+  transition: transform .13s ease;
+}
+
+.aero-control:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 1px;
+  box-shadow: 0 0 0 4px rgb(20 102 191 / 65%);
+}
+
+@media (hover: hover) {
+  .aero-control:hover > svg {
+    transform: translateY(-1px) scale(1.06);
+  }
+}
+
+.aero-control:active > svg {
+  transform: translateY(1px) scale(.96);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .aero-control > svg { transition: none; }
+}
+
+.aero-rail {
+  color: #fdfefe;
+}
+
+.aero-rail > svg {
+  stroke-width: 2.14;
+  filter: drop-shadow(0 1px .9px rgb(10 49 108 / 25%))
+          drop-shadow(0 2px 2.6px rgb(5 52 112 / 34%));
+}
+
+.aero-rail[data-action="bird"] > svg,
+.aero-rail[data-action="home"] > svg {
+  filter: drop-shadow(0 1px .8px rgb(24 61 130 / 31%))
+          drop-shadow(0 3px 3.2px rgb(12 56 135 / 29%));
+}
+
+.aero-rail[data-action="search"] > svg { stroke-width: 2.82; }
+.aero-rail[data-action="messages"] > svg { stroke-width: 2.63; }
+.aero-rail[data-action="bookmarks"] > svg { stroke-width: 2.48; }
+.aero-rail[data-action="lists"] > svg { stroke-width: 2.05; }
+.aero-rail[data-action="more"] > svg { stroke-width: 2; }
+.aero-rail[data-action="settings"] > svg { color: #fafdfd; }
+
+.aero-tool > svg {
+  color: #1566e8;
+  stroke-width: 1.9;
+  filter: blur(.36px) drop-shadow(0 0 1px rgb(255 255 255 / 70%));
+}
+
+.aero-tool[data-action="schedule"] > svg { stroke-width: 1.83; }
+
+.aero-tool[data-action="audience"] > svg {
+  color: #2368e0;
+}
+
+.aero-post > svg {
+  color: #4071a8;
+  stroke-width: 1.53;
+  filter: drop-shadow(0 0 .85px rgb(255 255 255 / 60%));
+}
+
+.aero-post[data-action="share"] > svg { stroke-width: 1.61; }
+.aero-post[data-action="moreItems"] > svg { color: #316ab0; }
+.aero-post[data-action="options"] > svg { color: #396ba1; }
+
+.aero-divider {
+  position: absolute;
+  height: 1px;
+  pointer-events: none;
+}
+
+.aero-feed-divider {
+  left: 402px;
+  width: 685px;
+  background: rgb(54 108 151 / var(--depth));
+  box-shadow: 0 1px rgb(54 108 151 / var(--shine)), 0 -1px rgb(255 255 255 / 10%);
+  mask-image: linear-gradient(90deg, #000 0% 94%, transparent);
+}
+
+.aero-aside-divider {
+  left: 1135px;
+  width: 303px;
+  background: rgb(115 115 120 / var(--depth));
+  box-shadow: 0 1px rgb(255 255 255 / var(--shine)), 0 -1px rgb(93 111 126 / 3%);
+  mask-image: linear-gradient(90deg, rgb(0 0 0 / 55%), #000 36% 80%, rgb(0 0 0 / 65%));
+}
