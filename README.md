@@ -4,10 +4,9 @@ Bright, glossy glass interfaces in the spirit of Frutiger Aero, and a record of 
 
 **See every result next to its original:** https://zestier-breeze-experiments-demo.vercel.app
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="demo/grid-dark.gif">
-  <img alt="Every Twitter-style result running over Apple's Hawaii Aerial screensaver: green cliffs, surf and blue sea behind frosted glass panels" src="demo/grid-light.gif">
-</picture>
+<img src="demo/motion/o-astra-p1.avif" alt="GPT-6.3 Astra's Twitter-style page running over Apple's Hawaii Aerial screensaver: green cliffs, surf and blue sea moving behind frosted glass panels">
+
+*The closest result to the first mockup, GPT-6.3 Astra's prompt 1 page, running in Chrome over Apple's Hawaii Aerial screensaver at full size. The page draws the glass itself; only its wallpaper was swapped. Every result, moving: [`demo/`](demo/).*
 
 ## What's here
 
@@ -17,7 +16,7 @@ Bright, glossy glass interfaces in the spirit of Frutiger Aero, and a record of 
 | [`experiments/music-player/`](experiments/music-player/) | **The second mockup**, a music player over a mountain photo, with its prompts and results. |
 | [`experiments/spotify-style/`](experiments/spotify-style/) | **The third mockup**, a Spotify-style app over a meadow, with its prompts and results. |
 | [`site/`](site/) | **The comparison site:** the page, the script that gives every result a moving background without changing its code, and the scripts that take the screenshots and measure them. |
-| [`demo/`](demo/) | A GIF of each Twitter-style result over a moving background. |
+| [`demo/`](demo/) | Every result running over a moving background, at full size, and one page over all 34 backgrounds. |
 | [`archive/`](archive/) | The agents' transcripts, their working files and the git logs behind the experiments. |
 
 ## Best result for each mockup
@@ -31,6 +30,20 @@ Lower is closer. **Difference** is the average colour difference from the origin
 | Spotify-style page | GPT-6.3 Astra ultra, prompt 1 ([folder](experiments/spotify-style/results/codex-gpt-6.3-astra-prompt1-01a26d5b/)) | **4.79** | 12.9% |
 
 On all three mockups, the prompt that has the model write its own build prompt first (prompt 1) beat the prompt that asks for the page directly (prompt 2).
+
+Each picture below sweeps from the original mockup to the closest result and back, at full size, using the same screenshots as the comparison site. Click one to open it at full resolution.
+
+**Twitter-style page:** the original, then GPT-6.3 Astra ultra, prompt 1
+
+<img src="demo/compare/twitter.avif" alt="The Twitter-style mockup and GPT-6.3 Astra's prompt 1 page, a divider sweeping between them">
+
+**Music player:** the original, then GPT-6.3 Astra ultra, prompt 1
+
+<img src="demo/compare/player.avif" alt="The music player mockup and GPT-6.3 Astra's prompt 1 page, a divider sweeping between them">
+
+**Spotify-style page:** the original, then GPT-6.3 Astra ultra, prompt 1
+
+<img src="demo/compare/spotify.avif" alt="The Spotify-style mockup and GPT-6.3 Astra's prompt 1 page, a divider sweeping between them">
 
 ## How the models built them
 

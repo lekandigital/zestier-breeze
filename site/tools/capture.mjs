@@ -1,6 +1,7 @@
 // Deterministic frame capture of every output with a moving background, for the GIFs and the site previews.
 // node capture.mjs <base url> <outputs.json> <out dir> <bg,bg,...> <workers> [ids]
 // Writes <out>/<bg>/<id>/NNN.jpg (frames 0,2,4,...,142 of the 24 fps, 6 s loop = 12 fps) and <out>/original/<id>.jpg.
+// Pages open at 1535 x 1024, or at their design's own size and pixel ratio when DESIGNS points at designs.json.
 // Renders with SwiftShader (CPU) unless GPU_ARGS gives Chrome GPU flags, e.g. for the box's AMD card through Vulkan:
 //   GPU_ARGS='--disable-gpu-sandbox --use-angle=vulkan --enable-features=Vulkan --disable-vulkan-surface'
 import { createRequire } from 'node:module';
@@ -14,6 +15,7 @@ if (only) outputs = outputs.filter((o) => only.split(',').includes(o.id));
 const jobs = [];
 for (const o of outputs) for (const bg of bgs) jobs.push({ o, bg });
 const STEP = 2, FRAMES = 144;
+const designs = process.env.DESIGNS ? Object.fromEntries(JSON.parse(fs.readFileSync(process.env.DESIGNS)).map((d) => [d.id, d])) : {};
 const log = (...a) => console.log(new Date().toISOString().slice(11, 19), ...a);
 
 async function worker(n) {
@@ -23,7 +25,8 @@ async function worker(n) {
     const dir = `${outDir}/${bg}/${o.id}`;
     if (fs.existsSync(`${dir}/${String(FRAMES - STEP).padStart(3, '0')}.jpg`)) continue;
     fs.mkdirSync(dir, { recursive: true });
-    const page = await browser.newPage({ viewport: { width: 1535, height: 1024 } });
+    const d = designs[o.design] || { w: 1535, h: 1024, dpr: 1 };
+    const page = await browser.newPage({ viewport: { width: d.w, height: d.h }, deviceScaleFactor: d.dpr || 1 });
     const t0 = Date.now();
     try {
       await page.goto(`${base}o/${o.id}/?capture=1`, { waitUntil: 'load', timeout: 60000 }).catch(() => {});

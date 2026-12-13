@@ -22,7 +22,7 @@ The list on the right is sorted by difference from the original: the average col
 | 8 test patterns | Bold shapes, colour tiles, rings, black and white stripes, a rainbow, neon on black, scrolling text and a nearly white page. | numpy + Pillow: [`tools/patterns.py`](tools/patterns.py) |
 | Your own GIF or video | Any GIF or video file you pick or drop on the page, or a link to one. It stays in your browser. | — |
 
-The names are in [`src/bg/list.js`](src/bg/list.js). The Aerial loops and the card previews recorded over them aren't in this repo (`.gitignore`): `make_bg.sh`, `capture.mjs` and `encode.py` rebuild them. The GIFs in [`../demo/`](../demo/) and the main README's grid run over the *Hawaii* one (shot H007_C003).
+The names are in [`src/bg/list.js`](src/bg/list.js). The Aerial loops and the card previews recorded over them aren't in this repo (`.gitignore`): `make_bg.sh`, `capture.mjs` and `encode.py` rebuild them. The moving pictures in [`../demo/`](../demo/) and the main README run over the *Hawaii* one (shot H007_C003).
 
 **One page, every background.** [`src/backgrounds.html`](src/backgrounds.html) shows one output over all of them at once. Click a tile to open the page live, then use ← and → to go through the rest.
 
@@ -58,8 +58,8 @@ Two pages can't move. The first `codex exec` run never wrote its `app.js`, and t
   - `build_site.py` copies each output, keeping only the files its page loads (from `crawl.json`), its code and its assets, then injects the script.
   - `crawl.mjs` records which files each page loads.
   - `designs.json` lists the designs and `manifest.json` the versions. `stills.mjs` takes each page's full-size screenshot, and `stills.py` turns them into `src/shots/` and measures the differences (`diffs.json`) and the share of pixels clearly off (`offs.json`).
-  - `capture.mjs` captures 72 frames per output and background with SwiftShader, or on the GPU with `GPU_ARGS`. 
-  - `encode.py` makes the previews, the GIFs in [`../demo/`](../demo/) and the README grid GIF. `gen_demo_readme.py` writes the gallery page in `demo/`.
+  - `capture.mjs` captures 72 frames per output and background with SwiftShader, or on the GPU with `GPU_ARGS`. With `DESIGNS` pointing at `designs.json`, each page opens at its design's own size and pixel ratio. 
+  - `encode.py` makes the card previews. `readme_media.py` makes the full-size pictures in [`../demo/`](../demo/) as animated AVIF (full colour, unlike GIF, and smooth on the glass's soft gradients, where WebP shows 8-pixel blocks): each result moving, the sweeps between each original and its closest result, and one page over every background. `gen_demo_readme.py` writes the gallery page there.
   - The checks:
     - `motiontest.mjs` and `diffs.py` seek two frames and measure how much of the page, and of the glass, changes.
     - `livetest.mjs` does the same during normal playback.
@@ -92,12 +92,12 @@ For a new version, add it to `manifest.json`, crawl it, build once, take its scr
 
 The screenshots for the slider were taken on 2026-12-12 in Chrome on an Apple M5 Mac.
 
-Previews and GIFs come from frames captured with `capture.mjs` (set `CHROME` to a Chromium binary if Playwright's own isn't installed), then `encode.py`.
+Previews and the README pictures come from frames captured with `capture.mjs` (set `CHROME` to a Chromium binary if Playwright's own isn't installed), then `encode.py` and `readme_media.py`.
 
 The frames for 2026-12-10 were captured on a Linux box with two renderers:
 - **SwiftShader (CPU):** the first-pass pages, all of round 1, and round 2's two Gemini attempts. Attempt 1 was captured before the switch to the GPU. Attempt 2 lost its WebGL context under ANGLE/Vulkan, so it stayed on SwiftShader.
 - **NVIDIA RTX 3090 Ti through ANGLE/Vulkan** (`GPU_ARGS`, see `capture.mjs`): the rest. Round 2 Gemini's heaviest page took 18 s per background on the GPU against about 6 minutes on SwiftShader, on a busy box.
 
-The first `codex exec` page never finishes loading in headless Chromium, so its GIF is its still image.
+The first `codex exec` page never finishes loading in headless Chromium, so its picture is a still.
 
-The GIFs were captured again on 2026-12-12 over the Hawaii aerial, from the same copies of the pages: Round 2 Gemini's attempt 2 on SwiftShader, the rest on the RTX.
+The README pictures were captured on 2026-12-12 (11:22 PM US Eastern) over the Hawaii aerial from the current build, each page at its design's own size, the music player and Spotify pages at 2×: Round 2 Gemini's attempt 2 on SwiftShader, the rest on the RTX.
