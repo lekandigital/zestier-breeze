@@ -1,0 +1,16 @@
+{
+  "name": "aero-glass-twitter-x",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build"
+  },
+  "dependencies": {
+    "playwright": "^1.66.0",
+    "three": "^0.187.0",
+    "vite": "^8.4.2",
+    "vite-plugin-singlefile": "^2.3.4"
+  }
+}

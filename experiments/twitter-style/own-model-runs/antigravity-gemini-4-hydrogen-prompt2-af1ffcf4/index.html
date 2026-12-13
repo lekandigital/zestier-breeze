@@ -1,0 +1,248 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Aero Glass Demo</title>
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <div id="bg-stage" class="bg-stage" aria-hidden="true"></div>
+  <canvas id="gl-canvas" class="gl-canvas" aria-hidden="true"></canvas>
+
+  <!-- Full 1535x1024 responsive Aero mockup -->
+  <div id="app" class="app-shell">
+    <aside class="left-column">
+      <nav class="glass-panel nav-panel" data-glass="nav-clear" data-radius="22" aria-label="Primary navigation">
+        <div class="nav-brand" data-icon="bird"></div>
+
+        <button type="button" class="nav-home-pill glass-panel" data-glass="blue-gel" data-radius="24" data-layer="3" aria-label="Home">
+          <span class="nav-icon" data-icon="home"></span>
+        </button>
+
+        <ul class="nav-items">
+          <li><button type="button" class="nav-btn" data-nav="search" aria-label="Explore"><span class="nav-icon" data-icon="search"></span></button></li>
+          <li><button type="button" class="nav-btn" data-nav="notifications" aria-label="Notifications"><span class="nav-icon" data-icon="bell"></span></button></li>
+          <li><button type="button" class="nav-btn" data-nav="messages" aria-label="Messages"><span class="nav-icon" data-icon="mail"></span></button></li>
+          <li><button type="button" class="nav-btn" data-nav="grok" aria-label="Grok"><span class="nav-icon" data-icon="grok"></span></button></li>
+          <li><button type="button" class="nav-btn" data-nav="bookmarks" aria-label="Bookmarks"><span class="nav-icon" data-icon="bookmark"></span></button></li>
+          <li><button type="button" class="nav-btn" data-nav="lists" aria-label="Lists"><span class="nav-icon" data-icon="lists"></span></button></li>
+          <li><button type="button" class="nav-btn" data-nav="communities" aria-label="Communities"><span class="nav-icon" data-icon="communities"></span></button></li>
+          <li><button type="button" class="nav-btn" data-nav="x" aria-label="Premium"><span class="nav-icon" data-icon="xlogo"></span></button></li>
+          <li><button type="button" class="nav-btn" data-nav="profile" aria-label="Profile"><span class="nav-icon" data-icon="profile"></span></button></li>
+          <li><button type="button" class="nav-btn" data-nav="more" aria-label="More"><span class="nav-icon" data-icon="moreCircle"></span></button></li>
+        </ul>
+
+        <button type="button" id="compose-shortcut-btn" class="compose-pill glass-panel" data-glass="blue-gel-cyan" data-radius="29" data-layer="3" aria-label="Compose post">
+          <span class="feather-icon" data-icon="feather"></span>
+        </button>
+      </nav>
+
+      <div class="glass-panel account-card" data-glass="card-clear" data-radius="22" data-layer="2">
+        <div class="account-avatar glass-panel" data-glass="avatar-clear" data-radius="29" data-layer="3"></div>
+        <button type="button" class="dots-btn account-dots" aria-label="Account options" data-icon="dots"></button>
+      </div>
+    </aside>
+
+    <main class="glass-panel main-outer-shell" data-glass="outer-shell" data-radius="28" data-layer="1">
+      <header class="top-header">
+        <div class="header-spacer"></div>
+        <form id="search-form" class="search-pill glass-panel" data-glass="search-pill" data-radius="20.5" data-layer="2" role="search">
+          <span class="search-magnifier" data-icon="search"></span>
+          <input
+            id="search-input"
+            class="search-input"
+            type="search"
+            autocomplete="off"
+            spellcheck="false"
+            aria-label="Search posts"
+          />
+          <span id="search-badge" class="search-badge" hidden></span>
+        </form>
+
+        <div class="settings-wrap">
+          <button
+            type="button"
+            id="settings-btn"
+            class="settings-circle glass-panel"
+            data-glass="icon-circle"
+            data-radius="22"
+            data-layer="2"
+            aria-label="Settings and display modes"
+            aria-expanded="false"
+          >
+            <span class="settings-gear" data-icon="gear"></span>
+          </button>
+
+          <div id="settings-popover" class="settings-popover" hidden role="dialog" aria-label="Aero Glass Controls">
+            <div class="popover-title">Aero Glass Controls</div>
+            <label class="popover-row">
+              <span>Wallpaper</span>
+              <select id="bg-select">
+                <option value="aero">Aero Sky &amp; Grass</option>
+                <option value="checkerboard">Calibration Checkerboard</option>
+              </select>
+            </label>
+            <label class="popover-row">
+              <span>Renderer</span>
+              <select id="renderer-select">
+                <option value="webgl">Three.js WebGL Refraction</option>
+                <option value="css">CSS backdrop-filter Fallback</option>
+              </select>
+            </label>
+            <label class="popover-row">
+              <span>View</span>
+              <select id="view-select">
+                <option value="full">Full 1535 × 1024 Layout</option>
+                <option value="pill">Isolated Search Pill</option>
+              </select>
+            </label>
+            <div class="popover-hints">
+              Shortcuts: <kbd>/</kbd> Search · <kbd>B</kbd> Checkerboard · <kbd>G</kbd> Fallback · <kbd>P</kbd> Pill
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <div class="workspace-grid">
+        <section class="center-column">
+          <div class="glass-panel composer-card" data-glass="content-milky" data-radius="20" data-layer="2">
+            <textarea
+              id="composer-input"
+              class="composer-textarea"
+              aria-label="Compose a post"
+              rows="3"
+            ></textarea>
+            <div class="composer-toolbar">
+              <div class="composer-tools">
+                <button type="button" class="tool-icon-btn" aria-label="Add media" data-icon="media"></button>
+                <button type="button" class="tool-icon-btn" aria-label="Add GIF" data-icon="gif"></button>
+                <button type="button" class="tool-icon-btn" aria-label="Add poll" data-icon="poll"></button>
+                <button type="button" class="tool-icon-btn" aria-label="Add emoji" data-icon="emoji"></button>
+                <button type="button" class="tool-icon-btn" aria-label="Schedule" data-icon="schedule"></button>
+                <button type="button" class="tool-icon-btn" aria-label="Location" data-icon="pin"></button>
+              </div>
+              <div class="composer-actions">
+                <button type="button" class="globe-pill glass-panel" data-glass="pill-frost" data-radius="20" data-layer="3" aria-label="Reply audience">
+                  <span class="globe-icon" data-icon="globe"></span>
+                  <span class="chev-icon" data-icon="chevronDown"></span>
+                </button>
+                <button type="button" id="post-btn" class="post-pill glass-panel" data-glass="soft-blue-pill" data-radius="21" data-layer="3" aria-label="Post"></button>
+              </div>
+            </div>
+          </div>
+
+          <div id="feed-card" class="glass-panel feed-card" data-glass="content-milky" data-radius="20" data-layer="2">
+            <article class="feed-row" data-keywords="aero glass refractive search pill crystal blue">
+              <div class="feed-avatar glass-panel" data-glass="avatar-frost" data-radius="29" data-layer="3"></div>
+              <div class="feed-body">
+                <div class="feed-row-top">
+                  <span class="feed-text-slot"></span>
+                  <button type="button" class="dots-btn feed-dots" aria-label="More" data-icon="dots"></button>
+                </div>
+                <div class="feed-actions">
+                  <button type="button" class="action-btn" aria-label="Reply" data-icon="reply"></button>
+                  <button type="button" class="action-btn" aria-label="Repost" data-icon="repost"></button>
+                  <button type="button" class="action-btn" aria-label="Like" data-icon="heart"></button>
+                  <button type="button" class="action-btn" aria-label="Views" data-icon="analytics"></button>
+                  <button type="button" class="action-btn" aria-label="Share" data-icon="share"></button>
+                </div>
+              </div>
+            </article>
+
+            <article class="feed-row" data-keywords="frutiger sky clouds grass bevel double rim">
+              <div class="feed-avatar glass-panel" data-glass="avatar-frost" data-radius="29" data-layer="3"></div>
+              <div class="feed-body">
+                <div class="feed-row-top">
+                  <span class="feed-text-slot"></span>
+                  <button type="button" class="dots-btn feed-dots" aria-label="More" data-icon="dots"></button>
+                </div>
+                <div class="feed-actions">
+                  <button type="button" class="action-btn" aria-label="Reply" data-icon="reply"></button>
+                  <button type="button" class="action-btn" aria-label="Repost" data-icon="repost"></button>
+                  <button type="button" class="action-btn" aria-label="Like" data-icon="heart"></button>
+                  <button type="button" class="action-btn" aria-label="Views" data-icon="analytics"></button>
+                  <button type="button" class="action-btn" aria-label="Share" data-icon="share"></button>
+                </div>
+              </div>
+            </article>
+
+            <article class="feed-row" data-keywords="threejs shader checkerboard milky frosted panel">
+              <div class="feed-avatar glass-panel" data-glass="avatar-frost" data-radius="29" data-layer="3"></div>
+              <div class="feed-body">
+                <div class="feed-row-top">
+                  <span class="feed-text-slot"></span>
+                  <button type="button" class="dots-btn feed-dots" aria-label="More" data-icon="dots"></button>
+                </div>
+                <div class="feed-actions">
+                  <button type="button" class="action-btn" aria-label="Reply" data-icon="reply"></button>
+                  <button type="button" class="action-btn" aria-label="Repost" data-icon="repost"></button>
+                  <button type="button" class="action-btn" aria-label="Like" data-icon="heart"></button>
+                  <button type="button" class="action-btn" aria-label="Views" data-icon="analytics"></button>
+                  <button type="button" class="action-btn" aria-label="Share" data-icon="share"></button>
+                </div>
+              </div>
+            </article>
+
+            <article class="feed-row feed-row-partial" data-keywords="css fallback backdrop filter responsive layout">
+              <div class="feed-body">
+                <div class="feed-row-top">
+                  <span class="feed-text-slot"></span>
+                  <button type="button" class="dots-btn feed-dots" aria-label="More" data-icon="dots"></button>
+                </div>
+              </div>
+            </article>
+          </div>
+        </section>
+
+        <aside class="right-column">
+          <div class="glass-panel right-main-card" data-glass="content-milky" data-radius="20" data-layer="2">
+            <div class="right-spotlight glass-panel" data-glass="inner-frost" data-radius="18" data-layer="3">
+              <div class="right-spotlight-avatar glass-panel" data-glass="spotlight-avatar" data-radius="18" data-layer="3"></div>
+            </div>
+
+            <div class="right-list">
+              <div class="right-list-row"><button type="button" class="dots-btn right-dots" aria-label="More" data-icon="dots"></button></div>
+              <div class="right-list-row"><button type="button" class="dots-btn right-dots" aria-label="More" data-icon="dots"></button></div>
+              <div class="right-list-row"><button type="button" class="dots-btn right-dots" aria-label="More" data-icon="dots"></button></div>
+              <div class="right-list-row right-list-row-last">
+                <button type="button" class="dots-btn right-dots" aria-label="More" data-icon="dots"></button>
+                <button type="button" class="right-chevron-btn glass-panel" data-glass="pill-frost" data-radius="18" data-layer="3" aria-label="Show more">
+                  <span data-icon="chevronDown"></span>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <div class="glass-panel right-bottom-card" data-glass="card-clear" data-radius="20" data-layer="2"></div>
+        </aside>
+      </div>
+    </main>
+
+    <!-- Subtle refractive Aero droplet accents -->
+    <div class="aero-droplet" data-glass="droplet" data-radius="10" data-layer="3" style="left:calc(296*var(--u));top:calc(288*var(--u));width:calc(20*var(--u));height:calc(20*var(--u));"></div>
+    <div class="aero-droplet" data-glass="droplet" data-radius="13" data-layer="3" style="left:calc(264*var(--u));top:calc(620*var(--u));width:calc(26*var(--u));height:calc(26*var(--u));"></div>
+    <div class="aero-droplet" data-glass="droplet" data-radius="9" data-layer="3" style="left:calc(98*var(--u));top:calc(805*var(--u));width:calc(18*var(--u));height:calc(18*var(--u));"></div>
+    <div class="aero-droplet" data-glass="droplet" data-radius="9" data-layer="3" style="left:calc(364*var(--u));top:calc(930*var(--u));width:calc(18*var(--u));height:calc(18*var(--u));"></div>
+    <div class="aero-droplet" data-glass="droplet" data-radius="11" data-layer="3" style="left:calc(1498*var(--u));top:calc(556*var(--u));width:calc(23*var(--u));height:calc(23*var(--u));"></div>
+    <div class="aero-droplet" data-glass="droplet" data-radius="12" data-layer="3" style="left:calc(1504*var(--u));top:calc(852*var(--u));width:calc(24*var(--u));height:calc(24*var(--u));"></div>
+  </div>
+
+  <!-- Isolated pill calibration container (shown only when ?view=pill) -->
+  <div id="pill-stage" class="pill-stage" hidden>
+    <form id="isolated-search-form" class="isolated-pill glass-panel" data-glass="search-pill" data-radius="42" data-bevel="22" data-refract="16" data-layer="2" role="search">
+      <span class="isolated-magnifier" data-icon="search"></span>
+      <input
+        id="isolated-search-input"
+        class="search-input"
+        type="search"
+        autocomplete="off"
+        spellcheck="false"
+        aria-label="Search posts"
+      />
+    </form>
+  </div>
+
+  <script type="module" src="./src/main.js"></script>
+</body>
+</html>

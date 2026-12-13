@@ -10,7 +10,7 @@ rm -rf $D; cp -al $W $D; cd $D
 rm -f bg/*.webm; for f in $C/*.mp4; do rm -f bg/$(basename $f); cp $f bg/; done
 find previews -name '*.webm' -delete
 for d in previews/*/; do b=$(basename $d); [ "$b" = hawaii ] || [ "$b" = original ] || find $d -type f ! -name 'o-astra-p2.*' -delete; done
-rm -rf o/player-astra-p1/assets o/player-astra-p1/src o/o-astra-p2/src o/o-astra-p2/build.mjs o/o-astra-p2/package.json o/o-astra-p2/package-lock.json o/player-astra-p2/package.json o/player-astra-p2/package-lock.json
+rm -rf o/player-astra-p1/assets o/player-astra-p1/src o/o-astra-p2/src o/o-astra-p2/build.mjs o/o-astra-p2/package.json o/o-astra-p2/package-lock.json o/player-astra-p2/package.json o/player-astra-p2/package-lock.json o/o-agy13-p2/refs o/o-agy13-p2/screenshots o/o-agy13-p2/package.json
 python3 - <<'PY'
 import os, hashlib, json, re, shutil, collections
 by = collections.defaultdict(list)

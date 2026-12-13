@@ -12,7 +12,7 @@ Bright, glossy glass interfaces in the spirit of Frutiger Aero, and a record of 
 
 | Folder | What it is |
 |---|---|
-| [`experiments/twitter-style/`](experiments/twitter-style/) | **The first mockup**, a Twitter-style page. Every attempt from 9 to 12 December 2026: the prompts, the benchmark harnesses, two rounds of three models, each model's own run of two prompts, and a reproduction kit. |
+| [`experiments/twitter-style/`](experiments/twitter-style/) | **The first mockup**, a Twitter-style page. Every attempt from 9 to 13 December 2026: the prompts, the benchmark harnesses, two rounds of three models, each model's own run of two prompts, and a reproduction kit. |
 | [`experiments/music-player/`](experiments/music-player/) | **The second mockup**, a music player over a mountain photo, with its prompts and results. |
 | [`experiments/spotify-style/`](experiments/spotify-style/) | **The third mockup**, a Spotify-style app over a meadow, with its prompts and results. |
 | [`site/`](site/) | **The comparison site:** the page, the script that gives every result a moving background without changing its code, and the scripts that take the screenshots and measure them. |
@@ -48,7 +48,7 @@ Each picture below sweeps from the original mockup to the closest result and bac
 ## How the models built them
 
 - **Nearly all of them draw the glass in the browser**, with three.js or plain WebGL and shaders they wrote themselves. The text, buttons and icons are ordinary HTML, CSS and SVG on top, usually with a CSS version for when WebGL fails.
-- **Only one used Blender:** Antigravity (Gemini 4 Hydrogen) on prompt 1 modelled the glass slabs and droplets in Blender and rendered how light bends through them, then combined those images in three.js. The GPT-6.3 Astra runs checked whether Blender was installed and never used it, and Claude's prompt 2 run planned a Blender study it never ran.
+- **Only Antigravity used Blender,** on prompt 1 both times. On 9 December it modelled the glass slabs and droplets in Blender and rendered how light bends through them, then combined those images in three.js. On 13 December it rendered maps for the water droplets and a lens flare, which its three.js glass bends the background through. The GPT-6.3 Astra runs checked whether Blender was installed and never used it, and Claude's prompt 2 run planned a Blender study it never ran.
 - **The closest ones measured themselves.** Claude's own-prompt runs and the GPT-6.3 Astra runs wrote their own comparison tools, fitted the glass's settings to the mockup numerically in Python, redrew icons and letters to match, and checked each round with a fresh screenshot.
 - **None reached an exact match.** Each one that ended on its own said differences remained, usually in the grass, the thin highlights and small text.
 
@@ -83,6 +83,8 @@ Sorted by difference within each mockup. Ended times are US Eastern. *Paused* me
 | Gemini 4 Hydrogen xhigh | Prompt 2 | three.js, no Blender | Finished, 10 Dec 12:06 AM | **15.09** | 64.6% | [folder](experiments/twitter-style/own-model-runs/antigravity-gemini-d16f55e8/) |
 | GPT-6.2 Sol ultra | First tries, chat, attempt 1 | three.js, CSS fallback, no Blender | Finished, 9 Dec 6:59 PM | **15.52** | 73.8% | [folder](experiments/twitter-style/00-early-benchmark/snapshots/first/) |
 | Gemini 4 Hydrogen xhigh | Round 2, attempt 1 | three.js, no Blender | Finished, 9 Dec 9:48 PM | **15.56** | 61.5% | [folder](experiments/twitter-style/round-2-persistence/mac/results/ws-2/attempt-1/snapshot/) |
+| Gemini 4 Hydrogen xhigh | Prompt 1, interactive, 13 Dec | Blender maps and three.js in one file | Finished, 13 Dec 10:01 AM | **15.62** | 68.5% | [folder](experiments/twitter-style/own-model-runs/antigravity-gemini-4-hydrogen-prompt1-072da3a9/) |
+| Gemini 4 Hydrogen xhigh | Prompt 2, 13 Dec | three.js, no Blender | Finished, 13 Dec 9:56 AM | **15.97** | 62.5% | [folder](experiments/twitter-style/own-model-runs/antigravity-gemini-4-hydrogen-prompt2-af1ffcf4/) |
 | Gemini 4 Hydrogen xhigh | Round 1, revision | three.js, no Blender | Finished, 9 Dec 7:17 PM | **16.33** | 66.3% | [folder](experiments/twitter-style/round-1/results/ws-2/attempt-2/snapshot/) |
 | Gemini 4 Hydrogen xhigh | Round 1, attempt 1 | three.js, no Blender | Finished, 9 Dec 7:13 PM | **18.20** | 69.2% | [folder](experiments/twitter-style/round-1/results/ws-2/attempt-1/snapshot/) |
 | Gemini web | Second download | three.js, shows its CSS fallback | Finished, 9 Dec 9:48 PM | **19.05** | 74.8% | [folder](experiments/twitter-style/own-model-runs/gemini-web/gemini-code-1796870891121.html) |
@@ -133,7 +135,7 @@ Each Codex and Claude transcript is a `.jsonl` file with a readable `.md` next t
 
 ## Not included
 
-- **The chats of the 12 December GPT-6.3 Astra runs.** They still need the same cleaning. Each result folder has the model's prompts, plan, README and checks.
+- **The chats of the 12 December GPT-6.3 Astra runs and the 13 December Antigravity runs.** They still need the same cleaning. Each result folder has the model's prompts and plan, and its README, checks or walkthrough.
 - **The June–July 2026 attempts** at the first mockup, and their chats.
 - **The moving backgrounds and card previews**, which are Apple's footage and too large for git. [`site/tools/make_bg.sh`](site/tools/make_bg.sh) and [`site/tools/capture.mjs`](site/tools/capture.mjs) rebuild them.
 - Installed packages (`node_modules/`), downloaded browsers, the Antigravity conversation databases and the Gemini web chats. Round 1's own git history is too big for GitHub, so only its log is in [`archive/git-history/`](archive/git-history/).

@@ -390,5 +390,26 @@
   "got": [
    "experiments/spotify-style/results/codex-gpt-6.3-astra-prompt2-01a26d57/vendor/glass.min.js"
   ]
+ },
+ "o-agy13-p1": {
+  "got": [
+   "experiments/twitter-style/own-model-runs/antigravity-gemini-4-hydrogen-prompt1-072da3a9/dist/index.html"
+  ],
+  "missing": []
+ },
+ "o-agy13-p2": {
+  "got": [
+   "experiments/twitter-style/own-model-runs/antigravity-gemini-4-hydrogen-prompt2-af1ffcf4/assets/aero-bg.png",
+   "experiments/twitter-style/own-model-runs/antigravity-gemini-4-hydrogen-prompt2-af1ffcf4/index.html",
+   "experiments/twitter-style/own-model-runs/antigravity-gemini-4-hydrogen-prompt2-af1ffcf4/src/glassStage.js",
+   "experiments/twitter-style/own-model-runs/antigravity-gemini-4-hydrogen-prompt2-af1ffcf4/src/icons.js",
+   "experiments/twitter-style/own-model-runs/antigravity-gemini-4-hydrogen-prompt2-af1ffcf4/src/main.js",
+   "experiments/twitter-style/own-model-runs/antigravity-gemini-4-hydrogen-prompt2-af1ffcf4/src/shaders/blur.glsl.js",
+   "experiments/twitter-style/own-model-runs/antigravity-gemini-4-hydrogen-prompt2-af1ffcf4/src/shaders/glassPanel.glsl.js",
+   "experiments/twitter-style/own-model-runs/antigravity-gemini-4-hydrogen-prompt2-af1ffcf4/styles.css",
+   "experiments/twitter-style/own-model-runs/antigravity-gemini-4-hydrogen-prompt2-af1ffcf4/vendor/three/three.core.js",
+   "experiments/twitter-style/own-model-runs/antigravity-gemini-4-hydrogen-prompt2-af1ffcf4/vendor/three/three.module.js"
+  ],
+  "missing": []
  }
 }

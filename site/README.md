@@ -90,7 +90,7 @@ cd /tmp/zb-public && vercel deploy --prod
 
 For a new version, add it to `manifest.json`, crawl it, build once, take its screenshot with `stills.mjs`, run `stills.py`, and build again.
 
-The screenshots for the slider were taken on 2026-12-12 in Chrome on an Apple M5 Mac.
+The screenshots for the slider were taken on 2026-12-12 in Chrome on an Apple M5 Mac, and those of the two 13 December results the next day the same way.
 
 Previews and the README pictures come from frames captured with `capture.mjs` (set `CHROME` to a Chromium binary if Playwright's own isn't installed), then `encode.py` and `readme_media.py`.
 

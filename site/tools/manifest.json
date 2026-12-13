@@ -559,5 +559,39 @@
   "made": "three.js, no Blender",
   "how": "Built in one chat. It matched the player bar against its close-up first, then the rest. A three.js shader draws the glass and HTML and CSS draw everything else, with a small hand-drawn font for the album title. Its own measure: 4.93 for the whole page, 6.11 for the player.",
   "end": "Finished"
+ },
+ {
+  "design": "twitter",
+  "group": "own",
+  "model": "Gemini 4 Hydrogen xhigh",
+  "runner": "Antigravity, plan mode",
+  "note": "",
+  "onMain": true,
+  "end": "Finished",
+  "id": "o-agy13-p1",
+  "attempt": "prompt 1, own model, interactive",
+  "label": "prompt 1, 13 Dec",
+  "time": "13 December, 9:23–10:01 AM",
+  "when": "2026-12-13T10:01",
+  "path": "experiments/twitter-style/own-model-runs/antigravity-gemini-4-hydrogen-prompt1-072da3a9/dist/index.html",
+  "made": "Blender maps and three.js in one file",
+  "how": "One chat wrote a build prompt in plan mode, then a fresh chat planned and built from it on the box, the same two steps GPT-6.3 Astra took. Blender 5.1 rendered neutral maps for the water droplets and a starburst flare on the RTX, and three.js bends the live background through the glass with a five-level blur. Vite packs everything into one HTML file that opens without a server. Every control works, including five backgrounds in the gear menu. Seven comparison rounds; it measured itself at 15.62."
+ },
+ {
+  "design": "twitter",
+  "group": "own",
+  "model": "Gemini 4 Hydrogen xhigh",
+  "runner": "Antigravity, plan mode",
+  "note": "",
+  "onMain": true,
+  "end": "Finished",
+  "id": "o-agy13-p2",
+  "attempt": "prompt 2, own model",
+  "label": "prompt 2, 13 Dec",
+  "time": "13 December, 9:36–9:56 AM",
+  "when": "2026-12-13T09:56",
+  "path": "experiments/twitter-style/own-model-runs/antigravity-gemini-4-hydrogen-prompt2-af1ffcf4/index.html",
+  "made": "three.js, no Blender",
+  "how": "Planned for 2 minutes, then built in 18. three.js 0.180 loaded as modules: rounded-rectangle distance math gives the bend and double rim, a two-pass blur the milky panels, plus glossy blue buttons and refracting droplets, with a CSS fallback. It measured itself at 15.95."
  }
 ]

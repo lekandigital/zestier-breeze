@@ -26,7 +26,7 @@ NUDGE = {  # pages whose only redraw path is a user action
     'o-agy-p2': 'click:[data-set-bg="{background}"]',  # its blur is rebuilt only by setBackground
     'o-claude-p2': 'jiggle',  # caches its blurred background until the canvas size changes
 }
-HOOK = {'o-astra-p1': 'setAeroBackground', 'player-astra-p1': 'setAeroBackground', 'spotify-astra-p1': 'setAeroBackground'}  # pages with their own function for changing the background
+HOOK = {'o-astra-p1': 'setAeroBackground', 'o-agy13-p1': 'setAeroBackground', 'player-astra-p1': 'setAeroBackground', 'spotify-astra-p1': 'setAeroBackground'}  # pages with their own function for changing the background
 HOOK_RESET = {'player-astra-p1': 'button.original'}  # the page's own button for going back to its wallpaper
 FROST = {'player-astra-p2': '480x270:10'}  # pages that blur the wallpaper once in their own code: the size of that copy and its blur
 EMBEDDED = {'o-astra-p2'}  # pages that carry the wallpaper inside their own file
